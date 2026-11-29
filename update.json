@@ -1,0 +1,883 @@
+{
+ "version": 1,
+ "updatedAt": "2026-11-29T22:48:28+00:00",
+ "notice": "Mises à jour automatiques activées : ce fichier sera actualisé chaque matin.",
+ "candidates": {
+  "updatedAt": "2026-11-29",
+  "disclaimer": "Situation au 29 novembre 2026, d'après la presse. Les positions résument des prises de parole et programmes antérieurs, en attendant les programmes officiels de 2027 : vérifie-les sur les sites des candidats et mets ce fichier à jour (Réglages → Mise à jour). La liste officielle sera arrêtée par le Conseil constitutionnel après la collecte des 500 parrainages.",
+  "themes": [
+   {
+    "id": "economie",
+    "title": "Budget, impôts, dette",
+    "symbol": "eurosign.circle"
+   },
+   {
+    "id": "travail",
+    "title": "Travail, salaires, retraites",
+    "symbol": "briefcase"
+   },
+   {
+    "id": "immigration",
+    "title": "Immigration",
+    "symbol": "person.2.badge.gearshape"
+   },
+   {
+    "id": "securite",
+    "title": "Sécurité et justice",
+    "symbol": "shield"
+   },
+   {
+    "id": "services",
+    "title": "Santé et école",
+    "symbol": "cross.case"
+   },
+   {
+    "id": "ecologie",
+    "title": "Écologie et énergie",
+    "symbol": "leaf"
+   },
+   {
+    "id": "europe",
+    "title": "Europe",
+    "symbol": "star.circle"
+   },
+   {
+    "id": "international",
+    "title": "Défense et international",
+    "symbol": "globe"
+   },
+   {
+    "id": "institutions",
+    "title": "Institutions et démocratie",
+    "symbol": "building.columns"
+   }
+  ],
+  "candidates": [
+   {
+    "id": "arthaud",
+    "name": "Nathalie Arthaud",
+    "party": "Lutte ouvrière",
+    "family": "Gauche radicale",
+    "status": "Déclarée (presse)",
+    "bio": "Professeure d'économie, porte-parole de Lutte ouvrière, candidate en 2012, 2017 et 2022 (0,6 %).",
+    "positions": {
+     "economie": "Expropriation des grands groupes et contrôle des travailleurs sur l'économie ; dénonciation du capitalisme.",
+     "travail": "Interdiction des licenciements, hausse générale des salaires et des pensions indexée sur les prix, retraite à 60 ans.",
+     "immigration": "Liberté de circulation et d'installation ; régularisation de tous les sans-papiers.",
+     "international": "Opposition aux guerres et aux budgets militaires, internationalisme ouvrier."
+    },
+    "programUrl": "https://www.lutte-ouvriere.org"
+   },
+   {
+    "id": "melenchon",
+    "name": "Jean-Luc Mélenchon",
+    "party": "La France insoumise",
+    "family": "Gauche radicale",
+    "status": "Déclaré (2026)",
+    "bio": "Né en 1951. Ancien sénateur et ministre délégué (PS), fondateur de LFI. 11,1 % en 2012, 19,6 % en 2017, 22 % en 2022.",
+    "positions": {
+     "economie": "Forte hausse des recettes : impôt sur le revenu à 14 tranches, ISF rétabli et renforcé, taxation des superprofits ; investissement public massif.",
+     "travail": "Retraite à 60 ans, SMIC à 1 600 € net et plus, blocage des prix des produits de première nécessité, semaine de 32 h visée dans certains secteurs.",
+     "immigration": "Régularisation des travailleurs sans papiers, accueil digne, action sur les causes des migrations.",
+     "securite": "Police de proximité, dissolution de la BRAV-M, remplacement de l'IGPN par un organe indépendant, légalisation encadrée du cannabis.",
+     "services": "Recrutements massifs dans l'hôpital et l'école, fin des dépassements d'honoraires, gratuité de la cantine.",
+     "ecologie": "Planification écologique, règle verte, sortie progressive du nucléaire vers 100 % renouvelables.",
+     "europe": "Désobéissance aux traités européens jugés incompatibles avec le programme (concurrence, règles budgétaires).",
+     "international": "Non-alignement, sortie du commandement intégré de l'OTAN, priorité à la négociation pour la paix en Ukraine, dénonciation de la guerre à Gaza.",
+     "institutions": "VIe République par une assemblée constituante, référendum d'initiative citoyenne, révocation des élus, suppression du 49.3."
+    },
+    "programUrl": "https://lafranceinsoumise.fr"
+   },
+   {
+    "id": "roussel",
+    "name": "Fabien Roussel",
+    "party": "Parti communiste français",
+    "family": "Gauche",
+    "status": "Déclaré (presse)",
+    "bio": "Né en 1969. Secrétaire national du PCF depuis 2018, candidat en 2022 (2,3 %).",
+    "positions": {
+     "economie": "Taxation du capital et des grandes fortunes, nationalisation de secteurs stratégiques (énergie, banques).",
+     "travail": "Retraite à 60 ans, hausse des salaires, « gauche du travail » plutôt que des allocations.",
+     "securite": "Renforcement des effectifs de police et de justice, police de proximité.",
+     "ecologie": "Relance du nucléaire public, réindustrialisation bas carbone.",
+     "europe": "Critique de l'Europe libérale, sortie du marché européen de l'électricité."
+    },
+    "programUrl": "https://www.pcf.fr"
+   },
+   {
+    "id": "ruffin",
+    "name": "François Ruffin",
+    "party": "Debout ! (indépendant)",
+    "family": "Gauche",
+    "status": "Déclaré (presse)",
+    "bio": "Né en 1975. Journaliste, réalisateur (Merci patron !), député de la Somme depuis 2017, ex-LFI.",
+    "positions": {
+     "travail": "Revalorisation des métiers du lien (aides à domicile, AESH…), protection contre la concurrence déloyale, retour sur la réforme des retraites.",
+     "economie": "Protectionnisme écologique et social aux frontières de l'UE, justice fiscale.",
+     "services": "Défense des services publics de proximité dans les petites villes et campagnes."
+    },
+    "programUrl": null
+   },
+   {
+    "id": "tondelier",
+    "name": "Marine Tondelier",
+    "party": "Les Écologistes",
+    "family": "Gauche",
+    "status": "Déclarée, désignée par son parti",
+    "bio": "Née en 1986. Secrétaire nationale des Écologistes depuis 2022, figure du Nouveau Front populaire en 2024.",
+    "positions": {
+     "economie": "Taxation des ultra-riches (taxe Zucman), fiscalité écologique redistributive.",
+     "ecologie": "Accélération de la transition, développement massif des renouvelables, rénovation thermique, transports publics, sortie des pesticides.",
+     "services": "Investissement dans l'hôpital, l'école et les services publics de proximité.",
+     "europe": "Europe fédérale et écologique, investissements communs.",
+     "international": "Soutien à l'Ukraine, défense des droits humains."
+    },
+    "programUrl": "https://www.lesecologistes.fr"
+   },
+   {
+    "id": "glucksmann",
+    "name": "Raphaël Glucksmann",
+    "party": "Place publique – PS – GRS",
+    "family": "Gauche",
+    "status": "Vainqueur de la primaire PS–PP–GRS (oct. 2026)",
+    "bio": "Né en 1979. Essayiste, cofondateur de Place publique, député européen depuis 2019. Tête de liste PS-PP aux européennes 2024 (13,8 %).",
+    "positions": {
+     "economie": "Justice fiscale : impôt plancher sur les très grandes fortunes (taxe Zucman), lutte contre l'évasion fiscale ; investissement dans la réindustrialisation verte.",
+     "travail": "Retour sur le report de l'âge de départ, meilleure prise en compte de la pénibilité, hausse des bas salaires.",
+     "ecologie": "Transition écologique planifiée et juste, maintien du parc nucléaire existant combiné aux renouvelables.",
+     "europe": "Europe puissance : défense commune, emprunt commun, protection commerciale.",
+     "international": "Soutien très ferme à l'Ukraine, fermeté face à la Russie et à la Chine, droits humains.",
+     "institutions": "Renforcement du Parlement, proportionnelle."
+    },
+    "programUrl": "https://place-publique.eu"
+   },
+   {
+    "id": "cazeneuve",
+    "name": "Bernard Cazeneuve",
+    "party": "La Convention",
+    "family": "Gauche",
+    "status": "Déclaré (presse)",
+    "bio": "Né en 1963. Ministre de l'Intérieur (2014-2016) puis Premier ministre (2016-2017) sous François Hollande.",
+    "positions": {
+     "securite": "Gauche républicaine attachée à l'autorité de l'État et à la laïcité.",
+     "europe": "Pro-européen.",
+     "economie": "Sérieux budgétaire et justice sociale."
+    },
+    "programUrl": null
+   },
+   {
+    "id": "attal",
+    "name": "Gabriel Attal",
+    "party": "Renaissance",
+    "family": "Centre",
+    "status": "Déclaré (22 mai 2026)",
+    "bio": "Né en 1989. Ministre de l'Éducation (2023), Premier ministre (janvier–septembre 2024), secrétaire général de Renaissance.",
+    "positions": {
+     "economie": "Poursuite de la politique de l'offre, pas de hausse d'impôts généralisée, simplification.",
+     "travail": "Valorisation du travail, réforme de l'assurance chômage, défense de la réforme des retraites de 2023.",
+     "services": "Autorité et exigence à l'école (groupes de niveau, interdiction de l'abaya, uniforme expérimental).",
+     "securite": "Fermeté sur la justice des mineurs.",
+     "europe": "Pro-européen, souveraineté européenne."
+    },
+    "programUrl": "https://parti-renaissance.fr"
+   },
+   {
+    "id": "philippe",
+    "name": "Édouard Philippe",
+    "party": "Horizons",
+    "family": "Centre",
+    "status": "Déclaré (depuis sept. 2024)",
+    "bio": "Né en 1970. Maire du Havre, Premier ministre (2017-2020), fondateur d'Horizons (2021).",
+    "positions": {
+     "economie": "Redressement rapide des finances publiques par une baisse importante des dépenses, réforme de l'État.",
+     "travail": "Travailler plus longtemps, introduction d'une part de capitalisation dans les retraites.",
+     "immigration": "Fermeté, révision de l'accord franco-algérien de 1968.",
+     "securite": "Autorité de l'État, renforcement de la justice.",
+     "ecologie": "Nucléaire et décarbonation par l'innovation.",
+     "europe": "Pro-européen et atlantiste.",
+     "institutions": "Décentralisation et réforme de l'État."
+    },
+    "programUrl": "https://horizonsleparti.fr"
+   },
+   {
+    "id": "villepin",
+    "name": "Dominique de Villepin",
+    "party": "La France humaniste",
+    "family": "Centre",
+    "status": "Déclaré le 20 nov. 2026 (presse)",
+    "bio": "Né en 1953. Ministre des Affaires étrangères (discours à l'ONU contre la guerre en Irak, 2003), Premier ministre de Jacques Chirac (2005-2007).",
+    "positions": {
+     "international": "Diplomatie gaullienne d'indépendance, critique de l'alignement sur les États-Unis, appel à une solution politique au Proche-Orient.",
+     "europe": "Europe des puissances, autonomie stratégique."
+    },
+    "programUrl": null
+   },
+   {
+    "id": "retailleau",
+    "name": "Bruno Retailleau",
+    "party": "Les Républicains",
+    "family": "Droite",
+    "status": "Investi par LR (avril 2026)",
+    "bio": "Né en 1960. Président du groupe LR au Sénat, ministre de l'Intérieur (2024-2025), président de LR depuis mai 2025.",
+    "positions": {
+     "economie": "Baisse des dépenses publiques et du nombre de fonctionnaires, baisse des impôts sur le travail.",
+     "travail": "« Rendre le travail plus payant que l'assistanat », plafonnement des aides sociales.",
+     "immigration": "Référendum sur l'immigration, restriction du regroupement familial et de l'AME, fin de l'accord franco-algérien de 1968.",
+     "securite": "Peines planchers, lutte contre le narcotrafic et l'islamisme, plus de places de prison.",
+     "ecologie": "Nucléaire, réserves sur l'éolien et sur les normes jugées excessives (ZFE, ZAN).",
+     "institutions": "Élargissement du champ du référendum."
+    },
+    "programUrl": "https://republicains.fr"
+   },
+   {
+    "id": "lisnard",
+    "name": "David Lisnard",
+    "party": "Nouvelle Énergie",
+    "family": "Droite",
+    "status": "Déclaré (presse)",
+    "bio": "Né en 1969. Maire de Cannes depuis 2014, ancien président de l'Association des maires de France, ex-LR.",
+    "positions": {
+     "economie": "Ligne libérale : forte baisse des dépenses et des impôts, débureaucratisation.",
+     "institutions": "Décentralisation et libertés locales."
+    },
+    "programUrl": null
+   },
+   {
+    "id": "lepen",
+    "name": "Marine Le Pen",
+    "party": "Rassemblement national",
+    "family": "Droite nationale",
+    "status": "Candidate (éligibilité suspendue à la procédure judiciaire)",
+    "bio": "Née en 1968. Présidente du FN/RN (2011-2022), députée du Pas-de-Calais. 2nd tour en 2017 (33,9 %) et 2022 (41,5 %). Ticket annoncé avec Jordan Bardella comme Premier ministre.",
+    "positions": {
+     "economie": "Économies sur l'immigration, la fraude et la contribution à l'UE ; baisse de la TVA sur l'énergie ; suppression de l'impôt sur le revenu pour les moins de 30 ans (proposition de 2022).",
+     "travail": "Départ anticipé à la retraite pour les carrières longues, abrogation de la réforme de 2023 annoncée, exonérations pour les hausses de salaires.",
+     "immigration": "Référendum, priorité nationale (emploi, logement, aides), suppression du droit du sol, fin du regroupement familial, expulsion des délinquants étrangers.",
+     "securite": "Peines planchers, présomption de légitime défense pour les forces de l'ordre, plus de places de prison.",
+     "ecologie": "Relance du nucléaire, moratoire sur l'éolien, sortie du marché européen de l'électricité.",
+     "europe": "Europe des nations, primauté de la Constitution sur le droit européen.",
+     "international": "Prudence sur l'aide militaire à l'Ukraine, opposition à son adhésion rapide à l'UE et à l'OTAN.",
+     "institutions": "Référendums, proportionnelle aux législatives, septennat non renouvelable évoqué."
+    },
+    "programUrl": "https://rassemblementnational.fr"
+   },
+   {
+    "id": "zemmour",
+    "name": "Éric Zemmour",
+    "party": "Reconquête",
+    "family": "Droite nationale",
+    "status": "Déclaré (presse)",
+    "bio": "Né en 1958. Journaliste et essayiste, fondateur de Reconquête (2021), 7,1 % en 2022.",
+    "positions": {
+     "economie": "Baisse des impôts et des charges, réduction des dépenses sociales liées à l'immigration.",
+     "immigration": "Immigration « zéro », « remigration », suppression du droit du sol et du regroupement familial.",
+     "securite": "Fermeté pénale maximale, expulsion des délinquants étrangers.",
+     "europe": "Primauté du droit national, sortie de la CEDH évoquée.",
+     "institutions": "Référendums sur l'immigration."
+    },
+    "programUrl": "https://www.parti-reconquete.fr"
+   }
+  ],
+  "statements": [
+   {
+    "id": "s1",
+    "theme": "economie",
+    "text": "Il faut créer un impôt sur les très grandes fortunes (type ISF renforcé ou taxe Zucman).",
+    "stances": {
+     "arthaud": 2,
+     "melenchon": 2,
+     "roussel": 2,
+     "ruffin": 2,
+     "tondelier": 2,
+     "glucksmann": 2,
+     "cazeneuve": 1,
+     "attal": -2,
+     "philippe": -2,
+     "retailleau": -2,
+     "lisnard": -2,
+     "lepen": 0,
+     "zemmour": -2
+    }
+   },
+   {
+    "id": "s2",
+    "theme": "economie",
+    "text": "La priorité doit être de réduire fortement les dépenses publiques pour baisser la dette.",
+    "stances": {
+     "arthaud": -2,
+     "melenchon": -2,
+     "roussel": -2,
+     "ruffin": -1,
+     "tondelier": -2,
+     "glucksmann": -1,
+     "attal": 1,
+     "philippe": 2,
+     "retailleau": 2,
+     "lisnard": 2,
+     "lepen": 0,
+     "zemmour": 1
+    }
+   },
+   {
+    "id": "s3",
+    "theme": "economie",
+    "text": "Il faut baisser les impôts et les cotisations des entreprises pour relancer l'activité.",
+    "stances": {
+     "arthaud": -2,
+     "melenchon": -2,
+     "roussel": -2,
+     "ruffin": -1,
+     "tondelier": -2,
+     "glucksmann": -1,
+     "attal": 2,
+     "philippe": 1,
+     "retailleau": 2,
+     "lisnard": 2,
+     "lepen": 1,
+     "zemmour": 2
+    }
+   },
+   {
+    "id": "s4",
+    "theme": "economie",
+    "text": "Les aides publiques aux entreprises doivent être conditionnées (emploi, climat, pas de délocalisation).",
+    "stances": {
+     "arthaud": 2,
+     "melenchon": 2,
+     "roussel": 2,
+     "ruffin": 2,
+     "tondelier": 2,
+     "glucksmann": 2,
+     "attal": -1,
+     "philippe": -1,
+     "retailleau": -1,
+     "lisnard": -2
+    }
+   },
+   {
+    "id": "s5",
+    "theme": "economie",
+    "text": "Il faut taxer davantage les gros héritages.",
+    "stances": {
+     "arthaud": 2,
+     "melenchon": 2,
+     "roussel": 2,
+     "ruffin": 1,
+     "tondelier": 2,
+     "glucksmann": 2,
+     "attal": -1,
+     "retailleau": -2,
+     "lisnard": -2,
+     "lepen": -2,
+     "zemmour": -2
+    }
+   },
+   {
+    "id": "s6",
+    "theme": "travail",
+    "text": "Il faut revenir à la retraite à 60 ans.",
+    "stances": {
+     "arthaud": 2,
+     "melenchon": 2,
+     "roussel": 2,
+     "ruffin": 1,
+     "tondelier": 1,
+     "glucksmann": -1,
+     "cazeneuve": -1,
+     "attal": -2,
+     "philippe": -2,
+     "retailleau": -2,
+     "lisnard": -2,
+     "lepen": 0,
+     "zemmour": -2
+    }
+   },
+   {
+    "id": "s7",
+    "theme": "travail",
+    "text": "Il faut travailler plus longtemps : âge de départ à 64 ans ou plus.",
+    "stances": {
+     "arthaud": -2,
+     "melenchon": -2,
+     "roussel": -2,
+     "ruffin": -2,
+     "tondelier": -2,
+     "glucksmann": -2,
+     "attal": 2,
+     "philippe": 2,
+     "retailleau": 2,
+     "lisnard": 2,
+     "lepen": -2,
+     "zemmour": 1
+    }
+   },
+   {
+    "id": "s8",
+    "theme": "travail",
+    "text": "Il faut augmenter fortement le SMIC.",
+    "stances": {
+     "arthaud": 2,
+     "melenchon": 2,
+     "roussel": 2,
+     "ruffin": 2,
+     "tondelier": 2,
+     "glucksmann": 1,
+     "attal": -1,
+     "philippe": -1,
+     "retailleau": -1,
+     "lisnard": -2,
+     "lepen": -1,
+     "zemmour": -1
+    }
+   },
+   {
+    "id": "s9",
+    "theme": "travail",
+    "text": "Il faut durcir les règles du chômage et du RSA pour inciter à reprendre un emploi.",
+    "stances": {
+     "arthaud": -2,
+     "melenchon": -2,
+     "roussel": 0,
+     "ruffin": -1,
+     "tondelier": -2,
+     "glucksmann": -1,
+     "attal": 2,
+     "philippe": 2,
+     "retailleau": 2,
+     "lisnard": 2,
+     "zemmour": 2
+    }
+   },
+   {
+    "id": "s10",
+    "theme": "travail",
+    "text": "Il faut introduire une part de capitalisation dans les retraites.",
+    "stances": {
+     "arthaud": -2,
+     "melenchon": -2,
+     "roussel": -2,
+     "ruffin": -2,
+     "tondelier": -2,
+     "glucksmann": -2,
+     "philippe": 2,
+     "retailleau": 1,
+     "lisnard": 2,
+     "lepen": -1
+    }
+   },
+   {
+    "id": "s11",
+    "theme": "immigration",
+    "text": "Il faut un référendum pour réduire fortement l'immigration.",
+    "stances": {
+     "arthaud": -2,
+     "melenchon": -2,
+     "roussel": -2,
+     "ruffin": -2,
+     "tondelier": -2,
+     "glucksmann": -2,
+     "cazeneuve": -1,
+     "attal": -1,
+     "retailleau": 2,
+     "lepen": 2,
+     "zemmour": 2
+    }
+   },
+   {
+    "id": "s12",
+    "theme": "immigration",
+    "text": "Certaines aides et le logement social doivent être réservés en priorité aux Français.",
+    "stances": {
+     "arthaud": -2,
+     "melenchon": -2,
+     "roussel": -2,
+     "ruffin": -2,
+     "tondelier": -2,
+     "glucksmann": -2,
+     "cazeneuve": -2,
+     "attal": -2,
+     "philippe": -2,
+     "villepin": -2,
+     "retailleau": -1,
+     "lepen": 2,
+     "zemmour": 2
+    }
+   },
+   {
+    "id": "s13",
+    "theme": "immigration",
+    "text": "Il faut régulariser les travailleurs sans papiers dans les métiers en tension.",
+    "stances": {
+     "arthaud": 2,
+     "melenchon": 2,
+     "roussel": 1,
+     "tondelier": 2,
+     "glucksmann": 1,
+     "attal": -1,
+     "philippe": -1,
+     "retailleau": -2,
+     "lisnard": -2,
+     "lepen": -2,
+     "zemmour": -2
+    }
+   },
+   {
+    "id": "s14",
+    "theme": "immigration",
+    "text": "Il faut supprimer le droit du sol.",
+    "stances": {
+     "arthaud": -2,
+     "melenchon": -2,
+     "roussel": -2,
+     "ruffin": -2,
+     "tondelier": -2,
+     "glucksmann": -2,
+     "cazeneuve": -2,
+     "attal": -1,
+     "philippe": -1,
+     "retailleau": 1,
+     "lepen": 2,
+     "zemmour": 2
+    }
+   },
+   {
+    "id": "s15",
+    "theme": "immigration",
+    "text": "Il faut remettre en cause l'accord franco-algérien de 1968 sur l'immigration.",
+    "stances": {
+     "melenchon": -1,
+     "philippe": 2,
+     "retailleau": 2,
+     "lepen": 2,
+     "zemmour": 2
+    }
+   },
+   {
+    "id": "s16",
+    "theme": "securite",
+    "text": "Il faut rétablir des peines minimales obligatoires (peines planchers).",
+    "stances": {
+     "arthaud": -2,
+     "melenchon": -2,
+     "tondelier": -2,
+     "glucksmann": -1,
+     "retailleau": 2,
+     "lepen": 2,
+     "zemmour": 2
+    }
+   },
+   {
+    "id": "s17",
+    "theme": "securite",
+    "text": "Il faut légaliser le cannabis pour assécher les trafics.",
+    "stances": {
+     "melenchon": 2,
+     "roussel": -1,
+     "tondelier": 2,
+     "attal": -2,
+     "retailleau": -2,
+     "lepen": -2,
+     "zemmour": -2
+    }
+   },
+   {
+    "id": "s18",
+    "theme": "securite",
+    "text": "Il faut construire beaucoup plus de places de prison.",
+    "stances": {
+     "melenchon": -1,
+     "tondelier": -1,
+     "attal": 1,
+     "philippe": 1,
+     "retailleau": 2,
+     "lepen": 2,
+     "zemmour": 2
+    }
+   },
+   {
+    "id": "s19",
+    "theme": "securite",
+    "text": "La priorité doit aller à la prévention et à la police de proximité plutôt qu'à la répression.",
+    "stances": {
+     "melenchon": 2,
+     "roussel": 2,
+     "ruffin": 1,
+     "tondelier": 2,
+     "glucksmann": 1,
+     "attal": -1,
+     "retailleau": -2,
+     "lepen": -1,
+     "zemmour": -2
+    }
+   },
+   {
+    "id": "s20",
+    "theme": "services",
+    "text": "Il faut recruter massivement des fonctionnaires à l'hôpital et à l'école.",
+    "stances": {
+     "arthaud": 2,
+     "melenchon": 2,
+     "roussel": 2,
+     "ruffin": 2,
+     "tondelier": 2,
+     "glucksmann": 1,
+     "attal": -1,
+     "philippe": -1,
+     "retailleau": -2,
+     "lisnard": -2,
+     "lepen": 0,
+     "zemmour": -1
+    }
+   },
+   {
+    "id": "s21",
+    "theme": "services",
+    "text": "L'État doit réduire ou cesser le financement de l'enseignement privé sous contrat.",
+    "stances": {
+     "arthaud": 2,
+     "melenchon": 2,
+     "tondelier": 1,
+     "attal": -2,
+     "retailleau": -2,
+     "lepen": -1,
+     "zemmour": -2
+    }
+   },
+   {
+    "id": "s22",
+    "theme": "services",
+    "text": "Il faut l'uniforme et des groupes de niveau à l'école.",
+    "stances": {
+     "melenchon": -2,
+     "tondelier": -2,
+     "glucksmann": -1,
+     "attal": 2,
+     "retailleau": 2,
+     "lepen": 2,
+     "zemmour": 2
+    }
+   },
+   {
+    "id": "s23",
+    "theme": "ecologie",
+    "text": "Il faut construire de nouveaux réacteurs nucléaires.",
+    "stances": {
+     "melenchon": -2,
+     "roussel": 2,
+     "tondelier": -2,
+     "glucksmann": 1,
+     "attal": 2,
+     "philippe": 2,
+     "retailleau": 2,
+     "lisnard": 2,
+     "lepen": 2,
+     "zemmour": 2
+    }
+   },
+   {
+    "id": "s24",
+    "theme": "ecologie",
+    "text": "Il faut un moratoire sur les nouvelles éoliennes.",
+    "stances": {
+     "melenchon": -2,
+     "tondelier": -2,
+     "glucksmann": -2,
+     "attal": -2,
+     "philippe": -1,
+     "retailleau": 1,
+     "lepen": 2,
+     "zemmour": 2
+    }
+   },
+   {
+    "id": "s25",
+    "theme": "ecologie",
+    "text": "Il faut maintenir la fin de la vente des voitures thermiques neuves en 2035.",
+    "stances": {
+     "melenchon": 1,
+     "tondelier": 2,
+     "glucksmann": 1,
+     "retailleau": -2,
+     "lepen": -2,
+     "zemmour": -2
+    }
+   },
+   {
+    "id": "s26",
+    "theme": "ecologie",
+    "text": "La transition écologique doit être financée en priorité par les plus riches et les grandes entreprises.",
+    "stances": {
+     "arthaud": 2,
+     "melenchon": 2,
+     "roussel": 2,
+     "ruffin": 2,
+     "tondelier": 2,
+     "glucksmann": 2,
+     "attal": -1,
+     "philippe": -1,
+     "retailleau": -2,
+     "lisnard": -2,
+     "lepen": -1,
+     "zemmour": -2
+    }
+   },
+   {
+    "id": "s27",
+    "theme": "europe",
+    "text": "Il faut plus d'intégration européenne : défense commune, emprunt commun.",
+    "stances": {
+     "melenchon": -1,
+     "roussel": -1,
+     "tondelier": 2,
+     "glucksmann": 2,
+     "cazeneuve": 1,
+     "attal": 2,
+     "philippe": 1,
+     "villepin": 1,
+     "retailleau": -1,
+     "lepen": -2,
+     "zemmour": -2
+    }
+   },
+   {
+    "id": "s28",
+    "theme": "europe",
+    "text": "La France doit pouvoir s'affranchir des règles européennes qu'elle juge contraires à ses intérêts.",
+    "stances": {
+     "melenchon": 2,
+     "roussel": 1,
+     "tondelier": -2,
+     "glucksmann": -2,
+     "attal": -2,
+     "philippe": -2,
+     "retailleau": 1,
+     "lepen": 2,
+     "zemmour": 2
+    }
+   },
+   {
+    "id": "s29",
+    "theme": "europe",
+    "text": "Il faut s'opposer à l'accord commercial entre l'Union européenne et le Mercosur.",
+    "stances": {
+     "melenchon": 2,
+     "roussel": 2,
+     "ruffin": 2,
+     "tondelier": 2,
+     "glucksmann": 2,
+     "attal": 1,
+     "retailleau": 2,
+     "lepen": 2,
+     "zemmour": 2
+    }
+   },
+   {
+    "id": "s30",
+    "theme": "international",
+    "text": "La France doit continuer à soutenir militairement l'Ukraine, y compris par des livraisons d'armes.",
+    "stances": {
+     "arthaud": -2,
+     "melenchon": -1,
+     "roussel": -1,
+     "tondelier": 2,
+     "glucksmann": 2,
+     "cazeneuve": 2,
+     "attal": 2,
+     "philippe": 2,
+     "retailleau": 2,
+     "lepen": -1,
+     "zemmour": -1
+    }
+   },
+   {
+    "id": "s31",
+    "theme": "international",
+    "text": "La France doit quitter le commandement intégré de l'OTAN.",
+    "stances": {
+     "arthaud": 2,
+     "melenchon": 2,
+     "tondelier": -1,
+     "glucksmann": -2,
+     "attal": -2,
+     "philippe": -2,
+     "retailleau": -2,
+     "lepen": 1,
+     "zemmour": 1
+    }
+   },
+   {
+    "id": "s32",
+    "theme": "international",
+    "text": "Il faut augmenter fortement le budget de la défense.",
+    "stances": {
+     "arthaud": -2,
+     "melenchon": -1,
+     "tondelier": 0,
+     "glucksmann": 2,
+     "attal": 2,
+     "philippe": 2,
+     "retailleau": 2,
+     "lepen": 1,
+     "zemmour": 2
+    }
+   },
+   {
+    "id": "s33",
+    "theme": "institutions",
+    "text": "Il faut passer à une VIe République par une assemblée constituante.",
+    "stances": {
+     "melenchon": 2,
+     "tondelier": 1,
+     "glucksmann": -1,
+     "attal": -2,
+     "philippe": -2,
+     "retailleau": -2,
+     "lepen": -2,
+     "zemmour": -2
+    }
+   },
+   {
+    "id": "s34",
+    "theme": "institutions",
+    "text": "Il faut la proportionnelle aux élections législatives.",
+    "stances": {
+     "melenchon": 2,
+     "tondelier": 2,
+     "glucksmann": 2,
+     "retailleau": -2,
+     "lepen": 2
+    }
+   },
+   {
+    "id": "s35",
+    "theme": "institutions",
+    "text": "Il faut créer un référendum d'initiative citoyenne (RIC).",
+    "stances": {
+     "melenchon": 2,
+     "tondelier": 1,
+     "glucksmann": -1,
+     "attal": -2,
+     "philippe": -2,
+     "retailleau": -1,
+     "lepen": 2
+    }
+   },
+   {
+    "id": "s36",
+    "theme": "institutions",
+    "text": "Il faut supprimer l'article 49.3 de la Constitution.",
+    "stances": {
+     "melenchon": 2,
+     "tondelier": 2,
+     "glucksmann": 1,
+     "attal": -2,
+     "philippe": -1,
+     "retailleau": -1
+    }
+   }
+  ],
+  "statementsNote": "Positions estimées d'après les déclarations publiques et programmes connus au 29 novembre 2026, non validées par les candidats ; mises à jour au fil des publications. Une case vide signifie que la position n'est pas connue avec assez de certitude."
+ },
+ "lessonPatches": {},
+ "news": []
+}
