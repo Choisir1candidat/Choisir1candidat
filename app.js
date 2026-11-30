@@ -908,7 +908,7 @@ function renderSide() {
   const el = document.getElementById('side-countdown'); if (el) el.textContent = `J-${Math.max(0, daysLeft())} · 1er tour le 18 avril`;
   const st = document.getElementById('side-stats');
   if (st) st.innerHTML = `📚 ${S.completed.length}/${C.lessons.length} leçons<br>🔥 ${streak()} jour(s) d'affilée<br>🧠 ${mastered()} questions maîtrisées`;
-  const sp = document.getElementById('side-support'); if (sp && SUPPORT_URL) sp.innerHTML = `<a class="side-promo" href="soutenir.html"><img src="img/livre.png" alt=""><span><strong>Le guide complet « Choisir 1 candidat »</strong><small class=\"nowrap\">Livre PDF · dès 3 €</small></span></a>${supportBtn('side')}`;
+  const sp = document.getElementById('side-support'); if (sp && SUPPORT_URL) sp.innerHTML = `<a class="side-promo" href="soutenir.html"><img src="img/livre.png" alt=""><span><strong>Le guide complet</strong><small class=\"nowrap\">Livre PDF · dès 3 €</small></span></a>${supportBtn('side')}`;
   const nb = document.getElementById('listen-badge'); if (nb) { const n = recapQueue().length; nb.textContent = n || ''; nb.style.display = n ? '' : 'none'; }
 }
 function route() {
