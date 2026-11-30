@@ -43,7 +43,7 @@ function promoCard(compact) {
   if (compact === 'wide') return `<div class="promo wide"><img src="img/livre.png?v=2" alt="Couverture du livre Élection Présidentielle 2027" class="promo-book">
     <div class="promo-text"><span class="promo-badge">📕 LIVRE PDF</span><h2>Le livre « Élection Présidentielle 2027 »</h2>
       <p>Toutes les fiches, les schémas, les quiz et les candidats thème par thème, réunis dans un livre à garder et à relire avant de voter.</p></div>
-    <div class="promo-btns"><a class="btn promo-main" href="soutenir.html">Je veux le livre · dès 3 €</a><a class="btn promo-alt" href="soutenir.html">❤️ Soutenir le site</a></div></div>`;
+    <div class="promo-btns"><a class="btn promo-main" href="soutenir.html">Je veux le livre · dès 3 €</a></div></div>`;
   return `<div class="promo${compact ? ' compact' : ''}"><img src="img/livre.png?v=2" alt="Couverture du livre Élection Présidentielle 2027" class="promo-book">
     <div class="promo-text"><span class="promo-badge">📕 LIVRE PDF</span>
       <h2>Le livre « Élection Présidentielle 2027 »</h2>
@@ -975,6 +975,20 @@ function viewAccount() {
   };
 }
 
+/* ---------- Fenêtre « livre » permanente sur smartphone (fermée pour la visite en cours seulement) ---------- */
+function mobileBookBar() {
+  let closed = false; try { closed = sessionStorage.getItem('c1c-book-closed') === '1'; } catch (_) {}
+  const landing = document.body.classList.contains('landing');
+  let bar = document.getElementById('book-bar');
+  if (closed || !SUPPORT_URL || landing) { if (bar) bar.remove(); return; }
+  if (bar) return;
+  bar = document.createElement('div'); bar.id = 'book-bar'; bar.className = 'book-bar';
+  bar.innerHTML = `<a href="soutenir.html" class="bb-link"><img src="img/livre.png?v=2" alt=""><span><strong>Livre « Élection Présidentielle 2027 »</strong><small>Le guide PDF · dès 3 €</small></span><span class="bb-cta">Je le veux</span></a>
+    <button class="bb-close" aria-label="Fermer">✕</button>`;
+  bar.querySelector('.bb-close').onclick = () => { try { sessionStorage.setItem('c1c-book-closed', '1'); } catch (_) {} bar.remove(); };
+  document.body.appendChild(bar);
+}
+
 /* ---------- Page d'accueil ---------- */
 function viewHome() {
   document.body.classList.add('landing');
@@ -1003,7 +1017,7 @@ function renderSide() {
   const el = document.getElementById('side-countdown'); if (el) el.textContent = `J-${Math.max(0, daysLeft())} · 1er tour le 18 avril`;
   const st = document.getElementById('side-stats');
   if (st) st.innerHTML = `📚 ${S.completed.length}/${C.lessons.length} leçons<br>🔥 ${streak()} jour(s) d'affilée<br>🧠 ${mastered()} questions maîtrisées`;
-  updateAccountUI();
+  updateAccountUI(); mobileBookBar();
   const sp = document.getElementById('side-support'); if (sp && SUPPORT_URL) sp.innerHTML = `<a class="side-promo" href="soutenir.html"><img src="img/livre.png?v=2" alt=""><span><strong>Élection Présidentielle 2027</strong><small class=\"nowrap\">Livre PDF · dès 3 €</small></span></a>${supportBtn('side')}`;
   const nb = document.getElementById('listen-badge'); if (nb) { const n = recapQueue().length; nb.textContent = n || ''; nb.style.display = n ? '' : 'none'; }
 }
