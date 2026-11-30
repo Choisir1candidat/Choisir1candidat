@@ -468,22 +468,23 @@ function viewProgram() {
 let candMode = 'list', candTheme = K.themes[0].id;
 function viewCandidates() {
   const tab = (id, label) => `<button data-mode="${id}" class="tab ${candMode === id ? 'on' : ''}">${label}</button>`;
-  let h = `<h1>🗳️ Candidats</h1><p class="muted small">${esc(K.disclaimer)} <em>Données au ${esc(K.updatedAt)}.</em></p>
+  let h = `<h1>🗳️ Candidats</h1><details class="disclaimer"><summary class="muted small">ⓘ Positions estimées d'après les déclarations publiques · mises à jour chaque jour · données au ${esc(new Date(K.updatedAt).toLocaleDateString('fr-FR'))}</summary><p class="muted small">${esc(K.disclaimer)}</p></details>
     <div class="tabs">${tab('list', '👤 Fiches des candidats')}${tab('compare', '⚖️ Comparer par thème')}</div>`;
   if (candMode === 'list') {
+    // Une colonne par famille politique, de la gauche à la droite.
     const fams = [...new Set(K.candidates.map((c) => c.family))];
-    h += fams.map((f) => `<div class="section-head"><h3>${esc(f)}</h3></div><div class="cand-grid">${K.candidates.filter((c) => c.family === f).map((c) =>
-      `<a class="cand-card" href="#/candidate/${c.id}">${avatar(c, 56)}<span><strong>${esc(c.name)}</strong><br><span class="muted small">${esc(c.party)}</span><br><span class="muted tiny">${esc(c.status)}</span></span></a>`).join('')}</div>`).join('');
+    h += `<div class="fam-cols">${fams.map((f, i) => `<section class="fam-col fam-${i}"><h3>${esc(f)}</h3>${K.candidates.filter((c) => c.family === f).map((c) =>
+      `<a class="cand-mini" href="#/candidate/${c.id}">${avatar(c, 46)}<span><strong>${esc(c.name)}</strong><small>${esc(c.party)}</small></span></a>`).join('')}</section>`).join('')}</div>`;
   } else {
     const th = K.themes.find((t) => t.id === candTheme) || K.themes[0];
     h += `<p class="muted small" style="margin:14px 0 6px">1. Choisis un thème :</p>
       <div class="chips">${K.themes.map((t) => `<button class="chip ${t.id === th.id ? 'on' : ''}" data-theme="${t.id}">${esc(t.title)}</button>`).join('')}</div>
       <p class="muted small" style="margin:16px 0 6px">2. Compare les positions sur « <strong>${esc(th.title)}</strong> » :</p>
-      <div class="compare-grid">${K.candidates.map((c) => { const p = c.positions[th.id];
-        return `<a class="cmp-card ${p ? '' : 'empty'}" href="#/candidate/${c.id}"><div class="row" style="gap:10px">${avatar(c, 40)}<div><strong>${esc(c.name)}</strong><br><span class="muted small">${esc(c.party)}</span></div></div>
+      <div class="compare-grid">${K.candidates.map((c) => { const p = c.positions[th.id], fi = [...new Set(K.candidates.map((x) => x.family))].indexOf(c.family);
+        return `<a class="cmp-card fam-${fi} ${p ? '' : 'empty'}" href="#/candidate/${c.id}"><div class="row" style="gap:10px">${avatar(c, 40)}<div><strong>${esc(c.name)}</strong><br><span class="muted small">${esc(c.party)}</span></div></div>
         <p>${esc(p || 'Position non encore précisée : à compléter quand le programme sera publié.')}</p></a>`; }).join('')}</div>`;
   }
-  $view.innerHTML = h + promoCard(true);
+  $view.innerHTML = h;
   $view.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => { candMode = b.dataset.mode; viewCandidates(); });
   $view.querySelectorAll('[data-theme]').forEach((b) => b.onclick = () => { candTheme = b.dataset.theme; const y = main.scrollTop; viewCandidates(); main.scrollTop = y; });
 }

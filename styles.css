@@ -450,3 +450,29 @@ nav a .nav-label { width: auto; text-align: left; }
 .account-grid input[type=email], .account-grid .code-input { width: 100%; padding: 12px 14px; font-size: 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); font-family: inherit; }
 .account-grid .code-input { font-size: 28px; letter-spacing: 8px; max-width: 260px; }
 .account-grid input:focus { outline: 2px solid var(--accent); border-color: transparent; }
+
+/* Candidats : une colonne par famille politique */
+.fam-cols { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 14px; align-items: start; }
+.fam-col { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; box-shadow: var(--shadow); border-top: 5px solid var(--fc); }
+.fam-col h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--fc); margin: 2px 4px 10px; }
+.fam-0 { --fc: #b3001b; } .fam-1 { --fc: #e5487a; } .fam-2 { --fc: #e0a100; } .fam-3 { --fc: #1f5fbf; } .fam-4 { --fc: #2b2f6b; }
+.cand-mini { display: flex; gap: 10px; align-items: center; padding: 8px; border-radius: 10px; color: var(--text); }
+.cand-mini:hover { background: var(--accent-soft); }
+.cand-mini strong { display: block; font-size: 14px; line-height: 1.25; }
+.cand-mini small { display: block; color: var(--muted); font-size: 12px; line-height: 1.3; margin-top: 2px; }
+.compare-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.cmp-card { padding: 12px 14px; }
+.cmp-card p { font-size: 13.5px; margin-top: 8px; }
+@media (max-width: 1250px) { .fam-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .fam-cols { grid-template-columns: 1fr 1fr; } }
+
+.disclaimer { margin: -2px 0 6px; } .disclaimer summary { cursor: pointer; list-style: none; } .disclaimer summary::-webkit-details-marker { display: none; }
+.disclaimer p { margin: 4px 0 0; }
+.compare-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cmp-card { border-top: 4px solid var(--fc); padding: 10px 12px; }
+.cmp-card .avatar, .cmp-card img { flex: none; }
+.cmp-card p { font-size: 13px; line-height: 1.4; margin-top: 6px; }
+.chips .chip { padding: 6px 12px; font-size: 13px; }
+@media (max-width: 1250px) { .compare-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .compare-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .compare-grid { grid-template-columns: 1fr; } }
