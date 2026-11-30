@@ -358,3 +358,11 @@ body.landing .site-banner { display: none; }
 .urne .urne-pile { animation: pile 3.2s ease-in infinite; transform-origin: 40px 78px; }
 @keyframes pile { 0%, 72% { transform: scaleY(1); } 80% { transform: scaleY(1.25); } 100% { transform: scaleY(1); } }
 @media (prefers-reduced-motion: reduce) { .urne .bulletin, .urne .urne-pile { animation: none; } }
+
+/* Apprendre : semaines repliables */
+.week-block { margin: 10px 0; }
+.week-block.current { border-color: color-mix(in srgb, var(--accent) 45%, transparent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.chapter summary::before { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; flex: none; }
+.chapter summary:hover::before { background: var(--accent); color: #fff; }
+.nowrap { white-space: nowrap; }
+.chapter summary .muted { font-weight: 400; }

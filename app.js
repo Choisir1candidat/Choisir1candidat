@@ -407,11 +407,16 @@ function viewProgram() {
       list.innerHTML = `<div class="card">${hits.map(lessonRow).join('') || '<p class="muted">Aucun résultat.</p>'}</div>`; return;
     }
     if (programMode === 'weeks') {
+      // Semaine en cours ouverte, les autres repliées (clic sur la flèche pour les ouvrir).
+      const td = planDay(keyOf(today()));
+      const curWeek = (td && td.week) || (C.lessons.find((l) => !isDone(l)) || C.lessons[0]).week;
       list.innerHTML = C.weeks.map((w) => {
         const ls = C.lessons.filter((l) => l.week === w.number), rv = PLAN.find((d) => d.kind === 'weekly' && d.week === w.number);
-        return `<div class="section-head"><h3>Semaine ${w.number} · ${esc(w.title)}</h3><span class="muted small">${ls.filter(isDone).length}/${ls.length}</span></div>
-          <p class="muted small" style="margin:0 0 4px">${esc(w.goal)}</p><div class="card" style="margin-top:6px">${ls.map(lessonRow).join('')}
-          ${rv ? `<a class="list-item" href="#/weekly/${rv.key}"><span class="check ${sessionDone(rv) ? 'done' : ''}">${sessionDone(rv) ? '✓' : '★'}</span><span class="grow">Bilan de la semaine · ${fmtShort(rv.date)}</span><span class="muted">›</span></a>` : ''}</div>`;
+        const cur = w.number === curWeek;
+        return `<details class="card chapter week-block${cur ? ' current' : ''}"${cur ? ' open' : ''}><summary><span class="grow"><strong>Semaine ${w.number} · ${esc(w.title)}</strong>${cur ? ' <span class="tag">En cours</span>' : ''}<br>
+          <span class="muted small">${esc(w.goal)}</span></span><span class="muted small nowrap">${ls.filter(isDone).length}/${ls.length} fiches</span></summary>
+          ${ls.map(lessonRow).join('')}
+          ${rv ? `<a class="list-item" href="#/weekly/${rv.key}"><span class="check ${sessionDone(rv) ? 'done' : ''}">${sessionDone(rv) ? '✓' : '★'}</span><span class="grow">Bilan de la semaine · ${fmtShort(rv.date)}</span><span class="muted">›</span></a>` : ''}</details>`;
       }).join('');
     } else if (programMode === 'themes') {
       list.innerHTML = C.modules.map((m) => {
