@@ -40,6 +40,10 @@ const SUPPORT_URL = 'https://fr.tipeee.com/choisir1candidat';
 /** Grand encart visuel : le livre PDF + soutien sur Tipeee. */
 function promoCard(compact) {
   if (!SUPPORT_URL) return '';
+  if (compact === 'wide') return `<div class="promo wide"><img src="img/livre.png" alt="Couverture du livre Choisir 1 candidat" class="promo-book">
+    <div class="promo-text"><span class="promo-badge">📕 LIVRE PDF</span><h2>Le guide complet « Choisir 1 candidat »</h2>
+      <p>Toutes les fiches, les schémas, les quiz et les candidats thème par thème, réunis dans un livre à garder et à relire avant de voter.</p></div>
+    <div class="promo-btns"><a class="btn promo-main" href="soutenir.html">Je veux le livre · dès 3 €</a><a class="btn promo-alt" href="soutenir.html">❤️ Soutenir le site</a></div></div>`;
   return `<div class="promo${compact ? ' compact' : ''}"><img src="img/livre.png" alt="Couverture du livre Choisir 1 candidat" class="promo-book">
     <div class="promo-text"><span class="promo-badge">📕 LIVRE PDF</span>
       <h2>Le guide complet « Choisir 1 candidat »</h2>
@@ -249,7 +253,7 @@ function lessonRow(l) {
 
 /* ---------- Écrans ---------- */
 /* Petite animation : un bulletin glisse dans l'urne transparente. */
-const URNE = `<svg class="urne" viewBox="0 -48 104 150" aria-hidden="true">
+const URNE = `<svg class="urne" viewBox="0 22 104 82" aria-hidden="true">
   <defs>
     <linearGradient id="u-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8f3fd" stop-opacity=".75"/><stop offset=".5" stop-color="#cfe3f6" stop-opacity=".35"/><stop offset="1" stop-color="#a9c8e8" stop-opacity=".55"/></linearGradient>
     <linearGradient id="u-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b7d1ea" stop-opacity=".6"/><stop offset="1" stop-color="#8fb2d6" stop-opacity=".6"/></linearGradient>
@@ -308,6 +312,7 @@ function viewToday() {
     h += `<a href="#/${t.kind}/${t.key}" style="color:inherit"><div class="card accent day-card">
       <div class="row between"><span class="day-label">Jour ${dayNum}${w ? ` · Semaine ${w.number}` : ''}</span>${done ? '<span class="ok small">✓ Fait</span>' : ''}</div>
       <h1>${esc(title)}</h1><p class="lead" style="margin-bottom:14px">${esc(summary)}</p>
+      <div class="day-steps">${(t.kind === 'weekly' ? [['🗂️', 'Récapitulatif'], ['✅', 'Quiz de 10 questions'], ['💡', 'Réflexion']] : [['🔁', 'Rappel'], ['📖', 'Leçon'], ['🔤', 'Vocabulaire'], ['❓', 'Quiz'], ['💡', 'Réflexion']]).map(([i, s], k) => `<span class="day-step"><b>${k + 1}</b>${i} ${s}</span>`).join('')}</div>
       <div class="row between wrap"><span class="muted small">⏱ ≈ ${dayMinutes(t)} min</span><span class="btn big">${done ? 'Refaire' : 'Commencer'} →</span></div></div></a>`;
     // 3. Le récap audio du jour
     const ids = recapIdsOf(t);
@@ -323,7 +328,7 @@ function viewToday() {
   }
   const m = missed();
   if (m.length) h += `<div class="card"><div class="box-title">⏳ À rattraper (${m.length})</div>${m.slice(0, 3).map(dayRow).join('')}</div>`;
-  $view.innerHTML = `<div class="today-grid"><div class="today-main">${h}</div><aside class="today-side">${info}</aside></div>`;
+  $view.innerHTML = `<div class="today-grid"><div class="today-main">${h}</div><aside class="today-side">${info}</aside></div>${promoCard('wide')}`;
   const pt = document.getElementById('play-today');
   if (pt) pt.onclick = () => { startPlaylist(recapIdsOf(t)); location.hash = '#/listen'; };
 }
