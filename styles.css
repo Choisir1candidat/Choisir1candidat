@@ -268,3 +268,7 @@ a.info:hover { background: var(--accent-soft); }
   .info-num { font-size: 18px; }
   .countdown { min-width: 0; }
 }
+
+.btn.support { background: #e1306c; background: linear-gradient(135deg, #e8415f, #c2185b); color: #fff; }
+.btn.support.side { display: block; text-align: center; margin: 0 0 12px; padding: 9px 12px; font-size: 14px; }
+.support-card { border-color: rgba(232,65,95,.35); }

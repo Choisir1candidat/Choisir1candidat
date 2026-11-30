@@ -35,6 +35,9 @@ const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } cat
 const IMG = window.IMAGE_CREDITS || { candidates: {}, lessons: {} };
 // Adresse du fichier de mise à jour publié chaque jour (modifiable dans Réglages).
 const DEFAULT_UPDATE_URL = window.UPDATE_URL || '';
+// Page de dons Tipeee : le bouton « Soutenir le site » reste caché tant que l'adresse est vide.
+const SUPPORT_URL = '';
+const supportBtn = (cls = '') => SUPPORT_URL ? `<a class="btn support ${cls}" href="${SUPPORT_URL}" target="_blank" rel="noopener">❤️ Soutenir le site</a>` : '';
 
 const isDone = (l) => S.completed.includes(l.id);
 const markDone = (ls) => { ls.forEach((l) => { if (!S.completed.includes(l.id)) S.completed.push(l.id); }); save(); };
@@ -275,6 +278,7 @@ function viewToday() {
   // 4. Les prochains jours
   const next = PLAN.filter((d) => d.date > today()).slice(0, 4);
   if (next.length) h += `<h2>Les prochains jours</h2><div class="card">${next.map(dayRow).join('')}</div>`;
+  if (SUPPORT_URL) h += `<div class="card support-card row between wrap"><span>❤️ <strong>Ce site est gratuit et indépendant.</strong><br><span class="muted small">S'il t'aide à y voir plus clair, tu peux le soutenir avec un petit don, ponctuel ou mensuel.</span></span>${supportBtn()}</div>`;
   $view.innerHTML = h;
   const pt = document.getElementById('play-today');
   if (pt) pt.onclick = () => { startPlaylist(recapIdsOf(t)); location.hash = '#/listen'; };
@@ -755,6 +759,7 @@ function viewHome() {
       <p class="tagline">Mieux comprendre pour mieux choisir.</p>
       <a class="btn" href="#/today">Commencer →</a>
       <p class="sub">Présidentielle 2027 · une fiche par jour, neutre et sourcée · gratuit</p>
+      ${SUPPORT_URL ? `<p class="sub"><a href="${SUPPORT_URL}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">❤️ Soutenir le site</a></p>` : ''}
     </div>
     <div class="hero-art" role="img" aria-label="Illustration du palais de l'Élysée"></div>
     <div class="hero-foot">© 2026 Choisir 1 candidat · <a href="mentions-legales.html">Mentions légales</a></div>
@@ -769,6 +774,7 @@ function renderSide() {
   const el = document.getElementById('side-countdown'); if (el) el.textContent = `J-${Math.max(0, daysLeft())} · 1er tour le 18 avril`;
   const st = document.getElementById('side-stats');
   if (st) st.innerHTML = `📚 ${S.completed.length}/${C.lessons.length} leçons<br>🔥 ${streak()} jour(s) d'affilée<br>🧠 ${mastered()} questions maîtrisées`;
+  const sp = document.getElementById('side-support'); if (sp) sp.innerHTML = supportBtn('side');
   const nb = document.getElementById('listen-badge'); if (nb) { const n = recapQueue().length; nb.textContent = n || ''; nb.style.display = n ? '' : 'none'; }
 }
 function route() {
