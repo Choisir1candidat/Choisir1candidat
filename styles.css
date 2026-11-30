@@ -493,3 +493,15 @@ nav a .nav-label { width: auto; text-align: left; }
 .hero-login-sub { font-size: 13px; color: #17396d; opacity: .85; }
 .hero-logged { font-size: 15px; font-weight: 600; color: #14632b; background: rgba(255,255,255,.85); padding: 8px 16px; border-radius: 999px; }
 @media (max-width: 760px) { .account-pill { top: auto; bottom: 16px; right: 14px; padding: 10px 16px 10px 12px; font-size: 14px; } }
+
+/* Encarts côte à côte : toujours de la même hauteur, boutons alignés en bas */
+.quiz-cols, .account-grid, .fam-cols, .compare-grid, .mode-cards, .info-grid, .cand-grid, .theme-grid, .day-steps { align-items: stretch; }
+.account-grid { grid-template-columns: 1fr 1fr; }
+.qcol { height: 100%; }
+.qcol-btn, .qcol-actions { margin-top: auto; }
+.qcol-actions { padding-top: 12px; }
+.fam-col { height: 100%; }
+.cmp-card { height: 100%; }
+.qcol-match .qcol-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.qcol-match .qcol-item { flex-direction: column; align-items: flex-start; gap: 0; }
+@media (max-width: 760px) { .qcol-match .qcol-list { grid-template-columns: 1fr; } }

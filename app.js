@@ -681,8 +681,7 @@ function viewQuiz() {
       <section class="qcol qcol-match"><div class="qcol-icon">🧭</div><h2>De quel candidat suis-je proche ?</h2>
         <p>Donne ton avis sur quelques affirmations et découvre ton pourcentage de proximité avec chaque candidat.</p>
         <div class="qcol-list">${themes.map((t) => `<a class="qcol-item" href="#/match/${t.id}"><span>${esc(t.title)}</span><small>${done(t.id) ? '✓ fait' : statementsFor(t.id).length + ' questions'}</small></a>`).join('')}</div>
-        <a class="btn big qcol-btn" href="#/match/all">Tous les thèmes · résultat global →</a>
-        <p class="muted tiny">${esc(K.statementsNote || '')}</p></section>
+        <a class="btn big qcol-btn" href="#/match/all">Tous les thèmes · résultat global →</a></section>
       <section class="qcol"><div class="qcol-icon">🔁</div><h2>Révision</h2><p class="muted small" style="margin-top:-6px">Méthode Anki</p>
         <p>10 questions sur les fiches déjà vues. Tes erreurs reviennent dès le lendemain, les questions bien sues de plus en plus rarement.</p>
         <div class="qcol-stats"><div><b>${due}</b><span>à revoir aujourd'hui</span></div><div><b>${mastered()}</b><span>maîtrisées</span></div></div>
@@ -691,7 +690,7 @@ function viewQuiz() {
         <p>Réponds juste au plus de questions possible en une minute, tirées des fiches déjà vues.</p>
         <div class="qcol-stats"><div><b>${S.bestChrono || 0}</b><span>meilleur score</span></div></div>
         <a class="btn big qcol-btn" href="#/chrono">Lancer le défi →</a></section>
-    </div>`;
+    </div><p class="muted tiny" style="margin-top:10px">ⓘ ${esc(K.statementsNote || '')}</p>`;
 }
 function matchScores(statements) {
   return K.candidates.map((c) => {
@@ -869,10 +868,10 @@ function viewAccount() {
         <section class="qcol"><div class="qcol-icon">✅</div><h2>Tu es connecté</h2><p><strong>${esc(user.email)}</strong></p>
           <p id="sync-status" class="muted">${syncLabel()}</p>
           <p>Ta progression (fiches, quiz, révisions, questionnaires, carnet) est sauvegardée automatiquement. Connecte-toi avec la même adresse sur un autre appareil pour la retrouver.</p>
-          <div class="row wrap" style="gap:8px"><button class="btn" id="sync-now">🔄 Synchroniser maintenant</button><button class="btn secondary" id="logout">Se déconnecter</button></div></section>
+          <div class="row wrap qcol-actions" style="gap:8px"><button class="btn" id="sync-now">🔄 Synchroniser maintenant</button><button class="btn secondary" id="logout">Se déconnecter</button></div></section>
         <section class="qcol"><div class="qcol-icon">🗑️</div><h2>Supprimer mon compte</h2>
           <p>Ton adresse e-mail et la progression sauvegardée en ligne seront <strong>définitivement effacées</strong>. La progression reste dans ce navigateur, sauf si tu la réinitialises dans Réglages.</p>
-          <button class="btn danger" id="delete">Supprimer mon compte et mes données</button></section>
+          <div class="qcol-actions"><button class="btn danger" id="delete">Supprimer mon compte et mes données</button></div></section>
       </div>`;
     document.getElementById('sync-now').onclick = async () => { await pullAndMerge(); toast('Progression synchronisée'); viewAccount(); };
     document.getElementById('logout').onclick = async () => { clearTimeout(syncTimer); await pushProgress(); await sb.auth.signOut(); toast('Déconnecté'); viewAccount(); };
