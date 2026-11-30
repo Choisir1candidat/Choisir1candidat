@@ -488,7 +488,6 @@ function viewCandidates(sel) {
         <p>${esc(p || 'Position non encore précisée : à compléter quand le programme sera publié.')}</p></a>`; }).join('')}</div>`;
   }
   $view.innerHTML = h;
-  const note = document.getElementById('note'); if (note && sel) note.oninput = (e) => { S.notes[sel.id] = e.target.value; save(); };
   $view.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => { candMode = b.dataset.mode; if (location.hash !== '#/candidates') location.hash = '#/candidates'; else viewCandidates(); });
   $view.querySelectorAll('[data-theme]').forEach((b) => b.onclick = () => { candTheme = b.dataset.theme; const y = main.scrollTop; viewCandidates(); main.scrollTop = y; });
 }
@@ -506,8 +505,7 @@ function candidateDetail(c) {
       <span class="muted small">Positions estimées d'après les déclarations publiques · <a href="#/quiz">De quel candidat suis-je proche ?</a></span></div>
     <div class="pos-grid">${K.themes.map((t) => { const p = c.positions[t.id];
       return `<div class="pos-card ${p ? '' : 'empty'}"><div class="pos-head"><span class="pos-icon">${themeIcon(t.id)}</span><h3>${esc(t.title)}</h3></div>
-        <p>${esc(p || 'Non précisé à ce stade.')}</p></div>`; }).join('')}</div>
-    <div class="card" style="margin-top:16px"><div class="box-title">📝 Mes notes sur ${esc(c.name)}</div><textarea id="note" placeholder="Ce qui te plaît, ce qui te gêne…" style="min-height:70px">${esc(S.notes[c.id] || '')}</textarea></div>`;
+        <p>${esc(p || 'Non précisé à ce stade.')}</p></div>`; }).join('')}</div>`;
 }
 /* La fiche d'un candidat s'affiche dans la page Candidats, sous les onglets (page dans la page). */
 function viewCandidate(id) {
