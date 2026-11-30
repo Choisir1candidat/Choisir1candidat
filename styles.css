@@ -1022,3 +1022,42 @@ a.pos-card, a.info, .src-link, .pos-pn a, .cand-backlink, nav a, .dot, .np-contr
 /* Exceptions volontaires : promotions, corrections vert/rouge, nuit */
 .card.night-card { background: linear-gradient(135deg, #1a1f4d, #3b2a6b); border: 0; }
 body.night .card { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.1); }
+
+/* Fin de séance : tout tient dans la fenêtre (félicitations + rappel du livre) */
+.session-done { padding-top: 6px; }
+.sd-emoji { font-size: 52px; line-height: 1; }
+.session-done h1 { margin: 8px 0 4px; }
+.sd-stats { justify-content: center; gap: 34px; margin: 12px 0 10px; }
+.session-done > p { margin: 4px 0 12px; }
+.sd-promo .promo { margin: 18px 0 0; padding: 18px 26px; gap: 24px; }
+.sd-promo .promo-book { width: 96px; }
+.sd-promo .promo h2 { font-size: 21px; margin: 6px 0 4px; }
+.sd-promo .promo p { font-size: 14px; margin-bottom: 10px; }
+.sd-promo .promo .btn { font-size: 15px; padding: 10px 18px; }
+.sd-promo .promo .promo-note { font-size: 12px; margin-top: 8px; }
+@media (min-width: 761px) and (max-height: 860px) {
+  .sd-emoji { font-size: 40px; }
+  .session-done h1 { font-size: 26px; }
+  .session-done .big-num { font-size: 34px; }
+  .sd-stats { margin: 8px 0 6px; }
+  .session-done .btn.big { padding: 10px 20px; font-size: 15px; }
+  .sd-promo .promo { margin-top: 12px; padding: 12px 22px; }
+  .sd-promo .promo-book { width: 70px; }
+  .sd-promo .promo h2 { font-size: 18px; }
+  .sd-promo .promo p { font-size: 13px; margin-bottom: 8px; }
+  .sd-promo .promo .btn { font-size: 14px; padding: 8px 16px; }
+}
+@media (min-width: 761px) and (max-height: 700px) {
+  .sd-emoji { font-size: 30px; }
+  .session-done h1 { font-size: 22px; margin: 4px 0 2px; }
+  .session-done .big-num { font-size: 28px; }
+  .sd-promo .promo-book { width: 54px; }
+}
+@media (min-width: 761px) { .view:has(.session-done) { padding-bottom: 12px; } }
+@media (min-width: 761px) and (max-height: 700px) {
+  .view:has(.session-done) .steps { padding: 4px 0 6px; }
+  .sd-stats { gap: 26px; }
+  .sd-promo .promo { padding: 10px 20px; }
+  .sd-promo .promo p { font-size: 12.5px; margin-bottom: 6px; }
+  .sd-promo .promo .promo-note { font-size: 11px; margin-top: 6px; }
+}

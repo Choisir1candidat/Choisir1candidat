@@ -373,11 +373,11 @@ function viewSession(key) {
     if (s.type === 'reflect') { el.innerHTML = `<h1>💡 Et toi ?</h1><div class="card">${reflection(s.l.id, s.l.reflection || "Qu'est-ce que tu retiens de cette leçon ?")}</div>`; bindJournal(el); }
     if (s.type === 'done') {
       const nxt = PLAN.find((d) => d.date > day.date);
-      el.innerHTML = `<div class="center" style="padding-top:30px"><div style="font-size:64px">🎉</div><h1>Séance terminée !</h1>
-        <div class="row" style="justify-content:center;gap:34px;margin:20px 0"><div><div class="big-num">${streak()}</div><div class="muted small">🔥 jour(s) d'affilée</div></div>
+      el.innerHTML = `<div class="center session-done"><div class="sd-emoji">🎉</div><h1>Séance terminée !</h1>
+        <div class="row sd-stats"><div><div class="big-num">${streak()}</div><div class="muted small">🔥 jour(s) d'affilée</div></div>
         <div><div class="big-num">${S.completed.length}/${C.lessons.length}</div><div class="muted small">📚 leçons</div></div>
         <div><div class="big-num">${mastered()}</div><div class="muted small">🧠 questions maîtrisées</div></div></div>
-        ${nxt ? `<p class="muted">Prochaine séance : ${esc(dayTitle(nxt))}</p>` : ''}<a class="btn big" href="#/today">Retour à l'accueil</a></div>${promoCard(true)}`;
+        ${nxt ? `<p class="muted">Prochaine séance : ${esc(dayTitle(nxt))}</p>` : ''}<a class="btn big" href="#/today">Retour à l'accueil</a></div><div class="sd-promo">${promoCard(true)}</div>`;
     }
     const back = document.getElementById('back'), next = document.getElementById('next');
     if (back) back.onclick = () => { i--; draw(); };
