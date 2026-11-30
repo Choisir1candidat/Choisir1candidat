@@ -253,8 +253,8 @@ function viewToday() {
   const total = C.lessons.length, rate = successRate(), left = Math.max(0, daysLeft());
   const dayNum = t ? PLAN.indexOf(t) + 1 : null;
   const nCand = K.candidates.length, official = K.officialCount;
-  // 1. Les infos importantes
-  let h = `<div class="card info-card"><div class="countdown"><div class="big-num">J-${left}</div>
+  // 1. Les infos importantes (colonne de droite)
+  const info = `<div class="card info-card"><div class="countdown"><div class="big-num">J-${left}</div>
       <div class="muted">avant le 1er tour<br><strong style="color:var(--text)">${cap(fmtLong(FIRST_ROUND))} 2027</strong></div></div>
     <div class="info-grid">
       <a class="info" href="#/candidates"><span class="info-num">${official || nCand}</span><span>${official ? 'candidats officiels' : 'candidats déclarés ou pressentis'}</span><small>${official ? 'Liste du Conseil constitutionnel' : 'Liste officielle : début mars 2027'}</small></a>
@@ -262,6 +262,7 @@ function viewToday() {
       <div class="info"><span class="info-num">≈ 10-12 mars</span><span>Fin des inscriptions</span><small>Sur les listes électorales · service-public.fr</small></div>
       <a class="info" href="#/program"><span class="info-num">${S.completed.length}/${total}</span><span>fiches lues</span><small>${rate !== null ? `${rate} % de bonnes réponses` : 'Ta progression'}${streak() ? ` · 🔥 ${streak()} j d'affilée` : ''}</small></a>
     </div></div>`;
+  let h = '';
   // 2. Le jour N
   if (t) {
     const w = weekByNum[t.week], done = sessionDone(t);
@@ -284,13 +285,9 @@ function viewToday() {
   } else {
     h += box('Le parcours commence bientôt', '📅', `<p>Ta première séance est prévue le ${fmtLong(parseKey(S.startDate))}. Tu peux changer la date de début dans les Réglages.</p>`);
   }
-  h += promoCard();
   const m = missed();
-  if (m.length) h += `<h2>À rattraper (${m.length})</h2><div class="card">${m.slice(0, 5).map(dayRow).join('')}</div>`;
-  // 4. Les prochains jours
-  const next = PLAN.filter((d) => d.date > today()).slice(0, 4);
-  if (next.length) h += `<h2>Les prochains jours</h2><div class="card">${next.map(dayRow).join('')}</div>`;
-  $view.innerHTML = h;
+  if (m.length) h += `<div class="card"><div class="box-title">⏳ À rattraper (${m.length})</div>${m.slice(0, 3).map(dayRow).join('')}</div>`;
+  $view.innerHTML = `<div class="today-grid"><div class="today-main">${h}</div><aside class="today-side">${info}</aside></div>`;
   const pt = document.getElementById('play-today');
   if (pt) pt.onclick = () => { startPlaylist(recapIdsOf(t)); location.hash = '#/listen'; };
 }

@@ -335,3 +335,13 @@ body.landing .site-banner { display: none; }
 /* Le bouton Retour n'apparaît que sur les pages « enfants » (fiche, séance, candidat, questionnaire…) */
 .back-btn[hidden] { display: none; }
 .topbar:has(.back-btn[hidden]) { height: 16px; }
+
+/* Aujourd'hui en deux colonnes : tout visible sans défiler */
+.today-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); gap: 20px; align-items: start; margin-top: 8px; }
+.today-main > .card:first-child, .today-main > a:first-child .card, .today-side .card { margin-top: 0; }
+.today-side .info-card { flex-direction: column; align-items: stretch; gap: 16px; }
+.today-side .countdown { min-width: 0; }
+.today-side .info-grid { grid-template-columns: 1fr 1fr; }
+.today-side .info-num { font-size: 20px; }
+.today-main .day-card h1 { font-size: 32px; }
+@media (max-width: 1050px) { .today-grid { grid-template-columns: 1fr; } .today-side { order: -1; } }
