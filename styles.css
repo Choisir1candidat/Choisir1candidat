@@ -677,10 +677,17 @@ a.chip { display: inline-block; }
   .tabs .tab { padding: 10px 8px; font-size: 14px; }
   .view { overflow-x: hidden; }
 }
-/* Thèmes : grille uniforme (boutons de même taille) */
-.chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
-.chips .chip { display: flex; align-items: center; gap: 6px; justify-content: flex-start; text-align: left; border-radius: 12px; padding: 9px 12px; min-height: 42px; line-height: 1.2; }
+/* Thèmes : petites pastilles uniformes (même hauteur, même style) */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips .chip { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px; border-radius: 999px; font-size: 13px; line-height: 1; white-space: nowrap; }
 @media (max-width: 760px) {
-  .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-  .chips .chip { font-size: 13px; padding: 8px 10px; min-height: 46px; }
+  .chips { gap: 5px; }
+  .chips .chip { height: 30px; padding: 0 10px; font-size: 12.5px; }
 }
+@media (max-width: 760px) {
+  .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px 16px 6px; margin-left: -16px; margin-right: -16px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 28px), transparent); }
+  .chips::-webkit-scrollbar { display: none; }
+  .chips .chip { flex: none; }
+}
+.swipe-hint { display: none; } @media (max-width: 760px) { .swipe-hint { display: inline; } }

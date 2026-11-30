@@ -520,7 +520,7 @@ function viewCandidates(sel, pos) {
       `<a class="cand-mini" href="#/candidate/${c.id}">${avatar(c, 46)}<span><strong>${esc(c.name)}</strong><small>${esc(c.party)}</small></span></a>`).join('')}</section>`).join('')}</div>`;
   } else {
     const th = K.themes.find((t) => t.id === candTheme) || K.themes[0];
-    h += `<p class="muted small" style="margin:14px 0 6px">1. Choisis un thème :</p>
+    h += `<p class="muted small" style="margin:14px 0 6px">1. Choisis un thème <span class="swipe-hint">(fais glisser →)</span> :</p>
       <div class="chips">${K.themes.map((t) => `<button class="chip ${t.id === th.id ? 'on' : ''}" data-theme="${t.id}">${themeIcon(t.id)} ${esc(t.title)}</button>`).join('')}</div>
       <p class="muted small" style="margin:16px 0 6px">2. Compare les positions sur « <strong>${esc(th.title)}</strong> » :</p>
       <div class="compare-grid">${K.candidates.map((c) => { const p = c.positions[th.id], fi = [...new Set(K.candidates.map((x) => x.family))].indexOf(c.family);
@@ -529,6 +529,7 @@ function viewCandidates(sel, pos) {
   }
   $view.innerHTML = h;
   $view.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => { candMode = b.dataset.mode; if (location.hash !== '#/candidates') location.hash = '#/candidates'; else viewCandidates(); });
+  setTimeout(() => $view.querySelector('.chips .chip.on')?.scrollIntoView({ block: 'nearest', inline: 'center' }), 0);
   $view.querySelectorAll('[data-theme]').forEach((b) => b.onclick = () => { candTheme = b.dataset.theme; const y = main.scrollTop; viewCandidates(); main.scrollTop = y; });
 }
 
