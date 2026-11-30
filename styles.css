@@ -14,6 +14,8 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
   font: 15px/1.55 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; -webkit-font-smoothing: antialiased; }
 a { color: var(--accent); text-decoration: none; }
 .app { display: flex; height: 100vh; }
+body.spa { display: flex; flex-direction: column; height: 100vh; }
+body.spa .app { flex: 1; min-height: 0; height: auto; }
 .drag { -webkit-app-region: drag; height: 38px; flex: none; }
 .sidebar { width: 230px; flex: none; background: var(--side); border-right: 1px solid var(--line); display: flex; flex-direction: column; padding: 0 12px 14px; }
 .brand { display: flex; gap: 10px; align-items: center; padding: 4px 8px 18px; }
@@ -166,9 +168,14 @@ nav a { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .grow { flex: 1; min-width: 0; }
 /* ---------- Site web ---------- */
 .drag { -webkit-app-region: no-drag; }
-.topbar { display: flex; align-items: center; padding: 0 24px; height: 46px; }
-.back-btn { border: 0; background: rgba(127,127,127,.12); color: var(--text); font: 600 14px inherit; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
-.back-btn:hover { background: rgba(127,127,127,.22); }
+.topbar { display: flex; align-items: center; padding: 0 48px; height: 64px; }
+.back-btn { display: inline-flex; align-items: center; gap: 8px; border: 0; background: var(--accent); color: #fff; font-family: inherit; font-size: 17px; font-weight: 700; line-height: 1;
+  padding: 12px 22px 12px 16px; border-radius: 999px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,85,164,.35);
+  transition: transform .12s ease, box-shadow .12s ease, background .15s ease; }
+.back-btn:hover { background: #0b2a5b; box-shadow: 0 6px 18px rgba(0,85,164,.45); transform: translateX(-2px); }
+.back-btn:active { transform: scale(.94); box-shadow: 0 2px 6px rgba(0,85,164,.35); }
+.back-btn:focus-visible { outline: 3px solid #ffd54a; outline-offset: 2px; }
+.back-btn .arrow { font-size: 22px; line-height: 0; margin-top: -2px; }
 .copy a { color: inherit; text-decoration: underline; }
 .np-card { max-width: 620px; margin: 16px auto; text-align: center; }
 .np-title { font-size: 18px; font-weight: 700; min-height: 26px; }
@@ -193,7 +200,8 @@ nav a { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .stats { flex-wrap: wrap; }
   .hero img { height: 200px; }
   .hero.small { float: none; width: 100%; margin: 0 0 12px; }
-  .topbar { padding: 0 16px; height: 40px; }
+  .topbar { padding: 0 16px; height: 56px; }
+  .back-btn { font-size: 15px; padding: 10px 18px 10px 14px; }
 }
 
 /* Page d'accueil plein écran */
@@ -232,7 +240,7 @@ a.info:hover { background: var(--accent-soft); }
 .day-label { font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
 .day-card h1 { margin-top: 8px; }
 /* Quiz : score permanent et correction */
-.scorebar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; position: sticky; top: 38px; z-index: 3;
+.scorebar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; position: sticky; top: 64px; z-index: 3;
   background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 14px; }
 .fb { border-radius: 10px; padding: 12px 14px; margin: 12px 0; border: 1px solid; }
 .fb-ok { background: var(--green-soft); border-color: var(--green); color: var(--text); }
@@ -298,4 +306,29 @@ a.info:hover { background: var(--accent-soft); }
   .promo { flex-direction: column; text-align: center; padding: 22px 18px; }
   .promo-btns { justify-content: center; }
   .promo-book { width: 120px; }
+}
+
+/* Bannière en haut de toutes les pages */
+.site-banner { position: relative; display: block; flex: none; height: 132px; overflow: hidden; color: #0b2a5b;
+  background: linear-gradient(180deg, #6fb0ea 0%, #a9d2f4 70%, #e3f0f8 100%); border-bottom: 1px solid rgba(11,42,91,.12); }
+.site-banner .sb-art { position: absolute; inset: 0; background: url('img/elysee.svg') right -120px bottom / auto 100% no-repeat; }
+.site-banner .sb-fade { position: absolute; left: 0; top: 0; bottom: 26px; width: 74%; background: linear-gradient(180deg, #6fb0ea, #a2cdf2); -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent); mask-image: linear-gradient(90deg, #000 72%, transparent); }
+.site-banner::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: linear-gradient(180deg, #ead9b5, #d8c08f); z-index: 0; }
+.site-banner .sb-art { z-index: 1; -webkit-mask-image: linear-gradient(90deg, transparent calc(100% - 700px), #000 calc(100% - 560px)); mask-image: linear-gradient(90deg, transparent calc(100% - 700px), #000 calc(100% - 560px)); } .site-banner .sb-fade { z-index: 2; } .site-banner .sb-text { z-index: 3; }
+.site-banner .sb-text { position: absolute; left: 40px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; }
+.site-banner .flag { width: 54px; height: 5px; border-radius: 3px; margin-bottom: 10px; background: linear-gradient(90deg, #0055a4 33%, #fff 33% 66%, #e1000f 66%); }
+.site-banner strong { font-size: 40px; line-height: 1; font-weight: 800; letter-spacing: -.03em; }
+.site-banner .sb-text > span:last-child { font-size: 17px; margin-top: 6px; color: #17396d; }
+body.landing .site-banner { display: none; }
+@media (max-width: 760px) {
+  body.spa { height: auto; display: block; }
+  .site-banner { height: 92px; }
+  .site-banner .sb-art { background-position: right -230px bottom; -webkit-mask-image: linear-gradient(90deg, transparent 45%, #000 70%); mask-image: linear-gradient(90deg, transparent 45%, #000 70%); }
+  .site-banner .sb-text > span:last-child { font-size: 12px; }
+  .site-banner::after { height: 18px; } .site-banner .sb-fade { bottom: 18px; }
+  .site-banner .sb-fade { width: 62%; }
+  .site-banner .sb-text { left: 16px; }
+  .site-banner strong { font-size: 26px; }
+  .site-banner .sb-text > span:last-child { font-size: 13px; }
+  .site-banner .flag { margin-bottom: 6px; }
 }

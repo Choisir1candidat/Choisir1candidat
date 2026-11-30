@@ -807,7 +807,6 @@ const PARENT = { lesson: 'program', session: 'today', weekly: 'today', review: '
 let navDepth = 0;
 window.addEventListener('hashchange', () => { navDepth++; route(); });
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-listen]'); if (b) { startPlaylist([b.dataset.listen]); location.hash = '#/listen'; } });
-document.querySelector('.brand')?.addEventListener('click', () => { location.hash = '#/'; });
 document.getElementById('back-btn')?.addEventListener('click', () => {
   const name = (location.hash || '#/today').split('/')[1];
   if (navDepth > 0) { navDepth -= 2; history.back(); } else location.hash = '#/' + (PARENT[name] || 'today');
