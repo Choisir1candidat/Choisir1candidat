@@ -1005,3 +1005,20 @@ a.pos-card, a.info, .src-link, .pos-pn a, .cand-backlink, nav a, .dot, .np-contr
   .today-main:has(.catchup) > .card { display: flex; flex-direction: column; justify-content: center; }
   .today-main:has(.catchup) .catchup .list-item { flex: none; }
 }
+
+/* Couleurs uniformes : tous les encarts ont le même fond bleuté et la même bordure que l'encart du jour */
+:root { --card: color-mix(in srgb, var(--accent) 8%, var(--panel)); --card-line: color-mix(in srgb, var(--accent) 32%, var(--line)); }
+.card, .card.accent, .diagram, .tile, .badge, .theme-btn, .cand-card, .qcol, .qcol-match, .wave-player, .scorebar,
+.cmp-card, .fam-col, .cand-head, .pos-card, .pos-top, .mode-card, .info-card { background: var(--card); }
+.card, .card.accent, .diagram, .tile, .badge, .theme-btn, .cand-card, .qcol, .qcol-match, .wave-player, .scorebar, .mode-card { border-color: var(--card-line); }
+.cmp-card, .fam-col, .cand-head, .pos-card, .pos-top { border-left-color: var(--card-line); border-right-color: var(--card-line); border-bottom-color: var(--card-line); }
+.pos-card { border-top-color: var(--card-line); }
+.card:hover, .tile:hover, .theme-btn:hover, .cand-card:hover, .cmp-card:hover, a.pos-card:hover, .mode-card:hover { border-color: var(--accent); }
+.fam-col:hover, .cmp-card:hover { border-top-color: var(--fc); }
+/* Les éléments à l'intérieur des encarts restent blancs pour bien se détacher */
+.card .info, .qcol-stats > div { background: var(--panel); }
+.mode-cards.two .mode-card { background: transparent; border-color: transparent; }
+.mode-cards.two .mode-card.on { background: var(--panel); }
+/* Exceptions volontaires : promotions, corrections vert/rouge, nuit */
+.card.night-card { background: linear-gradient(135deg, #1a1f4d, #3b2a6b); border: 0; }
+body.night .card { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.1); }

@@ -22,7 +22,7 @@ Aujourd'hui (tient dans la fenêtre sans défiler sur ordinateur : tailles rédu
 Tâche planifiée Claude chaque jour à 5 h 41 (Paris), session `session_0146dBi5om7kEuMJRgmiff4V` : modifie seulement `update.json` (candidats, statements, lessonPatches, `details` sourcés, `officialCount` en mars). Neutralité, sources vérifiables, aucun sondage.
 
 ## Règles de style demandées par l'utilisateur
-Design : suivre le skill `apple-design` (`.claude/skills/`, couche « Finitions Apple » en fin de `styles.css`). Pleine largeur ; encarts côte à côte de même hauteur ; tout visible sans trop défiler ; bouton Retour seulement dans les sous-pages ; rien qui déborde ou se chevauche (vérifier iPhone 390 px) ; pas de ludification ; neutralité politique.
+Design : suivre le skill `apple-design` ; couleurs uniformes : tous les encarts en fond bleuté (--card, --card-line en fin de styles.css), écrire « quiz » (un seul z) (`.claude/skills/`, couche « Finitions Apple » en fin de `styles.css`). Pleine largeur ; encarts côte à côte de même hauteur ; tout visible sans trop défiler ; bouton Retour seulement dans les sous-pages ; rien qui déborde ou se chevauche (vérifier iPhone 390 px) ; pas de ludification ; neutralité politique.
 
 ## À faire / idées en attente
 Rédiger le livre PDF ; HTTPS ; e-mails de connexion via Brevo avant le lancement public ; publicité (AdSense + bandeau cookies) plus tard.
