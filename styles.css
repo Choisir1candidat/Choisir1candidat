@@ -815,27 +815,27 @@ a.pos-card, a.info, .src-link, .pos-pn a, .cand-backlink, nav a, .dot, .np-contr
 .stamp { animation: none; }
 .stamp::before, .stamp::after { content: ''; position: absolute; pointer-events: none; opacity: 0; }
 .stamp::before { inset: 2%; z-index: 1; border-radius: 50%; translate: 5% 7%;
-  background: radial-gradient(circle, rgba(10,20,40,.55) 0%, rgba(10,20,40,.35) 55%, transparent 72%); animation: stampShadow 1.5s .45s both; }
-.stamp::after { inset: -4%; z-index: 2; background: url('img/tampon.svg') center / contain no-repeat; animation: stampTool 1.5s .45s both; }
-.stamp .stamp-in { animation: stampInk 1.5s .45s both; }
+  background: radial-gradient(circle, rgba(10,20,40,.55) 0%, rgba(10,20,40,.35) 55%, transparent 72%); animation: stampShadow 1.6s .45s both; }
+.stamp::after { left: -2%; width: 104%; height: auto; bottom: 30%; aspect-ratio: 200 / 262; z-index: 2; transform-origin: 50% 86%; background: url('img/tampon.svg') center / contain no-repeat; filter: drop-shadow(0 14px 14px rgba(10,20,40,.3)); animation: stampTool 1.6s .45s both; }
+.stamp .stamp-in { animation: stampInk 1.6s .45s both; }
 @keyframes stampTool {
-  0% { opacity: 0; transform: perspective(700px) translate(28%, 22%) rotateX(22deg) rotateY(-18deg) rotate(10deg) scale(3); filter: blur(7px); animation-timing-function: cubic-bezier(.55, 0, 1, .6); }
-  6% { opacity: 1; }
-  22% { transform: perspective(700px) translate(0, 0) rotateX(0) rotateY(0) rotate(0) scale(1); filter: blur(0); animation-timing-function: ease-out; }
-  25% { transform: perspective(700px) translate(0, 0) rotateX(0) rotateY(0) rotate(0) scale(.955); }
-  30% { transform: perspective(700px) translate(0, 0) rotateX(0) rotateY(0) rotate(0) scale(1); }
-  52% { transform: perspective(700px) translate(0, 0) rotateX(0) rotateY(0) rotate(0) scale(1.01); filter: blur(0); animation-timing-function: cubic-bezier(.4, 0, .7, 1); }
-  82% { opacity: 1; }
-  100% { opacity: 0; transform: perspective(700px) translate(22%, 18%) rotateX(18deg) rotateY(-14deg) rotate(8deg) scale(2.6); filter: blur(6px); }
+  0% { opacity: 0; transform: translate(34%, -18%) rotate(32deg) scale(2.3); filter: blur(5px) drop-shadow(0 30px 30px rgba(10,20,40,.2)); animation-timing-function: cubic-bezier(.55, 0, 1, .6); }
+  7% { opacity: 1; }
+  24% { transform: translate(0, 0) rotate(12deg) scale(1); filter: blur(0) drop-shadow(0 6px 6px rgba(10,20,40,.35)); animation-timing-function: ease-out; }
+  27% { transform: translate(0, 1%) rotate(12deg) scale(1.02, .93); }
+  32% { transform: translate(0, 0) rotate(12deg) scale(1); }
+  54% { transform: translate(0, 0) rotate(12deg) scale(1); filter: blur(0) drop-shadow(0 6px 6px rgba(10,20,40,.35)); animation-timing-function: cubic-bezier(.4, 0, .7, 1); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(30%, -40%) rotate(26deg) scale(2); filter: blur(5px) drop-shadow(0 30px 30px rgba(10,20,40,.2)); }
 }
 @keyframes stampShadow {
   0% { opacity: 0; transform: translate(14%, 10%) scale(1.7); animation-timing-function: cubic-bezier(.55, 0, 1, .6); }
-  22% { opacity: .6; transform: translate(0, 0) scale(1.02); }
+  24% { opacity: .6; transform: translate(0, 0) scale(1.02); }
   52% { opacity: .55; transform: translate(0, 0) scale(1.04); }
   100% { opacity: 0; transform: translate(12%, 9%) scale(1.9); }
 }
-@keyframes stampInk { 0%, 21% { opacity: 0; } 22% { opacity: 1; } 100% { opacity: .92; } }
-.landing-hero.stamped { animation: thump .22s .78s ease-out; }
+@keyframes stampInk { 0%, 23.5% { opacity: 0; } 24% { opacity: 1; } 100% { opacity: .92; } }
+.landing-hero.stamped { animation: thump .22s .83s ease-out; }
 /* Bannière : seulement l'empreinte, sans animation */
 .site-banner .sb-stamp { animation: none; opacity: .92; }
 @media (prefers-reduced-motion: reduce) { .stamp::before, .stamp::after { display: none; } .stamp .stamp-in { animation: none; opacity: .92; } }

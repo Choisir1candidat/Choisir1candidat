@@ -1,46 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
-  <!-- Tampon encreur vu de dessus (comme tenu par la personne qui regarde l'écran) -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 262">
+  <!-- Tampon encreur vu de trois quarts : poignée boule, col tourné, socle en bois, monture et semelle encrée -->
   <defs>
-    <radialGradient id="base" cx=".42" cy=".38" r=".7">
-      <stop offset="0" stop-color="#c99560"/>
-      <stop offset=".55" stop-color="#9a5f2b"/>
-      <stop offset=".9" stop-color="#5e3312"/>
-      <stop offset="1" stop-color="#3f200a"/>
+    <radialGradient id="knob" cx=".36" cy=".3" r=".78">
+      <stop offset="0" stop-color="#f3cf9e"/>
+      <stop offset=".28" stop-color="#bf8045"/>
+      <stop offset=".72" stop-color="#743f16"/>
+      <stop offset="1" stop-color="#43220a"/>
     </radialGradient>
-    <radialGradient id="neck" cx=".45" cy=".4" r=".65">
-      <stop offset="0" stop-color="#b57d47"/>
-      <stop offset="1" stop-color="#4f2a0e"/>
+    <linearGradient id="wood" x1="0" x2="1">
+      <stop offset="0" stop-color="#4a260b"/>
+      <stop offset=".2" stop-color="#7f4b1f"/>
+      <stop offset=".42" stop-color="#cf9a62"/>
+      <stop offset=".58" stop-color="#b47a43"/>
+      <stop offset=".85" stop-color="#6b3c16"/>
+      <stop offset="1" stop-color="#3d1f08"/>
+    </linearGradient>
+    <radialGradient id="top" cx=".45" cy=".35" r=".8">
+      <stop offset="0" stop-color="#d9a771"/>
+      <stop offset=".6" stop-color="#a86d36"/>
+      <stop offset="1" stop-color="#6e3d16"/>
     </radialGradient>
-    <radialGradient id="knob" cx=".36" cy=".3" r=".75">
-      <stop offset="0" stop-color="#f0c792"/>
-      <stop offset=".3" stop-color="#b8783b"/>
-      <stop offset=".75" stop-color="#6f3c15"/>
-      <stop offset="1" stop-color="#47250b"/>
-    </radialGradient>
-    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f4f6f8"/>
-      <stop offset=".35" stop-color="#b9bec4"/>
-      <stop offset=".6" stop-color="#e6e9ec"/>
-      <stop offset="1" stop-color="#5d6166"/>
+    <linearGradient id="metal" x1="0" x2="1">
+      <stop offset="0" stop-color="#55595e"/>
+      <stop offset=".3" stop-color="#d9dde1"/>
+      <stop offset=".48" stop-color="#ffffff"/>
+      <stop offset=".75" stop-color="#9aa0a6"/>
+      <stop offset="1" stop-color="#43474c"/>
+    </linearGradient>
+    <linearGradient id="mount" x1="0" x2="1">
+      <stop offset="0" stop-color="#111"/>
+      <stop offset=".45" stop-color="#4a4a4d"/>
+      <stop offset="1" stop-color="#0d0d0e"/>
+    </linearGradient>
+    <linearGradient id="rubber" x1="0" x2="1">
+      <stop offset="0" stop-color="#7a0012"/>
+      <stop offset=".45" stop-color="#d4152e"/>
+      <stop offset="1" stop-color="#6a000f"/>
     </linearGradient>
   </defs>
-  <!-- bord de la semelle rouge qui dépasse -->
-  <circle cx="100" cy="100" r="98" fill="#9e0016"/>
+
+  <!-- semelle en caoutchouc encrée (côté visible) -->
+  <path d="M4 222 L4 232 A96 30 0 0 0 196 232 L196 222 Z" fill="url(#rubber)"/>
   <!-- monture noire -->
-  <circle cx="100" cy="100" r="95" fill="#1f1f21"/>
-  <!-- bloc en bois -->
-  <circle cx="100" cy="100" r="90" fill="url(#base)"/>
-  <g fill="none" stroke="#3a1d06" stroke-opacity=".16" stroke-width="1.3">
-    <circle cx="104" cy="104" r="76"/><circle cx="104" cy="104" r="62"/><circle cx="104" cy="104" r="50"/>
+  <path d="M4 210 L4 222 A96 30 0 0 0 196 222 L196 210 Z" fill="url(#mount)"/>
+  <!-- flanc du socle en bois -->
+  <path d="M4 176 L4 210 A96 30 0 0 0 196 210 L196 176 Z" fill="url(#wood)"/>
+  <path d="M4 176 L4 210 A96 30 0 0 0 196 210 L196 176 Z" fill="none" stroke="#2a1505" stroke-opacity=".35"/>
+  <g stroke="#3a1d06" stroke-opacity=".22" fill="none" stroke-width="1.2">
+    <path d="M30 186 Q60 196 100 197"/><path d="M118 202 Q150 200 178 190"/>
   </g>
-  <circle cx="100" cy="100" r="89" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="2"/>
-  <!-- ombre du col sur le bloc -->
-  <circle cx="108" cy="110" r="46" fill="#000" opacity=".28"/>
-  <!-- bague métallique et col -->
-  <circle cx="100" cy="100" r="44" fill="url(#metal)"/>
-  <circle cx="100" cy="100" r="38" fill="url(#neck)"/>
+  <!-- dessus du socle -->
+  <ellipse cx="100" cy="176" rx="96" ry="30" fill="url(#top)"/>
+  <ellipse cx="100" cy="176" rx="95" ry="29" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="1.5"/>
+  <g stroke="#3a1d06" stroke-opacity=".15" fill="none" stroke-width="1.1">
+    <ellipse cx="102" cy="178" rx="76" ry="22"/><ellipse cx="102" cy="178" rx="56" ry="16"/>
+  </g>
+  <!-- ombre du col sur le socle -->
+  <ellipse cx="110" cy="180" rx="40" ry="12" fill="#000" opacity=".28"/>
+  <!-- bague métallique -->
+  <path d="M70 166 L70 174 A30 9 0 0 0 130 174 L130 166 Z" fill="url(#metal)"/>
+  <ellipse cx="100" cy="166" rx="30" ry="9" fill="#e8ebee"/>
+  <!-- col en bois tourné -->
+  <path d="M76 166 C80 146 92 132 92 116 C92 106 86 100 86 92 L114 92 C114 100 108 106 108 116 C108 132 120 146 124 166 Z" fill="url(#wood)"/>
+  <ellipse cx="100" cy="92" rx="14" ry="4.5" fill="#5a3010"/>
   <!-- poignée boule -->
-  <circle cx="104" cy="106" r="31" fill="#000" opacity=".3"/>
-  <circle cx="100" cy="100" r="30" fill="url(#knob)"/>
-  <ellipse cx="90" cy="88" rx="10" ry="7" fill="#fff" opacity=".45"/>
+  <ellipse cx="100" cy="56" rx="40" ry="38" fill="url(#knob)"/>
+  <ellipse cx="86" cy="38" rx="13" ry="8" fill="#fff" opacity=".45" transform="rotate(-20 86 38)"/>
+  <path d="M68 74 Q100 98 132 74" fill="none" stroke="#2a1505" stroke-opacity=".25" stroke-width="3"/>
 </svg>
