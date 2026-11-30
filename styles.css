@@ -332,3 +332,6 @@ body.landing .site-banner { display: none; }
   .site-banner .sb-text > span:last-child { font-size: 13px; }
   .site-banner .flag { margin-bottom: 6px; }
 }
+/* Le bouton Retour n'apparaît que sur les pages « enfants » (fiche, séance, candidat, questionnaire…) */
+.back-btn[hidden] { display: none; }
+.topbar:has(.back-btn[hidden]) { height: 16px; }
