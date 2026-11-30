@@ -163,7 +163,7 @@ function lessonContent(l, withTerms = true) {
   const im = IMG.lessons[l.id];
   let h = im ? `<figure class="hero${im.small ? ' small' : ''}"><img src="${esc(im.file)}" alt="" loading="lazy" data-fallback="parent"><figcaption>${credit(im)}</figcaption></figure>` : '';
   h += `<div class="row wrap"><span class="tag">${esc(l.discipline)}</span><span class="muted small">Semaine ${l.week} · ${esc(moduleById[l.module].title)} · ~${l.minutes} min</span></div>
-    ${l.updatedAt ? `<div class="tag" style="background:rgba(30,142,62,.12);color:var(--green)">🆕 Mis à jour le ${esc(new Date(l.updatedAt).toLocaleDateString('fr-FR'))}</div>` : ''}<h1>${esc(l.title)}</h1><p class="lead">${esc(l.teaser)}</p>${window.speechSynthesis ? `<p><button class="btn secondary small-btn" data-listen="${l.id}">🎧 Écouter cette fiche</button></p>` : ''}`;
+    ${l.updatedAt ? `<div class="tag" style="background:rgba(30,142,62,.12);color:var(--green)">🆕 Mis à jour le ${esc(new Date(l.updatedAt).toLocaleDateString('fr-FR'))}</div>` : ''}<h1>${esc(l.title)}</h1><p class="lead">${esc(l.teaser)}</p>${window.speechSynthesis ? wavePlayer(l.id) : ''}`;
   h += l.body.map((p) => `<p>${md(p)}</p>`).join('');
   if (window.DIAGRAMS) h += window.DIAGRAMS.forLesson(l.id);
   h += box('À retenir', '📌', `<ul>${l.keyPoints.map((k) => `<li>${md(k)}</li>`).join('')}</ul>`);
@@ -595,7 +595,8 @@ function recapParagraphs(id) {
   return [`Fiche de révision numéro ${lessonNum[id]}. ${l.title}.`].concat(l.body.map(spoken), l.debate ? ['Le débat. ' + spoken(l.debate)] : []);
 }
 /* Découpe en phrases courtes : certains navigateurs coupent les énoncés trop longs. */
-const chunks = (p) => (p.match(/[^.!?…]+[.!?…]*\s*/g) || [p]).reduce((acc, s) => { if (acc.length && (acc[acc.length - 1] + s).length < 220) acc[acc.length - 1] += s; else acc.push(s); return acc; }, []).map((x) => x.trim()).filter(Boolean);
+const splitLong = (x) => x.length < 110 ? [x] : (x.match(/[^,;:]+[,;:]*\s*/g) || [x]).reduce((acc, s) => { if (acc.length && (acc[acc.length - 1].length < 45 || s.length < 25)) acc[acc.length - 1] += s; else acc.push(s); return acc; }, []);
+const chunks = (p) => (p.match(/[^.!?…]+[.!?…]*\s*/g) || [p]).flatMap(splitLong).reduce((acc, s) => { if (acc.length && (acc[acc.length - 1].length < 40 || (acc[acc.length - 1] + s).length < 90)) acc[acc.length - 1] += s; else acc.push(s); return acc; }, []).map((x) => x.trim()).filter(Boolean);
 const recapSeconds = (id) => Math.round(recapParagraphs(id).join(' ').split(/\s+/).length / 2.5);
 function frenchVoices() {
   const vs = (TTS ? TTS.getVoices() : []).filter((v) => /^fr(-|_|$)/i.test(v.lang));
@@ -615,15 +616,20 @@ function speakNext() {
   }
   const u = new SpeechSynthesisUtterance(player.parts[player.p]);
   const v = pickVoice(); if (v) u.voice = v; u.lang = v ? v.lang : 'fr-FR'; u.rate = S.audioRate || 0.95;
-  u.onend = () => { if (!player.playing) return; player.p++; speakNext(); };
-  u.onerror = (e) => { if (e.error === 'interrupted' || e.error === 'canceled') return; player.p++; speakNext(); };
-  player.playing = true; TTS.speak(u); updatePlayer();
+  const tok = player.tok = (player.tok || 0) + 1;
+  u.onstart = () => { if (tok === player.tok) { player.t0 = performance.now(); player.ci = -1; } };
+  u.onboundary = (e) => { if (tok === player.tok && e.name !== 'sentence') player.ci = e.charIndex; };
+  u.onend = () => { if (!player.playing || tok !== player.tok) return; player.p++; speakNext(); };
+  u.onerror = (e) => { if (tok !== player.tok || e.error === 'interrupted' || e.error === 'canceled') return; player.p++; speakNext(); };
+  player.t0 = performance.now(); player.ci = -1;
+  player.playing = true; TTS.speak(u); updatePlayer(); waveLoop();
 }
-function pausePlayer() { player.playing = false; TTS && TTS.cancel(); updatePlayer(); }
+function pausePlayer() { player.playing = false; player.tok = (player.tok || 0) + 1; TTS && TTS.cancel(); updatePlayer(); }
 function resumePlayer() { if (player.queue.length) speakNext(); }
 function jumpItem(dir) { if (!player.queue.length) return; TTS.cancel(); player.i = Math.min(player.queue.length - 1, Math.max(0, player.i + dir)); loadItem(); speakNext(); }
 function jumpPart(dir) { if (!player.queue.length) return; TTS.cancel(); player.p = Math.min(player.parts.length - 1, Math.max(0, player.p + dir)); speakNext(); }
 function updatePlayer(light) {
+  updateWaves();
   const el = document.getElementById('player'); if (!el) return;
   const id = player.queue[player.i], active = player.queue.length > 0;
   const cur = el.querySelector('#np-title'), bar = el.querySelector('#np-bar'), time = el.querySelector('#np-time'), pp = el.querySelector('#np-play');
@@ -637,6 +643,100 @@ function updatePlayer(light) {
     c.textContent = S.listened.includes(rid) ? '✓' : (playing ? '♪' : '');
   });
 }
+/* ---------- Lecteur à forme d'onde intégré aux fiches (style SoundCloud) ----------
+   La voix de synthèse ne fournit pas de vrai fichier audio : la forme d'onde est dessinée à partir du texte
+   (une barre par tranche de mots, plus haute pour les mots longs, creux aux fins de phrase). On peut cliquer
+   ou faire glisser le curseur : la lecture reprend au début de la phrase visée. */
+const WAVE_BARS = 84, waveCache = {};
+const wordsPerSec = () => 2.5 * (S.audioRate || 0.95) / 0.95;
+function waveData(id) {
+  if (waveCache[id]) return waveCache[id];
+  const parts = recapParagraphs(id).flatMap(chunks);
+  const counts = parts.map((t) => t.split(/\s+/).filter(Boolean).length);
+  const cum = [0]; counts.forEach((c) => cum.push(cum[cum.length - 1] + c));
+  const words = parts.join(' ').split(/\s+/).filter(Boolean), total = words.length || 1;
+  const bars = Array.from({ length: WAVE_BARS }, (_, b) => {
+    const ws = words.slice(Math.floor(b * total / WAVE_BARS), Math.max(Math.floor((b + 1) * total / WAVE_BARS), Math.floor(b * total / WAVE_BARS) + 1));
+    const len = ws.reduce((a, w) => a + w.length, 0) / (ws.length || 1);
+    const stop = ws.some((w) => /[.!?…]$/.test(w));
+    const seed = ws.join('').split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7) / 997;
+    return Math.round(Math.max(14, Math.min(100, 22 + len * 7 + seed * 22 - (stop ? 18 : 0))));
+  });
+  return (waveCache[id] = { parts, cum, total, bars });
+}
+const mmss = (sec) => { sec = Math.max(0, Math.round(sec)); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; };
+function wavePlayer(id) {
+  const d = waveData(id);
+  return `<div class="wave-player" data-wp="${esc(id)}"><button class="wp-play" aria-label="Écouter cette fiche">▶</button>
+    <div class="wp-main"><div class="wp-head"><span class="wp-title">🎧 Écouter cette fiche</span><span class="wp-time">0:00 / ${mmss(d.total / wordsPerSec())}</span></div>
+    <div class="wp-wave" tabindex="0" role="slider" aria-label="Position de lecture" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      ${d.bars.map((h) => `<i style="height:${h}%"></i>`).join('')}<span class="wp-cursor"></span><span class="wp-tip"></span></div></div></div>`;
+}
+/** Avancement de la fiche « id » dans le lecteur (0 à 1), d'après la phrase en cours et le temps écoulé. */
+function waveFrac(id) {
+  if (!player.queue.length || player.queue[player.i] !== id) return 0;
+  const d = waveData(id), p = Math.min(player.p, d.parts.length - 1), n = d.cum[p + 1] - d.cum[p];
+  let within = 0;
+  if (player.playing) {
+    within = player.ci >= 0 ? d.parts[p].slice(0, player.ci).split(/\s+/).filter(Boolean).length
+      : (performance.now() - (player.t0 || performance.now())) / 1000 * wordsPerSec();
+  }
+  return Math.min(1, (d.cum[p] + Math.min(n, within)) / d.total);
+}
+function updateWaves() {
+  document.querySelectorAll('.wave-player').forEach((el) => {
+    const id = el.dataset.wp, d = waveData(id), f = waveFrac(id), on = Math.round(f * WAVE_BARS);
+    const mine = player.queue.length > 0 && player.queue[player.i] === id;
+    el.classList.toggle('playing', mine && player.playing);
+    el.querySelector('.wp-play').textContent = mine && player.playing ? '❚❚' : '▶';
+    el.querySelector('.wp-play').setAttribute('aria-label', mine && player.playing ? 'Pause' : 'Écouter cette fiche');
+    el.querySelectorAll('.wp-wave i').forEach((b, k) => b.classList.toggle('on', k < on));
+    const w = el.querySelector('.wp-wave'); w.setAttribute('aria-valuenow', String(Math.round(f * 100)));
+    if (!w.classList.contains('drag')) el.querySelector('.wp-time').textContent = `${mmss(f * d.total / wordsPerSec())} / ${mmss(d.total / wordsPerSec())}`;
+  });
+}
+let waveRaf = 0;
+function waveLoop() { if (waveRaf) return; const step = () => { updateWaves(); waveRaf = player.playing && document.querySelector('.wave-player') ? requestAnimationFrame(step) : 0; }; waveRaf = requestAnimationFrame(step); }
+/** Lecture de la fiche « id » à partir de la fraction « f » (reprise au début de la phrase visée). */
+function waveSeek(id, f) {
+  if (!TTS) return;
+  const d = waveData(id), target = f * d.total;
+  let p = 0; while (p + 1 < d.parts.length && d.cum[p + 1] <= target) p++;
+  player.tok = (player.tok || 0) + 1; TTS.cancel();
+  if (player.queue[player.i] !== id) { player.queue = [id]; player.i = 0; loadItem(); }
+  player.p = p; speakNext();
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.wp-play'); if (!b) return;
+  const id = b.closest('.wave-player').dataset.wp;
+  if (player.queue[player.i] === id) { if (player.playing) pausePlayer(); else resumePlayer(); } else startPlaylist([id]);
+});
+document.addEventListener('pointerdown', (e) => {
+  const w = e.target.closest('.wp-wave'); if (!w || e.button > 0) return;
+  const el = w.closest('.wave-player'), id = el.dataset.wp, d = waveData(id);
+  const at = (ev) => { const r = w.getBoundingClientRect(); return Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)); };
+  const show = (f) => { w.style.setProperty('--x', `${f * 100}%`); const t = mmss(f * d.total / wordsPerSec()); w.querySelector('.wp-tip').textContent = t;
+    el.querySelector('.wp-time').textContent = `${t} / ${mmss(d.total / wordsPerSec())}`;
+    w.querySelectorAll('i').forEach((b, k) => b.classList.toggle('pv', k < Math.round(f * WAVE_BARS))); };
+  w.setPointerCapture(e.pointerId); w.classList.add('drag'); show(at(e));
+  const move = (ev) => show(at(ev));
+  const up = (ev) => { w.removeEventListener('pointermove', move); w.removeEventListener('pointerup', up); w.removeEventListener('pointercancel', up);
+    w.classList.remove('drag'); w.querySelectorAll('i.pv').forEach((b) => b.classList.remove('pv'));
+    if (ev.type === 'pointerup') waveSeek(id, at(ev)); updateWaves(); };
+  w.addEventListener('pointermove', move); w.addEventListener('pointerup', up); w.addEventListener('pointercancel', up);
+});
+document.addEventListener('pointermove', (e) => {
+  const w = e.target.closest && e.target.closest('.wp-wave'); if (!w || w.classList.contains('drag') || e.pointerType !== 'mouse') return;
+  const r = w.getBoundingClientRect(), f = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), d = waveData(w.closest('.wave-player').dataset.wp);
+  w.style.setProperty('--x', `${f * 100}%`); w.querySelector('.wp-tip').textContent = mmss(f * d.total / wordsPerSec());
+});
+document.addEventListener('keydown', (e) => {
+  const w = e.target.closest && e.target.closest('.wp-wave'); if (!w || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  e.preventDefault(); const id = w.closest('.wave-player').dataset.wp, d = waveData(id);
+  const p = player.queue[player.i] === id ? player.p : 0, np = Math.min(d.parts.length - 1, Math.max(0, p + (e.key === 'ArrowRight' ? 1 : -1)));
+  waveSeek(id, d.cum[np] / d.total + 1e-6);
+});
+
 function viewListen() {
   if (!TTS) { $view.innerHTML = '<h1>🎧 Récapitulatif audios</h1><p class="muted">Ton navigateur ne permet pas la lecture à voix haute. Essaie avec Safari, Chrome ou Edge à jour.</p>'; return; }
   const queue = recapQueue();
