@@ -664,3 +664,16 @@ a.chip { display: inline-block; }
   .sidebar { padding-top: 10px; box-shadow: 0 2px 8px rgba(11,42,91,.08); }
   nav#nav { padding-top: 4px; }
 }
+/* iPhone : candidats adaptés à la largeur de l'écran */
+@media (max-width: 760px) {
+  .fam-cols { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .fam-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 6px; padding: 10px; height: auto; }
+  .fam-col h3 { grid-column: 1 / -1; margin-bottom: 4px; }
+  .cand-mini { padding: 6px 4px; gap: 8px; min-width: 0; }
+  .cand-mini .avatar, .cand-mini img { width: 38px !important; height: 38px !important; flex: none; }
+  .cand-mini strong { font-size: 13px; }
+  .cand-mini small { font-size: 11px; }
+  .cand-mini > span { min-width: 0; overflow-wrap: anywhere; }
+  .tabs .tab { padding: 10px 8px; font-size: 14px; }
+  .view { overflow-x: hidden; }
+}
