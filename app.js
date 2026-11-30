@@ -29,11 +29,10 @@ const STORE = 'civis-state-v2';
 const S = Object.assign({
   startDate: keyOf(today()), completed: [], sessions: [], memory: {}, answers: {}, journal: {},
   weights: {}, scores: {}, notes: {}, notifEnabled: true, notifTime: '08:00',
-  listened: [], bestChrono: 0, matchAnswers: {}, sideWidth: 230, audioRate: 1,
+  listened: [], bestChrono: 0, matchAnswers: {}, sideWidth: 230, audioRate: 0.95, voiceName: '',
 }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (_) { return {}; } })());
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (_) {} scheduleNotifications(); renderSide(); };
 const IMG = window.IMAGE_CREDITS || { candidates: {}, lessons: {} };
-const AUDIO = window.AUDIO_INDEX || {};
 // Adresse du fichier de mise à jour publié chaque jour (modifiable dans Réglages).
 const DEFAULT_UPDATE_URL = window.UPDATE_URL || '';
 
@@ -106,7 +105,7 @@ const dayMinutes = (d) => d.kind === 'weekly' ? 12 : Math.max(10, d.lessons.redu
 function scheduleNotifications() {}
 
 /* ---------- Récaps audio ---------- */
-const recapIdsOf = (d) => (d.kind === 'weekly' ? (d.week ? ['week-' + d.week] : []) : d.lessons.map((l) => l.id)).filter((id) => AUDIO[id]);
+const recapIdsOf = (d) => (d.kind === 'weekly' ? (d.week ? ['week-' + d.week] : []) : d.lessons.map((l) => l.id));
 const lessonNum = Object.fromEntries(C.lessons.map((l, i) => [l.id, i + 1]));
 const recapTitle = (id) => id.startsWith('week-') ? `Bilan de la semaine ${id.slice(5)} · ${weekByNum[id.slice(5)]?.title || ''}` : `Fiche n° ${lessonNum[id]} · ${lessonById[id]?.title || id}`;
 /** Récaps des jours passés et d'aujourd'hui pas encore écoutés, dans l'ordre. */
@@ -133,7 +132,7 @@ function lessonContent(l, withTerms = true) {
   const im = IMG.lessons[l.id];
   let h = im ? `<figure class="hero${im.small ? ' small' : ''}"><img src="${esc(im.file)}" alt="" loading="lazy" data-fallback="parent"><figcaption>${credit(im)}</figcaption></figure>` : '';
   h += `<div class="row wrap"><span class="tag">${esc(l.discipline)}</span><span class="muted small">Semaine ${l.week} · ${esc(moduleById[l.module].title)} · ~${l.minutes} min</span></div>
-    ${l.updatedAt ? `<div class="tag" style="background:rgba(30,142,62,.12);color:var(--green)">🆕 Mis à jour le ${esc(new Date(l.updatedAt).toLocaleDateString('fr-FR'))}</div>` : ''}<h1>${esc(l.title)}</h1><p class="lead">${esc(l.teaser)}</p>`;
+    ${l.updatedAt ? `<div class="tag" style="background:rgba(30,142,62,.12);color:var(--green)">🆕 Mis à jour le ${esc(new Date(l.updatedAt).toLocaleDateString('fr-FR'))}</div>` : ''}<h1>${esc(l.title)}</h1><p class="lead">${esc(l.teaser)}</p>${window.speechSynthesis ? `<p><button class="btn secondary small-btn" data-listen="${l.id}">🎧 Écouter cette fiche</button></p>` : ''}`;
   h += l.body.map((p) => `<p>${md(p)}</p>`).join('');
   if (window.DIAGRAMS) h += window.DIAGRAMS.forLesson(l.id);
   h += box('À retenir', '📌', `<ul>${l.keyPoints.map((k) => `<li>${md(k)}</li>`).join('')}</ul>`);
@@ -225,7 +224,7 @@ function viewToday() {
   let h = `<div class="card"><div class="stats">${ring(S.completed.length, total)}<div>
     <div class="big-num">J-${Math.max(0, daysLeft())}</div><div class="muted">avant le 1er tour · ${fmtLong(FIRST_ROUND)}</div>
     <div class="small" style="margin-top:4px">🔥 <strong>${streak()}</strong> jour(s) d'affilée ${rate !== null ? ` · 🎯 ${rate} % de bonnes réponses` : ''} · 🧠 ${mastered()} questions maîtrisées</div></div></div></div>`;
-  const q = recapQueue(), qd = q.reduce((s, id) => s + (AUDIO[id] || 0), 0);
+  const q = recapQueue(), qd = q.reduce((s, id) => s + recapSeconds(id), 0);
   const audioCard = q.length ? `<a href="#/listen" style="color:inherit"><div class="card row between"><span>🎧 <strong>Récaps audio</strong><br><span class="muted small">${q.length > 1 ? `${q.length} récaps à écouter` : esc(recapTitle(q[0]))} · ≈ ${fmtDur(qd)}</span></span><span class="btn secondary small-btn">▶ Écouter</span></div></a>` : '';
   if (t) {
     const w = weekByNum[t.week], done = sessionDone(t);
@@ -427,72 +426,102 @@ function viewJournal() {
   $view.innerHTML = `<h1>Mon carnet</h1><p class="muted">Tes réponses aux questions « Et toi ? ». Relis-les avant de voter : tu verras comment ton regard a évolué.</p>${parts || '<div class="card muted">Ton carnet est encore vide.</div>'}`;
 }
 
-/* ---------- Récaps audio : lecteur ---------- */
-const player = { audio: new Audio(), segs: [], i: 0 };
-player.audio.preload = 'auto';
-const playlistFor = (ids) => ids.map((id) => ({ src: `audio/${id}.mp3`, id, label: recapTitle(id) }));
-function startPlaylist(ids) { if (!ids.length) return; player.segs = playlistFor(ids); player.i = 0; loadSeg(true); }
-function loadSeg(autoplay) {
-  const s = player.segs[player.i]; if (!s) return;
-  player.audio.src = s.src; player.audio.playbackRate = S.audioRate || 1;
-  if (autoplay) player.audio.play().catch(() => {});
-  updatePlayer();
+/* ---------- Récaps audio : lecture par la voix de synthèse de l'appareil (Web Speech API) ---------- */
+const TTS = window.speechSynthesis;
+const ROMAN = { Ve: 'Cinquième', IVe: 'Quatrième', IIIe: 'Troisième', IIe: 'Deuxième', VIe: 'Sixième', XIXe: 'dix-neuvième', XXe: 'vingtième', XXIe: 'vingt-et-unième', XVIIIe: 'dix-huitième' };
+function spoken(s) {
+  s = String(s).replace(/\*\*?(.+?)\*\*?/g, '$1').replace(/\b49\.3\b/g, 'quarante-neuf trois')
+    .replace(/(\d) ?Md ?€/g, "$1 milliards d'euros").replace(/Md€/g, "milliards d'euros").replace(/(\d) ?M ?€/g, "$1 millions d'euros")
+    .replace(/≈|~/g, 'environ ').replace(/→/g, ', ').replace(/·/g, ',');
+  Object.entries(ROMAN).forEach(([k, v]) => { s = s.replace(new RegExp(`\\b${k}\\b`, 'g'), v); });
+  return s.replace(/\s+/g, ' ').trim();
 }
-player.audio.addEventListener('ended', () => {
-  const s = player.segs[player.i];
-  if (s && s.id && !S.listened.includes(s.id)) { S.listened.push(s.id); save(); }
-  if (player.i + 1 < player.segs.length) { player.i++; loadSeg(true); } else { player.segs = []; updatePlayer(); }
-});
-['play', 'pause', 'timeupdate'].forEach((ev) => player.audio.addEventListener(ev, () => updatePlayer(ev === 'timeupdate')));
-function jumpItem(dir) {
-  if (!player.segs.length) return;
-  player.i = Math.min(player.segs.length - 1, Math.max(0, player.i + dir)); loadSeg(true);
+/** Texte d'un récap : numéro et titre, puis le texte de la fiche (sans répétition). */
+function recapParagraphs(id) {
+  if (id.startsWith('week-')) {
+    const n = Number(id.slice(5)), w = weekByNum[n];
+    return [`Bilan de la semaine ${n}. ${w ? w.title : ''}.`, w ? spoken(w.goal) : ''].concat(C.lessons.filter((l) => l.week === n).map((l) => `${l.title}. ${spoken(l.keyPoints[0])}`)).filter(Boolean);
+  }
+  const l = lessonById[id]; if (!l) return [];
+  return [`Fiche de révision numéro ${lessonNum[id]}. ${l.title}.`].concat(l.body.map(spoken), l.debate ? ['Le débat. ' + spoken(l.debate)] : []);
 }
-const mmss = (t) => `${Math.floor(t / 60)}:${pad(Math.floor(t % 60))}`;
+/* Découpe en phrases courtes : certains navigateurs coupent les énoncés trop longs. */
+const chunks = (p) => (p.match(/[^.!?…]+[.!?…]*\s*/g) || [p]).reduce((acc, s) => { if (acc.length && (acc[acc.length - 1] + s).length < 220) acc[acc.length - 1] += s; else acc.push(s); return acc; }, []).map((x) => x.trim()).filter(Boolean);
+const recapSeconds = (id) => Math.round(recapParagraphs(id).join(' ').split(/\s+/).length / 2.5);
+function frenchVoices() {
+  const vs = (TTS ? TTS.getVoices() : []).filter((v) => /^fr(-|_|$)/i.test(v.lang));
+  const score = (v) => (/natural|neural|online/i.test(v.name) ? 40 : 0) + (/premium|enhanced|améliorée|siri/i.test(v.name) ? 30 : 0) + (/fr-FR/i.test(v.lang) ? 10 : 0) + (/google/i.test(v.name) ? 8 : 0) + (v.localService ? 0 : 2);
+  return vs.sort((a, b) => score(b) - score(a));
+}
+const player = { queue: [], i: 0, parts: [], p: 0, playing: false };
+function pickVoice() { const vs = frenchVoices(); return vs.find((v) => v.name === S.voiceName) || vs[0] || null; }
+function startPlaylist(ids) { if (!ids.length || !TTS) return; TTS.cancel(); player.queue = ids; player.i = 0; loadItem(); speakNext(); }
+function loadItem() { const id = player.queue[player.i]; player.parts = recapParagraphs(id).flatMap(chunks); player.p = 0; }
+function speakNext() {
+  if (!TTS || !player.queue.length) return;
+  if (player.p >= player.parts.length) {
+    const id = player.queue[player.i];
+    if (id && !S.listened.includes(id)) { S.listened.push(id); save(); }
+    if (player.i + 1 < player.queue.length) { player.i++; loadItem(); } else { player.playing = false; player.queue = []; updatePlayer(); return; }
+  }
+  const u = new SpeechSynthesisUtterance(player.parts[player.p]);
+  const v = pickVoice(); if (v) u.voice = v; u.lang = v ? v.lang : 'fr-FR'; u.rate = S.audioRate || 0.95;
+  u.onend = () => { if (!player.playing) return; player.p++; speakNext(); };
+  u.onerror = (e) => { if (e.error === 'interrupted' || e.error === 'canceled') return; player.p++; speakNext(); };
+  player.playing = true; TTS.speak(u); updatePlayer();
+}
+function pausePlayer() { player.playing = false; TTS && TTS.cancel(); updatePlayer(); }
+function resumePlayer() { if (player.queue.length) speakNext(); }
+function jumpItem(dir) { if (!player.queue.length) return; TTS.cancel(); player.i = Math.min(player.queue.length - 1, Math.max(0, player.i + dir)); loadItem(); speakNext(); }
+function jumpPart(dir) { if (!player.queue.length) return; TTS.cancel(); player.p = Math.min(player.parts.length - 1, Math.max(0, player.p + dir)); speakNext(); }
 function updatePlayer(light) {
   const el = document.getElementById('player'); if (!el) return;
-  const s = player.segs[player.i], a = player.audio, active = player.segs.length > 0;
+  const id = player.queue[player.i], active = player.queue.length > 0;
   const cur = el.querySelector('#np-title'), bar = el.querySelector('#np-bar'), time = el.querySelector('#np-time'), pp = el.querySelector('#np-play');
-  if (cur) cur.textContent = active ? s.label : 'Choisis un récap ou lance la lecture';
-  if (bar) bar.style.width = active && a.duration ? `${100 * a.currentTime / a.duration}%` : '0%';
-  if (time) time.textContent = active && a.duration ? `${mmss(a.currentTime)} / ${mmss(a.duration)}` : '';
-  if (pp) pp.textContent = active && !a.paused ? '❚❚' : '▶';
+  if (cur) cur.textContent = active ? recapTitle(id) : 'Choisis un récap ou lance la lecture';
+  if (bar) bar.style.width = active && player.parts.length ? `${100 * player.p / player.parts.length}%` : '0%';
+  if (time) time.textContent = active ? `Passage ${Math.min(player.p + 1, player.parts.length)} / ${player.parts.length}` : '';
+  if (pp) pp.textContent = player.playing ? '❚❚' : '▶';
   if (!light) el.querySelectorAll('[data-rid]').forEach((r) => {
-    const id = r.dataset.rid, playing = active && s.id === id, c = r.querySelector('.check');
-    r.classList.toggle('playing', playing); c.className = 'check ' + (S.listened.includes(id) ? 'done' : '');
-    c.textContent = S.listened.includes(id) ? '✓' : (playing ? '♪' : '');
+    const rid = r.dataset.rid, playing = active && id === rid, c = r.querySelector('.check');
+    r.classList.toggle('playing', playing); c.className = 'check ' + (S.listened.includes(rid) ? 'done' : '');
+    c.textContent = S.listened.includes(rid) ? '✓' : (playing ? '♪' : '');
   });
 }
 function viewListen() {
+  if (!TTS) { $view.innerHTML = '<h1>🎧 Récaps audio</h1><p class="muted">Ton navigateur ne permet pas la lecture à voix haute. Essaie avec Safari, Chrome ou Edge à jour.</p>'; return; }
   const queue = recapQueue();
   const past = PLAN.filter((d) => d.date <= today()).flatMap(recapIdsOf).filter((id) => S.listened.includes(id)).slice(-10).reverse();
-  const ids = player.segs.length ? player.segs.map((s) => s.id) : queue;
-  const total = ids.reduce((s, id) => s + (AUDIO[id] || 0), 0);
-  const row = (id) => `<div class="list-item" data-rid="${esc(id)}"><span class="check"></span><span class="grow">${esc(recapTitle(id))}<br><span class="muted small">${fmtDur(AUDIO[id] || 0)}</span></span>
+  const ids = player.queue.length ? player.queue : queue;
+  const total = ids.reduce((s, id) => s + recapSeconds(id), 0);
+  const row = (id) => `<div class="list-item" data-rid="${esc(id)}"><span class="check"></span><span class="grow">${esc(recapTitle(id))}<br><span class="muted small">≈ ${fmtDur(recapSeconds(id))}</span></span>
     <button class="btn secondary small-btn" data-one="${esc(id)}">▶ Écouter</button></div>`;
+  const vs = frenchVoices();
   $view.innerHTML = `<div id="player"><h1>🎧 Récaps audio</h1>
-    <p class="muted">${ids.length ? `${ids.length} récap${ids.length > 1 ? 's' : ''} à écouter · ≈ ${fmtDur(total)}. Chaque récap reprend le texte d'une fiche, lu à voix haute. Les récaps non écoutés s'enchaînent automatiquement.` : 'Tu es à jour : tous les récaps disponibles ont été écoutés. Tu peux en réécouter ci-dessous.'}</p>
+    <p class="muted">${ids.length ? `${ids.length} récap${ids.length > 1 ? 's' : ''} à écouter · ≈ ${fmtDur(total)}. Chaque récap lit le texte d'une fiche à voix haute ; les récaps non écoutés s'enchaînent automatiquement.` : 'Tu es à jour : tous les récaps disponibles ont été écoutés. Tu peux en réécouter ci-dessous.'}</p>
     <div class="card np-card"><div id="np-title" class="np-title"></div>
       <div class="progress" style="margin:14px 0 6px"><div id="np-bar"></div></div><div id="np-time" class="muted small" style="height:18px"></div>
-      <div class="np-controls"><button id="np-prev" title="Récap précédent">⏮</button><button id="np-back" title="Reculer de 15 s">↺15</button>
-        <button id="np-play" class="np-play">▶</button><button id="np-fwd" title="Avancer de 15 s">15↻</button><button id="np-next" title="Récap suivant">⏭</button></div>
-      <div class="row" style="justify-content:center;margin-top:12px"><label class="small">Vitesse <select id="np-rate"><option value="0.9">0,9×</option><option value="1">1×</option><option value="1.15">1,15×</option><option value="1.3">1,3×</option></select></label></div></div>
+      <div class="np-controls"><button id="np-prev" title="Récap précédent">⏮</button><button id="np-back" title="Passage précédent">↺</button>
+        <button id="np-play" class="np-play">▶</button><button id="np-fwd" title="Passage suivant">↻</button><button id="np-next" title="Récap suivant">⏭</button></div>
+      <div class="row wrap" style="justify-content:center;gap:14px;margin-top:12px">
+        <label class="small">Voix <select id="np-voice">${vs.map((v) => `<option value="${esc(v.name)}">${esc(v.name.replace(/Microsoft |Google /, ''))}</option>`).join('') || '<option>Voix par défaut</option>'}</select></label>
+        <label class="small">Vitesse <select id="np-rate"><option value="0.85">0,85×</option><option value="0.95">0,95×</option><option value="1.05">1,05×</option><option value="1.2">1,2×</option></select></label></div>
+      <p class="muted small" style="margin:10px 0 0">La voix est celle de ton appareil. Pour une voix plus naturelle : sur Mac et iPhone, télécharge une voix française « Améliorée » ou « Premium » (Réglages › Accessibilité › Contenu énoncé › Voix) ; sur ordinateur, le navigateur Edge propose des voix « Natural » très réalistes.</p></div>
     ${ids.length ? `<h2>À écouter</h2><div class="card">${ids.map(row).join('')}</div>` : ''}
     ${past.length ? `<h2>Réécouter</h2><div class="card">${past.map(row).join('')}</div>` : ''}</div>`;
-  const $ = (id) => document.getElementById(id);
-  $('np-play').onclick = () => {
-    if (!player.segs.length) { startPlaylist(queue.length ? queue : past.slice(0, 1)); return; }
-    if (player.audio.paused) player.audio.play(); else player.audio.pause();
-  };
+  const $ = (x) => document.getElementById(x);
+  $('np-play').onclick = () => { if (player.playing) pausePlayer(); else if (player.queue.length) resumePlayer(); else startPlaylist(queue.length ? queue : past.slice(0, 1)); };
   $('np-prev').onclick = () => jumpItem(-1); $('np-next').onclick = () => jumpItem(1);
-  $('np-back').onclick = () => { player.audio.currentTime = Math.max(0, player.audio.currentTime - 15); };
-  $('np-fwd').onclick = () => { player.audio.currentTime = Math.min(player.audio.duration || 0, player.audio.currentTime + 15); };
-  $('np-rate').value = String(S.audioRate || 1);
-  $('np-rate').onchange = (e) => { S.audioRate = Number(e.target.value); player.audio.playbackRate = S.audioRate; save(); };
+  $('np-back').onclick = () => jumpPart(-1); $('np-fwd').onclick = () => jumpPart(1);
+  const pv = pickVoice(); if (pv) $('np-voice').value = pv.name;
+  $('np-voice').onchange = (e) => { S.voiceName = e.target.value; save(); if (player.playing) { TTS.cancel(); speakNext(); } };
+  $('np-rate').value = String(S.audioRate || 0.95);
+  $('np-rate').onchange = (e) => { S.audioRate = Number(e.target.value); save(); if (player.playing) { TTS.cancel(); speakNext(); } };
   $view.querySelectorAll('[data-one]').forEach((b) => b.onclick = () => startPlaylist([b.dataset.one]));
   if (!queue.length && !past.length) $('np-play').disabled = true;
   updatePlayer();
 }
+if (TTS) TTS.onvoiceschanged = () => { if ((location.hash || '').startsWith('#/listen')) viewListen(); };
 
 /* ---------- Défi chrono ---------- */
 function viewChrono() {
@@ -687,6 +716,7 @@ function route() {
 const PARENT = { lesson: 'program', session: 'today', weekly: 'today', review: 'today', candidate: 'candidates', match: 'quiz', chrono: 'quiz', sources: 'settings' };
 let navDepth = 0;
 window.addEventListener('hashchange', () => { navDepth++; route(); });
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-listen]'); if (b) { startPlaylist([b.dataset.listen]); location.hash = '#/listen'; } });
 document.getElementById('back-btn')?.addEventListener('click', () => {
   const name = (location.hash || '#/today').split('/')[1];
   if (navDepth > 0) { navDepth -= 2; history.back(); } else location.hash = '#/' + (PARENT[name] || 'today');
