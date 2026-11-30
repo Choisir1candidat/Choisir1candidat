@@ -906,7 +906,7 @@ function updateAccountUI() {
   const on = typeof user !== 'undefined' && !!user;
   const pill = document.getElementById('account-pill');
   if (pill) { pill.classList.toggle('on', on); pill.title = on ? `Connecté : ${user.email}` : 'Se connecter pour sauvegarder ta progression';
-    pill.innerHTML = `<span class="ap-dot"></span><span class="ap-icon">👤</span><span class="ap-text">${on ? 'Connecté' : 'Se connecter'}</span>`; }
+    pill.innerHTML = `<span class="ap-dot"></span><span class="ap-icon">👤</span><span class="ap-text">${on ? 'Connecté' : 'Se connecter / Créer un compte'}</span>`; }
   const hl = document.getElementById('hero-login');
   if (hl) hl.innerHTML = on ? `<span class="hero-logged">✅ Connecté : ta progression est sauvegardée</span>`
     : `<a class="btn hero-login-btn" href="#/account">👤 Se connecter / créer un compte</a><span class="hero-login-sub">Gratuit, sans mot de passe : pour retrouver ta progression sur tous tes appareils</span>`;
@@ -983,7 +983,6 @@ function viewHome() {
       <h1>Choisir 1 candidat</h1>
       <p class="tagline">Mieux comprendre pour mieux choisir.</p>
       <a class="btn" href="#/today">Commencer →</a>
-      <div id="hero-login" class="hero-login"></div>
       <p class="sub">Présidentielle 2027 · une fiche par jour, neutre et sourcée · gratuit</p>
       ${SUPPORT_URL ? `<a class="hero-promo" href="soutenir.html"><img src="img/livre.png" alt=""><span><strong>📕 Le livre PDF « Choisir 1 candidat »</strong><br>Soutiens le site et reçois le livre · dès 3 €</span></a>` : ''}
     </div>
