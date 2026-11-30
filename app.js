@@ -1,0 +1,705 @@
+/* Civis 2027 — interface (JavaScript sans dépendance). Données : window.CURRICULUM, window.CANDIDATES (data.js). */
+'use strict';
+
+const C = window.CURRICULUM;
+const K = window.CANDIDATES;
+const $view = document.getElementById('view');
+const DAY = 86400000;
+
+/* ---------- Utilitaires ---------- */
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const md = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>');
+const pad = (n) => String(n).padStart(2, '0');
+const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseKey = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const daysBetween = (a, b) => Math.round((b - a) / DAY);
+const fmtLong = (d) => d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+const fmtShort = (d) => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const lessonById = Object.fromEntries(C.lessons.map((l) => [l.id, l]));
+const moduleById = Object.fromEntries(C.modules.map((m) => [m.id, m]));
+const weekByNum = Object.fromEntries(C.weeks.map((w) => [w.number, w]));
+const FIRST_ROUND = parseKey(C.firstRound);
+
+/* ---------- État persistant (stockage local) ---------- */
+const STORE = 'civis-state-v2';
+const S = Object.assign({
+  startDate: keyOf(today()), completed: [], sessions: [], memory: {}, answers: {}, journal: {},
+  weights: {}, scores: {}, notes: {}, notifEnabled: true, notifTime: '08:00',
+  listened: [], bestChrono: 0, matchAnswers: {}, sideWidth: 230, audioRate: 1,
+}, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (_) { return {}; } })());
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (_) {} scheduleNotifications(); renderSide(); };
+const IMG = window.IMAGE_CREDITS || { candidates: {}, lessons: {} };
+const AUDIO = window.AUDIO_INDEX || {};
+// Adresse du fichier de mise à jour publié chaque jour (modifiable dans Réglages).
+const DEFAULT_UPDATE_URL = window.UPDATE_URL || '';
+
+const isDone = (l) => S.completed.includes(l.id);
+const markDone = (ls) => { ls.forEach((l) => { if (!S.completed.includes(l.id)) S.completed.push(l.id); }); save(); };
+const sessionDone = (day) => S.sessions.includes(day.key);
+function completeSession(day) {
+  if (!S.sessions.includes(day.key)) S.sessions.push(day.key);
+  if (day.kind === 'session') markDone(day.lessons); else save();
+}
+
+function toast(msg, big) {
+  const t = document.createElement('div'); t.className = 'toast' + (big ? ' big' : ''); t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.classList.add('show'), 10);
+  setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 400); }, big ? 3200 : 1800);
+}
+function streak() {
+  let d = today(); if (!S.sessions.includes(keyOf(d))) d = addDays(d, -1);
+  let n = 0; while (S.sessions.includes(keyOf(d))) { n++; d = addDays(d, -1); } return n;
+}
+
+/* Répétition espacée (boîtes de Leitner) */
+const INTERVALS = { 1: 1, 2: 3, 3: 7, 4: 14, 5: 30 };
+const qid = (l, i) => `${l.id}#${i}`;
+function record(item, ok) {
+  const old = S.memory[item.id]?.box || 0;
+  const box = ok ? Math.min(old + 1, 5) : 1;
+  S.memory[item.id] = { box, due: keyOf(addDays(today(), INTERVALS[box])) };
+  S.answers[item.id] = ok;
+  save();
+}
+const itemsOf = (l) => l.quizzes.map((q, i) => ({ id: qid(l, i), lesson: l, quiz: q }));
+function dueItems(lessons, limit = 3) {
+  const t = keyOf(today());
+  return lessons.flatMap(itemsOf).filter((it) => S.memory[it.id] && S.memory[it.id].due <= t)
+    .sort((a, b) => S.memory[a.id].due.localeCompare(S.memory[b.id].due)).slice(0, limit);
+}
+const mastered = () => Object.values(S.memory).filter((m) => m.box >= 3).length;
+const successRate = () => { const v = Object.values(S.answers); return v.length ? Math.round(100 * v.filter(Boolean).length / v.length) : null; };
+
+/* ---------- Planning : lun-sam séance, dimanche bilan ---------- */
+let PLAN = [];
+function buildPlan() {
+  const start = parseKey(S.startDate);
+  const end = addDays(FIRST_ROUND, -1);
+  const n = Math.max(1, daysBetween(start, end) + 1);
+  const dates = Array.from({ length: n }, (_, i) => addDays(start, i));
+  const isReview = (i) => i > 0 && dates[i].getDay() === 0;
+  const sessionIdx = dates.map((_, i) => i).filter((i) => !isReview(i));
+  const buckets = {};
+  C.lessons.forEach((l, i) => { const d = sessionIdx[Math.floor(i * sessionIdx.length / C.lessons.length)]; (buckets[d] = buckets[d] || []).push(l); });
+  let since = [];
+  PLAN = dates.map((date, i) => {
+    if (isReview(i)) { const day = { date, key: keyOf(date), kind: 'weekly', lessons: since }; since = []; return day; }
+    const ls = buckets[i] || []; since = since.concat(ls);
+    return { date, key: keyOf(date), kind: 'session', lessons: ls };
+  });
+  PLAN.forEach((d) => { d.week = d.lessons.length ? d.lessons[d.lessons.length - 1].week : null; });
+}
+buildPlan();
+try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (_) {}
+const planDay = (k) => PLAN.find((d) => d.key === k);
+const unlocked = () => { const t = today(); return PLAN.filter((d) => d.date <= t && d.kind === 'session').flatMap((d) => d.lessons); };
+const missed = () => { const t = today(); return PLAN.filter((d) => d.date < t && d.lessons.length && !sessionDone(d)); };
+const daysLeft = () => daysBetween(today(), FIRST_ROUND);
+const dayTitle = (d) => d.kind === 'weekly' ? `Bilan de la semaine${d.week ? ' ' + d.week : ''}` : (d.lessons.map((l) => l.title).join(' + ') || 'Séance de révision');
+const dayMinutes = (d) => d.kind === 'weekly' ? 12 : Math.max(10, d.lessons.reduce((s, l) => s + l.minutes, 0) + 2);
+
+/* ---------- Notifications (déléguées au processus principal) ---------- */
+function scheduleNotifications() {}
+
+/* ---------- Récaps audio ---------- */
+const recapIdsOf = (d) => (d.kind === 'weekly' ? (d.week ? ['week-' + d.week] : []) : d.lessons.map((l) => l.id)).filter((id) => AUDIO[id]);
+const lessonNum = Object.fromEntries(C.lessons.map((l, i) => [l.id, i + 1]));
+const recapTitle = (id) => id.startsWith('week-') ? `Bilan de la semaine ${id.slice(5)} · ${weekByNum[id.slice(5)]?.title || ''}` : `Fiche n° ${lessonNum[id]} · ${lessonById[id]?.title || id}`;
+/** Récaps des jours passés et d'aujourd'hui pas encore écoutés, dans l'ordre. */
+function recapQueue() {
+  const t = today();
+  return PLAN.filter((d) => d.date <= t).flatMap(recapIdsOf).filter((id) => !S.listened.includes(id));
+}
+const fmtDur = (s) => { const m = Math.round(s / 60); return m < 1 ? '1 min' : `${m} min`; };
+
+/* ---------- Composants ---------- */
+function box(title, icon, inner) { return `<div class="card"><div class="box-title">${icon} ${esc(title)}</div>${inner}</div>`; }
+function credit(im) {
+  const author = im.author.length > 70 ? im.author.slice(0, 67) + '…' : im.author;
+  return `Photo : ${esc(author)} · ${esc(im.license)} · <a href="${esc(im.source)}" target="_blank">Wikimedia Commons</a>`;
+}
+function avatar(c, size = 44) {
+  const im = IMG.candidates[c.id];
+  const ini = c.name.split(' ').map((w) => w[0]).filter((x) => x && x === x.toUpperCase()).slice(0, 2).join('');
+  const ph = `<span class="avatar ph" style="width:${size}px;height:${size}px;font-size:${size / 2.6}px">${esc(ini)}</span>`;
+  if (!im) return ph;
+  return `<span class="avatar-wrap" style="width:${size}px;height:${size}px">${ph}<img class="avatar" style="width:${size}px;height:${size}px" src="${esc(im.file)}" alt="${esc(c.name)}" loading="lazy" data-fallback="remove"></span>`;
+}
+function lessonContent(l, withTerms = true) {
+  const im = IMG.lessons[l.id];
+  let h = im ? `<figure class="hero${im.small ? ' small' : ''}"><img src="${esc(im.file)}" alt="" loading="lazy" data-fallback="parent"><figcaption>${credit(im)}</figcaption></figure>` : '';
+  h += `<div class="row wrap"><span class="tag">${esc(l.discipline)}</span><span class="muted small">Semaine ${l.week} · ${esc(moduleById[l.module].title)} · ~${l.minutes} min</span></div>
+    ${l.updatedAt ? `<div class="tag" style="background:rgba(30,142,62,.12);color:var(--green)">🆕 Mis à jour le ${esc(new Date(l.updatedAt).toLocaleDateString('fr-FR'))}</div>` : ''}<h1>${esc(l.title)}</h1><p class="lead">${esc(l.teaser)}</p>`;
+  h += l.body.map((p) => `<p>${md(p)}</p>`).join('');
+  if (window.DIAGRAMS) h += window.DIAGRAMS.forLesson(l.id);
+  h += box('À retenir', '📌', `<ul>${l.keyPoints.map((k) => `<li>${md(k)}</li>`).join('')}</ul>`);
+  if (l.debate) h += box('Le débat', '💬', `<p>${md(l.debate)}</p>`);
+  if (withTerms && l.terms?.length) h += box('Vocabulaire', '📖', l.terms.map((t) => `<p><strong>${esc(t.term)}</strong><br><span class="muted">${esc(t.definition)}</span></p>`).join(''));
+  if (l.sources?.length) h += box('Pour aller plus loin', '🔗', l.sources.map((s) => s.startsWith('http') ? `<div><a href="${esc(s)}" target="_blank">${esc(s.replace('https://', ''))}</a></div>` : `<div class="muted">${esc(s)}</div>`).join(''));
+  return h;
+}
+
+/** Enchaîne des questions ; appelle onFinish(score) à la fin. */
+function quizRunner(el, items, { showSource = false, onFinish = () => {} } = {}) {
+  let i = 0, score = 0;
+  const draw = () => {
+    if (!items.length) { el.innerHTML = '<p class="muted">Aucune question pour le moment.</p>'; onFinish(0); return; }
+    if (i >= items.length) {
+      el.innerHTML = `<div class="row"><span style="font-size:34px">${score === items.length ? '⭐️' : '✅'}</span><div><h3 style="margin:0">${score} / ${items.length} bonnes réponses</h3>
+        <span class="muted small">Les questions ratées reviendront demain, les autres un peu plus tard.</span></div></div>`;
+      onFinish(score); return;
+    }
+    const it = items[i], q = it.quiz;
+    el.innerHTML = `<div class="muted small"><strong>Question ${i + 1} / ${items.length}</strong>${showSource ? ' · ' + esc(it.lesson.title) : ''}</div>
+      <p><strong>${esc(q.question)}</strong></p>
+      ${q.choices.map((c, j) => `<button class="choice" data-j="${j}"><span>${esc(c)}</span><span class="mark"></span></button>`).join('')}
+      <div class="feedback"></div>`;
+    el.querySelectorAll('.choice').forEach((b) => b.addEventListener('click', () => {
+      const j = Number(b.dataset.j), ok = j === q.answer;
+      el.querySelectorAll('.choice').forEach((x) => {
+        x.disabled = true; const k = Number(x.dataset.j);
+        if (k === q.answer) { x.classList.add('right'); x.querySelector('.mark').textContent = '✓'; }
+        else if (k === j) { x.classList.add('wrong'); x.querySelector('.mark').textContent = '✗'; }
+      });
+      if (ok) score++;
+      record(it, ok);
+      el.querySelector('.feedback').innerHTML = `<p class="${ok ? 'ok' : 'ko'}">${ok ? 'Bonne réponse !' : 'Pas tout à fait.'}</p><p class="muted">${md(q.explanation)}</p>
+        <button class="btn next">${i + 1 < items.length ? 'Question suivante' : 'Voir mon score'}</button>`;
+      el.querySelector('.next').addEventListener('click', () => { i++; draw(); });
+    }));
+  };
+  draw();
+}
+
+function flashcards(el, terms) {
+  let i = 0, flipped = false;
+  const draw = () => {
+    const t = terms[i];
+    el.innerHTML = `<div class="flash ${flipped ? 'flipped' : ''}"><div><div class="muted small" style="margin-bottom:8px">${flipped ? 'Définition' : 'Que signifie…'}</div>
+      ${flipped ? `<div>${esc(t.definition)}</div>` : `<div class="term">${esc(t.term)}</div>`}</div></div>
+      <div class="row between" style="margin-top:12px"><button class="btn secondary prev" ${terms.length < 2 ? 'disabled' : ''}>‹ Précédente</button>
+      <span class="muted small">Clique sur la carte pour la retourner · ${i + 1}/${terms.length}</span>
+      <button class="btn secondary nxt" ${terms.length < 2 ? 'disabled' : ''}>Suivante ›</button></div>`;
+    el.querySelector('.flash').onclick = () => { flipped = !flipped; draw(); };
+    el.querySelector('.prev').onclick = () => { i = (i - 1 + terms.length) % terms.length; flipped = false; draw(); };
+    el.querySelector('.nxt').onclick = () => { i = (i + 1) % terms.length; flipped = false; draw(); };
+  };
+  draw();
+}
+
+function reflection(key, prompt) {
+  return `<p><strong>${esc(prompt)}</strong></p><textarea data-journal="${esc(key)}" placeholder="Écris librement…">${esc(S.journal[key] || '')}</textarea>
+    <p class="muted small">Facultatif — ta réponse est enregistrée dans ton carnet.</p>`;
+}
+function bindJournal(root) {
+  root.querySelectorAll('textarea[data-journal]').forEach((t) => t.addEventListener('input', () => {
+    const k = t.dataset.journal; if (t.value.trim()) S.journal[k] = t.value; else delete S.journal[k]; save();
+  }));
+}
+
+function ring(done, total) {
+  const r = 36, c = 2 * Math.PI * r, p = total ? done / total : 0;
+  return `<svg class="ring" viewBox="0 0 86 86"><circle cx="43" cy="43" r="${r}" fill="none" stroke="rgba(127,127,127,.2)" stroke-width="9"/>
+    <circle cx="43" cy="43" r="${r}" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c * p} ${c}" transform="rotate(-90 43 43)"/>
+    <text x="43" y="41" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor">${done}</text>
+    <text x="43" y="57" text-anchor="middle" font-size="11" fill="var(--muted)">/ ${total}</text></svg>`;
+}
+function dayRow(d) {
+  const done = sessionDone(d);
+  return `<a class="list-item" href="#/${d.kind}/${d.key}"><span class="check ${done ? 'done' : ''}">${done ? '✓' : (d.kind === 'weekly' ? '★' : '')}</span>
+    <span class="grow"><strong>${esc(dayTitle(d))}</strong><br><span class="muted small">${cap(fmtLong(d.date))}</span></span><span class="muted">›</span></a>`;
+}
+function lessonRow(l) {
+  return `<a class="list-item" href="#/lesson/${l.id}"><span class="check ${isDone(l) ? 'done' : ''}">${isDone(l) ? '✓' : ''}</span>
+    <span class="grow">${esc(l.title)}<br><span class="muted small">${esc(l.discipline)}</span></span><span class="muted">›</span></a>`;
+}
+
+/* ---------- Écrans ---------- */
+function viewToday() {
+  const t = planDay(keyOf(today()));
+  const total = C.lessons.length, rate = successRate();
+  let h = `<div class="card"><div class="stats">${ring(S.completed.length, total)}<div>
+    <div class="big-num">J-${Math.max(0, daysLeft())}</div><div class="muted">avant le 1er tour · ${fmtLong(FIRST_ROUND)}</div>
+    <div class="small" style="margin-top:4px">🔥 <strong>${streak()}</strong> jour(s) d'affilée ${rate !== null ? ` · 🎯 ${rate} % de bonnes réponses` : ''} · 🧠 ${mastered()} questions maîtrisées</div></div></div></div>`;
+  const q = recapQueue(), qd = q.reduce((s, id) => s + (AUDIO[id] || 0), 0);
+  const audioCard = q.length ? `<a href="#/listen" style="color:inherit"><div class="card row between"><span>🎧 <strong>Récaps audio</strong><br><span class="muted small">${q.length > 1 ? `${q.length} récaps à écouter` : esc(recapTitle(q[0]))} · ≈ ${fmtDur(qd)}</span></span><span class="btn secondary small-btn">▶ Écouter</span></div></a>` : '';
+  if (t) {
+    const w = weekByNum[t.week], done = sessionDone(t);
+    h += `<a href="#/${t.kind}/${t.key}" style="color:inherit"><div class="card accent">
+      <div class="row between"><span class="muted small"><strong>${w ? `SEMAINE ${w.number} · ${esc(w.title.toUpperCase())}` : ''}</strong></span>${done ? '<span class="ok small">✓ Faite</span>' : ''}</div>`;
+    if (t.kind === 'weekly') h += `<h1>Bilan de la semaine</h1><p class="muted">Récapitulatif des ${t.lessons.length} leçons, quiz de 10 questions et réflexion.</p>`;
+    else if (!t.lessons.length) h += `<h1>Séance de révision</h1><p class="muted">Pas de nouvelle leçon : consolide ce que tu as appris.</p>`;
+    else h += `<div class="muted small" style="color:var(--accent)"><strong>Séance du jour</strong></div>` + t.lessons.map((l) => `<span class="tag">${esc(l.discipline)}</span><h1>${esc(l.title)}</h1><p class="muted">${esc(l.teaser)}</p>`).join('');
+    h += `<div class="row between"><span class="muted small">⏱ ≈ ${dayMinutes(t)} min${t.kind === 'session' && t.lessons.length ? ' · Rappel → Leçon → Vocabulaire → Quiz → Réflexion' : ''}</span>
+      <span class="btn big">${done ? 'Refaire' : 'Commencer'} →</span></div></div></a>`;
+  } else if (daysLeft() <= 0) {
+    h += box('Jour de vote', '🗳️', "<p>Tu as fait le parcours. Va voter avec ta pièce d'identité (la carte électorale n'est pas obligatoire). Bureaux ouverts de 8 h à 19 h, jusqu'à 20 h dans certaines grandes villes.</p>");
+  } else {
+    h += box('Le parcours commence bientôt', '📅', `<p>Ta première séance est prévue le ${fmtLong(parseKey(S.startDate))}. Tu peux changer la date de début dans les Réglages.</p>`);
+  }
+  const m = missed();
+  if (m.length) h += `<h2>À rattraper (${m.length})</h2><div class="card">${m.slice(0, 5).map(dayRow).join('')}</div>`;
+  const due = dueItems(unlocked(), 99).length;
+  h += audioCard;
+  h += `<div class="tiles"><a href="#/review" class="tile"><span>🔁</span><strong>Révision libre</strong><small>${due ? `${due} question(s) à revoir` : 'Questions au hasard'}</small></a>
+    <a href="#/quiz" class="tile"><span>🧭</span><strong>De quel candidat suis-je proche ?</strong><small>Questionnaire par thème</small></a>
+    <a href="#/chrono" class="tile"><span>⚡</span><strong>Défi chrono</strong><small>60 secondes de questions</small></a></div>`;
+  const next = PLAN.filter((d) => d.date > today()).slice(0, 3);
+  if (next.length) h += `<h2>Les prochains jours</h2><div class="card">${next.map(dayRow).join('')}</div>`;
+  $view.innerHTML = h;
+}
+
+function viewSession(key) {
+  const day = planDay(key);
+  if (!day) return notFound();
+  if (day.kind === 'weekly') return viewWeekly(key);
+  const previous = unlocked().filter((l) => !day.lessons.includes(l));
+  const steps = [];
+  const due = dueItems(previous, 3);
+  if (due.length) steps.push({ type: 'recall', label: 'Rappel', items: due });
+  day.lessons.forEach((l) => {
+    steps.push({ type: 'lesson', label: 'Leçon', l });
+    if (l.terms?.length) steps.push({ type: 'vocab', label: 'Vocabulaire', l });
+    steps.push({ type: 'quiz', label: 'Quiz', l });
+    steps.push({ type: 'reflect', label: 'Réflexion', l });
+  });
+  if (!day.lessons.length) {
+    const pool = unlocked(); let items = dueItems(pool, 8);
+    if (!items.length) items = shuffle(pool.flatMap(itemsOf)).slice(0, 8);
+    if (items.length) steps.push({ type: 'recall', label: 'Révision', items });
+  }
+  steps.push({ type: 'done', label: 'Terminé' });
+  let i = 0;
+  const draw = () => {
+    const s = steps[i], needs = s.type === 'recall' || s.type === 'quiz';
+    let h = `<div class="steps"><div class="row between small muted"><span><strong>${cap(fmtLong(day.date))}</strong></span><span>Étape ${i + 1}/${steps.length} · ${s.label}</span></div>
+      <div class="progress" style="margin-top:6px"><div style="width:${100 * i / Math.max(steps.length - 1, 1)}%"></div></div></div><div id="step"></div>`;
+    if (s.type !== 'done') h += `<div class="footer-bar"><button class="btn secondary" id="back" ${i === 0 ? 'style="visibility:hidden"' : ''}>‹ Retour</button>
+      <button class="btn big" id="next" ${needs ? 'disabled' : ''}>${s.type === 'reflect' && i === steps.length - 2 ? 'Terminer la séance ✓' : 'Continuer ›'}</button></div>`;
+    $view.innerHTML = h; main.scrollTop = 0;
+    const el = document.getElementById('step');
+    const enable = () => { const n = document.getElementById('next'); if (n) n.disabled = false; };
+    if (s.type === 'recall') { el.innerHTML = `<h1>🔁 ${s.label === 'Rappel' ? 'Rappel du jour' : 'Révision'}</h1><p class="muted">Quelques questions des séances précédentes, au bon moment pour ne pas oublier.</p><div class="card" id="q"></div>`; quizRunner(document.getElementById('q'), s.items, { showSource: true, onFinish: enable }); }
+    if (s.type === 'lesson') el.innerHTML = lessonContent(s.l, false);
+    if (s.type === 'vocab') { el.innerHTML = `<h1>📖 Vocabulaire</h1><p class="muted">${esc(s.l.title)}</p><div id="fc"></div>`; flashcards(document.getElementById('fc'), s.l.terms); }
+    if (s.type === 'quiz') { el.innerHTML = `<h1>❓ Quiz</h1><p class="muted">${esc(s.l.title)}</p><div class="card" id="q"></div>`; quizRunner(document.getElementById('q'), itemsOf(s.l), { onFinish: enable }); }
+    if (s.type === 'reflect') { el.innerHTML = `<h1>💡 Et toi ?</h1><div class="card">${reflection(s.l.id, s.l.reflection || "Qu'est-ce que tu retiens de cette leçon ?")}</div>`; bindJournal(el); }
+    if (s.type === 'done') {
+      const nxt = PLAN.find((d) => d.date > day.date);
+      el.innerHTML = `<div class="center" style="padding-top:30px"><div style="font-size:64px">🎉</div><h1>Séance terminée !</h1>
+        <div class="row" style="justify-content:center;gap:34px;margin:20px 0"><div><div class="big-num">${streak()}</div><div class="muted small">🔥 jour(s) d'affilée</div></div>
+        <div><div class="big-num">${S.completed.length}/${C.lessons.length}</div><div class="muted small">📚 leçons</div></div>
+        <div><div class="big-num">${mastered()}</div><div class="muted small">🧠 questions maîtrisées</div></div></div>
+        ${nxt ? `<p class="muted">Prochaine séance : ${esc(dayTitle(nxt))}</p>` : ''}<a class="btn big" href="#/today">Retour à l'accueil</a></div>`;
+    }
+    const back = document.getElementById('back'), next = document.getElementById('next');
+    if (back) back.onclick = () => { i--; draw(); };
+    if (next) next.onclick = () => { i++; if (steps[i].type === 'done') completeSession(day); draw(); };
+  };
+  draw();
+}
+
+function viewWeekly(key) {
+  const day = planDay(key); if (!day) return notFound();
+  const w = weekByNum[day.week];
+  const wk = `week-${day.week || 0}`;
+  $view.innerHTML = `<div class="muted small"><strong>BILAN · ${w ? 'SEMAINE ' + w.number : ''}</strong></div><h1>${esc(w ? w.title : 'Bilan de la semaine')}</h1>
+    ${w ? `<p class="lead">${esc(w.goal)}</p>` : ''}
+    ${box('Ce que tu as vu cette semaine', '🗂️', day.lessons.map((l) => `<details><summary>${esc(l.title)}</summary><ul>${l.keyPoints.map((k) => `<li>${md(k)}</li>`).join('')}</ul></details>`).join('') || '<p class="muted">Aucune leçon cette semaine.</p>')}
+    <div class="card"><div class="box-title">✅ Quiz de la semaine</div><div id="q"></div></div>
+    <div class="card"><div class="box-title">💡 Réflexion de la semaine</div>${reflection(wk, "Qu'as-tu appris cette semaine qui t'a surpris ? Ton opinion a-t-elle bougé sur un sujet ?")}</div>
+    <button class="btn big ${sessionDone(day) ? 'green' : ''}" id="val">${sessionDone(day) ? '✓ Bilan terminé' : 'Valider mon bilan'}</button>`;
+  quizRunner(document.getElementById('q'), shuffle(day.lessons.flatMap(itemsOf)).slice(0, 10), { showSource: true });
+  bindJournal($view);
+  document.getElementById('val').onclick = () => { completeSession(day); viewWeekly(key); };
+}
+
+function viewLesson(id) {
+  const l = lessonById[id]; if (!l) return notFound();
+  $view.innerHTML = lessonContent(l) + `<div class="card"><div class="box-title">❓ Quiz</div><div id="q"></div></div>
+    ${l.reflection ? `<div class="card"><div class="box-title">💡 Et toi ?</div>${reflection(l.id, l.reflection)}</div>` : ''}
+    <button class="btn big ${isDone(l) ? 'green' : ''}" id="done">${isDone(l) ? '✓ Leçon terminée' : 'Marquer comme lue'}</button>`;
+  quizRunner(document.getElementById('q'), itemsOf(l));
+  bindJournal($view);
+  document.getElementById('done').onclick = () => { if (isDone(l)) S.completed = S.completed.filter((x) => x !== l.id); else S.completed.push(l.id); save(); viewLesson(id); };
+}
+
+function viewReview() {
+  const pool = unlocked();
+  const load = (random) => {
+    let items = random ? [] : dueItems(pool, 10);
+    if (!items.length) items = shuffle(pool.flatMap(itemsOf)).slice(0, 10);
+    $view.innerHTML = `<h1>🔁 Révision libre</h1><p class="muted">Les questions à revoir aujourd'hui d'abord, sinon une série au hasard parmi les leçons déjà débloquées.</p>
+      <div class="card" id="q"></div><button class="btn secondary" id="again">Nouvelle série</button>`;
+    quizRunner(document.getElementById('q'), items, { showSource: true });
+    document.getElementById('again').onclick = () => load(true);
+  };
+  if (!pool.length) { $view.innerHTML = '<h1>Révision libre</h1><p class="muted">Rien à réviser pour l\'instant : fais d\'abord quelques séances.</p>'; return; }
+  load(false);
+}
+
+let programMode = 'weeks', programQuery = '';
+function viewProgram() {
+  const seg = (id, label) => `<button data-mode="${id}" class="${programMode === id ? 'on' : ''}">${label}</button>`;
+  let h = `<h1>Programme</h1><p class="muted">${C.lessons.length} leçons en ${C.weeks.length} semaines · ${C.lessons.reduce((s, l) => s + l.quizzes.length, 0)} questions · du lundi au samedi une séance, le dimanche un bilan.</p>
+    <input type="text" class="search" id="search" placeholder="🔎 Rechercher une notion (ex. 49.3, dette, laïcité…)" value="${esc(programQuery)}">
+    <div class="seg">${seg('weeks', 'Semaines')}${seg('themes', 'Thèmes')}${seg('calendar', 'Calendrier')}</div><div id="plist"></div>`;
+  $view.innerHTML = h;
+  const list = document.getElementById('plist');
+  const draw = () => {
+    const q = programQuery.trim().toLowerCase();
+    if (q) {
+      const hits = C.lessons.filter((l) => (l.title + ' ' + l.body.join(' ') + ' ' + (l.terms || []).map((t) => t.term).join(' ')).toLowerCase().includes(q));
+      list.innerHTML = `<div class="card">${hits.map(lessonRow).join('') || '<p class="muted">Aucun résultat.</p>'}</div>`; return;
+    }
+    if (programMode === 'weeks') {
+      list.innerHTML = C.weeks.map((w) => {
+        const ls = C.lessons.filter((l) => l.week === w.number), rv = PLAN.find((d) => d.kind === 'weekly' && d.week === w.number);
+        return `<div class="section-head"><h3>Semaine ${w.number} · ${esc(w.title)}</h3><span class="muted small">${ls.filter(isDone).length}/${ls.length}</span></div>
+          <p class="muted small" style="margin:0 0 4px">${esc(w.goal)}</p><div class="card" style="margin-top:6px">${ls.map(lessonRow).join('')}
+          ${rv ? `<a class="list-item" href="#/weekly/${rv.key}"><span class="check ${sessionDone(rv) ? 'done' : ''}">${sessionDone(rv) ? '✓' : '★'}</span><span class="grow">Bilan de la semaine · ${fmtShort(rv.date)}</span><span class="muted">›</span></a>` : ''}</div>`;
+      }).join('');
+    } else if (programMode === 'themes') {
+      list.innerHTML = C.modules.map((m) => {
+        const ls = C.lessons.filter((l) => l.module === m.id);
+        return `<div class="section-head"><h3>${esc(m.title)}</h3><span class="muted small">${ls.filter(isDone).length}/${ls.length}</span></div>
+          <p class="muted small" style="margin:0 0 4px">${esc(m.subtitle)}</p><div class="card" style="margin-top:6px">${ls.map(lessonRow).join('')}</div>`;
+      }).join('');
+    } else {
+      const t = keyOf(today());
+      list.innerHTML = `<div class="card">${PLAN.map((d) => d.key === t ? dayRow(d).replace('class="list-item"', 'class="list-item highlight"') : dayRow(d)).join('')}</div>`;
+    }
+  };
+  draw();
+  $view.querySelectorAll('.seg button').forEach((b) => b.onclick = () => { programMode = b.dataset.mode; viewProgram(); });
+  const s = document.getElementById('search');
+  s.oninput = () => { programQuery = s.value; draw(); };
+}
+
+let candMode = 'list', candTheme = K.themes[0].id;
+function viewCandidates() {
+  const seg = (id, label) => `<button data-mode="${id}" class="${candMode === id ? 'on' : ''}">${label}</button>`;
+  let h = `<h1>Candidats</h1><p class="muted small">${esc(K.disclaimer)} <em>Données au ${esc(K.updatedAt)}.</em></p>
+    <div class="seg">${seg('list', 'Fiches')}${seg('compare', 'Comparer par thème')}</div>`;
+  if (candMode === 'list') {
+    const fams = [...new Set(K.candidates.map((c) => c.family))];
+    h += fams.map((f) => `<div class="section-head"><h3>${esc(f)}</h3></div><div class="card">${K.candidates.filter((c) => c.family === f).map((c) =>
+      `<a class="list-item" href="#/candidate/${c.id}">${avatar(c)}<span class="grow"><strong>${esc(c.name)}</strong><br><span class="muted small">${esc(c.party)} · ${esc(c.status)}</span></span><span class="muted">›</span></a>`).join('')}</div>`).join('');
+  } else {
+    h += `<select id="theme">${K.themes.map((t) => `<option value="${t.id}" ${t.id === candTheme ? 'selected' : ''}>${esc(t.title)}</option>`).join('')}</select>
+      <div class="card" style="margin-top:12px">${K.candidates.map((c) => `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start">${avatar(c, 40)}<div><strong>${esc(c.name)}</strong> <span class="muted small">· ${esc(c.party)}</span>
+      <div class="${c.positions[candTheme] ? '' : 'muted'}">${esc(c.positions[candTheme] || 'Position non encore précisée — à compléter quand le programme sera publié.')}</div></div></div>`).join('')}</div>`;
+  }
+  $view.innerHTML = h;
+  $view.querySelectorAll('.seg button').forEach((b) => b.onclick = () => { candMode = b.dataset.mode; viewCandidates(); });
+  const sel = document.getElementById('theme'); if (sel) sel.onchange = () => { candTheme = sel.value; viewCandidates(); };
+}
+
+const AGREE = ['Pas du tout', 'Plutôt pas', 'Neutre', 'Plutôt', 'Tout à fait'];
+function viewCandidate(id) {
+  const c = K.candidates.find((x) => x.id === id); if (!c) return notFound();
+  const im = IMG.candidates[c.id];
+  $view.innerHTML = `<div class="row" style="margin:12px 0;align-items:center">${avatar(c, 120)}<div><h1 style="margin:0">${esc(c.name)}</h1>
+    <p class="muted" style="margin:4px 0">${esc(c.party)} · ${esc(c.family)}</p><span class="tag">${esc(c.status)}</span></div></div>
+    ${im ? `<p class="muted tiny">${credit(im)}</p>` : ''}<p>${esc(c.bio)}</p>
+    ${c.programUrl ? `<p><a href="${esc(c.programUrl)}" target="_blank">Site officiel / programme ↗</a></p>` : ''}
+    <h2>Positions par thème</h2><p class="muted small">Positions estimées d'après les déclarations publiques. Pour te situer, fais le questionnaire <a href="#/quiz">« De quel candidat suis-je proche ? »</a>.</p>
+    ${K.themes.map((t) => `<div class="card"><h3>${esc(t.title)}</h3><p class="${c.positions[t.id] ? '' : 'muted'}" style="margin-bottom:0">${esc(c.positions[t.id] || 'Non précisé à ce stade.')}</p></div>`).join('')}
+    <h2>Mes notes</h2><textarea id="note" placeholder="Ce qui te plaît, ce qui te gêne…">${esc(S.notes[c.id] || '')}</textarea>`;
+  document.getElementById('note').oninput = (e) => { S.notes[c.id] = e.target.value; save(); };
+}
+
+const WEIGHTS = ['Ignoré', 'Normal', 'Important', 'Prioritaire'];
+const weight = (t) => S.weights[t] ?? 1;
+function viewJournal() {
+  const parts = C.weeks.map((w) => {
+    const ent = C.lessons.filter((l) => l.week === w.number && S.journal[l.id]);
+    const wk = S.journal['week-' + w.number];
+    if (!ent.length && !wk) return '';
+    return `<div class="section-head"><h3>Semaine ${w.number} · ${esc(w.title)}</h3></div><div class="card">
+      ${ent.map((l) => `<p><span class="muted small">${esc(l.reflection || l.title)}</span><br>${esc(S.journal[l.id]).replace(/\n/g, '<br>')}</p>`).join('')}
+      ${wk ? `<p><span class="muted small">Bilan de la semaine</span><br>${esc(wk).replace(/\n/g, '<br>')}</p>` : ''}</div>`;
+  }).join('');
+  $view.innerHTML = `<h1>Mon carnet</h1><p class="muted">Tes réponses aux questions « Et toi ? ». Relis-les avant de voter : tu verras comment ton regard a évolué.</p>${parts || '<div class="card muted">Ton carnet est encore vide.</div>'}`;
+}
+
+/* ---------- Récaps audio : lecteur ---------- */
+const player = { audio: new Audio(), segs: [], i: 0 };
+player.audio.preload = 'auto';
+const playlistFor = (ids) => ids.map((id) => ({ src: `audio/${id}.mp3`, id, label: recapTitle(id) }));
+function startPlaylist(ids) { if (!ids.length) return; player.segs = playlistFor(ids); player.i = 0; loadSeg(true); }
+function loadSeg(autoplay) {
+  const s = player.segs[player.i]; if (!s) return;
+  player.audio.src = s.src; player.audio.playbackRate = S.audioRate || 1;
+  if (autoplay) player.audio.play().catch(() => {});
+  updatePlayer();
+}
+player.audio.addEventListener('ended', () => {
+  const s = player.segs[player.i];
+  if (s && s.id && !S.listened.includes(s.id)) { S.listened.push(s.id); save(); }
+  if (player.i + 1 < player.segs.length) { player.i++; loadSeg(true); } else { player.segs = []; updatePlayer(); }
+});
+['play', 'pause', 'timeupdate'].forEach((ev) => player.audio.addEventListener(ev, () => updatePlayer(ev === 'timeupdate')));
+function jumpItem(dir) {
+  if (!player.segs.length) return;
+  player.i = Math.min(player.segs.length - 1, Math.max(0, player.i + dir)); loadSeg(true);
+}
+const mmss = (t) => `${Math.floor(t / 60)}:${pad(Math.floor(t % 60))}`;
+function updatePlayer(light) {
+  const el = document.getElementById('player'); if (!el) return;
+  const s = player.segs[player.i], a = player.audio, active = player.segs.length > 0;
+  const cur = el.querySelector('#np-title'), bar = el.querySelector('#np-bar'), time = el.querySelector('#np-time'), pp = el.querySelector('#np-play');
+  if (cur) cur.textContent = active ? s.label : 'Choisis un récap ou lance la lecture';
+  if (bar) bar.style.width = active && a.duration ? `${100 * a.currentTime / a.duration}%` : '0%';
+  if (time) time.textContent = active && a.duration ? `${mmss(a.currentTime)} / ${mmss(a.duration)}` : '';
+  if (pp) pp.textContent = active && !a.paused ? '❚❚' : '▶';
+  if (!light) el.querySelectorAll('[data-rid]').forEach((r) => {
+    const id = r.dataset.rid, playing = active && s.id === id, c = r.querySelector('.check');
+    r.classList.toggle('playing', playing); c.className = 'check ' + (S.listened.includes(id) ? 'done' : '');
+    c.textContent = S.listened.includes(id) ? '✓' : (playing ? '♪' : '');
+  });
+}
+function viewListen() {
+  const queue = recapQueue();
+  const past = PLAN.filter((d) => d.date <= today()).flatMap(recapIdsOf).filter((id) => S.listened.includes(id)).slice(-10).reverse();
+  const ids = player.segs.length ? player.segs.map((s) => s.id) : queue;
+  const total = ids.reduce((s, id) => s + (AUDIO[id] || 0), 0);
+  const row = (id) => `<div class="list-item" data-rid="${esc(id)}"><span class="check"></span><span class="grow">${esc(recapTitle(id))}<br><span class="muted small">${fmtDur(AUDIO[id] || 0)}</span></span>
+    <button class="btn secondary small-btn" data-one="${esc(id)}">▶ Écouter</button></div>`;
+  $view.innerHTML = `<div id="player"><h1>🎧 Récaps audio</h1>
+    <p class="muted">${ids.length ? `${ids.length} récap${ids.length > 1 ? 's' : ''} à écouter · ≈ ${fmtDur(total)}. Chaque récap reprend le texte d'une fiche, lu à voix haute. Les récaps non écoutés s'enchaînent automatiquement.` : 'Tu es à jour : tous les récaps disponibles ont été écoutés. Tu peux en réécouter ci-dessous.'}</p>
+    <div class="card np-card"><div id="np-title" class="np-title"></div>
+      <div class="progress" style="margin:14px 0 6px"><div id="np-bar"></div></div><div id="np-time" class="muted small" style="height:18px"></div>
+      <div class="np-controls"><button id="np-prev" title="Récap précédent">⏮</button><button id="np-back" title="Reculer de 15 s">↺15</button>
+        <button id="np-play" class="np-play">▶</button><button id="np-fwd" title="Avancer de 15 s">15↻</button><button id="np-next" title="Récap suivant">⏭</button></div>
+      <div class="row" style="justify-content:center;margin-top:12px"><label class="small">Vitesse <select id="np-rate"><option value="0.9">0,9×</option><option value="1">1×</option><option value="1.15">1,15×</option><option value="1.3">1,3×</option></select></label></div></div>
+    ${ids.length ? `<h2>À écouter</h2><div class="card">${ids.map(row).join('')}</div>` : ''}
+    ${past.length ? `<h2>Réécouter</h2><div class="card">${past.map(row).join('')}</div>` : ''}</div>`;
+  const $ = (id) => document.getElementById(id);
+  $('np-play').onclick = () => {
+    if (!player.segs.length) { startPlaylist(queue.length ? queue : past.slice(0, 1)); return; }
+    if (player.audio.paused) player.audio.play(); else player.audio.pause();
+  };
+  $('np-prev').onclick = () => jumpItem(-1); $('np-next').onclick = () => jumpItem(1);
+  $('np-back').onclick = () => { player.audio.currentTime = Math.max(0, player.audio.currentTime - 15); };
+  $('np-fwd').onclick = () => { player.audio.currentTime = Math.min(player.audio.duration || 0, player.audio.currentTime + 15); };
+  $('np-rate').value = String(S.audioRate || 1);
+  $('np-rate').onchange = (e) => { S.audioRate = Number(e.target.value); player.audio.playbackRate = S.audioRate; save(); };
+  $view.querySelectorAll('[data-one]').forEach((b) => b.onclick = () => startPlaylist([b.dataset.one]));
+  if (!queue.length && !past.length) $('np-play').disabled = true;
+  updatePlayer();
+}
+
+/* ---------- Défi chrono ---------- */
+function viewChrono() {
+  let pool = unlocked().flatMap(itemsOf);
+  if (pool.length < 15) pool = C.lessons.filter((l) => l.week <= 2).flatMap(itemsOf);
+  $view.innerHTML = `<div class="center"><div style="font-size:56px">⚡</div><h1>Défi chrono</h1>
+    <p class="lead">60 secondes pour répondre juste au plus de questions possible, tirées des leçons que tu as déjà vues.</p>
+    <p>Record : <strong>${S.bestChrono || 0}</strong> point${(S.bestChrono || 0) > 1 ? 's' : ''}</p><button class="btn big" id="go">C'est parti !</button></div>`;
+  document.getElementById('go').onclick = () => {
+    const qs = shuffle(pool); let k = 0, score = 0, end = Date.now() + 60000, lock = false;
+    const draw = () => {
+      const it = qs[k % qs.length], q = it.quiz;
+      $view.innerHTML = `<div class="row between"><strong>⚡ ${score} point${score > 1 ? 's' : ''}</strong><span id="clock" class="big-clock"></span></div>
+        <div class="progress" style="margin:8px 0 18px"><div id="tbar"></div></div>
+        <div class="card"><p class="muted small">${esc(it.lesson.title)}</p><p><strong>${esc(q.question)}</strong></p>
+        ${q.choices.map((c, j) => `<button class="choice" data-j="${j}"><span>${esc(c)}</span><span class="mark"></span></button>`).join('')}</div>`;
+      $view.querySelectorAll('.choice').forEach((b) => b.onclick = () => {
+        if (lock) return; lock = true;
+        const ok = Number(b.dataset.j) === q.answer;
+        b.classList.add(ok ? 'right' : 'wrong'); if (!ok) $view.querySelector(`.choice[data-j="${q.answer}"]`).classList.add('right');
+        if (ok) score++;
+        setTimeout(() => { lock = false; k++; if (Date.now() < end) draw(); }, ok ? 350 : 900);
+      });
+    };
+    const tick = setInterval(() => {
+      const left = Math.max(0, end - Date.now()), c = document.getElementById('clock'), tb = document.getElementById('tbar');
+      if (c) c.textContent = Math.ceil(left / 1000) + ' s'; if (tb) tb.style.width = (100 * left / 60000) + '%';
+      if (!left) {
+        clearInterval(tick);
+        const record = score > (S.bestChrono || 0); if (record) S.bestChrono = score;
+        save();
+        $view.innerHTML = `<div class="center"><div style="font-size:56px">${record && score ? '🏅' : '⏱'}</div><h1>${score} point${score > 1 ? 's' : ''}</h1>
+          <p class="lead">${record && score ? 'Nouveau record !' : `Record : ${S.bestChrono}`}</p><button class="btn big" id="again">Rejouer</button> <a class="btn secondary big" href="#/quiz">Questionnaires</a></div>`;
+        document.getElementById('again').onclick = viewChrono;
+      }
+    }, 200);
+    draw();
+  };
+}
+
+/* ---------- Questionnaires : défi chrono + « De quel candidat suis-je proche ? » ---------- */
+const AGREE_SCALE = [[2, 'Tout à fait d\'accord'], [1, 'Plutôt d\'accord'], [0, 'Neutre'], [-1, 'Plutôt pas d\'accord'], [-2, 'Pas du tout d\'accord']];
+const statementsFor = (theme) => (K.statements || []).filter((s) => theme === 'all' || s.theme === theme);
+function viewQuiz() {
+  const themes = K.themes.filter((t) => statementsFor(t.id).length);
+  const done = (t) => statementsFor(t).length && statementsFor(t).every((s) => S.matchAnswers[s.id] !== undefined);
+  $view.innerHTML = `<h1>🧩 Questionnaires</h1>
+    <div class="card accent"><h2 style="margin-top:0">🧭 De quel candidat suis-je proche ?</h2>
+      <p>Choisis un thème, donne ton avis sur quelques affirmations, et découvre ton pourcentage de proximité avec les positions de chaque candidat.</p>
+      <div class="theme-grid">${themes.map((t) => `<a class="theme-btn" href="#/match/${t.id}"><strong>${esc(t.title)}</strong><span class="muted small">${statementsFor(t.id).length} affirmations${done(t.id) ? ' · ✓ fait' : ''}</span></a>`).join('')}
+        <a class="theme-btn all" href="#/match/all"><strong>Tous les thèmes</strong><span class="muted small">${(K.statements || []).length} affirmations · résultat global</span></a></div>
+      <p class="muted small">${esc(K.statementsNote || '')}</p></div>
+    <div class="card"><h2 style="margin-top:0">⚡ Défi chrono</h2><p>60 secondes pour répondre juste au plus de questions possible, tirées des leçons déjà vues.</p>
+      <p class="muted small">Meilleur score : ${S.bestChrono || 0}</p><a class="btn" href="#/chrono">Lancer le défi</a></div>`;
+}
+function matchScores(statements) {
+  return K.candidates.map((c) => {
+    let sum = 0, n = 0, wsum = 0;
+    statements.forEach((s) => { const u = S.matchAnswers[s.id], v = s.stances[c.id]; if (u === undefined || u === null || v === undefined) return; const w = weight(s.theme); if (!w) return; sum += w * (1 - Math.abs(u - v) / 4); wsum += w; n++; });
+    return { c, n, pct: wsum ? Math.round(100 * sum / wsum) : null };
+  }).sort((a, b) => (b.n >= 3) - (a.n >= 3) || (b.pct ?? -1) - (a.pct ?? -1));
+}
+function viewMatch(theme) {
+  const list = statementsFor(theme || 'all'); if (!list.length) return notFound();
+  const tTitle = theme === 'all' ? 'Tous les thèmes' : (K.themes.find((t) => t.id === theme) || {}).title;
+  let i = list.findIndex((s) => S.matchAnswers[s.id] === undefined); if (i < 0) i = list.length;
+  const draw = () => {
+    if (i >= list.length) return result();
+    const s = list[i], cur = S.matchAnswers[s.id];
+    $view.innerHTML = `<div class="row between" style="margin-top:8px"><strong>🧭 ${esc(tTitle)}</strong><span class="muted small">${i + 1} / ${list.length}</span></div>
+      <div class="progress" style="margin:8px 0 18px"><div style="width:${100 * i / list.length}%"></div></div>
+      <div class="card"><p class="muted small">${esc((K.themes.find((t) => t.id === s.theme) || {}).title || '')}</p><h2 style="margin:4px 0 16px">« ${esc(s.text)} »</h2>
+      ${AGREE_SCALE.map(([v, l]) => `<button class="choice ${cur === v ? 'right' : ''}" data-v="${v}"><span>${l}</span></button>`).join('')}
+      <button class="choice ${cur === null ? 'right' : ''}" data-v="skip"><span class="muted">Sans avis / je ne sais pas</span></button></div>
+      <div class="row between"><button class="btn secondary" id="prev" ${i === 0 ? 'disabled' : ''}>‹ Précédente</button>
+      <button class="btn secondary" id="see">Voir le résultat maintenant</button></div>`;
+    $view.querySelectorAll('[data-v]').forEach((b) => b.onclick = () => { S.matchAnswers[s.id] = b.dataset.v === 'skip' ? null : Number(b.dataset.v); save(); i++; draw(); });
+    document.getElementById('prev').onclick = () => { i = Math.max(0, i - 1); draw(); };
+    document.getElementById('see').onclick = () => { i = list.length; draw(); };
+  };
+  const result = () => {
+    const sc = matchScores(list), answered = list.filter((s) => S.matchAnswers[s.id] !== undefined && S.matchAnswers[s.id] !== null).length;
+    const lbl = (v) => (AGREE_SCALE.find((x) => x[0] === v) || [, '—'])[1];
+    $view.innerHTML = `<h1>🧭 Résultat · ${esc(tTitle)}</h1>
+      <p class="muted">Basé sur tes ${answered} réponse(s). Pour chaque affirmation, 100 % = même avis que le candidat, 0 % = avis opposé.</p>
+      ${theme === 'all' ? `<details class="card"><summary><strong>⚖️ Donner plus ou moins d'importance à chaque thème</strong> <span class="muted small">(facultatif)</span></summary>
+        ${K.themes.filter((t) => statementsFor(t.id).length).map((t) => `<div style="margin:8px 0"><div class="row between"><span>${esc(t.title)}</span><span class="muted small" id="wl-${t.id}">${WEIGHTS[weight(t.id)]}</span></div>
+        <input type="range" min="0" max="3" step="1" value="${weight(t.id)}" data-w="${t.id}"></div>`).join('')}</details>` : ''}
+      <div class="card">${sc.map(({ c, n, pct }) => `<details class="match-row"><summary class="row" style="align-items:center">${avatar(c, 40)}<span class="grow"><strong>${esc(c.name)}</strong>
+        <span class="muted small"> · ${esc(c.party)}</span>${n >= 3 ? `<div class="bar"><div style="width:${pct}%"></div></div>` : ''}</span>
+        <span class="match-pct">${n >= 3 ? pct + ' %' : '<span class="muted small">données insuffisantes</span>'}</span></summary>
+        <div class="small" style="padding:6px 0 10px 52px">${list.filter((s) => S.matchAnswers[s.id] !== undefined && S.matchAnswers[s.id] !== null).map((s) => `<div style="margin:4px 0">« ${esc(s.text)} »<br>
+          <span class="muted">Toi : ${lbl(S.matchAnswers[s.id])} · ${esc(c.name.split(' ').slice(-1)[0])} : ${s.stances[c.id] === undefined ? 'position inconnue' : lbl(s.stances[c.id])}</span></div>`).join('')}
+          <p class="muted">Comparé sur ${n} affirmation(s).</p></div></details>`).join('')}</div>
+      <div class="card small muted">⚠️ Résultat indicatif : les positions des candidats sont <strong>estimées</strong> d'après leurs déclarations et programmes connus, et seront précisées au fil des publications. Ce n'est pas une consigne de vote : la crédibilité, l'équipe et la capacité à gouverner comptent aussi. Sur « Tous les thèmes », tu peux donner plus d'importance aux thèmes qui comptent pour toi.</div>
+      <div class="row"><button class="btn secondary" id="redo">Recommencer ce questionnaire</button><a class="btn" href="#/quiz">Autre thème</a></div>`;
+    document.getElementById('redo').onclick = () => { list.forEach((s) => delete S.matchAnswers[s.id]); save(); i = 0; draw(); };
+    $view.querySelectorAll('[data-w]').forEach((r) => { r.oninput = () => { S.weights[r.dataset.w] = Number(r.value); document.getElementById('wl-' + r.dataset.w).textContent = WEIGHTS[r.value]; save(); }; r.onchange = () => { const y = main.scrollTop; result(); main.scrollTop = y; const d = $view.querySelector('details.card'); if (d) d.open = true; }; });
+  };
+  draw();
+}
+
+/* ---------- Sources ---------- */
+function viewSources() {
+  const SRC = window.SOURCES || { groups: [] };
+  const lessonLinks = [...new Set(C.lessons.flatMap((l) => (l.sources || []).filter((x) => x.startsWith('http'))))];
+  const feeds = (UPD.status || []).filter((x) => x.n !== undefined).map((x) => x.name);
+  $view.innerHTML = `<h1>📚 Sources</h1>
+    <p class="muted">Toutes les sources utilisées pour rédiger les fiches, les schémas, les pages candidats et les questionnaires, ainsi que les photos et la voix des récaps. Le contenu est complété chaque jour à partir de l'actualité de ces sources.</p>
+    ${SRC.groups.map((g) => `<h2>${esc(g.title)}</h2><div class="card small">${g.note ? `<p class="muted">${esc(g.note)}</p>` : ''}${g.items.map((it) => `<div style="margin:5px 0">${it.url ? `<a href="${esc(it.url)}" target="_blank">${esc(it.name)}</a>` : `<strong>${esc(it.name)}</strong>`}${it.desc ? ` — <span class="muted">${esc(it.desc)}</span>` : ''}</div>`).join('')}</div>`).join('')}
+    <h2>Liens cités dans les leçons</h2><div class="card small">${lessonLinks.map((u) => `<div><a href="${esc(u)}" target="_blank">${esc(u.replace('https://', ''))}</a></div>`).join('')}</div>
+    <h2>Photos</h2><div class="card small">${Object.entries(IMG.candidates).map(([id, im]) => [K.candidates.find((c) => c.id === id)?.name || id, im]).concat(Object.entries(IMG.lessons).map(([id, im]) => [lessonById[id]?.title || id, im])).map(([n, im]) => `<p>${esc(n)} — ${credit(im)}</p>`).join('')}</div>`;
+}
+
+/* ---------- Barre de séparation redimensionnable ---------- */
+(function sidebarResizer() {
+  const side = document.querySelector('.sidebar'), grip = document.getElementById('resizer');
+  if (!side || !grip) return;
+  const apply = (w) => { side.style.width = w + 'px'; document.body.classList.toggle('side-narrow', w < 190); };
+  apply(Math.min(480, Math.max(170, S.sideWidth || 230)));
+  let dragging = false;
+  grip.addEventListener('mousedown', (e) => { dragging = true; document.body.classList.add('resizing'); e.preventDefault(); });
+  window.addEventListener('mousemove', (e) => { if (dragging) apply(Math.min(480, Math.max(170, e.clientX))); });
+  window.addEventListener('mouseup', () => { if (!dragging) return; dragging = false; document.body.classList.remove('resizing'); S.sideWidth = parseInt(side.style.width, 10); save(); });
+  grip.addEventListener('dblclick', () => { apply(230); S.sideWidth = 230; save(); });
+})();
+
+function viewSettings() {
+  $view.innerHTML = `<h1>Réglages</h1>
+    <h2>Calendrier</h2><div class="card">
+      <p class="row">Début du parcours : <input type="date" id="sd" value="${esc(S.startDate)}" max="${C.firstRound}"></p>
+      <p class="muted small">1er tour : ${fmtLong(FIRST_ROUND)} · 2nd tour : ${fmtLong(parseKey(C.secondRound))}. Du lundi au samedi une séance, le dimanche un bilan. Si tu commences plus tard, certaines séances contiennent deux fiches.</p></div>
+    <h2>📚 Sources</h2><div class="card"><p class="small">Toutes les sources utilisées (institutions, statistiques, médias, études, photos, voix) sont rassemblées dans un espace dédié.</p>
+      <a class="btn secondary" href="#/sources">Voir toutes les sources</a></div>
+    <h2>Sites officiels utiles</h2><div class="card small">
+      <div><a href="https://www.vie-publique.fr" target="_blank" rel="noopener">vie-publique.fr</a> — institutions et lois</div>
+      <div><a href="https://www.conseil-constitutionnel.fr" target="_blank" rel="noopener">Conseil constitutionnel</a> — candidats et parrainages</div>
+      <div><a href="https://www.insee.fr" target="_blank" rel="noopener">INSEE</a> — statistiques</div>
+      <div><a href="https://www.service-public.fr/particuliers/vosdroits/N47" target="_blank" rel="noopener">service-public.fr</a> — s'inscrire, procuration</div></div>
+    <h2>Données</h2><div class="card"><p class="muted small">Contenu du ${esc(C.updatedAt)}${UPD.update && UPD.update.updatedAt ? `, complété automatiquement le ${esc(new Date(UPD.update.updatedAt).toLocaleDateString('fr-FR'))}` : ''} · ${C.lessons.length} fiches. Ta progression est enregistrée uniquement dans ce navigateur : aucun compte, aucune donnée envoyée.</p>
+      <button class="btn secondary" id="reset">Réinitialiser ma progression</button></div>
+    <h2>À propos</h2><div class="card about">
+      <div class="row"><img class="logo-img" src="img/icon.png" alt="" style="width:56px;height:56px"><div><strong>Civis 2027</strong><br><span class="muted small">Site créé par <strong>Choisir 1 candidat</strong>.</span></div></div>
+      <p class="small">© 2026 Choisir 1 candidat. Tous droits réservés. · <a href="plan-du-site.html">Toutes les fiches</a> · <a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a></p></div>`;
+  document.getElementById('sd').onchange = (e) => { if (e.target.value) { S.startDate = e.target.value; buildPlan(); save(); } };
+  document.getElementById('reset').onclick = () => {
+    if (confirm('Effacer la progression, les résultats de quiz, les séances, les récaps écoutés et les réponses aux questionnaires ? (Le carnet est conservé.)')) {
+      Object.assign(S, { completed: [], sessions: [], memory: {}, answers: {}, listened: [], bestChrono: 0, matchAnswers: {} }); save(); viewSettings();
+    }
+  };
+}
+
+/* ---------- Mises à jour du contenu (en arrière-plan) ---------- */
+let UPD = { at: null, update: null };
+/** Applique le fichier publié chaque matin : candidats, positions, questionnaire, corrections de fiches. */
+function applyUpdate(u) {
+  if (!u || typeof u !== 'object') return;
+  if (u.candidates && Array.isArray(u.candidates.candidates)) Object.assign(K, u.candidates);
+  Object.entries(u.lessonPatches || {}).forEach(([id, patch]) => { if (lessonById[id]) Object.assign(lessonById[id], patch); });
+}
+async function runUpdates() {
+  try {
+    const r = await fetch('update.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const u = await r.json(); UPD = { at: new Date().toISOString(), update: u }; applyUpdate(u);
+    const name = (location.hash || '#/today').split('/')[1];
+    if (['candidates', 'candidate', 'quiz', 'lesson', 'settings'].includes(name)) { const y = main.scrollTop; route(); main.scrollTop = y; }
+  } catch (_) {}
+}
+
+/* ---------- Barre latérale et routeur ---------- */
+const main = document.getElementById('main');
+function renderSide() {
+  const el = document.getElementById('side-countdown'); if (el) el.textContent = `J-${Math.max(0, daysLeft())} · 1er tour le 18 avril`;
+  const st = document.getElementById('side-stats');
+  if (st) st.innerHTML = `📚 ${S.completed.length}/${C.lessons.length} leçons<br>🔥 ${streak()} jour(s) d'affilée<br>🧠 ${mastered()} questions maîtrisées`;
+  const nb = document.getElementById('listen-badge'); if (nb) { const n = recapQueue().length; nb.textContent = n || ''; nb.style.display = n ? '' : 'none'; }
+}
+function route() {
+  const [, name, arg] = (location.hash || '#/today').split('/');
+    document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === name || (name === 'candidate' && a.dataset.nav === 'candidates')));
+  const views = { today: viewToday, session: viewSession, weekly: viewWeekly, lesson: viewLesson, review: viewReview, program: viewProgram,
+    candidates: viewCandidates, candidate: viewCandidate, decision: viewQuiz, journal: viewJournal, settings: viewSettings,
+    listen: viewListen, night: viewListen, chrono: viewChrono, quiz: viewQuiz, match: viewMatch, sources: viewSources };
+  (views[name] || viewToday)(arg && decodeURIComponent(arg));
+  const back = document.getElementById('back-btn');
+  if (back) back.hidden = !PARENT[name];
+  document.title = (document.querySelector('#view h1')?.textContent || '').replace(/^[^\wÀ-ÿ«]+/, '').trim().slice(0, 60) + ' · Civis 2027';
+  main.scrollTop = 0; renderSide();
+}
+/* Flèche de retour : revient à la page précédente du site, ou à la rubrique parente. */
+const PARENT = { lesson: 'program', session: 'today', weekly: 'today', review: 'today', candidate: 'candidates', match: 'quiz', chrono: 'quiz', sources: 'settings' };
+let navDepth = 0;
+window.addEventListener('hashchange', () => { navDepth++; route(); });
+document.getElementById('back-btn')?.addEventListener('click', () => {
+  const name = (location.hash || '#/today').split('/')[1];
+  if (navDepth > 0) { navDepth -= 2; history.back(); } else location.hash = '#/' + (PARENT[name] || 'today');
+});
+// Photo indisponible (hors connexion) : on garde les initiales ou on masque l'illustration.
+document.addEventListener('error', (e) => {
+  const img = e.target; if (!img || img.tagName !== 'IMG' || !img.dataset.fallback) return;
+  if (img.dataset.fallback === 'parent') img.parentNode.remove(); else img.remove();
+}, true);
+// À minuit, rafraîchir l'accueil pour afficher la nouvelle séance.
+let lastDay = keyOf(today());
+setInterval(() => { const k = keyOf(today()); if (k !== lastDay) { lastDay = k; if ((location.hash || '#/today') === '#/today') route(); renderSide(); } }, 60000);
+scheduleNotifications();
+route();
+runUpdates();
+setInterval(runUpdates, 6 * 3600 * 1000);

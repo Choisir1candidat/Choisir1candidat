@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://choisir1candidat.fr/sitemap.xml

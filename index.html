@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://upload.wikimedia.org">
+<title>Civis 2027 · Comprendre la politique avant la présidentielle</title>
+<meta name="description" content="Comprendre la politique française et les programmes des candidats avant la présidentielle 2027 : une fiche par jour, des quiz, des schémas, des récaps audio et un questionnaire pour savoir de quel candidat vous êtes proche. Gratuit, neutre et sourcé.">
+<meta property="og:title" content="Civis 2027 · Comprendre la politique avant la présidentielle">
+<meta property="og:description" content="Une fiche par jour jusqu'au 18 avril 2027 : institutions, économie, candidats, questionnaire de proximité. Gratuit et neutre.">
+<meta property="og:image" content="img/icon.png"><meta property="og:type" content="website">
+<link rel="icon" href="img/icon.png"><link rel="apple-touch-icon" href="img/icon.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0055a4">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="drag"></div>
+    <div class="brand"><img class="logo-img" src="img/icon.png" alt=""><div><strong>Civis 2027</strong><small id="side-countdown"></small></div></div>
+    <nav id="nav">
+      <a href="#/today" data-nav="today"><span>☀️</span>Aujourd'hui</a>
+      <a href="#/listen" data-nav="listen"><span>🎧</span>Récaps audio<em id="listen-badge" class="nbadge"></em></a>
+      <a href="#/program" data-nav="program"><span>📚</span>Programme</a>
+      <a href="#/candidates" data-nav="candidates"><span>🗳️</span>Candidats</a>
+      <a href="#/quiz" data-nav="quiz"><span>🧩</span>Questionnaires</a>
+      <a href="#/journal" data-nav="journal"><span>📓</span>Mon carnet</a>
+      <a href="#/settings" data-nav="settings"><span>⚙️</span>Réglages</a>
+    </nav>
+    <div class="side-foot"><div id="side-stats"></div><div class="copy">© 2026 Choisir 1 candidat · Site créé par Choisir 1 candidat<br><a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a></div></div>
+  </aside>
+  <div class="resizer" id="resizer" title="Glisser pour redimensionner · double-clic pour revenir à la taille d'origine"></div>
+  <main id="main"><div class="drag topbar"><button id="back-btn" class="back-btn" hidden aria-label="Revenir en arrière">‹ Retour</button></div><div id="view" class="view"></div></main>
+</div>
+<script src="data.js"></script>
+<script src="diagrams.js"></script>
+<script src="img/credits.js"></script>
+<script src="audio/index.js"></script>
+<script src="sources.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
