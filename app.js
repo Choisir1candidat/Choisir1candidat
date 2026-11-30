@@ -226,7 +226,7 @@ function flashcards(el, terms) {
 
 function reflection(key, prompt) {
   return `<p><strong>${esc(prompt)}</strong></p><textarea data-journal="${esc(key)}" placeholder="Écris librement…">${esc(S.journal[key] || '')}</textarea>
-    <p class="muted small">Facultatif — ta réponse est enregistrée dans ton carnet.</p>`;
+    <p class="muted small">Facultatif — ta réponse est enregistrée sur cet appareil (et dans ton compte si tu es connecté).</p>`;
 }
 function bindJournal(root) {
   root.querySelectorAll('textarea[data-journal]').forEach((t) => t.addEventListener('input', () => {
@@ -837,7 +837,7 @@ function viewSettings() {
   document.querySelectorAll('#theme button').forEach((b) => b.onclick = () => { S.theme = b.dataset.t; save(); applyTheme(); viewSettings(); });
   document.getElementById('sd').onchange = (e) => { if (e.target.value) { S.startDate = e.target.value; buildPlan(); save(); } };
   document.getElementById('reset').onclick = () => {
-    if (confirm('Effacer la progression, les résultats de quiz, les séances, les récaps écoutés et les réponses aux questionnaires ? (Le carnet est conservé.)')) {
+    if (confirm('Effacer la progression, les résultats de quiz, les séances, les récaps écoutés et les réponses aux questionnaires ? (Tes réponses « Et toi ? » sont conservées.)')) {
       Object.assign(S, { completed: [], sessions: [], memory: {}, answers: {}, listened: [], bestChrono: 0, matchAnswers: {} }); save(); viewSettings();
     }
   };
@@ -937,7 +937,7 @@ function viewAccount() {
       <div class="account-grid">
         <section class="qcol"><div class="qcol-icon">✅</div><h2>Tu es connecté</h2><p><strong>${esc(user.email)}</strong></p>
           <p id="sync-status" class="muted">${syncLabel()}</p>
-          <p>Ta progression (fiches, quiz, révisions, questionnaires, carnet) est sauvegardée automatiquement. Connecte-toi avec la même adresse sur un autre appareil pour la retrouver.</p>
+          <p>Ta progression (fiches, quiz, révisions, questionnaires, réponses « Et toi ? ») est sauvegardée automatiquement. Connecte-toi avec la même adresse sur un autre appareil pour la retrouver.</p>
           <div class="row wrap qcol-actions" style="gap:8px"><button class="btn" id="sync-now">🔄 Synchroniser maintenant</button><button class="btn secondary" id="logout">Se déconnecter</button></div></section>
         ${calendarCard()}
         <section class="qcol"><div class="qcol-icon">🗑️</div><h2>Supprimer mon compte</h2>
@@ -1046,7 +1046,7 @@ function route() {
   if (!name) { viewHome(); document.title = 'Choisir 1 candidat · Mieux comprendre pour mieux choisir'; window.scrollTo(0, 0); main.scrollTop = 0; return; }
     document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === name || (name === 'candidate' && a.dataset.nav === 'candidates')));
   const views = { today: viewToday, session: viewSession, weekly: viewWeekly, lesson: viewLesson, review: viewReview, program: viewProgram,
-    candidates: viewCandidates, candidate: viewCandidate, position: viewPosition, decision: viewQuiz, journal: viewJournal, settings: viewSettings,
+    candidates: viewCandidates, candidate: viewCandidate, position: viewPosition, decision: viewQuiz, journal: viewToday, settings: viewSettings,
     listen: viewListen, night: viewListen, account: viewAccount, chrono: viewChrono, quiz: viewQuiz, match: viewMatch, sources: viewSources };
   (views[name] || viewToday)(arg && decodeURIComponent(arg));
   const back = document.getElementById('back-btn');
