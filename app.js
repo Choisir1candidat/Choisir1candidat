@@ -630,7 +630,7 @@ function updatePlayer(light) {
   });
 }
 function viewListen() {
-  if (!TTS) { $view.innerHTML = '<h1>🎧 Récaps audio</h1><p class="muted">Ton navigateur ne permet pas la lecture à voix haute. Essaie avec Safari, Chrome ou Edge à jour.</p>'; return; }
+  if (!TTS) { $view.innerHTML = '<h1>🎧 Récapitulatif audios</h1><p class="muted">Ton navigateur ne permet pas la lecture à voix haute. Essaie avec Safari, Chrome ou Edge à jour.</p>'; return; }
   const queue = recapQueue();
   const past = PLAN.filter((d) => d.date <= today()).flatMap(recapIdsOf).filter((id) => S.listened.includes(id)).slice(-10).reverse();
   const ids = player.queue.length ? player.queue : queue;
@@ -638,7 +638,7 @@ function viewListen() {
   const row = (id) => `<div class="list-item" data-rid="${esc(id)}"><span class="check"></span><span class="grow">${esc(recapTitle(id))}<br><span class="muted small">≈ ${fmtDur(recapSeconds(id))}</span></span>
     <button class="btn secondary small-btn" data-one="${esc(id)}">▶ Écouter</button></div>`;
   const vs = frenchVoices();
-  $view.innerHTML = `<div id="player"><h1>🎧 Récaps audio</h1>
+  $view.innerHTML = `<div id="player"><h1>🎧 Récapitulatif audios</h1>
     <p class="muted">${ids.length ? `${ids.length} récap${ids.length > 1 ? 's' : ''} à écouter · ≈ ${fmtDur(total)}. Chaque récap lit le texte d'une fiche à voix haute ; les récaps non écoutés s'enchaînent automatiquement.` : 'Tu es à jour : tous les récaps disponibles ont été écoutés. Tu peux en réécouter ci-dessous.'}</p>
     <div class="card np-card"><div id="np-title" class="np-title"></div>
       <div class="progress" style="margin:14px 0 6px"><div id="np-bar"></div></div><div id="np-time" class="muted small" style="height:18px"></div>
