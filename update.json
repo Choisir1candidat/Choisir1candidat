@@ -1,10 +1,10 @@
 {
- "version": 1,
- "updatedAt": "2026-11-29T22:48:28+00:00",
- "notice": "Mises à jour automatiques activées : ce fichier sera actualisé chaque matin.",
+ "version": 2,
+ "updatedAt": "2026-11-30T04:42:52+00:00",
+ "notice": "Statut de Marine Le Pen précisé (pourvoi en cassation en cours) et premières actualités de campagne ajoutées.",
  "candidates": {
-  "updatedAt": "2026-11-29",
-  "disclaimer": "Situation au 29 novembre 2026, d'après la presse. Les positions résument des prises de parole et programmes antérieurs, en attendant les programmes officiels de 2027 : vérifie-les sur les sites des candidats et mets ce fichier à jour (Réglages → Mise à jour). La liste officielle sera arrêtée par le Conseil constitutionnel après la collecte des 500 parrainages.",
+  "updatedAt": "2026-11-30",
+  "disclaimer": "Situation au 30 novembre 2026, d'après la presse. Les positions résument des prises de parole et programmes antérieurs, en attendant les programmes officiels de 2027 : vérifie-les sur les sites des candidats et mets ce fichier à jour (Réglages → Mise à jour). La liste officielle sera arrêtée par le Conseil constitutionnel après la collecte des 500 parrainages.",
   "themes": [
    {
     "id": "economie",
@@ -247,7 +247,7 @@
     "name": "Marine Le Pen",
     "party": "Rassemblement national",
     "family": "Droite nationale",
-    "status": "Candidate (éligibilité suspendue à la procédure judiciaire)",
+    "status": "Candidate (condamnée en appel le 7 juil. 2026, pourvoi en cassation suspensif en cours)",
     "bio": "Née en 1968. Présidente du FN/RN (2011-2022), députée du Pas-de-Calais. 2nd tour en 2017 (33,9 %) et 2022 (41,5 %). Ticket annoncé avec Jordan Bardella comme Premier ministre.",
     "positions": {
      "economie": "Économies sur l'immigration, la fraude et la contribution à l'UE ; baisse de la TVA sur l'énergie ; suppression de l'impôt sur le revenu pour les moins de 30 ans (proposition de 2022).",
@@ -879,5 +879,34 @@
   "statementsNote": "Positions estimées d'après les déclarations publiques et programmes connus au 29 novembre 2026, non validées par les candidats ; mises à jour au fil des publications. Une case vide signifie que la position n'est pas connue avec assez de certitude."
  },
  "lessonPatches": {},
- "news": []
+ "news": [
+  {
+   "date": "2026-11-28",
+   "title": "François Hollande repousse sa décision à janvier ou février",
+   "summary": "En déplacement à Verdun, l'ancien président a indiqué qu'il prendrait une décision sur une éventuelle candidature « au mois de janvier ou février ». Raphaël Glucksmann, vainqueur de la primaire PS–Place publique, tiendra son meeting de lancement le 6 décembre.",
+   "source": "CNews, 28/11/2026",
+   "url": "https://www.cnews.fr/france/2026-11-28/presidentielle-2027-au-mois-de-janvier-ou-fevrier-il-y-aura-une-prise-de-decision"
+  },
+  {
+   "date": "2026-11-26",
+   "title": "Sondage OpinionWay : Le Pen en tête, Mélenchon et Lisnard derrière",
+   "summary": "Intentions de vote au 1er tour (enquête OpinionWay du 25-26 novembre, 1 020 personnes) : Marine Le Pen 33 %, Jean-Luc Mélenchon 16 %, David Lisnard 12 %. Un sondage est une estimation à un instant donné, avec une marge d'erreur.",
+   "source": "OpinionWay pour CNews, 26/11/2026",
+   "url": "https://www.cnews.fr/france/2026-11-26/presidentielle-2027-marine-le-pen-toujours-favorite-david-lisnard-simpose-en-3e"
+  },
+  {
+   "date": "2026-07-07",
+   "title": "Marine Le Pen : la Cour de cassation attendue avant le scrutin",
+   "summary": "Condamnée en appel le 7 juillet 2026, Marine Le Pen s'est pourvue en cassation ; le pourvoi suspend l'exécution de l'arrêt. La Cour de cassation pourrait statuer au plus tard début avril 2027 ; le Conseil constitutionnel tranchera tout litige sur la recevabilité des candidatures.",
+   "source": "LCP ; Cour d'appel de Paris (communiqué du 07/07/2026)",
+   "url": "https://lcp.fr/actualites/pourvoi-en-cassation-de-marine-le-pen-les-cles-pour-comprendre-les-consequences-de-cette"
+  },
+  {
+   "date": "2026-07-03",
+   "title": "Calendrier : 1er tour le 18 avril, 2nd tour le 2 mai 2027",
+   "summary": "Dates fixées en Conseil des ministres le 1er juillet 2026. La collecte des 500 parrainages s'ouvre avec le décret de convocation (attendu fin janvier 2027) et se clôt au plus tard le 12 mars 2027.",
+   "source": "info.gouv.fr ; Maire info",
+   "url": "https://www.info.gouv.fr/actualite/presidentielle-2027-date-a-retenir-et-informations-cles"
+  }
+ ]
 }
