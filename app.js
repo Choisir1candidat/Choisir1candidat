@@ -776,7 +776,7 @@ function viewSettings() {
     <h2>Données</h2><div class="card"><p class="muted small">Contenu du ${esc(C.updatedAt)}${UPD.update && UPD.update.updatedAt ? `, complété automatiquement le ${esc(new Date(UPD.update.updatedAt).toLocaleDateString('fr-FR'))}` : ''} · ${C.lessons.length} fiches. Ta progression est enregistrée uniquement dans ce navigateur : aucun compte, aucune donnée envoyée.</p>
       <button class="btn secondary" id="reset">Réinitialiser ma progression</button></div>
     <h2>À propos</h2><div class="card about">
-      <div class="row"><img class="logo-img" src="img/icon.png" alt="" style="width:56px;height:56px"><div><strong>Choisir 1 candidat</strong><br><span class="muted small">Site créé par <strong>Choisir 1 candidat</strong>.</span></div></div>
+      <div class="row"><img class="logo-img" src="img/icon.png" alt="" style="width:56px;height:56px"><div><strong>Choisir 1 candidat</strong></div></div>
       <p class="small">© 2026 Choisir 1 candidat. Tous droits réservés. · <a href="plan-du-site.html">Toutes les fiches</a> · <a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a></p></div>`;
   document.querySelectorAll('#theme button').forEach((b) => b.onclick = () => { S.theme = b.dataset.t; save(); applyTheme(); viewSettings(); });
   document.getElementById('sd').onchange = (e) => { if (e.target.value) { S.startDate = e.target.value; buildPlan(); save(); } };
