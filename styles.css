@@ -641,3 +641,21 @@ a.chip { display: inline-block; }
 .stamp { right: auto; left: calc(50% - 600px); top: clamp(60px, 9vh, 100px); }
 @media (max-width: 1250px) { .stamp { left: 24px; right: auto; top: 90px; } }
 @media (max-width: 760px) { .stamp { left: 0; top: 0; } }
+/* iPhone : bannière lisible (bâtiment à droite, texte à gauche sur le ciel) et pastille de compte dans la bannière */
+@media (max-width: 760px) {
+  .site-banner { height: 96px; }
+  .site-banner .sb-art { background-size: auto 88%; background-position: right -70px bottom 14px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 52%, #000 72%); mask-image: linear-gradient(90deg, transparent 52%, #000 72%); }
+  .site-banner .sb-text { left: 14px; right: 40%; bottom: 18px; }
+  .site-banner strong { font-size: 22px; white-space: nowrap; }
+  .site-banner .sb-text > span:last-child { font-size: 11.5px; }
+  .account-pill { position: absolute; top: 8px; bottom: auto; right: 8px; padding: 5px 10px 5px 8px; font-size: 12px; gap: 5px; box-shadow: 0 2px 8px rgba(11,42,91,.2); }
+  .account-pill .ap-icon { display: none; }
+  .account-pill .ap-text { max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 760px) {
+  .site-banner .sb-art { background-size: auto 70%; background-position: right -40px bottom 18px; -webkit-mask-image: linear-gradient(90deg, transparent 62%, #000 80%); mask-image: linear-gradient(90deg, transparent 62%, #000 80%); }
+  .site-banner .sb-text { right: 30%; }
+  .site-banner strong { font-size: 21px; }
+  .landing-hero .hero-promo { bottom: 16px; }
+}
