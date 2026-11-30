@@ -441,7 +441,7 @@ function viewProgram() {
     }
     if (programMode === 'themes') {
       // Chaque thème est replié : la flèche l'ouvre.
-      list.innerHTML = C.modules.map((m) => {
+      list.innerHTML = `<p class="plist-hint">${C.modules.length} thèmes · ouvre un thème pour voir ses fiches</p>` + C.modules.map((m) => {
         const ls = C.lessons.filter((l) => l.module === m.id);
         return `<details class="card chapter"><summary><span class="grow"><strong>${esc(m.title)}</strong><br><span class="muted small">${esc(m.subtitle)}</span></span>
           <span class="muted small nowrap">${ls.filter(isDone).length}/${ls.length} fiches</span></summary>${ls.map(lessonRow).join('')}</details>`;
@@ -457,7 +457,7 @@ function viewProgram() {
       if (!g || g.week !== wk) { g = { week: wk, days: [] }; groups.push(g); }
       g.days.push(d);
     });
-    list.innerHTML = groups.map((g) => {
+    list.innerHTML = `<p class="plist-hint">${groups.length} semaines · ouvre une semaine pour voir son programme jour par jour</p>` + groups.map((g) => {
       const w = C.weeks.find((x) => x.number === g.week) || { number: g.week, title: '', goal: '' };
       const ls = g.days.flatMap((d) => d.kind === 'session' ? d.lessons : []);
       const cur = g.days.some((d) => d.key === t);
