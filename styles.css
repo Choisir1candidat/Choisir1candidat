@@ -819,20 +819,20 @@ a.pos-card, a.info, .src-link, .pos-pn a, .cand-backlink, nav a, .dot, .np-contr
 .stamp::after { inset: -4%; z-index: 2; background: url('img/tampon.svg') center / contain no-repeat; animation: stampTool 1.5s .45s both; }
 .stamp .stamp-in { animation: stampInk 1.5s .45s both; }
 @keyframes stampTool {
-  0% { opacity: 0; transform: scale(3.2); filter: blur(7px); animation-timing-function: cubic-bezier(.55, 0, 1, .6); }
+  0% { opacity: 0; transform: perspective(700px) translate(28%, 22%) rotateX(22deg) rotateY(-18deg) rotate(10deg) scale(3); filter: blur(7px); animation-timing-function: cubic-bezier(.55, 0, 1, .6); }
   6% { opacity: 1; }
-  22% { transform: scale(1); filter: blur(0); animation-timing-function: ease-out; }
-  25% { transform: scale(.955); }
-  30% { transform: scale(1); }
-  52% { transform: scale(1.01); filter: blur(0); animation-timing-function: cubic-bezier(.4, 0, .7, 1); }
+  22% { transform: perspective(700px) translate(0, 0) rotateX(0) rotateY(0) rotate(0) scale(1); filter: blur(0); animation-timing-function: ease-out; }
+  25% { transform: perspective(700px) translate(0, 0) rotateX(0) rotateY(0) rotate(0) scale(.955); }
+  30% { transform: perspective(700px) translate(0, 0) rotateX(0) rotateY(0) rotate(0) scale(1); }
+  52% { transform: perspective(700px) translate(0, 0) rotateX(0) rotateY(0) rotate(0) scale(1.01); filter: blur(0); animation-timing-function: cubic-bezier(.4, 0, .7, 1); }
   82% { opacity: 1; }
-  100% { opacity: 0; transform: scale(2.6); filter: blur(6px); }
+  100% { opacity: 0; transform: perspective(700px) translate(22%, 18%) rotateX(18deg) rotateY(-14deg) rotate(8deg) scale(2.6); filter: blur(6px); }
 }
 @keyframes stampShadow {
-  0% { opacity: 0; transform: scale(1.7); animation-timing-function: cubic-bezier(.55, 0, 1, .6); }
-  22% { opacity: .6; transform: scale(1.02); }
-  52% { opacity: .55; transform: scale(1.04); }
-  100% { opacity: 0; transform: scale(1.9); }
+  0% { opacity: 0; transform: translate(14%, 10%) scale(1.7); animation-timing-function: cubic-bezier(.55, 0, 1, .6); }
+  22% { opacity: .6; transform: translate(0, 0) scale(1.02); }
+  52% { opacity: .55; transform: translate(0, 0) scale(1.04); }
+  100% { opacity: 0; transform: translate(12%, 9%) scale(1.9); }
 }
 @keyframes stampInk { 0%, 21% { opacity: 0; } 22% { opacity: 1; } 100% { opacity: .92; } }
 .landing-hero.stamped { animation: thump .22s .78s ease-out; }
@@ -857,4 +857,67 @@ a.pos-card, a.info, .src-link, .pos-pn a, .cand-backlink, nav a, .dot, .np-contr
   .mode-cards.two .mode-card strong { font-size: 15px; }
   .mode-cards.two .mode-card .mc-icon { width: 26px; height: 26px; font-size: 19px; }
   .plist-hint { font-size: 11.5px; }
+}
+
+/* Aujourd'hui : tout tient dans la fenêtre sans défiler (ordinateur). Les tailles se réduisent avec la hauteur, sans rien couper. */
+@media (min-width: 1051px) {
+  .view:has(> .today-grid) { padding-bottom: 16px; }
+}
+@media (min-width: 1051px) and (max-height: 860px) {
+  .site-banner { height: 104px; }
+  .site-banner strong { font-size: 33px; }
+  .site-banner .sb-text { top: 4px; bottom: 24px; }
+  .site-banner .flag { margin-bottom: 7px; }
+  .site-banner .sb-text > span:last-child { font-size: 15px; margin-top: 4px; }
+  .site-banner .sb-stamp { scale: .8; }
+  .account-pill { top: 26px; }
+  .today-grid { margin-top: 0; gap: 16px; }
+  .today-main { gap: 10px; }
+  .today-main .day-card { padding: 14px 20px; }
+  .today-main .day-card h1 { font-size: 27px; margin: 6px 0 4px !important; }
+  .today-main .day-card .lead { font-size: 16px; margin-bottom: 8px !important; }
+  .day-program { margin: 2px 0 10px; }
+  .day-cta .btn { font-size: 16px; padding: 10px 22px; }
+  .today-main > .card { padding: 12px 20px; }
+  .today-side .info-card { gap: 10px; padding: 14px 16px; }
+  .today-side .countdown { padding-top: 4px; }
+  .today-side .countdown .big-num { font-size: 38px; }
+  .today-side .info { padding: 8px 12px; }
+  .today-side .info-num { font-size: 18px; }
+  .today-side .info small { font-size: 11.5px; line-height: 1.35; }
+  .promo.wide { margin-top: 12px; padding: 10px 22px; gap: 18px; }
+  .promo.wide .promo-book { width: 54px; }
+  .promo.wide .promo-badge { font-size: 11px; padding: 3px 8px; }
+  .promo.wide h2 { font-size: 18px; margin: 4px 0 2px; }
+  .promo.wide p { font-size: 13px; line-height: 1.4; }
+  .promo.wide .btn { padding: 8px 16px; font-size: 14px; }
+}
+@media (min-width: 1051px) and (max-height: 700px) {
+  .site-banner { height: 84px; }
+  .site-banner strong { font-size: 27px; }
+  .site-banner .flag { display: none; }
+  .site-banner .sb-text { top: 0; bottom: 20px; }
+  .site-banner .sb-text > span:last-child { font-size: 13px; }
+  .site-banner .sb-stamp { scale: .64; }
+  .account-pill { top: 18px; padding: 7px 14px 7px 10px; font-size: 14px; }
+  .topbar:has(.back-btn[hidden]) { height: 10px; }
+  .today-main .day-card { padding: 10px 18px; }
+  .today-main .day-card h1 { font-size: 23px; }
+  .today-main .day-card .lead { font-size: 14.5px; line-height: 1.45; }
+  .day-label { font-size: 12px; }
+  .day-program { font-size: 13px; margin-bottom: 8px; }
+  .day-cta .btn { font-size: 15px; padding: 8px 18px; }
+  .today-main > .card { padding: 9px 18px; }
+  .today-side .info-card { gap: 8px; padding: 10px 14px; }
+  .today-side .countdown .big-num { font-size: 32px; }
+  .today-side .countdown .muted { font-size: 13px; }
+  .today-side .urne { width: 54px; height: 44px; }
+  .today-side .info-grid { gap: 8px; }
+  .today-side .info { padding: 6px 10px; }
+  .today-side .info-num { font-size: 16px; }
+  .today-side .info small { font-size: 11px; }
+  .promo.wide { padding: 8px 20px; margin-top: 10px; }
+  .promo.wide .promo-book { width: 42px; }
+  .promo.wide h2 { font-size: 16px; }
+  .promo.wide p { font-size: 12.5px; }
 }
