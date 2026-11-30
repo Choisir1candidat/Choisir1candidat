@@ -691,3 +691,10 @@ a.chip { display: inline-block; }
   .chips .chip { flex: none; }
 }
 .swipe-hint { display: none; } @media (max-width: 760px) { .swipe-hint { display: inline; } }
+/* iPhone : tous les thèmes visibles d'un coup, grille compacte 3 × 3 */
+@media (max-width: 760px) {
+  .chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; overflow: visible; padding: 0; margin: 0; -webkit-mask-image: none; mask-image: none; }
+  .chips .chip { flex-direction: column; justify-content: center; gap: 2px; height: 50px; padding: 4px 4px; border-radius: 10px; font-size: 11px; line-height: 1.15; white-space: normal; text-align: center; }
+  .swipe-hint { display: none; }
+}
+@media (max-width: 760px) { .chips .chip .ci { font-size: 16px; } }

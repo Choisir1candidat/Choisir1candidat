@@ -485,7 +485,7 @@ function positionDetail(c, th) {
       <span class="pos-pn"><a href="#/position/${prev.id}/${th.id}">‹ ${esc(prev.name)}</a><a href="#/position/${next.id}/${th.id}">${esc(next.name)} ›</a></span></div>
     <div class="pos-top fam-${fi}">${avatar(c, 72)}<div><div class="pos-theme">${themeIcon(th.id)} ${esc(th.title)}</div><h2>${esc(c.name)}</h2><span class="muted small">${esc(c.party)} · <span class="fam-label">${esc(c.family)}</span></span></div>
       <a class="btn secondary small-btn" style="margin-left:auto" href="#/candidate/${c.id}">Toutes ses positions</a></div>
-    <div class="chips" style="margin:12px 0">${K.themes.map((t) => `<a class="chip ${t.id === th.id ? 'on' : ''}" href="#/position/${c.id}/${t.id}">${themeIcon(t.id)} ${esc(t.title)}</a>`).join('')}</div>
+    <div class="chips" style="margin:12px 0">${K.themes.map((t) => `<a class="chip ${t.id === th.id ? 'on' : ''}" href="#/position/${c.id}/${t.id}"><span class="ci">${themeIcon(t.id)}</span> <span>${esc(t.title)}</span></a>`).join('')}</div>
     <div class="pos-cols">
       <section class="qcol"><h3>📌 En résumé</h3><p class="pos-sum ${c.positions[th.id] ? '' : 'muted'}">${esc(c.positions[th.id] || 'Pas encore de position précise connue sur ce thème.')}</p>
         <h3 style="margin-top:14px">🗣️ Ce qu'il ou elle propose</h3>
@@ -521,7 +521,7 @@ function viewCandidates(sel, pos) {
   } else {
     const th = K.themes.find((t) => t.id === candTheme) || K.themes[0];
     h += `<p class="muted small" style="margin:14px 0 6px">1. Choisis un thème <span class="swipe-hint">(fais glisser →)</span> :</p>
-      <div class="chips">${K.themes.map((t) => `<button class="chip ${t.id === th.id ? 'on' : ''}" data-theme="${t.id}">${themeIcon(t.id)} ${esc(t.title)}</button>`).join('')}</div>
+      <div class="chips">${K.themes.map((t) => `<button class="chip ${t.id === th.id ? 'on' : ''}" data-theme="${t.id}"><span class="ci">${themeIcon(t.id)}</span> <span>${esc(t.title)}</span></button>`).join('')}</div>
       <p class="muted small" style="margin:16px 0 6px">2. Compare les positions sur « <strong>${esc(th.title)}</strong> » :</p>
       <div class="compare-grid">${K.candidates.map((c) => { const p = c.positions[th.id], fi = [...new Set(K.candidates.map((x) => x.family))].indexOf(c.family);
         return `<a class="cmp-card fam-${fi} ${p ? '' : 'empty'}" href="#/position/${c.id}/${th.id}"><div class="row" style="gap:10px">${avatar(c, 40)}<div><strong>${esc(c.name)}</strong><br><span class="muted small">${esc(c.party)}</span></div></div>
