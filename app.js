@@ -249,15 +249,40 @@ function lessonRow(l) {
 
 /* ---------- Écrans ---------- */
 /* Petite animation : un bulletin glisse dans l'urne transparente. */
-const URNE = `<svg class="urne" viewBox="0 -36 80 122" aria-hidden="true">
-  <defs><clipPath id="urne-clip"><rect x="0" y="-40" width="80" height="75"/></clipPath></defs>
-  <rect x="12" y="34" width="56" height="48" rx="5" fill="rgba(160,200,240,.25)" stroke="#0055a4" stroke-width="3"/>
-  <rect class="urne-pile" x="18" y="66" width="44" height="12" rx="2" fill="#fff" stroke="#c9d7e8"/>
-  <g clip-path="url(#urne-clip)"><g class="bulletin"><rect x="28" y="0" width="24" height="30" rx="2" fill="#fff" stroke="#9fb3cc" stroke-width="1.5"/>
-    <rect x="31" y="5" width="6" height="4" fill="#0055a4"/><rect x="37" y="5" width="6" height="4" fill="#fff" stroke="#ddd" stroke-width=".5"/><rect x="43" y="5" width="6" height="4" fill="#e1000f"/>
-    <rect x="31" y="13" width="18" height="2" rx="1" fill="#c9d7e8"/><rect x="31" y="18" width="14" height="2" rx="1" fill="#c9d7e8"/></g></g>
-  <rect x="8" y="30" width="64" height="7" rx="3" fill="#0b2a5b"/><rect x="26" y="32" width="28" height="3" rx="1.5" fill="#6fb0ea"/>
-  <text x="40" y="58" text-anchor="middle" font-size="9" font-weight="800" fill="#0055a4" font-family="inherit">URNE</text>
+const URNE = `<svg class="urne" viewBox="0 -48 104 150" aria-hidden="true">
+  <defs>
+    <linearGradient id="u-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8f3fd" stop-opacity=".75"/><stop offset=".5" stop-color="#cfe3f6" stop-opacity=".35"/><stop offset="1" stop-color="#a9c8e8" stop-opacity=".55"/></linearGradient>
+    <linearGradient id="u-side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b7d1ea" stop-opacity=".6"/><stop offset="1" stop-color="#8fb2d6" stop-opacity=".6"/></linearGradient>
+    <linearGradient id="u-lid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b6f8c"/><stop offset="1" stop-color="#2d3c53"/></linearGradient>
+    <linearGradient id="u-env" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9cf9c"/><stop offset="1" stop-color="#d2ad6c"/></linearGradient>
+    <clipPath id="u-clip"><rect x="0" y="-60" width="104" height="93"/></clipPath>
+  </defs>
+  <ellipse cx="52" cy="99" rx="44" ry="4" fill="#0b2a5b" opacity=".12"/>
+  <!-- face latérale et dos -->
+  <polygon points="80,38 96,26 96,86 80,98" fill="url(#u-side)" stroke="#2d3c53" stroke-width="2" stroke-linejoin="round"/>
+  <!-- enveloppes déjà dans l'urne -->
+  <g class="u-pile">
+    <rect x="16" y="82" width="34" height="13" rx="1.5" fill="url(#u-env)" transform="rotate(-6 33 88)"/>
+    <rect x="40" y="84" width="34" height="12" rx="1.5" fill="url(#u-env)" transform="rotate(5 57 90)"/>
+    <rect x="26" y="76" width="34" height="12" rx="1.5" fill="url(#u-env)" transform="rotate(2 43 82)"/>
+  </g>
+  <!-- face avant en plexiglas, cadre métal -->
+  <rect x="10" y="38" width="70" height="60" rx="2" fill="url(#u-glass)" stroke="#2d3c53" stroke-width="2.5"/>
+  <path d="M16 46 L30 46 L18 70 Z" fill="#fff" opacity=".45"/><path d="M34 46 L38 46 L22 90 L18 90 Z" fill="#fff" opacity=".3"/>
+  <!-- plaque tricolore -->
+  <rect x="31" y="56" width="28" height="13" rx="2" fill="#fff" stroke="#2d3c53" stroke-width="1"/>
+  <rect x="33" y="58" width="4" height="9" fill="#0055a4"/><rect x="37" y="58" width="4" height="9" fill="#fff"/><rect x="41" y="58" width="4" height="9" fill="#e1000f"/>
+  <rect x="47" y="60" width="10" height="1.8" rx=".9" fill="#2d3c53"/><rect x="47" y="64" width="7" height="1.8" rx=".9" fill="#2d3c53"/>
+  <!-- couvercle avec fente -->
+  <polygon points="6,38 22,26 100,26 84,38" fill="url(#u-lid)" stroke="#1f2b3d" stroke-width="1.5" stroke-linejoin="round"/>
+  <rect x="6" y="38" width="78" height="4" fill="#1f2b3d"/><polygon points="84,38 100,26 100,30 84,42" fill="#1f2b3d"/>
+  <polygon points="40,33.5 46,29 64,29 58,33.5" fill="#0d1522"/>
+  <!-- enveloppe qui tombe -->
+  <g clip-path="url(#u-clip)"><g class="u-env">
+    <rect x="38" y="-2" width="24" height="32" rx="2" fill="url(#u-env)" stroke="#b48d4f" stroke-width="1"/>
+    <path d="M38 0 L50 12 L62 0" fill="none" stroke="#b48d4f" stroke-width="1.2"/>
+  </g></g>
+  <polygon points="40,33.5 46,29 64,29 58,33.5" fill="none" stroke="#0d1522" stroke-width=".6"/>
 </svg>`;
 function viewToday() {
   const t = planDay(keyOf(today()));
@@ -265,8 +290,8 @@ function viewToday() {
   const dayNum = t ? PLAN.indexOf(t) + 1 : null;
   const nCand = K.candidates.length, official = K.officialCount;
   // 1. Les infos importantes (colonne de droite)
-  const info = `<div class="card info-card"><div class="countdown"><div class="big-num">J-${left}</div>
-      <div class="muted">avant le 1er tour<br><strong style="color:var(--text)">${cap(fmtLong(FIRST_ROUND))} 2027</strong></div>${URNE}</div>
+  const info = `<div class="card info-card"><div class="countdown">${URNE}<div class="big-num">J-${left}</div>
+      <div class="muted">avant le 1er tour<br><strong style="color:var(--text)">${cap(fmtLong(FIRST_ROUND))} 2027</strong></div></div>
     <div class="info-grid">
       <a class="info" href="#/candidates"><span class="info-num">${official || nCand}</span><span>${official ? 'candidats officiels' : 'candidats déclarés ou pressentis'}</span><small>${official ? 'Liste du Conseil constitutionnel' : 'Liste officielle : début mars 2027'}</small></a>
       <div class="info"><span class="info-num">${fmtShort(parseKey(C.secondRound))}</span><span>2nd tour</span><small>Entre les deux premiers du 1er tour</small></div>
