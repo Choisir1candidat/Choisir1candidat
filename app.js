@@ -36,7 +36,7 @@ const IMG = window.IMAGE_CREDITS || { candidates: {}, lessons: {} };
 // Adresse du fichier de mise à jour publié chaque jour (modifiable dans Réglages).
 const DEFAULT_UPDATE_URL = window.UPDATE_URL || '';
 // Page de dons Tipeee : le bouton « Soutenir le site » reste caché tant que l'adresse est vide.
-const SUPPORT_URL = '';
+const SUPPORT_URL = 'https://fr.tipeee.com/choisir1candidat';
 const supportBtn = (cls = '') => SUPPORT_URL ? `<a class="btn support ${cls}" href="${SUPPORT_URL}" target="_blank" rel="noopener">❤️ Soutenir le site</a>` : '';
 
 const isDone = (l) => S.completed.includes(l.id);
