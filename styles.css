@@ -315,10 +315,10 @@ a.info:hover { background: var(--accent-soft); }
 .site-banner .sb-fade { position: absolute; left: 0; top: 0; bottom: 26px; width: 74%; background: linear-gradient(180deg, #6fb0ea, #a2cdf2); -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent); mask-image: linear-gradient(90deg, #000 72%, transparent); }
 .site-banner::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: linear-gradient(180deg, #ead9b5, #d8c08f); z-index: 0; }
 .site-banner .sb-art { z-index: 1; -webkit-mask-image: linear-gradient(90deg, transparent calc(100% - 700px), #000 calc(100% - 560px)); mask-image: linear-gradient(90deg, transparent calc(100% - 700px), #000 calc(100% - 560px)); } .site-banner .sb-fade { z-index: 2; } .site-banner .sb-text { z-index: 3; }
-.site-banner .sb-text { position: absolute; left: 40px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; }
+.site-banner .sb-text { position: absolute; left: 40px; top: 0; bottom: 30px; display: flex; flex-direction: column; justify-content: center; text-shadow: 0 1px 8px rgba(255,255,255,.55); }
 .site-banner .flag { width: 54px; height: 5px; border-radius: 3px; margin-bottom: 10px; background: linear-gradient(90deg, #0055a4 33%, #fff 33% 66%, #e1000f 66%); }
 .site-banner strong { font-size: 40px; line-height: 1; font-weight: 800; letter-spacing: -.03em; }
-.site-banner .sb-text > span:last-child { font-size: 17px; margin-top: 6px; color: #17396d; }
+.site-banner .sb-text > span:last-child { font-size: 17px; margin-top: 6px; color: #0b2a5b; font-weight: 600; }
 body.landing .site-banner { display: none; }
 @media (max-width: 760px) {
   body.spa { height: auto; display: block; }
@@ -327,7 +327,7 @@ body.landing .site-banner { display: none; }
   .site-banner .sb-text > span:last-child { font-size: 12px; }
   .site-banner::after { height: 18px; } .site-banner .sb-fade { bottom: 18px; }
   .site-banner .sb-fade { width: 62%; }
-  .site-banner .sb-text { left: 16px; }
+  .site-banner .sb-text { left: 16px; bottom: 20px; }
   .site-banner strong { font-size: 26px; }
   .site-banner .sb-text > span:last-child { font-size: 13px; }
   .site-banner .flag { margin-bottom: 6px; }
