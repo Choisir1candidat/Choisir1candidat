@@ -345,3 +345,16 @@ body.landing .site-banner { display: none; }
 .today-side .info-num { font-size: 20px; }
 .today-main .day-card h1 { font-size: 32px; }
 @media (max-width: 1050px) { .today-grid { grid-template-columns: 1fr; } .today-side { order: -1; } }
+
+/* Urne animée à côté du décompte */
+.urne { width: 62px; height: 96px; flex: none; margin-left: auto; overflow: visible; }
+.urne .bulletin { animation: vote 3.2s ease-in infinite; }
+@keyframes vote {
+  0% { transform: translateY(-34px) rotate(-8deg); opacity: 0; }
+  15% { opacity: 1; }
+  45% { transform: translateY(-6px) rotate(0deg); }
+  80%, 100% { transform: translateY(40px) rotate(0deg); opacity: 1; }
+}
+.urne .urne-pile { animation: pile 3.2s ease-in infinite; transform-origin: 40px 78px; }
+@keyframes pile { 0%, 72% { transform: scaleY(1); } 80% { transform: scaleY(1.25); } 100% { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .urne .bulletin, .urne .urne-pile { animation: none; } }
