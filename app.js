@@ -688,7 +688,7 @@ function viewQuiz() {
   const themes = K.themes.filter((t) => statementsFor(t.id).length);
   const done = (t) => statementsFor(t).length && statementsFor(t).every((s) => S.matchAnswers[s.id] !== undefined);
   const due = dueItems(unlocked(), 999).length;
-  $view.innerHTML = `<h1>🧩 Questionnaires</h1><p class="muted">Révise avec des questions tirées au hasard, teste ta rapidité, ou découvre de quels candidats tu es proche.</p>
+  $view.innerHTML = `<h1>🧩 Questionnaires</h1>
     <div class="quiz-cols">
       <section class="qcol qcol-match"><div class="qcol-icon">🧭</div><h2>De quel candidat suis-je proche ?</h2>
         <p>Donne ton avis sur quelques affirmations et découvre ton pourcentage de proximité avec chaque candidat.</p>
