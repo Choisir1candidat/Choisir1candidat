@@ -810,35 +810,36 @@ a.pos-card, a.info, .src-link, .pos-pn a, .cand-backlink, nav a, .dot, .np-contr
 .chapter[open] summary::before { transform: rotate(45deg) translate(-2px, -2px); }
 .chapter summary:hover::before { border-color: var(--accent); }
 
-/* Tampon (page d'accueil seulement) : vu de dessus, il arrive vers l'écran comme tenu par la personne qui regarde,
-   frappe d'un coup franc, reste un instant posé puis remonte vers elle en laissant l'empreinte. */
+/* Tampon (page d'accueil seulement) : un vrai coup de tampon.
+   L'ombre de l'objet arrive et se resserre, l'empreinte frappe d'un coup sec (léger écrasement puis rebond),
+   l'encre s'étale en une auréole qui s'efface, et la page encaisse le choc. */
 .stamp { animation: none; }
-.stamp::before, .stamp::after { content: ''; position: absolute; pointer-events: none; opacity: 0; }
-.stamp::before { inset: 2%; z-index: 1; border-radius: 50%; translate: 5% 7%;
-  background: radial-gradient(circle, rgba(10,20,40,.55) 0%, rgba(10,20,40,.35) 55%, transparent 72%); animation: stampShadow 1.6s .45s both; }
-.stamp::after { left: -2%; width: 104%; height: auto; bottom: 1%; aspect-ratio: 200 / 232; z-index: 2; transform-origin: 50% 60%; background: url('img/tampon.svg') center / contain no-repeat; filter: drop-shadow(0 14px 14px rgba(10,20,40,.3)); animation: stampTool 1.6s .45s both; }
-.stamp .stamp-in { animation: stampInk 1.6s .45s both; }
-@keyframes stampTool {
-  0% { opacity: 0; transform: translate(30%, -22%) rotate(28deg) scale(2.2); filter: blur(5px) drop-shadow(0 30px 30px rgba(10,20,40,.2)); animation-timing-function: cubic-bezier(.55, 0, 1, .6); }
-  7% { opacity: 1; }
-  24% { transform: translate(0, 0) rotate(0) scale(1); filter: blur(0) drop-shadow(0 4px 5px rgba(10,20,40,.35)); animation-timing-function: ease-out; }
-  27% { transform: translate(0, 0) rotate(0) scale(.965); }
-  32% { transform: translate(0, 0) rotate(0) scale(1); }
-  54% { transform: translate(0, 0) rotate(0) scale(1); filter: blur(0) drop-shadow(0 4px 5px rgba(10,20,40,.35)); animation-timing-function: cubic-bezier(.4, 0, .7, 1); }
-  85% { opacity: 1; }
-  100% { opacity: 0; transform: translate(26%, -34%) rotate(22deg) scale(2); filter: blur(5px) drop-shadow(0 30px 30px rgba(10,20,40,.2)); }
-}
+.stamp::before, .stamp::after { content: ''; position: absolute; pointer-events: none; border-radius: 50%; opacity: 0; }
+.stamp::before { inset: 4%; z-index: 0; background: radial-gradient(circle, rgba(10,20,40,.5) 0%, rgba(10,20,40,.28) 50%, transparent 72%); animation: stampShadow 1.2s .4s both; }
+.stamp::after { inset: -3%; z-index: 2; box-shadow: 0 0 0 4px rgba(196,0,26,.28), inset 0 0 0 3px rgba(196,0,26,.18); animation: stampSplash 1.2s .4s both; }
+.stamp .stamp-in { animation: stampSlam 1.2s .4s both; }
 @keyframes stampShadow {
-  0% { opacity: 0; transform: translate(14%, 10%) scale(1.7); animation-timing-function: cubic-bezier(.55, 0, 1, .6); }
-  24% { opacity: .6; transform: translate(0, 0) scale(1.02); }
-  52% { opacity: .55; transform: translate(0, 0) scale(1.04); }
-  100% { opacity: 0; transform: translate(12%, 9%) scale(1.9); }
+  0% { opacity: 0; transform: translate(14%, 18%) scale(1.7); filter: blur(10px); animation-timing-function: cubic-bezier(.7, 0, 1, .5); }
+  28% { opacity: .55; transform: translate(2%, 3%) scale(1); filter: blur(3px); }
+  31%, 100% { opacity: 0; transform: translate(2%, 3%) scale(1); }
 }
-@keyframes stampInk { 0%, 23.5% { opacity: 0; } 24% { opacity: 1; } 100% { opacity: .92; } }
-.landing-hero.stamped { animation: thump .22s .83s ease-out; }
-/* Bannière : seulement l'empreinte, sans animation */
-.site-banner .sb-stamp { animation: none; opacity: .92; }
-@media (prefers-reduced-motion: reduce) { .stamp::before, .stamp::after { display: none; } .stamp .stamp-in { animation: none; opacity: .92; } }
+@keyframes stampSlam {
+  0% { opacity: 0; transform: scale(2.3); filter: blur(5px); animation-timing-function: cubic-bezier(.7, 0, 1, .5); }
+  10% { opacity: .5; }
+  30% { opacity: 1; transform: scale(1); filter: blur(0); animation-timing-function: ease-out; }
+  34% { transform: scale(.95, .94); }
+  42% { transform: scale(1.012); }
+  52% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1); opacity: .92; }
+}
+@keyframes stampSplash {
+  0%, 29% { opacity: 0; transform: scale(.94); }
+  31% { opacity: 1; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(1.14); }
+}
+.landing-hero.stamped { animation: thump .28s .76s ease-out; }
+@keyframes thump { 0%, 100% { transform: none; } 30% { transform: translateY(3px) scale(.998); } 60% { transform: translateY(-1px); } }
+@media (prefers-reduced-motion: reduce) { .stamp::before, .stamp::after { display: none; } .stamp .stamp-in { animation: none; opacity: .92; } .landing-hero.stamped { animation: none; } }
 /* Apprendre : les deux catégories forment un sélecteur à onglets (style iOS), distinct de la liste en dessous */
 .mode-cards.two { display: flex; gap: 4px; padding: 5px; margin: 14px 0 6px; background: rgba(127,127,127,.15); border-radius: 16px; }
 .mode-cards.two .mode-card { flex: 1; min-width: 0; justify-content: center; border: 0; border-radius: 12px; background: transparent; box-shadow: none; padding: 12px 16px; color: var(--muted); }
