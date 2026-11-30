@@ -698,3 +698,23 @@ a.chip { display: inline-block; }
   .swipe-hint { display: none; }
 }
 @media (max-width: 760px) { .chips .chip .ci { font-size: 16px; } }
+
+/* Tampon dans la bannière */
+.site-banner .sb-stamp { position: absolute; z-index: 4; left: 470px; top: 50%; transform: translateY(-50%) rotate(-12deg); pointer-events: none; animation: sbStamp .5s .3s both cubic-bezier(.3,1.6,.5,1); }
+.site-banner .sb-stamp .stamp-in { width: 104px; height: 104px; border-width: 4px; }
+.site-banner .sb-stamp .stamp-in::before { inset: 5px; }
+.site-banner .sb-stamp .st-top { font-size: 7.5px; letter-spacing: .1em; }
+.site-banner .sb-stamp .st-main { font-size: 10.5px; margin-top: 3px; border-width: 2px; padding: 1px 4px; }
+.site-banner .sb-stamp .st-year { font-size: 26px; margin: 1px 0 6px; }
+@keyframes sbStamp { 0% { opacity: 0; transform: translateY(-50%) rotate(-12deg) scale(2.6); } 70% { opacity: 1; transform: translateY(-50%) rotate(-12deg) scale(.94); } 100% { opacity: .92; transform: translateY(-50%) rotate(-12deg) scale(1); } }
+@media (max-width: 1100px) { .site-banner .sb-stamp { left: auto; right: 250px; } }
+@media (max-width: 760px) { .site-banner .sb-stamp { right: 118px; top: 58%; } .site-banner .sb-stamp .stamp-in { width: 66px; height: 66px; border-width: 3px; } .site-banner .sb-stamp .st-top { display: none; } .site-banner .sb-stamp .st-main { font-size: 6.5px; } .site-banner .sb-stamp .st-year { font-size: 17px; margin-bottom: 2px; } .site-banner .sb-text { right: 46%; } .site-banner strong { font-size: 19px; } }
+@media (prefers-reduced-motion: reduce) { .site-banner .sb-stamp { animation: none; opacity: .92; } }
+.site-banner .sb-stamp { left: 400px; right: auto; }
+@media (max-width: 1100px) { .site-banner .sb-stamp { left: 390px; right: auto; } }
+@media (max-width: 760px) {
+  .site-banner .sb-stamp { left: auto; right: 16px; top: auto; bottom: 4px; transform: rotate(-12deg); animation-name: sbStampM; }
+  .site-banner .sb-stamp .stamp-in { width: 60px; height: 60px; }
+  .site-banner .sb-text { right: 30%; } .site-banner strong { font-size: 21px; }
+}
+@keyframes sbStampM { 0% { opacity: 0; transform: rotate(-12deg) scale(2.4); } 70% { opacity: 1; transform: rotate(-12deg) scale(.94); } 100% { opacity: .92; transform: rotate(-12deg) scale(1); } }
