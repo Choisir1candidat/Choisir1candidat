@@ -330,7 +330,7 @@ function viewToday() {
     h += box('Le parcours commence bientôt', '📅', `<p>Ta première séance est prévue le ${fmtLong(parseKey(S.startDate))}. Tu peux changer la date de début dans les Réglages.</p>`);
   }
   const m = missed();
-  if (m.length) h += `<div class="card"><div class="box-title">⏳ À rattraper (${m.length})</div>${m.slice(0, 3).map(dayRow).join('')}</div>`;
+  if (m.length) h += `<div class="card catchup"><div class="box-title">⏳ À rattraper (${m.length})</div>${m.slice(0, 3).map(dayRow).join('')}</div>`;
   $view.innerHTML = `<div class="today-grid"><div class="today-main">${h}</div><aside class="today-side">${info}</aside></div>${promoCard('wide')}`;
   const pt = document.getElementById('play-today');
   if (pt) pt.onclick = () => { startPlaylist(recapIdsOf(t)); location.hash = '#/listen'; };
@@ -606,7 +606,7 @@ function frenchVoices() {
 const player = { queue: [], i: 0, parts: [], p: 0, playing: false };
 function pickVoice() { const vs = frenchVoices(); return vs.find((v) => v.name === S.voiceName) || vs[0] || null; }
 function startPlaylist(ids) { if (!ids.length || !TTS) return; TTS.cancel(); player.queue = ids; player.i = 0; loadItem(); speakNext(); }
-function loadItem() { const id = player.queue[player.i]; player.parts = recapParagraphs(id).flatMap(chunks); player.p = 0; }
+function loadItem() { const id = player.queue[player.i]; player.parts = recapParagraphs(id).flatMap(chunks); player.p = 0; player.off = 0; }
 function speakNext() {
   if (!TTS || !player.queue.length) return;
   if (player.p >= player.parts.length) {
@@ -614,20 +614,20 @@ function speakNext() {
     if (id && !S.listened.includes(id)) { S.listened.push(id); save(); }
     if (player.i + 1 < player.queue.length) { player.i++; loadItem(); } else { player.playing = false; player.queue = []; updatePlayer(); return; }
   }
-  const u = new SpeechSynthesisUtterance(player.parts[player.p]);
+  const base = player.off || 0, u = new SpeechSynthesisUtterance(player.parts[player.p].slice(base));
   const v = pickVoice(); if (v) u.voice = v; u.lang = v ? v.lang : 'fr-FR'; u.rate = S.audioRate || 0.95;
   const tok = player.tok = (player.tok || 0) + 1;
   u.onstart = () => { if (tok === player.tok) { player.t0 = performance.now(); player.ci = -1; } };
-  u.onboundary = (e) => { if (tok === player.tok && e.name !== 'sentence') player.ci = e.charIndex; };
-  u.onend = () => { if (!player.playing || tok !== player.tok) return; player.p++; speakNext(); };
-  u.onerror = (e) => { if (tok !== player.tok || e.error === 'interrupted' || e.error === 'canceled') return; player.p++; speakNext(); };
+  u.onboundary = (e) => { if (tok === player.tok && e.name !== 'sentence') player.ci = base + e.charIndex; };
+  u.onend = () => { if (!player.playing || tok !== player.tok) return; player.p++; player.off = 0; speakNext(); };
+  u.onerror = (e) => { if (tok !== player.tok || e.error === 'interrupted' || e.error === 'canceled') return; player.p++; player.off = 0; speakNext(); };
   player.t0 = performance.now(); player.ci = -1;
   player.playing = true; TTS.speak(u); updatePlayer(); waveLoop();
 }
-function pausePlayer() { player.playing = false; player.tok = (player.tok || 0) + 1; TTS && TTS.cancel(); updatePlayer(); }
+function pausePlayer() { if (player.queue.length && player.parts.length) player.off = wordStartAt(player.parts[player.p] || '', curChar()); player.playing = false; player.tok = (player.tok || 0) + 1; TTS && TTS.cancel(); updatePlayer(); }
 function resumePlayer() { if (player.queue.length) speakNext(); }
 function jumpItem(dir) { if (!player.queue.length) return; TTS.cancel(); player.i = Math.min(player.queue.length - 1, Math.max(0, player.i + dir)); loadItem(); speakNext(); }
-function jumpPart(dir) { if (!player.queue.length) return; TTS.cancel(); player.p = Math.min(player.parts.length - 1, Math.max(0, player.p + dir)); speakNext(); }
+function jumpPart(dir) { if (!player.queue.length) return; TTS.cancel(); player.off = 0; player.p = Math.min(player.parts.length - 1, Math.max(0, player.p + dir)); speakNext(); }
 function updatePlayer(light) {
   updateWaves();
   const el = document.getElementById('player'); if (!el) return;
@@ -647,42 +647,56 @@ function updatePlayer(light) {
    La voix de synthèse ne fournit pas de vrai fichier audio : la forme d'onde est dessinée à partir du texte
    (une barre par tranche de mots, plus haute pour les mots longs, creux aux fins de phrase). On peut cliquer
    ou faire glisser le curseur : la lecture reprend au début de la phrase visée. */
-const WAVE_BARS = 84, waveCache = {};
+const WAVE_BARS = 140, waveCache = {};
 const wordsPerSec = () => 2.5 * (S.audioRate || 0.95) / 0.95;
+const wordStarts = (t) => { const r = [], re = /\S+/g; let m; while ((m = re.exec(t))) r.push(m.index); return r; };
+/** Début du mot qui contient le caractère « c » (pour reprendre une phrase au mot près). */
+const wordStartAt = (t, c) => { const ws = wordStarts(t); let k = 0; while (k + 1 < ws.length && ws[k + 1] <= c) k++; return ws.length ? ws[k] : 0; };
+/** Caractère en cours de lecture dans la phrase (signal du navigateur, sinon estimation au temps écoulé). */
+function curChar() {
+  const t = player.parts[player.p] || '', ws = wordStarts(t), base = player.off || 0;
+  if (!player.playing) return base;
+  if (player.ci >= 0) return player.ci;
+  const k0 = ws.findIndex((x) => x >= base), k = Math.min(ws.length - 1, Math.max(0, k0) + Math.floor((performance.now() - (player.t0 || performance.now())) / 1000 * wordsPerSec()));
+  return ws.length ? ws[k] : 0;
+}
 function waveData(id) {
   if (waveCache[id]) return waveCache[id];
   const parts = recapParagraphs(id).flatMap(chunks);
-  const counts = parts.map((t) => t.split(/\s+/).filter(Boolean).length);
-  const cum = [0]; counts.forEach((c) => cum.push(cum[cum.length - 1] + c));
+  const starts = parts.map(wordStarts);
+  const cum = [0]; starts.forEach((w) => cum.push(cum[cum.length - 1] + w.length));
   const words = parts.join(' ').split(/\s+/).filter(Boolean), total = words.length || 1;
+  // Une barre par tranche de texte : plus haute pour les mots longs, creux aux fins de phrase.
   const bars = Array.from({ length: WAVE_BARS }, (_, b) => {
-    const ws = words.slice(Math.floor(b * total / WAVE_BARS), Math.max(Math.floor((b + 1) * total / WAVE_BARS), Math.floor(b * total / WAVE_BARS) + 1));
+    const i0 = Math.floor(b * total / WAVE_BARS), ws = words.slice(i0, Math.max(Math.floor((b + 1) * total / WAVE_BARS), i0 + 1));
     const len = ws.reduce((a, w) => a + w.length, 0) / (ws.length || 1);
-    const stop = ws.some((w) => /[.!?…]$/.test(w));
-    const seed = ws.join('').split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7) / 997;
-    return Math.round(Math.max(14, Math.min(100, 22 + len * 7 + seed * 22 - (stop ? 18 : 0))));
+    const stop = ws.some((w) => /[.!?…,;:]$/.test(w));
+    const seed = (ws.join('') + b).split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7) / 997;
+    return Math.round(Math.max(12, Math.min(100, 20 + len * 7 + seed * 26 - (stop ? 16 : 0))));
   });
-  return (waveCache[id] = { parts, cum, total, bars });
+  return (waveCache[id] = { parts, starts, cum, total, bars });
 }
-const mmss = (sec) => { sec = Math.max(0, Math.round(sec)); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; };
+/** Temps au dixième de seconde : 1:07,4 */
+const mmss = (sec) => { sec = Math.max(0, Math.round(sec * 10) / 10); const m = Math.floor(sec / 60), r = sec - m * 60; return `${m}:${r < 10 ? '0' : ''}${r.toFixed(1).replace('.', ',')}`; };
 function wavePlayer(id) {
   const d = waveData(id);
   return `<div class="wave-player" data-wp="${esc(id)}"><button class="wp-play" aria-label="Écouter cette fiche">▶</button>
-    <div class="wp-main"><div class="wp-head"><span class="wp-title">🎧 Écouter cette fiche</span><span class="wp-time">0:00 / ${mmss(d.total / wordsPerSec())}</span></div>
+    <div class="wp-main"><div class="wp-head"><span class="wp-title">🎧 Écouter cette fiche</span><span class="wp-time">0:00,0 / ${mmss(d.total / wordsPerSec())}</span></div>
     <div class="wp-wave" tabindex="0" role="slider" aria-label="Position de lecture" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       ${d.bars.map((h) => `<i style="height:${h}%"></i>`).join('')}<span class="wp-cursor"></span><span class="wp-tip"></span></div></div></div>`;
 }
-/** Avancement de la fiche « id » dans le lecteur (0 à 1), d'après la phrase en cours et le temps écoulé. */
-function waveFrac(id) {
+/** Position de lecture de la fiche « id », en nombre de mots (fractionnaire) depuis le début. */
+function wavePos(id) {
   if (!player.queue.length || player.queue[player.i] !== id) return 0;
-  const d = waveData(id), p = Math.min(player.p, d.parts.length - 1), n = d.cum[p + 1] - d.cum[p];
-  let within = 0;
-  if (player.playing) {
-    within = player.ci >= 0 ? d.parts[p].slice(0, player.ci).split(/\s+/).filter(Boolean).length
-      : (performance.now() - (player.t0 || performance.now())) / 1000 * wordsPerSec();
+  const d = waveData(id), p = Math.min(player.p, d.parts.length - 1), ws = d.starts[p], c = curChar();
+  let k = 0; while (k + 1 < ws.length && ws[k + 1] <= c) k++;
+  let extra = 0;
+  if (player.playing && player.ci < 0) { // estimation entre deux mots pour un mouvement fluide
+    const sec = (performance.now() - (player.t0 || performance.now())) / 1000 * wordsPerSec(); extra = sec - Math.floor(sec);
   }
-  return Math.min(1, (d.cum[p] + Math.min(n, within)) / d.total);
+  return Math.min(d.total, d.cum[p] + k + extra);
 }
+const waveFrac = (id) => wavePos(id) / waveData(id).total;
 function updateWaves() {
   document.querySelectorAll('.wave-player').forEach((el) => {
     const id = el.dataset.wp, d = waveData(id), f = waveFrac(id), on = Math.round(f * WAVE_BARS);
@@ -697,14 +711,14 @@ function updateWaves() {
 }
 let waveRaf = 0;
 function waveLoop() { if (waveRaf) return; const step = () => { updateWaves(); waveRaf = player.playing && document.querySelector('.wave-player') ? requestAnimationFrame(step) : 0; }; waveRaf = requestAnimationFrame(step); }
-/** Lecture de la fiche « id » à partir de la fraction « f » (reprise au début de la phrase visée). */
+/** Lecture de la fiche « id » à partir de la fraction « f », au mot près (la voix ne peut pas commencer au milieu d'un mot). */
 function waveSeek(id, f) {
   if (!TTS) return;
-  const d = waveData(id), target = f * d.total;
-  let p = 0; while (p + 1 < d.parts.length && d.cum[p + 1] <= target) p++;
+  const d = waveData(id), w = Math.min(d.total - 1, Math.max(0, Math.floor(f * d.total + 0.25)));
+  let p = 0; while (p + 1 < d.parts.length && d.cum[p + 1] <= w) p++;
   player.tok = (player.tok || 0) + 1; TTS.cancel();
   if (player.queue[player.i] !== id) { player.queue = [id]; player.i = 0; loadItem(); }
-  player.p = p; speakNext();
+  player.p = p; player.off = d.starts[p][w - d.cum[p]] || 0; speakNext();
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('.wp-play'); if (!b) return;
@@ -733,8 +747,7 @@ document.addEventListener('pointermove', (e) => {
 document.addEventListener('keydown', (e) => {
   const w = e.target.closest && e.target.closest('.wp-wave'); if (!w || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
   e.preventDefault(); const id = w.closest('.wave-player').dataset.wp, d = waveData(id);
-  const p = player.queue[player.i] === id ? player.p : 0, np = Math.min(d.parts.length - 1, Math.max(0, p + (e.key === 'ArrowRight' ? 1 : -1)));
-  waveSeek(id, d.cum[np] / d.total + 1e-6);
+  waveSeek(id, Math.min(1, Math.max(0, (wavePos(id) + (e.key === 'ArrowRight' ? 3 : -3)) / d.total)));
 });
 
 function viewListen() {
