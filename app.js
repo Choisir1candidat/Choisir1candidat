@@ -913,6 +913,23 @@ function updateAccountUI() {
   if (hl) hl.innerHTML = on ? `<span class="hero-logged">✅ Connecté : ta progression est sauvegardée</span>`
     : `<a class="btn hero-login-btn" href="#/account">👤 Se connecter / créer un compte</a><span class="hero-login-sub">Gratuit, sans mot de passe : pour retrouver ta progression sur tous tes appareils</span>`;
 }
+/** Carte « Mon calendrier » : date de début et rythme (fiches par jour). */
+function calendarCard() {
+  const sess = PLAN.filter((d) => d.kind === 'session'), withL = sess.filter((d) => d.lessons.length);
+  const left = PLAN.filter((d) => d.date >= today() && d.kind === 'session' && d.lessons.length);
+  const remaining = C.lessons.filter((l) => !isDone(l)).length;
+  const perDay = withL.length ? (C.lessons.length / withL.length) : 0;
+  const maxDay = Math.max(0, ...sess.map((d) => d.lessons.length));
+  return `<section class="qcol"><div class="qcol-icon">📅</div><h2>Mon calendrier</h2>
+    <label class="small">Date de début du parcours<br><input type="date" id="acc-sd" value="${esc(S.startDate)}" max="${C.firstRound}" class="date-input"></label>
+    <div class="qcol-stats" style="margin-top:12px"><div><b>${perDay ? perDay.toFixed(1).replace('.', ',') : '–'}</b><span>fiche(s) par jour en moyenne</span></div><div><b>${left.length}</b><span>séances restantes</span></div></div>
+    <p class="small" style="margin:0">${C.lessons.length} fiches réparties du lundi au samedi jusqu'au ${fmtLong(addDays(FIRST_ROUND, -1))}, bilan le dimanche. ${maxDay > 1 ? `Certains jours comptent jusqu'à <strong>${maxDay} fiches</strong>.` : 'Une fiche par jour.'} Il te reste <strong>${remaining}</strong> fiche(s) à lire.</p>
+    <p class="muted small" style="margin-top:8px">Change la date de début pour recalculer le rythme : plus tu commences tôt, moins il y a de fiches par jour.</p></section>`;
+}
+function bindCalendar(rerender) {
+  const el = document.getElementById('acc-sd');
+  if (el) el.onchange = (e) => { if (e.target.value) { S.startDate = e.target.value; buildPlan(); save(); toast('Calendrier recalculé'); rerender(); } };
+}
 function viewAccount() {
   if (!sb) { $view.innerHTML = '<h1>👤 Mon compte</h1><p class="muted">La connexion est momentanément indisponible. Ta progression reste enregistrée dans ce navigateur.</p>'; return; }
   if (user) {
@@ -922,10 +939,12 @@ function viewAccount() {
           <p id="sync-status" class="muted">${syncLabel()}</p>
           <p>Ta progression (fiches, quiz, révisions, questionnaires, carnet) est sauvegardée automatiquement. Connecte-toi avec la même adresse sur un autre appareil pour la retrouver.</p>
           <div class="row wrap qcol-actions" style="gap:8px"><button class="btn" id="sync-now">🔄 Synchroniser maintenant</button><button class="btn secondary" id="logout">Se déconnecter</button></div></section>
+        ${calendarCard()}
         <section class="qcol"><div class="qcol-icon">🗑️</div><h2>Supprimer mon compte</h2>
           <p>Ton adresse e-mail et la progression sauvegardée en ligne seront <strong>définitivement effacées</strong>. La progression reste dans ce navigateur, sauf si tu la réinitialises dans Réglages.</p>
           <div class="qcol-actions"><button class="btn danger" id="delete">Supprimer mon compte et mes données</button></div></section>
       </div>`;
+    bindCalendar(viewAccount);
     document.getElementById('sync-now').onclick = async () => { await pullAndMerge(); toast('Progression synchronisée'); viewAccount(); };
     document.getElementById('logout').onclick = async () => { clearTimeout(syncTimer); await pushProgress(); await sb.auth.signOut(); toast('Déconnecté'); viewAccount(); };
     document.getElementById('delete').onclick = async () => {

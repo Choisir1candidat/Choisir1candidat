@@ -740,3 +740,8 @@ a.chip { display: inline-block; }
   .bb-close { flex: none; width: 30px; height: 30px; margin-right: 6px; border: 0; border-radius: 50%; background: rgba(255,255,255,.18); color: #fff; font-size: 14px; cursor: pointer; }
   body:has(.book-bar) .view { padding-bottom: 110px; }
 }
+
+.account-grid:has(> section:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.date-input { display: block; margin-top: 4px; padding: 9px 12px; font: inherit; font-size: 15px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); }
+@media (max-width: 1100px) { .account-grid:has(> section:nth-child(3)) { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 760px) { .account-grid:has(> section:nth-child(3)) { grid-template-columns: 1fr; } }
