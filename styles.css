@@ -613,3 +613,31 @@ a.chip { display: inline-block; }
 @keyframes bookIn { from { opacity: 0; transform: translateY(30px) scale(.9); } to { opacity: 1; transform: none; } }
 @media (max-width: 760px) { .landing-hero .hero-promo { right: 12px; left: 12px; bottom: 74px; max-width: none; padding: 10px 14px 10px 10px; } .landing-hero .hero-promo img { width: 44px; } }
 @media (prefers-reduced-motion: reduce) { .landing-hero .hero-promo { animation: none; } }
+
+/* Tampon « Mis à jour – Présidentielle 2027 » qui s'imprime à l'arrivée */
+.landing-hero .hero-text { position: relative; }
+.stamp { position: absolute; top: clamp(30px, 6vh, 70px); right: calc(50% - 560px); z-index: 3; transform: rotate(-14deg); pointer-events: none;
+  animation: stampIn .55s 0.35s both cubic-bezier(.3,1.6,.5,1); }
+.stamp-in { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 190px; height: 190px; border-radius: 50%;
+  color: #c4001a; border: 6px solid #c4001a; box-shadow: inset 0 0 0 4px rgba(255,255,255,.0), inset 0 0 0 9px #c4001a00; position: relative;
+  background: radial-gradient(circle, rgba(255,255,255,.35) 0%, rgba(255,255,255,.12) 70%);
+  -webkit-mask-image: radial-gradient(circle at 30% 20%, #000 60%, rgba(0,0,0,.75) 61%), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.6 1.25'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  -webkit-mask-composite: source-in; mask-composite: intersect; }
+.stamp-in::before { content: ''; position: absolute; inset: 8px; border-radius: 50%; border: 2px dashed #c4001a; }
+.st-top, .st-bot { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.st-main { font-size: 19px; font-weight: 900; letter-spacing: .04em; text-transform: uppercase; margin-top: 6px; border-top: 3px solid #c4001a; border-bottom: 3px solid #c4001a; padding: 2px 6px; }
+.st-year { font-size: 46px; font-weight: 900; line-height: 1; letter-spacing: .02em; margin: 2px 0 4px; }
+@keyframes stampIn {
+  0% { opacity: 0; transform: rotate(-14deg) scale(3.2); filter: blur(2px); }
+  60% { opacity: 1; transform: rotate(-14deg) scale(.92); filter: none; }
+  75% { transform: rotate(-14deg) scale(1.04); }
+  100% { opacity: .92; transform: rotate(-14deg) scale(1); }
+}
+.landing-hero.stamped { animation: thump .25s .6s ease-out; }
+@keyframes thump { 0%, 100% { transform: none; } 40% { transform: translateY(2px); } }
+@media (max-width: 1150px) { .stamp { right: 24px; top: 70px; } .stamp-in { width: 150px; height: 150px; } .st-year { font-size: 36px; } .st-main { font-size: 15px; } }
+@media (max-width: 760px) { .stamp { position: relative; top: 0; right: 0; margin: 0 auto 6px; width: max-content; } .stamp-in { width: 128px; height: 128px; border-width: 5px; } .st-year { font-size: 30px; } .st-main { font-size: 13px; } .st-top, .st-bot { font-size: 10px; } }
+@media (prefers-reduced-motion: reduce) { .stamp { animation: none; } }
+.stamp { right: auto; left: calc(50% - 600px); top: clamp(60px, 9vh, 100px); }
+@media (max-width: 1250px) { .stamp { left: 24px; right: auto; top: 90px; } }
+@media (max-width: 760px) { .stamp { left: 0; top: 0; } }

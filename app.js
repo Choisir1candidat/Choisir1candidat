@@ -977,12 +977,11 @@ function viewAccount() {
 function viewHome() {
   document.body.classList.add('landing');
   setTimeout(updateAccountUI, 0);
-  $view.innerHTML = `<section class="landing-hero">
+  $view.innerHTML = `<section class="landing-hero stamped">
     <div class="hero-text">
       <div class="flag"></div>
-      <div class="promo-band" role="note"><span class="pb-flag">✨ SPÉCIAL</span>
-        <span class="pb-icons"><svg viewBox="0 0 64 64" class="pb-ic pb-bull" aria-hidden="true"><rect x="14" y="6" width="36" height="50" rx="3" fill="#fff" stroke="#0b2a5b" stroke-width="3"/><rect x="20" y="12" width="8" height="6" fill="#0055a4"/><rect x="28" y="12" width="8" height="6" fill="#fff" stroke="#ccc" stroke-width=".8"/><rect x="36" y="12" width="8" height="6" fill="#e1000f"/><rect x="20" y="26" width="24" height="3" rx="1.5" fill="#0b2a5b"/><rect x="20" y="34" width="18" height="3" rx="1.5" fill="#9fb3cc"/><path d="M22 44 l5 5 l10 -11" fill="none" stroke="#1e8e3e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>${URNE}<svg viewBox="0 0 64 64" class="pb-ic" aria-hidden="true"><rect x="6" y="10" width="52" height="48" rx="7" fill="#fff" stroke="#0b2a5b" stroke-width="3"/><rect x="6" y="10" width="52" height="14" rx="7" fill="#e1000f"/><rect x="6" y="18" width="52" height="6" fill="#e1000f"/><rect x="17" y="4" width="5" height="12" rx="2.5" fill="#0b2a5b"/><rect x="42" y="4" width="5" height="12" rx="2.5" fill="#0b2a5b"/><text x="32" y="47" text-anchor="middle" font-size="20" font-weight="800" fill="#0b2a5b" font-family="inherit">18</text><text x="32" y="55" text-anchor="middle" font-size="7" font-weight="700" fill="#e1000f" font-family="inherit">AVRIL</text></svg><svg viewBox="0 0 64 64" class="pb-ic" aria-hidden="true"><rect x="4" y="14" width="56" height="38" rx="5" fill="#fff" stroke="#0b2a5b" stroke-width="3"/><rect x="4" y="14" width="10" height="38" rx="3" fill="#0055a4"/><rect x="50" y="14" width="10" height="38" rx="3" fill="#e1000f"/><rect x="18" y="22" width="28" height="4" rx="2" fill="#0b2a5b"/><rect x="18" y="31" width="22" height="3" rx="1.5" fill="#9fb3cc"/><rect x="18" y="38" width="26" height="3" rx="1.5" fill="#9fb3cc"/><circle cx="41" cy="45" r="5" fill="none" stroke="#0055a4" stroke-width="2"/></svg></span>
-        <span class="pb-text"><strong>Mis à jour pour l'élection présidentielle 2027</strong><small>Candidats, programmes et fiches actualisés chaque jour · 1<sup>er</sup> tour le 18 avril · 2<sup>nd</sup> tour le 2 mai</small></span></div>
+      <div class="stamp" role="note" aria-label="Mis à jour pour l'élection présidentielle 2027"><div class="stamp-in">
+        <span class="st-top">★ Mis à jour ★</span><span class="st-main">Présidentielle</span><span class="st-year">2027</span><span class="st-bot">18 avril · 2 mai</span></div></div>
       <h1>Choisir 1 candidat</h1>
       <p class="tagline">Mieux comprendre pour mieux choisir.</p>
       <a class="btn" href="#/today">Commencer →</a>
