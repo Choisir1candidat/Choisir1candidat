@@ -272,3 +272,30 @@ a.info:hover { background: var(--accent-soft); }
 .btn.support { background: #e1306c; background: linear-gradient(135deg, #e8415f, #c2185b); color: #fff; }
 .btn.support.side { display: block; text-align: center; margin: 0 0 12px; padding: 9px 12px; font-size: 14px; }
 .support-card { border-color: rgba(232,65,95,.35); }
+
+/* Encarts livre + soutien */
+.promo { display: flex; gap: 28px; align-items: center; margin: 22px 0; padding: 26px 30px; border-radius: 18px; color: #fff; overflow: hidden;
+  background: radial-gradient(circle at 85% 15%, rgba(255,226,122,.35), transparent 40%), linear-gradient(135deg, #0b2a5b 0%, #0055a4 70%, #2f7fd6 100%); box-shadow: 0 10px 30px rgba(11,42,91,.25); }
+.promo-book { width: 150px; flex: none; filter: drop-shadow(0 12px 18px rgba(0,0,0,.35)); transform: rotate(-4deg); }
+.promo-badge { display: inline-block; background: #e1000f; color: #fff; font-weight: 800; font-size: 12px; letter-spacing: .06em; padding: 4px 10px; border-radius: 8px; }
+.promo h2 { color: #fff; margin: 10px 0 6px; font-size: 26px; }
+.promo p { margin: 0 0 14px; opacity: .92; }
+.promo-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+.promo .btn.promo-main { background: #fff; color: #0b2a5b; font-size: 16px; padding: 12px 20px; border-radius: 999px; }
+.promo .btn.promo-alt { background: linear-gradient(135deg, #e8415f, #c2185b); color: #fff; font-size: 16px; padding: 12px 20px; border-radius: 999px; }
+.promo .promo-note { font-size: 12px; opacity: .75; margin: 12px 0 0; }
+.promo.compact { padding: 20px 24px; }
+.promo.compact .promo-book { width: 110px; }
+.promo.compact h2 { font-size: 21px; }
+.side-promo { display: flex; gap: 10px; align-items: center; background: linear-gradient(135deg, #0b2a5b, #0055a4); color: #fff; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-size: 13px; line-height: 1.35; }
+.side-promo img { width: 40px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.3)); }
+.side-promo:hover { filter: brightness(1.1); }
+.btn.support.side { margin-bottom: 12px; }
+.hero-promo { display: inline-flex; gap: 14px; align-items: center; margin-top: 22px; background: rgba(255,255,255,.85); color: #0b2a5b; border-radius: 16px; padding: 10px 18px 10px 12px; text-align: left; font-size: 14px; box-shadow: 0 6px 20px rgba(11,42,91,.15); }
+.hero-promo img { width: 46px; filter: drop-shadow(0 4px 8px rgba(0,0,0,.3)); }
+.hero-promo:hover { background: #fff; }
+@media (max-width: 760px) {
+  .promo { flex-direction: column; text-align: center; padding: 22px 18px; }
+  .promo-btns { justify-content: center; }
+  .promo-book { width: 120px; }
+}

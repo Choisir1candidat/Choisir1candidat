@@ -37,6 +37,17 @@ const IMG = window.IMAGE_CREDITS || { candidates: {}, lessons: {} };
 const DEFAULT_UPDATE_URL = window.UPDATE_URL || '';
 // Page de dons Tipeee : le bouton « Soutenir le site » reste caché tant que l'adresse est vide.
 const SUPPORT_URL = 'https://fr.tipeee.com/choisir1candidat';
+/** Grand encart visuel : le livre PDF (à paraître) + soutien sur Tipeee. */
+function promoCard(compact) {
+  if (!SUPPORT_URL) return '';
+  return `<div class="promo${compact ? ' compact' : ''}"><img src="img/livre.png" alt="Couverture du livre Choisir 1 candidat" class="promo-book">
+    <div class="promo-text"><span class="promo-badge">📕 LIVRE PDF · BIENTÔT</span>
+      <h2>Le guide complet « Choisir 1 candidat »</h2>
+      <p>Toutes les fiches, les schémas, les quiz et les candidats thème par thème, réunis dans un livre à garder et à relire avant de voter.</p>
+      <div class="promo-btns"><a class="btn promo-main" href="${SUPPORT_URL}" target="_blank" rel="noopener">Je réserve le livre · dès 5 €</a>
+        <a class="btn promo-alt" href="${SUPPORT_URL}" target="_blank" rel="noopener">❤️ Soutenir le site</a></div>
+      <p class="promo-note">Le site reste gratuit. Ton soutien sur Tipeee finance le temps passé à écrire, vérifier et mettre à jour les fiches chaque jour.</p></div></div>`;
+}
 const supportBtn = (cls = '') => SUPPORT_URL ? `<a class="btn support ${cls}" href="${SUPPORT_URL}" target="_blank" rel="noopener">❤️ Soutenir le site</a>` : '';
 
 const isDone = (l) => S.completed.includes(l.id);
@@ -273,12 +284,12 @@ function viewToday() {
   } else {
     h += box('Le parcours commence bientôt', '📅', `<p>Ta première séance est prévue le ${fmtLong(parseKey(S.startDate))}. Tu peux changer la date de début dans les Réglages.</p>`);
   }
+  h += promoCard();
   const m = missed();
   if (m.length) h += `<h2>À rattraper (${m.length})</h2><div class="card">${m.slice(0, 5).map(dayRow).join('')}</div>`;
   // 4. Les prochains jours
   const next = PLAN.filter((d) => d.date > today()).slice(0, 4);
   if (next.length) h += `<h2>Les prochains jours</h2><div class="card">${next.map(dayRow).join('')}</div>`;
-  if (SUPPORT_URL) h += `<div class="card support-card row between wrap"><span>❤️ <strong>Ce site est gratuit et indépendant.</strong><br><span class="muted small">S'il t'aide à y voir plus clair, tu peux le soutenir avec un petit don, ponctuel ou mensuel.</span></span>${supportBtn()}</div>`;
   $view.innerHTML = h;
   const pt = document.getElementById('play-today');
   if (pt) pt.onclick = () => { startPlaylist(recapIdsOf(t)); location.hash = '#/listen'; };
@@ -325,7 +336,7 @@ function viewSession(key) {
         <div class="row" style="justify-content:center;gap:34px;margin:20px 0"><div><div class="big-num">${streak()}</div><div class="muted small">🔥 jour(s) d'affilée</div></div>
         <div><div class="big-num">${S.completed.length}/${C.lessons.length}</div><div class="muted small">📚 leçons</div></div>
         <div><div class="big-num">${mastered()}</div><div class="muted small">🧠 questions maîtrisées</div></div></div>
-        ${nxt ? `<p class="muted">Prochaine séance : ${esc(dayTitle(nxt))}</p>` : ''}<a class="btn big" href="#/today">Retour à l'accueil</a></div>`;
+        ${nxt ? `<p class="muted">Prochaine séance : ${esc(dayTitle(nxt))}</p>` : ''}<a class="btn big" href="#/today">Retour à l'accueil</a></div>${promoCard(true)}`;
     }
     const back = document.getElementById('back'), next = document.getElementById('next');
     if (back) back.onclick = () => { i--; draw(); };
@@ -353,7 +364,7 @@ function viewLesson(id) {
   const l = lessonById[id]; if (!l) return notFound();
   $view.innerHTML = lessonContent(l) + `<div class="card"><div class="box-title">❓ Quiz</div><div id="q"></div></div>
     ${l.reflection ? `<div class="card"><div class="box-title">💡 Et toi ?</div>${reflection(l.id, l.reflection)}</div>` : ''}
-    <button class="btn big ${isDone(l) ? 'green' : ''}" id="done">${isDone(l) ? '✓ Leçon terminée' : 'Marquer comme lue'}</button>`;
+    <button class="btn big ${isDone(l) ? 'green' : ''}" id="done">${isDone(l) ? '✓ Leçon terminée' : 'Marquer comme lue'}</button>${promoCard(true)}`;
   quizRunner(document.getElementById('q'), itemsOf(l));
   bindJournal($view);
   document.getElementById('done').onclick = () => { if (isDone(l)) S.completed = S.completed.filter((x) => x !== l.id); else S.completed.push(l.id); save(); viewLesson(id); };
@@ -429,7 +440,7 @@ function viewCandidates() {
         return `<a class="cmp-card ${p ? '' : 'empty'}" href="#/candidate/${c.id}"><div class="row" style="gap:10px">${avatar(c, 40)}<div><strong>${esc(c.name)}</strong><br><span class="muted small">${esc(c.party)}</span></div></div>
         <p>${esc(p || 'Position non encore précisée : à compléter quand le programme sera publié.')}</p></a>`; }).join('')}</div>`;
   }
-  $view.innerHTML = h;
+  $view.innerHTML = h + promoCard(true);
   $view.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => { candMode = b.dataset.mode; viewCandidates(); });
   $view.querySelectorAll('[data-theme]').forEach((b) => b.onclick = () => { candTheme = b.dataset.theme; const y = main.scrollTop; viewCandidates(); main.scrollTop = y; });
 }
@@ -759,7 +770,7 @@ function viewHome() {
       <p class="tagline">Mieux comprendre pour mieux choisir.</p>
       <a class="btn" href="#/today">Commencer →</a>
       <p class="sub">Présidentielle 2027 · une fiche par jour, neutre et sourcée · gratuit</p>
-      ${SUPPORT_URL ? `<p class="sub"><a href="${SUPPORT_URL}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">❤️ Soutenir le site</a></p>` : ''}
+      ${SUPPORT_URL ? `<a class="hero-promo" href="${SUPPORT_URL}" target="_blank" rel="noopener"><img src="img/livre.png" alt=""><span><strong>📕 Le livre PDF arrive bientôt</strong><br>Réserve-le et soutiens le site sur Tipeee · dès 5 €</span></a>` : ''}
     </div>
     <div class="hero-art" role="img" aria-label="Illustration du palais de l'Élysée"></div>
     <div class="hero-foot">© 2026 Choisir 1 candidat · <a href="mentions-legales.html">Mentions légales</a></div>
@@ -774,7 +785,7 @@ function renderSide() {
   const el = document.getElementById('side-countdown'); if (el) el.textContent = `J-${Math.max(0, daysLeft())} · 1er tour le 18 avril`;
   const st = document.getElementById('side-stats');
   if (st) st.innerHTML = `📚 ${S.completed.length}/${C.lessons.length} leçons<br>🔥 ${streak()} jour(s) d'affilée<br>🧠 ${mastered()} questions maîtrisées`;
-  const sp = document.getElementById('side-support'); if (sp) sp.innerHTML = supportBtn('side');
+  const sp = document.getElementById('side-support'); if (sp && SUPPORT_URL) sp.innerHTML = `<a class="side-promo" href="${SUPPORT_URL}" target="_blank" rel="noopener"><img src="img/livre.png" alt=""><span><strong>Le livre PDF</strong><br>Bientôt · dès 5 €</span></a>${supportBtn('side')}`;
   const nb = document.getElementById('listen-badge'); if (nb) { const n = recapQueue().length; nb.textContent = n || ''; nb.style.display = n ? '' : 'none'; }
 }
 function route() {
