@@ -309,11 +309,12 @@ function viewToday() {
     const title = t.kind === 'weekly' ? `Bilan de la semaine${w ? ' · ' + w.title : ''}` : (t.lessons.length ? t.lessons.map((l) => l.title).join(' + ') : 'Séance de révision');
     const summary = t.kind === 'weekly' ? `On récapitule les ${t.lessons.length} fiches de la semaine avec un quiz de 10 questions.`
       : (t.lessons.length ? t.lessons.map((l) => l.teaser).join(' ') : 'Pas de nouvelle fiche : on consolide ce que tu as appris.');
-    h += `<a href="#/${t.kind}/${t.key}" style="color:inherit"><div class="card accent day-card">
+    h += `<div class="day-wrap"><div class="card accent day-card">
       <div class="row between"><span class="day-label">Jour ${dayNum}${w ? ` · Semaine ${w.number}` : ''}</span>${done ? '<span class="ok small">✓ Fait</span>' : ''}</div>
       <h1>${esc(title)}</h1><p class="lead" style="margin-bottom:14px">${esc(summary)}</p>
-      <div class="day-steps">${(t.kind === 'weekly' ? [['🗂️', 'Récapitulatif'], ['✅', 'Quiz de 10 questions'], ['💡', 'Réflexion']] : [['🔁', 'Rappel'], ['📖', 'Leçon'], ['🔤', 'Vocabulaire'], ['❓', 'Quiz'], ['💡', 'Réflexion']]).map(([i, s], k) => `<span class="day-step"><b>${k + 1}</b>${i} ${s}</span>`).join('')}</div>
-      <div class="row between wrap"><span class="muted small">⏱ ≈ ${dayMinutes(t)} min</span><span class="btn big">${done ? 'Refaire' : 'Commencer'} →</span></div></div></a>`;
+      <div class="day-program"><span class="dp-label">Au programme de la séance (≈ ${dayMinutes(t)} min) :</span>
+        <span class="dp-list">${(t.kind === 'weekly' ? ['🗂️ Récapitulatif', '✅ Quiz de 10 questions', '💡 Réflexion'] : ['🔁 Rappel', '📖 Leçon', '🔤 Vocabulaire', '❓ Quiz', '💡 Réflexion']).join('<i>›</i>')}</span></div>
+      <div class="day-cta"><a class="btn big" href="#/${t.kind}/${t.key}">${done ? 'Refaire la séance' : 'Commencer la séance'} →</a></div></div></div>`;
     // 3. Le récap audio du jour
     const ids = recapIdsOf(t);
     if (ids.length) {
@@ -466,12 +467,51 @@ function viewProgram() {
 }
 
 let candMode = 'list', candTheme = K.themes[0].id;
-function viewCandidates(sel) {
+/* Page détaillée : ce que pense un candidat sur un thème (sources vérifiables uniquement). */
+const DET = window.DETAILS || { cand: {}, themeLinks: {} };
+const KIND = { programme: ['📄', 'Programme officiel'], interview: ['🎙️', 'Interview'], video: ['🎬', 'Vidéo'], article: ['📰', 'Article'], comparatif: ['⚖️', 'Comparatif'] };
+const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (_) { return ''; } };
+function linkItem(l) {
+  const [ic, lab] = KIND[l.k] || KIND.article;
+  return `<a class="src-link" href="${esc(l.url)}" target="_blank" rel="noopener"><span class="src-ic">${ic}</span><span><strong>${esc(l.t)}</strong><small>${esc(lab)} · ${esc(l.src)}${l.date ? ' · ' + esc(l.date) : ''} · ${esc(hostOf(l.url))} ↗</small></span></a>`;
+}
+function positionDetail(c, th) {
+  const d = (DET.cand[c.id] || {}), td = (d.themes || {})[th.id] || { points: [], links: [] };
+  const fams = [...new Set(K.candidates.map((x) => x.family))], fi = fams.indexOf(c.family);
+  const idx = K.candidates.indexOf(c), prev = K.candidates[(idx - 1 + K.candidates.length) % K.candidates.length], next = K.candidates[(idx + 1) % K.candidates.length];
+  const links = (td.links || []).concat(c.programUrl && !(d.general || []).some((l) => l.k === 'programme') ? [{ t: `Site officiel de ${c.name}`, src: c.party, url: c.programUrl, k: 'programme' }] : [], d.general || []);
+  const seen = new Set(), uniqLinks = links.filter((l) => !seen.has(l.url) && seen.add(l.url));
+  return `<div class="pos-nav"><a class="cand-backlink" href="#/candidates">‹ Programmes</a>
+      <span class="pos-pn"><a href="#/position/${prev.id}/${th.id}">‹ ${esc(prev.name)}</a><a href="#/position/${next.id}/${th.id}">${esc(next.name)} ›</a></span></div>
+    <div class="pos-top fam-${fi}">${avatar(c, 72)}<div><div class="pos-theme">${themeIcon(th.id)} ${esc(th.title)}</div><h2>${esc(c.name)}</h2><span class="muted small">${esc(c.party)} · <span class="fam-label">${esc(c.family)}</span></span></div>
+      <a class="btn secondary small-btn" style="margin-left:auto" href="#/candidate/${c.id}">Toutes ses positions</a></div>
+    <div class="chips" style="margin:12px 0">${K.themes.map((t) => `<a class="chip ${t.id === th.id ? 'on' : ''}" href="#/position/${c.id}/${t.id}">${themeIcon(t.id)} ${esc(t.title)}</a>`).join('')}</div>
+    <div class="pos-cols">
+      <section class="qcol"><h3>📌 En résumé</h3><p class="pos-sum ${c.positions[th.id] ? '' : 'muted'}">${esc(c.positions[th.id] || 'Pas encore de position précise connue sur ce thème.')}</p>
+        <h3 style="margin-top:14px">🗣️ Ce qu'il ou elle propose</h3>
+        ${(td.points || []).length ? `<ul class="pos-points">${td.points.map((p) => `<li>${esc(p.text)} <a class="src-tag" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.src)} ↗</a></li>`).join('')}</ul>`
+          : '<p class="muted small">Aucune proposition détaillée et sourcée n\'a encore été trouvée sur ce thème. Cette page est complétée automatiquement dès qu\'une source fiable paraît (programme, interview, article).</p>'}</section>
+      <section class="qcol"><h3>🔎 Programme, interviews et articles</h3>
+        ${uniqLinks.length ? `<div class="src-list">${uniqLinks.map(linkItem).join('')}</div>` : '<p class="muted small">Pas encore de lien vérifié.</p>'}
+        ${(DET.themeLinks[th.id] || []).length ? `<h3 style="margin-top:16px">⚖️ Comparer avec les autres candidats</h3><div class="src-list">${DET.themeLinks[th.id].map(linkItem).join('')}</div>` : ''}</section>
+    </div>
+    <p class="muted tiny" style="margin-top:12px">ⓘ Seules des sources publiques et vérifiables sont citées (programmes officiels, médias, institutions). Les liens s'ouvrent sur le site d'origine. Informations au ${esc(new Date((DET.updatedAt || K.updatedAt)).toLocaleDateString('fr-FR'))}, mises à jour chaque jour. Une erreur ? <a href="mailto:contact@choisir1candidat.fr">Signale-la</a>.</p>`;
+}
+function viewPosition(arg) {
+  const [cid, tid] = String(arg || '').split('/');
+  const c = K.candidates.find((x) => x.id === cid), th = K.themes.find((t) => t.id === tid);
+  if (!c || !th) return notFound();
+  candMode = 'compare'; candTheme = th.id; viewCandidates(null, { c, th });
+}
+
+function viewCandidates(sel, pos) {
   if (typeof sel === 'string') sel = null;
   const tab = (id, label) => `<button data-mode="${id}" class="tab ${candMode === id ? 'on' : ''}">${label}</button>`;
-  let h = `<h1>🗳️ Candidats</h1><details class="disclaimer"><summary class="muted small">ⓘ Positions estimées d'après les déclarations publiques · mises à jour chaque jour · données au ${esc(new Date(K.updatedAt).toLocaleDateString('fr-FR'))}</summary><p class="muted small">${esc(K.disclaimer)}</p></details>
-    <div class="tabs">${tab('list', '👤 Fiches des candidats')}${tab('compare', '⚖️ Comparer par thème')}</div>`;
-  if (sel) {
+  let h = `<h1>🗳️ Candidats et programmes</h1><details class="disclaimer"><summary class="muted small">ⓘ Positions estimées d'après les déclarations publiques · mises à jour chaque jour · données au ${esc(new Date(K.updatedAt).toLocaleDateString('fr-FR'))}</summary><p class="muted small">${esc(K.disclaimer)}</p></details>
+    <div class="tabs">${tab('list', '👤 Fiches des candidats')}${tab('compare', '📋 Programmes')}</div>`;
+  if (pos) {
+    h += `<div class="cand-panel">${positionDetail(pos.c, pos.th)}</div>`;
+  } else if (sel) {
     h += `<div class="cand-panel">${candidateDetail(sel)}</div>`;
   } else if (candMode === 'list') {
     // Une colonne par famille politique, de la gauche à la droite.
@@ -484,7 +524,7 @@ function viewCandidates(sel) {
       <div class="chips">${K.themes.map((t) => `<button class="chip ${t.id === th.id ? 'on' : ''}" data-theme="${t.id}">${themeIcon(t.id)} ${esc(t.title)}</button>`).join('')}</div>
       <p class="muted small" style="margin:16px 0 6px">2. Compare les positions sur « <strong>${esc(th.title)}</strong> » :</p>
       <div class="compare-grid">${K.candidates.map((c) => { const p = c.positions[th.id], fi = [...new Set(K.candidates.map((x) => x.family))].indexOf(c.family);
-        return `<a class="cmp-card fam-${fi} ${p ? '' : 'empty'}" href="#/candidate/${c.id}"><div class="row" style="gap:10px">${avatar(c, 40)}<div><strong>${esc(c.name)}</strong><br><span class="muted small">${esc(c.party)}</span></div></div>
+        return `<a class="cmp-card fam-${fi} ${p ? '' : 'empty'}" href="#/position/${c.id}/${th.id}"><div class="row" style="gap:10px">${avatar(c, 40)}<div><strong>${esc(c.name)}</strong><br><span class="muted small">${esc(c.party)}</span></div></div>
         <p>${esc(p || 'Position non encore précisée : à compléter quand le programme sera publié.')}</p></a>`; }).join('')}</div>`;
   }
   $view.innerHTML = h;
@@ -504,8 +544,8 @@ function candidateDetail(c) {
     <div class="row between wrap" style="margin:18px 0 8px"><h2 style="margin:0">Positions par thème</h2>
       <span class="muted small">Positions estimées d'après les déclarations publiques · <a href="#/quiz">De quel candidat suis-je proche ?</a></span></div>
     <div class="pos-grid">${K.themes.map((t) => { const p = c.positions[t.id];
-      return `<div class="pos-card ${p ? '' : 'empty'}"><div class="pos-head"><span class="pos-icon">${themeIcon(t.id)}</span><h3>${esc(t.title)}</h3></div>
-        <p>${esc(p || 'Non précisé à ce stade.')}</p></div>`; }).join('')}</div>`;
+      return `<a class="pos-card ${p ? '' : 'empty'}" href="#/position/${c.id}/${t.id}"><div class="pos-head"><span class="pos-icon">${themeIcon(t.id)}</span><h3>${esc(t.title)}</h3></div>
+        <p>${esc(p || 'Non précisé à ce stade.')}</p><span class="pos-more">Détails et sources ›</span></a>`; }).join('')}</div>`;
 }
 /* La fiche d'un candidat s'affiche dans la page Candidats, sous les onglets (page dans la page). */
 function viewCandidate(id) {
@@ -808,6 +848,7 @@ let UPD = { at: null, update: null };
 function applyUpdate(u) {
   if (!u || typeof u !== 'object') return;
   if (u.candidates && Array.isArray(u.candidates.candidates)) Object.assign(K, u.candidates);
+  if (u.details && u.details.cand) { Object.entries(u.details.cand).forEach(([cid, v]) => { const d = DET.cand[cid] = DET.cand[cid] || { general: [], themes: {} }; if (v.general) d.general = v.general; Object.assign(d.themes, v.themes || {}); }); if (u.details.themeLinks) Object.assign(DET.themeLinks, u.details.themeLinks); if (u.details.updatedAt) DET.updatedAt = u.details.updatedAt; }
   Object.entries(u.lessonPatches || {}).forEach(([id, patch]) => { if (lessonById[id]) Object.assign(lessonById[id], patch); });
 }
 async function runUpdates() {
@@ -854,7 +895,7 @@ const syncLabel = () => lastSync ? `✅ Progression sauvegardée à ${lastSync.t
 if (sb) {
   sb.auth.onAuthStateChange((event, session) => {
     const was = user; user = session ? session.user : null;
-    if (user && !pulled) setTimeout(async () => { await pullAndMerge(); if (location.search.includes('code=') || event === 'SIGNED_IN') { history.replaceState(null, '', location.pathname + '#/account'); route(); } else if ((location.hash || '').startsWith('#/account') || !was) route(); }, 0);
+    if (user && !pulled) setTimeout(async () => { await pullAndMerge(); if (location.search.includes('code=')) { history.replaceState(null, '', location.pathname + '#/account'); route(); } else { const h = location.hash || ''; if (h.startsWith('#/account') || h.startsWith('#/today') || h === '' || h === '#/') route(); else renderSide(); } }, 0);
     if (!user) { pulled = false; lastSync = null; }
     renderSide();
   });
@@ -964,12 +1005,12 @@ function renderSide() {
   const nb = document.getElementById('listen-badge'); if (nb) { const n = recapQueue().length; nb.textContent = n || ''; nb.style.display = n ? '' : 'none'; }
 }
 function route() {
-  const [, name, arg] = (location.hash || '#/').split('/');
+  const [, name, ...rest] = (location.hash || '#/').split('/'); const arg = rest.join('/') || undefined;
   document.body.classList.remove('landing');
   if (!name) { viewHome(); document.title = 'Choisir 1 candidat · Mieux comprendre pour mieux choisir'; window.scrollTo(0, 0); main.scrollTop = 0; return; }
     document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === name || (name === 'candidate' && a.dataset.nav === 'candidates')));
   const views = { today: viewToday, session: viewSession, weekly: viewWeekly, lesson: viewLesson, review: viewReview, program: viewProgram,
-    candidates: viewCandidates, candidate: viewCandidate, decision: viewQuiz, journal: viewJournal, settings: viewSettings,
+    candidates: viewCandidates, candidate: viewCandidate, position: viewPosition, decision: viewQuiz, journal: viewJournal, settings: viewSettings,
     listen: viewListen, night: viewListen, account: viewAccount, chrono: viewChrono, quiz: viewQuiz, match: viewMatch, sources: viewSources };
   (views[name] || viewToday)(arg && decodeURIComponent(arg));
   const back = document.getElementById('back-btn');
