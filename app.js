@@ -1,4 +1,4 @@
-/* Civis 2027 — interface (JavaScript sans dépendance). Données : window.CURRICULUM, window.CANDIDATES (data.js). */
+/* Choisir 1 candidat — interface (JavaScript sans dépendance). Données : window.CURRICULUM, window.CANDIDATES (data.js). */
 'use strict';
 
 const C = window.CURRICULUM;
@@ -29,7 +29,7 @@ const STORE = 'civis-state-v2';
 const S = Object.assign({
   startDate: keyOf(today()), completed: [], sessions: [], memory: {}, answers: {}, journal: {},
   weights: {}, scores: {}, notes: {}, notifEnabled: true, notifTime: '08:00',
-  listened: [], bestChrono: 0, matchAnswers: {}, sideWidth: 230, audioRate: 0.95, voiceName: '',
+  listened: [], bestChrono: 0, matchAnswers: {}, sideWidth: 230, audioRate: 0.95, voiceName: '', theme: 'light',
 }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (_) { return {}; } })());
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (_) {} scheduleNotifications(); renderSide(); };
 const IMG = window.IMAGE_CREDITS || { candidates: {}, lessons: {} };
@@ -651,6 +651,8 @@ function viewSources() {
 
 function viewSettings() {
   $view.innerHTML = `<h1>Réglages</h1>
+    <h2>Apparence</h2><div class="card"><div class="seg" id="theme">${[['light','☀️ Clair'],['dark','🌙 Sombre'],['auto','Automatique']].map(([k,t]) => `<button data-t="${k}" class="${(S.theme||'light')===k?'on':''}">${t}</button>`).join('')}</div>
+      <p class="muted small">« Automatique » suit le réglage clair/sombre de ton ordinateur ou de ton téléphone.</p></div>
     <h2>Calendrier</h2><div class="card">
       <p class="row">Début du parcours : <input type="date" id="sd" value="${esc(S.startDate)}" max="${C.firstRound}"></p>
       <p class="muted small">1er tour : ${fmtLong(FIRST_ROUND)} · 2nd tour : ${fmtLong(parseKey(C.secondRound))}. Du lundi au samedi une séance, le dimanche un bilan. Si tu commences plus tard, certaines séances contiennent deux fiches.</p></div>
@@ -664,8 +666,9 @@ function viewSettings() {
     <h2>Données</h2><div class="card"><p class="muted small">Contenu du ${esc(C.updatedAt)}${UPD.update && UPD.update.updatedAt ? `, complété automatiquement le ${esc(new Date(UPD.update.updatedAt).toLocaleDateString('fr-FR'))}` : ''} · ${C.lessons.length} fiches. Ta progression est enregistrée uniquement dans ce navigateur : aucun compte, aucune donnée envoyée.</p>
       <button class="btn secondary" id="reset">Réinitialiser ma progression</button></div>
     <h2>À propos</h2><div class="card about">
-      <div class="row"><img class="logo-img" src="img/icon.png" alt="" style="width:56px;height:56px"><div><strong>Civis 2027</strong><br><span class="muted small">Site créé par <strong>Choisir 1 candidat</strong>.</span></div></div>
+      <div class="row"><img class="logo-img" src="img/icon.png" alt="" style="width:56px;height:56px"><div><strong>Choisir 1 candidat</strong><br><span class="muted small">Site créé par <strong>Choisir 1 candidat</strong>.</span></div></div>
       <p class="small">© 2026 Choisir 1 candidat. Tous droits réservés. · <a href="plan-du-site.html">Toutes les fiches</a> · <a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a></p></div>`;
+  document.querySelectorAll('#theme button').forEach((b) => b.onclick = () => { S.theme = b.dataset.t; save(); applyTheme(); viewSettings(); });
   document.getElementById('sd').onchange = (e) => { if (e.target.value) { S.startDate = e.target.value; buildPlan(); save(); } };
   document.getElementById('reset').onclick = () => {
     if (confirm('Effacer la progression, les résultats de quiz, les séances, les récaps écoutés et les réponses aux questionnaires ? (Le carnet est conservé.)')) {
@@ -692,6 +695,22 @@ async function runUpdates() {
   } catch (_) {}
 }
 
+/* ---------- Page d'accueil ---------- */
+function viewHome() {
+  document.body.classList.add('landing');
+  $view.innerHTML = `<section class="landing-hero">
+    <div class="flag"></div>
+    <h1>Choisir 1 candidat</h1>
+    <p class="tagline">Mieux comprendre pour mieux choisir.</p>
+    <a class="btn" href="#/today">Commencer →</a>
+    <p class="sub">Présidentielle 2027 · une fiche par jour, neutre et sourcée · gratuit</p>
+    <div class="hero-foot">© 2026 Choisir 1 candidat · <a href="mentions-legales.html">Mentions légales</a></div>
+    <div class="credit">Photo : palais de l'Élysée, Leynadmar, <a href="https://commons.wikimedia.org/wiki/File:Palais_de_l%27%C3%89lys%C3%A9e_2019.jpg" target="_blank" rel="noopener">CC BY-SA 4.0</a></div>
+  </section>`;
+}
+function applyTheme() { document.documentElement.dataset.theme = S.theme || 'light'; }
+applyTheme();
+
 /* ---------- Barre latérale et routeur ---------- */
 const main = document.getElementById('main');
 function renderSide() {
@@ -701,7 +720,9 @@ function renderSide() {
   const nb = document.getElementById('listen-badge'); if (nb) { const n = recapQueue().length; nb.textContent = n || ''; nb.style.display = n ? '' : 'none'; }
 }
 function route() {
-  const [, name, arg] = (location.hash || '#/today').split('/');
+  const [, name, arg] = (location.hash || '#/').split('/');
+  document.body.classList.remove('landing');
+  if (!name) { viewHome(); document.title = 'Choisir 1 candidat · Mieux comprendre pour mieux choisir'; window.scrollTo(0, 0); main.scrollTop = 0; return; }
     document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === name || (name === 'candidate' && a.dataset.nav === 'candidates')));
   const views = { today: viewToday, session: viewSession, weekly: viewWeekly, lesson: viewLesson, review: viewReview, program: viewProgram,
     candidates: viewCandidates, candidate: viewCandidate, decision: viewQuiz, journal: viewJournal, settings: viewSettings,
@@ -709,7 +730,7 @@ function route() {
   (views[name] || viewToday)(arg && decodeURIComponent(arg));
   const back = document.getElementById('back-btn');
   if (back) back.hidden = !PARENT[name];
-  document.title = (document.querySelector('#view h1')?.textContent || '').replace(/^[^\wÀ-ÿ«]+/, '').trim().slice(0, 60) + ' · Civis 2027';
+  document.title = (document.querySelector('#view h1')?.textContent || '').replace(/^[^\wÀ-ÿ«]+/, '').trim().slice(0, 60) + ' · Choisir 1 candidat';
   main.scrollTop = 0; renderSide();
 }
 /* Flèche de retour : revient à la page précédente du site, ou à la rubrique parente. */
@@ -717,6 +738,7 @@ const PARENT = { lesson: 'program', session: 'today', weekly: 'today', review: '
 let navDepth = 0;
 window.addEventListener('hashchange', () => { navDepth++; route(); });
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-listen]'); if (b) { startPlaylist([b.dataset.listen]); location.hash = '#/listen'; } });
+document.querySelector('.brand')?.addEventListener('click', () => { location.hash = '#/'; });
 document.getElementById('back-btn')?.addEventListener('click', () => {
   const name = (location.hash || '#/today').split('/')[1];
   if (navDepth > 0) { navDepth -= 2; history.back(); } else location.hash = '#/' + (PARENT[name] || 'today');
