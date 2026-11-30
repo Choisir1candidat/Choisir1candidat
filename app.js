@@ -768,6 +768,7 @@ function viewSettings() {
   $view.innerHTML = `<h1>Réglages</h1>
     <h2>Apparence</h2><div class="card"><div class="seg" id="theme">${[['light','☀️ Clair'],['dark','🌙 Sombre'],['auto','Automatique']].map(([k,t]) => `<button data-t="${k}" class="${(S.theme||'light')===k?'on':''}">${t}</button>`).join('')}</div>
       <p class="muted small">« Automatique » suit le réglage clair/sombre de ton ordinateur ou de ton téléphone.</p></div>
+    <h2>📲 Transférer ma progression</h2><div class="card row between wrap"><span>Retrouve ta progression sur un autre appareil (téléphone, tablette, ordinateur), sans créer de compte : QR code, lien ou fichier de sauvegarde.</span><a class="btn" href="#/transfer">Transférer</a></div>
     <h2>Calendrier</h2><div class="card">
       <p class="row">Début du parcours : <input type="date" id="sd" value="${esc(S.startDate)}" max="${C.firstRound}"></p>
       <p class="muted small">1er tour : ${fmtLong(FIRST_ROUND)} · 2nd tour : ${fmtLong(parseKey(C.secondRound))}. Du lundi au samedi une séance, le dimanche un bilan. Si tu commences plus tard, certaines séances contiennent deux fiches.</p></div>
@@ -810,6 +811,78 @@ async function runUpdates() {
   } catch (_) {}
 }
 
+/* ---------- Transférer ma progression (sans compte) ---------- */
+const b64u = { enc: (u8) => { let s = ''; u8.forEach((b) => { s += String.fromCharCode(b); }); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); },
+  dec: (s) => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); } };
+async function pipeBytes(u8, stream) { return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer()); }
+/** Progression → code court (compressé si le navigateur le permet). */
+async function exportCode() {
+  const data = Object.assign({}, S); delete data.sideWidth;
+  const raw = new TextEncoder().encode(JSON.stringify({ v: 1, s: data }));
+  if (window.CompressionStream) { try { return 'z' + b64u.enc(await pipeBytes(raw, new CompressionStream('deflate-raw'))); } catch (_) {} }
+  return 'j' + b64u.enc(raw);
+}
+async function decodeCode(code) {
+  code = String(code || '').trim(); const m = code.match(/#\/import\/([A-Za-z0-9_-]+)/); if (m) code = m[1];
+  let bytes = b64u.dec(code.slice(1));
+  if (code[0] === 'z') bytes = await pipeBytes(bytes, new DecompressionStream('deflate-raw'));
+  else if (code[0] !== 'j') throw new Error('format');
+  const obj = JSON.parse(new TextDecoder().decode(bytes));
+  if (!obj || !obj.s || typeof obj.s !== 'object') throw new Error('format');
+  return obj.s;
+}
+function applyImport(st) {
+  const keep = S.sideWidth;
+  Object.keys(S).forEach((k) => { if (k in st) S[k] = st[k]; });
+  S.sideWidth = keep; buildPlan(); save(); applyTheme();
+}
+async function importCode(code) {
+  try {
+    const st = await decodeCode(code);
+    const n = (st.completed || []).length;
+    if (!confirm(`Importer cette progression (${n} fiche${n > 1 ? 's' : ''} lue${n > 1 ? 's' : ''}) ? Elle remplacera la progression enregistrée sur cet appareil.`)) return false;
+    applyImport(st); toast('✅ Progression importée'); location.hash = '#/today'; return true;
+  } catch (_) { alert("Ce code ou ce fichier n'est pas valide. Vérifie qu'il a été copié en entier."); return false; }
+}
+async function viewTransfer() {
+  $view.innerHTML = `<h1>📲 Transférer ma progression</h1>
+    <p class="lead">Pas besoin de compte : ta progression (fiches lues, quiz, révisions, questionnaires, carnet) est enregistrée dans ce navigateur. Pour la retrouver sur un autre appareil, transfère-la en quelques secondes.</p>
+    <div class="transfer-cols">
+      <section class="qcol"><div class="qcol-icon">📤</div><h2>Envoyer depuis cet appareil</h2>
+        <p><strong>Le plus simple :</strong> scanne ce QR code avec l'appareil photo de ton téléphone. Le site s'ouvre et importe ta progression.</p>
+        <div id="qr" class="qr-box"><span class="muted small">Préparation…</span></div>
+        <div class="row wrap" style="gap:8px;margin-top:12px"><button class="btn" id="copy-link">🔗 Copier le lien</button><button class="btn secondary" id="dl">💾 Télécharger une sauvegarde</button></div>
+        <p class="muted small" style="margin-top:10px">Le lien contient ta progression : envoie-le-toi (e-mail, message) puis ouvre-le sur l'autre appareil. Ne le partage pas avec d'autres personnes si ton carnet contient des notes personnelles.</p></section>
+      <section class="qcol"><div class="qcol-icon">📥</div><h2>Recevoir sur cet appareil</h2>
+        <p><strong>Avec un fichier de sauvegarde</strong> (.json) :</p>
+        <label class="btn secondary file-btn">📂 Choisir le fichier<input type="file" id="file" accept=".json,application/json" hidden></label>
+        <p style="margin-top:18px"><strong>Ou colle le lien / le code reçu :</strong></p>
+        <textarea id="code" placeholder="Colle ici le lien ou le code…" style="min-height:90px"></textarea>
+        <button class="btn" id="imp" style="margin-top:8px">Importer</button>
+        <p class="muted small" style="margin-top:10px">⚠️ L'import remplace la progression de cet appareil.</p></section>
+    </div>`;
+  const code = await exportCode(), link = `${location.origin}${location.pathname}#/import/${code}`;
+  const qrEl = document.getElementById('qr');
+  if (qrEl) {
+    try { const qr = qrcode(0, 'L'); qr.addData(link); qr.make(); qrEl.innerHTML = `<img src="${qr.createDataURL(4, 2)}" alt="QR code de transfert">`; }
+    catch (_) { qrEl.innerHTML = '<p class="muted small">Ta progression est trop volumineuse pour un QR code (souvent à cause d\'un carnet bien rempli) : utilise le lien ou le fichier de sauvegarde.</p>'; }
+  }
+  document.getElementById('copy-link').onclick = async () => { try { await navigator.clipboard.writeText(link); toast('Lien copié'); } catch (_) { prompt('Copie ce lien :', link); } };
+  document.getElementById('dl').onclick = () => {
+    const blob = new Blob([JSON.stringify({ v: 1, site: 'choisir1candidat.fr', date: new Date().toISOString(), code }, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `choisir1candidat-progression-${keyOf(today())}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  document.getElementById('file').onchange = async (e) => {
+    const f = e.target.files[0]; if (!f) return;
+    try { const j = JSON.parse(await f.text()); await importCode(j.code || ''); } catch (_) { alert("Ce fichier n'est pas une sauvegarde valide."); }
+  };
+  document.getElementById('imp').onclick = () => importCode(document.getElementById('code').value);
+}
+function viewImport(code) {
+  $view.innerHTML = '<h1>📥 Import de ta progression</h1><p class="muted">Un instant…</p>';
+  importCode(code).then((ok) => { if (!ok) location.hash = '#/transfer'; });
+}
+
 /* ---------- Page d'accueil ---------- */
 function viewHome() {
   document.body.classList.add('landing');
@@ -835,7 +908,7 @@ function renderSide() {
   const el = document.getElementById('side-countdown'); if (el) el.textContent = `J-${Math.max(0, daysLeft())} · 1er tour le 18 avril`;
   const st = document.getElementById('side-stats');
   if (st) st.innerHTML = `📚 ${S.completed.length}/${C.lessons.length} leçons<br>🔥 ${streak()} jour(s) d'affilée<br>🧠 ${mastered()} questions maîtrisées`;
-  const sp = document.getElementById('side-support'); if (sp && SUPPORT_URL) sp.innerHTML = `<a class="side-promo" href="soutenir.html"><img src="img/livre.png" alt=""><span><strong>Le livre PDF</strong><br>Dès 3 €</span></a>${supportBtn('side')}`;
+  const sp = document.getElementById('side-support'); if (sp && SUPPORT_URL) sp.innerHTML = `<a class="side-promo" href="soutenir.html"><img src="img/livre.png" alt=""><span><strong>Le guide complet « Choisir 1 candidat »</strong><small class=\"nowrap\">Livre PDF · dès 3 €</small></span></a>${supportBtn('side')}`;
   const nb = document.getElementById('listen-badge'); if (nb) { const n = recapQueue().length; nb.textContent = n || ''; nb.style.display = n ? '' : 'none'; }
 }
 function route() {
@@ -845,7 +918,7 @@ function route() {
     document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === name || (name === 'candidate' && a.dataset.nav === 'candidates')));
   const views = { today: viewToday, session: viewSession, weekly: viewWeekly, lesson: viewLesson, review: viewReview, program: viewProgram,
     candidates: viewCandidates, candidate: viewCandidate, decision: viewQuiz, journal: viewJournal, settings: viewSettings,
-    listen: viewListen, night: viewListen, chrono: viewChrono, quiz: viewQuiz, match: viewMatch, sources: viewSources };
+    listen: viewListen, night: viewListen, transfer: viewTransfer, import: viewImport, chrono: viewChrono, quiz: viewQuiz, match: viewMatch, sources: viewSources };
   (views[name] || viewToday)(arg && decodeURIComponent(arg));
   const back = document.getElementById('back-btn');
   if (back) back.hidden = !PARENT[name];
@@ -853,7 +926,7 @@ function route() {
   main.scrollTop = 0; renderSide();
 }
 /* Flèche de retour : revient à la page précédente du site, ou à la rubrique parente. */
-const PARENT = { lesson: 'program', session: 'today', weekly: 'today', review: 'quiz', candidate: 'candidates', match: 'quiz', chrono: 'quiz', sources: 'settings' };
+const PARENT = { import: 'settings', lesson: 'program', session: 'today', weekly: 'today', review: 'quiz', candidate: 'candidates', match: 'quiz', chrono: 'quiz', sources: 'settings' };
 let navDepth = 0;
 window.addEventListener('hashchange', () => { navDepth++; route(); });
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-listen]'); if (b) { startPlaylist([b.dataset.listen]); location.hash = '#/listen'; } });

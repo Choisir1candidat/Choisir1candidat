@@ -428,3 +428,13 @@ body.landing .site-banner { display: none; }
   .today-side { order: -1; }
   .today-main > a:first-child { flex: none; }
 }
+
+/* Transférer ma progression */
+.transfer-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; margin-top: 10px; }
+.qr-box { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; justify-content: center; align-items: center; min-height: 220px; }
+.qr-box img { width: 240px; max-width: 100%; height: auto; image-rendering: pixelated; }
+.file-btn { cursor: pointer; }
+@media (max-width: 900px) { .transfer-cols { grid-template-columns: 1fr; } }
+.side-promo strong { display: block; line-height: 1.25; margin-bottom: 2px; }
+.side-promo img { width: 46px; flex: none; }
+.side-promo small { display: block; font-size: 12px; opacity: .9; }
