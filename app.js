@@ -37,14 +37,14 @@ const IMG = window.IMAGE_CREDITS || { candidates: {}, lessons: {} };
 const DEFAULT_UPDATE_URL = window.UPDATE_URL || '';
 // Page de dons Tipeee : le bouton « Soutenir le site » reste caché tant que l'adresse est vide.
 const SUPPORT_URL = 'https://fr.tipeee.com/choisir1candidat';
-/** Grand encart visuel : le livre PDF (à paraître) + soutien sur Tipeee. */
+/** Grand encart visuel : le livre PDF + soutien sur Tipeee. */
 function promoCard(compact) {
   if (!SUPPORT_URL) return '';
   return `<div class="promo${compact ? ' compact' : ''}"><img src="img/livre.png" alt="Couverture du livre Choisir 1 candidat" class="promo-book">
-    <div class="promo-text"><span class="promo-badge">📕 LIVRE PDF · BIENTÔT</span>
+    <div class="promo-text"><span class="promo-badge">📕 LIVRE PDF</span>
       <h2>Le guide complet « Choisir 1 candidat »</h2>
       <p>Toutes les fiches, les schémas, les quiz et les candidats thème par thème, réunis dans un livre à garder et à relire avant de voter.</p>
-      <div class="promo-btns"><a class="btn promo-main" href="soutenir.html">Je réserve le livre · dès 3 €</a>
+      <div class="promo-btns"><a class="btn promo-main" href="soutenir.html">Je veux le livre · dès 3 €</a>
         <a class="btn promo-alt" href="soutenir.html">❤️ Soutenir le site</a></div>
       <p class="promo-note">Le site reste gratuit. Ton soutien sur Tipeee finance le temps passé à écrire, vérifier et mettre à jour les fiches chaque jour.</p></div></div>`;
 }
@@ -770,7 +770,7 @@ function viewHome() {
       <p class="tagline">Mieux comprendre pour mieux choisir.</p>
       <a class="btn" href="#/today">Commencer →</a>
       <p class="sub">Présidentielle 2027 · une fiche par jour, neutre et sourcée · gratuit</p>
-      ${SUPPORT_URL ? `<a class="hero-promo" href="soutenir.html"><img src="img/livre.png" alt=""><span><strong>📕 Le livre PDF arrive bientôt</strong><br>Réserve-le et soutiens le site sur Tipeee · dès 3 €</span></a>` : ''}
+      ${SUPPORT_URL ? `<a class="hero-promo" href="soutenir.html"><img src="img/livre.png" alt=""><span><strong>📕 Le livre PDF « Choisir 1 candidat »</strong><br>Soutiens le site et reçois le livre · dès 3 €</span></a>` : ''}
     </div>
     <div class="hero-art" role="img" aria-label="Illustration du palais de l'Élysée"></div>
     <div class="hero-foot">© 2026 Choisir 1 candidat · <a href="mentions-legales.html">Mentions légales</a></div>
@@ -785,7 +785,7 @@ function renderSide() {
   const el = document.getElementById('side-countdown'); if (el) el.textContent = `J-${Math.max(0, daysLeft())} · 1er tour le 18 avril`;
   const st = document.getElementById('side-stats');
   if (st) st.innerHTML = `📚 ${S.completed.length}/${C.lessons.length} leçons<br>🔥 ${streak()} jour(s) d'affilée<br>🧠 ${mastered()} questions maîtrisées`;
-  const sp = document.getElementById('side-support'); if (sp && SUPPORT_URL) sp.innerHTML = `<a class="side-promo" href="soutenir.html"><img src="img/livre.png" alt=""><span><strong>Le livre PDF</strong><br>Bientôt · dès 3 €</span></a>${supportBtn('side')}`;
+  const sp = document.getElementById('side-support'); if (sp && SUPPORT_URL) sp.innerHTML = `<a class="side-promo" href="soutenir.html"><img src="img/livre.png" alt=""><span><strong>Le livre PDF</strong><br>Dès 3 €</span></a>${supportBtn('side')}`;
   const nb = document.getElementById('listen-badge'); if (nb) { const n = recapQueue().length; nb.textContent = n || ''; nb.style.display = n ? '' : 'none'; }
 }
 function route() {
