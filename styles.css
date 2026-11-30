@@ -1062,3 +1062,10 @@ body.night .card { background: rgba(255,255,255,.06); border-color: rgba(255,255
   .sd-promo .promo p { font-size: 12.5px; margin-bottom: 6px; }
   .sd-promo .promo .promo-note { font-size: 11px; margin-top: 6px; }
 }
+
+/* Pastilles de catégorie sur les cartes de question */
+.qpills { display: inline-flex; flex-wrap: wrap; gap: 5px; vertical-align: middle; margin-right: 8px; }
+.qpill { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; letter-spacing: .01em;
+  color: #fff; background: var(--pc, #5f6b7a); }
+.qpill.soft { color: var(--text); background: var(--panel); border: 1px solid var(--line); font-weight: 600; }
+.qsrc { color: var(--muted); font-size: 12px; }

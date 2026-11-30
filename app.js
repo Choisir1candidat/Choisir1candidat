@@ -86,6 +86,27 @@ function record(item, ok) {
   save();
 }
 const itemsOf = (l) => l.quizzes.map((q, i) => ({ id: qid(l, i), lesson: l, quiz: q }));
+/* Questions de vocabulaire tirées des définitions des fiches : « Que désigne … ? », la bonne définition et deux définitions
+   d'autres termes (du même module si possible). Choix fixes (graine stable) pour que la progression reste cohérente. */
+let TERMS_ALL = null;
+const seedOf = (str) => str.split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+function termItems(l) {
+  if (!TERMS_ALL) TERMS_ALL = C.lessons.flatMap((x) => (x.terms || []).map((t) => ({ l: x, t })));
+  return (l.terms || []).map((t, k) => {
+    const others = TERMS_ALL.filter((o) => o.t.definition !== t.definition && o.t.term !== t.term);
+    const same = others.filter((o) => o.l.module === l.module), src = same.length >= 4 ? same : others;
+    let sd = seedOf(l.id + '#' + k); const pick = [];
+    while (pick.length < 2 && src.length > pick.length) { sd = (sd * 1103515245 + 12345) >>> 0; const o = src[sd % src.length]; if (!pick.includes(o)) pick.push(o); }
+    return { id: `${l.id}#t${k}`, lesson: l, kind: 'term',
+      quiz: { question: `Que désigne « ${t.term} » ?`, choices: [t.definition].concat(pick.map((o) => o.t.definition)), answer: 0, explanation: `**${t.term}** : ${t.definition}` } };
+  });
+}
+const allItemsOf = (l) => itemsOf(l).concat(termItems(l));
+/* Pastilles de catégorie sur chaque carte de question */
+const DISC_COLORS = { 'Idées politiques': '#7b3fbf', Institutions: '#0055a4', 'Méthode': '#5f6b7a', Histoire: '#a0522d', Droit: '#2f4f7f', 'Économie': '#1e8e3e',
+  'Société': '#d9730d', 'Écologie': '#2a9d8f', International: '#c2185b', Candidats: '#8a6d00' };
+const catPills = (it) => `<span class="qpills"><span class="qpill" style="--pc:${DISC_COLORS[it.lesson.discipline] || '#5f6b7a'}">${esc(it.lesson.discipline)}</span>`
+  + `<span class="qpill soft">${esc((moduleById[it.lesson.module] || {}).title || '')}</span>${it.kind === 'term' ? '<span class="qpill" style="--pc:#6d4c41">Vocabulaire</span>' : ''}</span>`;
 function dueItems(lessons, limit = 3) {
   const t = keyOf(today());
   return lessons.flatMap(itemsOf).filter((it) => S.memory[it.id] && S.memory[it.id].due <= t)
@@ -95,7 +116,8 @@ function dueItems(lessons, limit = 3) {
 function ankiOrder(pool) {
   const t = keyOf(today()), m = (it) => S.memory[it.id];
   const due = shuffle(pool.filter((it) => m(it) && m(it).due <= t)).sort((a, b) => m(a).box - m(b).box);
-  const fresh = shuffle(pool.filter((it) => !m(it)));
+  const seen = new Set(unlocked().map((l) => l.id));
+  const fresh = shuffle(pool.filter((it) => !m(it) && seen.has(it.lesson.id))).concat(shuffle(pool.filter((it) => !m(it) && !seen.has(it.lesson.id))));
   const later = pool.filter((it) => m(it) && m(it).due > t).sort((a, b) => m(a).due.localeCompare(m(b).due) || m(a).box - m(b).box);
   return due.concat(fresh, later);
 }
@@ -199,7 +221,7 @@ function quizRunner(el, items, { showSource = false, onFinish = () => {}, untilA
       onFinish(firstGood); return;
     }
     const { it, retry } = queue[i], q = it.quiz, perm = shuffle(q.choices.map((_, k) => k));
-    el.innerHTML = `${scorebar()}<div class="muted small" style="margin-top:10px">${retry ? '<span class="tag">↻ À revoir</span> ' : ''}${showSource ? esc(it.lesson.title) : ''}</div>
+    el.innerHTML = `${scorebar()}<div class="muted small" style="margin-top:10px">${retry ? '<span class="tag">↻ À revoir</span> ' : ''}${showSource ? `${catPills(it)}<span class="qsrc">Fiche : ${esc(it.lesson.title)}</span>` : ''}</div>
       <p><strong>${esc(q.question)}</strong></p>
       ${perm.map((j) => `<button class="choice" data-j="${j}"><span>${esc(q.choices[j])}</span><span class="mark"></span></button>`).join('')}
       <div class="feedback"></div>`;
@@ -418,14 +440,13 @@ function viewLesson(id) {
 }
 
 function viewReview() {
-  const pool = unlocked();
-  if (!pool.length) { $view.innerHTML = '<h1>Révision</h1><p class="muted">Rien à réviser pour l\'instant : fais d\'abord quelques séances.</p>'; return; }
   const load = () => {
-    const all = pool.flatMap(itemsOf), items = ankiOrder(all), t = keyOf(today());
+    const all = C.lessons.flatMap(allItemsOf), items = ankiOrder(all), t = keyOf(today());
     const due = all.filter((it) => S.memory[it.id] && S.memory[it.id].due <= t).length, fresh = all.filter((it) => !S.memory[it.id]).length;
+    const seen = unlocked().length, voc = all.filter((it) => it.kind === 'term').length;
     $view.innerHTML = `<h1>🔁 Révision (méthode Anki)</h1>
-      <p class="muted"><strong>${all.length} questions disponibles</strong> sur les ${pool.length} fiches déjà débloquées · ${due} à revoir aujourd'hui · ${fresh} jamais vues.
-      Les questions à revoir passent en premier, puis les nouvelles, puis les mieux sues. Une erreur revient quelques questions plus loin : la série continue jusqu'à ce que tu les aies toutes réussies. Tu peux t'arrêter quand tu veux.</p>
+      <p class="muted"><strong>${all.length} questions disponibles</strong> sur les ${C.lessons.length} fiches du site (dont ${voc} de vocabulaire) · ${due} à revoir aujourd'hui · ${fresh} jamais vues.
+      Les questions à revoir passent en premier, puis les nouvelles${seen ? ` (d'abord celles ${seen > 1 ? `des ${seen} fiches déjà vues` : 'de la fiche déjà vue'})` : ''}, puis les mieux sues. Une erreur revient quelques questions plus loin : la série continue jusqu'à ce que tu les aies toutes réussies. Tu peux t'arrêter quand tu veux.</p>
       <div class="card" id="q"></div><div class="row"><button class="btn secondary" id="stop">Arrêter et voir le bilan</button><button class="btn secondary" id="again">Recommencer</button></div>`;
     const q = document.getElementById('q');
     quizRunner(q, items, { showSource: true, untilAll: true, onFinish: () => { document.getElementById('stop').hidden = true; } });
@@ -815,7 +836,7 @@ const statementsFor = (theme) => (K.statements || []).filter((s) => theme === 'a
 function viewQuiz() {
   const themes = K.themes.filter((t) => statementsFor(t.id).length);
   const done = (t) => statementsFor(t).length && statementsFor(t).every((s) => S.matchAnswers[s.id] !== undefined);
-  const due = dueItems(unlocked(), 999).length;
+  const due = (() => { const t = keyOf(today()); return C.lessons.flatMap(allItemsOf).filter((it) => S.memory[it.id] && S.memory[it.id].due <= t).length; })();
   $view.innerHTML = `<h1>🧩 Questionnaires</h1>
     <div class="quiz-cols">
       <section class="qcol qcol-match"><div class="qcol-icon">🧭</div><h2>De quel candidat suis-je proche ?</h2>
@@ -823,8 +844,8 @@ function viewQuiz() {
         <div class="qcol-list">${themes.map((t) => `<a class="qcol-item" href="#/match/${t.id}"><span>${esc(t.title)}</span><small>${done(t.id) ? '✓ fait' : statementsFor(t.id).length + ' questions'}</small></a>`).join('')}</div>
         <a class="btn big qcol-btn" href="#/match/all">Tous les thèmes · résultat global →</a></section>
       <section class="qcol"><div class="qcol-icon">🔁</div><h2>Révision</h2><p class="muted small" style="margin-top:-6px">Méthode Anki</p>
-        <p>Toutes les questions des fiches déjà vues, jusqu'à les avoir toutes réussies. Tes erreurs reviennent dès le lendemain, les questions bien sues de plus en plus rarement.</p>
-        <div class="qcol-stats"><div><b>${unlocked().flatMap(itemsOf).length}</b><span>questions disponibles</span></div><div><b>${due}</b><span>à revoir aujourd'hui</span></div><div><b>${mastered()}</b><span>maîtrisées</span></div></div>
+        <p>Toutes les questions du site (fiches et vocabulaire), celles des fiches déjà vues en premier, jusqu'à les avoir toutes réussies. Tes erreurs reviennent dès le lendemain, les questions bien sues de plus en plus rarement.</p>
+        <div class="qcol-stats"><div><b>${C.lessons.flatMap(allItemsOf).length}</b><span>questions disponibles</span></div><div><b>${due}</b><span>à revoir aujourd'hui</span></div><div><b>${mastered()}</b><span>maîtrisées</span></div></div>
         <a class="btn big qcol-btn" href="#/review">Réviser →</a></section>
       <section class="qcol"><div class="qcol-icon">⚡</div><h2>Défi chrono</h2><p class="muted small" style="margin-top:-6px">60 secondes</p>
         <p>Réponds juste au plus de questions possible en une minute, tirées des fiches déjà vues.</p>
