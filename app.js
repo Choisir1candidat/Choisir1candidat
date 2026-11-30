@@ -699,13 +699,15 @@ async function runUpdates() {
 function viewHome() {
   document.body.classList.add('landing');
   $view.innerHTML = `<section class="landing-hero">
-    <div class="flag"></div>
-    <h1>Choisir 1 candidat</h1>
-    <p class="tagline">Mieux comprendre pour mieux choisir.</p>
-    <a class="btn" href="#/today">Commencer →</a>
-    <p class="sub">Présidentielle 2027 · une fiche par jour, neutre et sourcée · gratuit</p>
+    <div class="hero-text">
+      <div class="flag"></div>
+      <h1>Choisir 1 candidat</h1>
+      <p class="tagline">Mieux comprendre pour mieux choisir.</p>
+      <a class="btn" href="#/today">Commencer →</a>
+      <p class="sub">Présidentielle 2027 · une fiche par jour, neutre et sourcée · gratuit</p>
+    </div>
+    <div class="hero-art" role="img" aria-label="Illustration du palais de l'Élysée"></div>
     <div class="hero-foot">© 2026 Choisir 1 candidat · <a href="mentions-legales.html">Mentions légales</a></div>
-    <div class="credit">Photo : palais de l'Élysée, Leynadmar, <a href="https://commons.wikimedia.org/wiki/File:Palais_de_l%27%C3%89lys%C3%A9e_2019.jpg" target="_blank" rel="noopener">CC BY-SA 4.0</a></div>
   </section>`;
 }
 function applyTheme() { document.documentElement.dataset.theme = S.theme || 'light'; }
