@@ -799,3 +799,13 @@ a.pos-card, a.info, .src-link, .pos-pn a, .cand-backlink, nav a, .dot, .np-contr
   :root { --line: #8e8e93; }
   .card, .tile, .cand-card, .cmp-card, .pos-card, .qcol, .fam-col, .info { border-width: 1.5px; }
 }
+/* Apprendre : deux modes (Calendrier, Par thème) */
+.mode-cards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 760px) { .mode-cards.two { grid-template-columns: 1fr; } }
+.chapter summary .grow { min-width: 0; }
+.nowrap { white-space: nowrap; }
+/* Flèche des sections repliables : chevron net qui pivote à l'ouverture */
+.chapter summary::before { content: ''; flex: none; width: 9px; height: 9px; margin: 0 4px 0 2px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+  transform: rotate(-45deg); transition: transform 200ms ease-out; }
+.chapter[open] summary::before { transform: rotate(45deg) translate(-2px, -2px); }
+.chapter summary:hover::before { border-color: var(--accent); }

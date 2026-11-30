@@ -425,12 +425,12 @@ function viewReview() {
   load(false);
 }
 
-let programMode = 'weeks', programQuery = '';
+let programMode = 'calendar', programQuery = '';
 function viewProgram() {
   const seg = (id, icon, label, sub) => `<button data-mode="${id}" class="mode-card ${programMode === id ? 'on' : ''}"><span class="mc-icon">${icon}</span><span><strong>${label}</strong><small>${sub}</small></span></button>`;
   let h = `<h1>📚 Apprendre</h1><p class="muted">${C.lessons.length} leçons en ${C.weeks.length} semaines · ${C.lessons.reduce((s, l) => s + l.quizzes.length, 0)} questions · du lundi au samedi une séance, le dimanche un bilan.</p>
     <input type="text" class="search" id="search" placeholder="🔎 Rechercher une notion (ex. 49.3, dette, laïcité…)" value="${esc(programQuery)}">
-    <div class="mode-cards">${seg('weeks', '📆', 'Par semaine', 'Le parcours dans l\'ordre, semaine après semaine')}${seg('themes', '🗂️', 'Par thème', 'Institutions, économie, écologie, Europe…')}${seg('calendar', '🗓️', 'Calendrier', 'Ce qui est prévu chaque jour jusqu\'au vote')}</div><div id="plist"></div>`;
+    <div class="mode-cards two">${seg('calendar', '🗓️', 'Calendrier', 'Le programme semaine par semaine, jour par jour')}${seg('themes', '🗂️', 'Par thème', 'Institutions, économie, écologie, Europe…')}</div><div id="plist"></div>`;
   $view.innerHTML = h;
   const list = document.getElementById('plist');
   const draw = () => {
@@ -439,28 +439,33 @@ function viewProgram() {
       const hits = C.lessons.filter((l) => (l.title + ' ' + l.body.join(' ') + ' ' + (l.terms || []).map((t) => t.term).join(' ')).toLowerCase().includes(q));
       list.innerHTML = `<div class="card">${hits.map(lessonRow).join('') || '<p class="muted">Aucun résultat.</p>'}</div>`; return;
     }
-    if (programMode === 'weeks') {
-      // Semaine en cours ouverte, les autres repliées (clic sur la flèche pour les ouvrir).
-      const td = planDay(keyOf(today()));
-      const curWeek = (td && td.week) || (C.lessons.find((l) => !isDone(l)) || C.lessons[0]).week;
-      list.innerHTML = C.weeks.map((w) => {
-        const ls = C.lessons.filter((l) => l.week === w.number), rv = PLAN.find((d) => d.kind === 'weekly' && d.week === w.number);
-        const cur = w.number === curWeek;
-        return `<details class="card chapter week-block${cur ? ' current' : ''}"${cur ? ' open' : ''}><summary><span class="grow"><strong>Semaine ${w.number} · ${esc(w.title)}</strong>${cur ? ' <span class="tag">En cours</span>' : ''}<br>
-          <span class="muted small">${esc(w.goal)}</span></span><span class="muted small nowrap">${ls.filter(isDone).length}/${ls.length} fiches</span></summary>
-          ${ls.map(lessonRow).join('')}
-          ${rv ? `<a class="list-item" href="#/weekly/${rv.key}"><span class="check ${sessionDone(rv) ? 'done' : ''}">${sessionDone(rv) ? '✓' : '★'}</span><span class="grow">Bilan de la semaine · ${fmtShort(rv.date)}</span><span class="muted">›</span></a>` : ''}</details>`;
-      }).join('');
-    } else if (programMode === 'themes') {
+    if (programMode === 'themes') {
+      // Chaque thème est replié : la flèche l'ouvre.
       list.innerHTML = C.modules.map((m) => {
         const ls = C.lessons.filter((l) => l.module === m.id);
-        return `<div class="section-head"><h3>${esc(m.title)}</h3><span class="muted small">${ls.filter(isDone).length}/${ls.length}</span></div>
-          <p class="muted small" style="margin:0 0 4px">${esc(m.subtitle)}</p><div class="card" style="margin-top:6px">${ls.map(lessonRow).join('')}</div>`;
+        return `<details class="card chapter"><summary><span class="grow"><strong>${esc(m.title)}</strong><br><span class="muted small">${esc(m.subtitle)}</span></span>
+          <span class="muted small nowrap">${ls.filter(isDone).length}/${ls.length} fiches</span></summary>${ls.map(lessonRow).join('')}</details>`;
       }).join('');
-    } else {
-      const t = keyOf(today());
-      list.innerHTML = `<div class="card">${PLAN.map((d) => d.key === t ? dayRow(d).replace('class="list-item"', 'class="list-item highlight"') : dayRow(d)).join('')}</div>`;
+      return;
     }
+    // Calendrier : les jours regroupés par semaine du parcours, toutes les semaines repliées.
+    const t = keyOf(today());
+    const groups = []; let wk = C.lessons[0].week;
+    PLAN.forEach((d) => {
+      if (d.week) wk = d.week;
+      let g = groups[groups.length - 1];
+      if (!g || g.week !== wk) { g = { week: wk, days: [] }; groups.push(g); }
+      g.days.push(d);
+    });
+    list.innerHTML = groups.map((g) => {
+      const w = C.weeks.find((x) => x.number === g.week) || { number: g.week, title: '', goal: '' };
+      const ls = g.days.flatMap((d) => d.kind === 'session' ? d.lessons : []);
+      const cur = g.days.some((d) => d.key === t);
+      const first = g.days[0].date, last = g.days[g.days.length - 1].date;
+      return `<details class="card chapter week-block${cur ? ' current' : ''}"><summary><span class="grow"><strong>Semaine ${w.number}${w.title ? ' · ' + esc(w.title) : ''}</strong>${cur ? ' <span class="tag">En cours</span>' : ''}<br>
+        <span class="muted small">${fmtShort(first)} → ${fmtShort(last)}${w.goal ? ' · ' + esc(w.goal) : ''}</span></span><span class="muted small nowrap">${ls.filter(isDone).length}/${ls.length} fiches</span></summary>
+        ${g.days.map((d) => d.key === t ? dayRow(d).replace('class="list-item"', 'class="list-item highlight"') : dayRow(d)).join('')}</details>`;
+    }).join('');
   };
   draw();
   $view.querySelectorAll('.mode-card').forEach((b) => b.onclick = () => { programMode = b.dataset.mode; viewProgram(); });
