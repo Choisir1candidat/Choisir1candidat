@@ -478,7 +478,7 @@ function viewCandidates() {
   } else {
     const th = K.themes.find((t) => t.id === candTheme) || K.themes[0];
     h += `<p class="muted small" style="margin:14px 0 6px">1. Choisis un thème :</p>
-      <div class="chips">${K.themes.map((t) => `<button class="chip ${t.id === th.id ? 'on' : ''}" data-theme="${t.id}">${esc(t.title)}</button>`).join('')}</div>
+      <div class="chips">${K.themes.map((t) => `<button class="chip ${t.id === th.id ? 'on' : ''}" data-theme="${t.id}">${themeIcon(t.id)} ${esc(t.title)}</button>`).join('')}</div>
       <p class="muted small" style="margin:16px 0 6px">2. Compare les positions sur « <strong>${esc(th.title)}</strong> » :</p>
       <div class="compare-grid">${K.candidates.map((c) => { const p = c.positions[th.id], fi = [...new Set(K.candidates.map((x) => x.family))].indexOf(c.family);
         return `<a class="cmp-card fam-${fi} ${p ? '' : 'empty'}" href="#/candidate/${c.id}"><div class="row" style="gap:10px">${avatar(c, 40)}<div><strong>${esc(c.name)}</strong><br><span class="muted small">${esc(c.party)}</span></div></div>
@@ -490,16 +490,21 @@ function viewCandidates() {
 }
 
 const AGREE = ['Pas du tout', 'Plutôt pas', 'Neutre', 'Plutôt', 'Tout à fait'];
+const THEME_ICON = { economie: '💶', travail: '💼', immigration: '🛂', securite: '🛡️', services: '🏥', ecologie: '🌱', europe: '🇪🇺', international: '🌍', institutions: '🏛️' };
+const themeIcon = (id) => THEME_ICON[id] || '📌';
 function viewCandidate(id) {
   const c = K.candidates.find((x) => x.id === id); if (!c) return notFound();
-  const im = IMG.candidates[c.id];
-  $view.innerHTML = `<div class="row" style="margin:12px 0;align-items:center">${avatar(c, 120)}<div><h1 style="margin:0">${esc(c.name)}</h1>
-    <p class="muted" style="margin:4px 0">${esc(c.party)} · ${esc(c.family)}</p><span class="tag">${esc(c.status)}</span></div></div>
-    ${im ? `<p class="muted tiny">${credit(im)}</p>` : ''}<p>${esc(c.bio)}</p>
-    ${c.programUrl ? `<p><a href="${esc(c.programUrl)}" target="_blank">Site officiel / programme ↗</a></p>` : ''}
-    <h2>Positions par thème</h2><p class="muted small">Positions estimées d'après les déclarations publiques. Pour te situer, fais le questionnaire <a href="#/quiz">« De quel candidat suis-je proche ? »</a>.</p>
-    ${K.themes.map((t) => `<div class="card"><h3>${esc(t.title)}</h3><p class="${c.positions[t.id] ? '' : 'muted'}" style="margin-bottom:0">${esc(c.positions[t.id] || 'Non précisé à ce stade.')}</p></div>`).join('')}
-    <h2>Mes notes</h2><textarea id="note" placeholder="Ce qui te plaît, ce qui te gêne…">${esc(S.notes[c.id] || '')}</textarea>`;
+  const im = IMG.candidates[c.id], fi = [...new Set(K.candidates.map((x) => x.family))].indexOf(c.family);
+  $view.innerHTML = `<div class="cand-head fam-${fi}">${avatar(c, 110)}
+      <div class="cand-id"><h1>${esc(c.name)}</h1><p class="cand-party">${esc(c.party)} · <span class="fam-label">${esc(c.family)}</span></p><span class="tag">${esc(c.status)}</span>
+        ${c.programUrl ? ` <a class="small" href="${esc(c.programUrl)}" target="_blank" rel="noopener">Site officiel ↗</a>` : ''}</div>
+      <p class="cand-bio">${esc(c.bio)}${im ? `<br><span class="muted tiny">${credit(im)}</span>` : ''}</p></div>
+    <div class="row between wrap" style="margin:18px 0 8px"><h2 style="margin:0">Positions par thème</h2>
+      <span class="muted small">Positions estimées d'après les déclarations publiques · <a href="#/quiz">De quel candidat suis-je proche ?</a></span></div>
+    <div class="pos-grid">${K.themes.map((t) => { const p = c.positions[t.id];
+      return `<div class="pos-card ${p ? '' : 'empty'}"><div class="pos-head"><span class="pos-icon">${themeIcon(t.id)}</span><h3>${esc(t.title)}</h3></div>
+        <p>${esc(p || 'Non précisé à ce stade.')}</p></div>`; }).join('')}</div>
+    <div class="card" style="margin-top:16px"><div class="box-title">📝 Mes notes sur ${esc(c.name)}</div><textarea id="note" placeholder="Ce qui te plaît, ce qui te gêne…" style="min-height:70px">${esc(S.notes[c.id] || '')}</textarea></div>`;
   document.getElementById('note').oninput = (e) => { S.notes[c.id] = e.target.value; save(); };
 }
 

@@ -510,3 +510,20 @@ nav a .nav-label { width: auto; text-align: left; }
 .site-banner .sb-fade { display: none; }
 @media (min-width: 761px) { .account-pill { top: 40px; right: 28px; } }
 @media (max-width: 760px) { .site-banner .sb-art { background-position: 70% bottom; -webkit-mask-image: linear-gradient(90deg, transparent 45%, #000 65%); mask-image: linear-gradient(90deg, transparent 45%, #000 65%); } }
+
+/* Fiche candidat : en-tête compact + positions en grille avec icônes */
+.cand-head { display: grid; grid-template-columns: auto auto 1fr; gap: 22px; align-items: center; background: var(--panel); border: 1px solid var(--line);
+  border-top: 5px solid var(--fc); border-radius: 16px; padding: 18px 22px; box-shadow: var(--shadow); margin-top: 6px; }
+.cand-id h1 { margin: 0; font-size: 28px; }
+.cand-party { margin: 2px 0 8px; color: var(--muted); }
+.fam-label { color: var(--fc); font-weight: 700; }
+.cand-bio { margin: 0; font-size: 14px; line-height: 1.5; border-left: 3px solid var(--line); padding-left: 18px; }
+.pos-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: stretch; }
+.pos-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow); }
+.pos-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.pos-icon { font-size: 22px; width: 40px; height: 40px; flex: none; border-radius: 12px; background: var(--accent-soft); display: flex; align-items: center; justify-content: center; }
+.pos-head h3 { margin: 0; font-size: 15px; }
+.pos-card p { margin: 0; font-size: 14px; line-height: 1.45; }
+.pos-card.empty p { color: var(--muted); font-style: italic; }
+@media (max-width: 1100px) { .pos-grid { grid-template-columns: 1fr 1fr; } .cand-head { grid-template-columns: auto 1fr; } .cand-bio { grid-column: 1 / -1; border-left: 0; padding-left: 0; } }
+@media (max-width: 640px) { .pos-grid { grid-template-columns: 1fr; } }
