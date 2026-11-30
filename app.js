@@ -669,16 +669,23 @@ const statementsFor = (theme) => (K.statements || []).filter((s) => theme === 'a
 function viewQuiz() {
   const themes = K.themes.filter((t) => statementsFor(t.id).length);
   const done = (t) => statementsFor(t).length && statementsFor(t).every((s) => S.matchAnswers[s.id] !== undefined);
+  const due = dueItems(unlocked(), 999).length;
   $view.innerHTML = `<h1>🧩 Questionnaires</h1><p class="muted">Révise avec des questions tirées au hasard, teste ta rapidité, ou découvre de quels candidats tu es proche.</p>
-    <div class="card accent"><h2 style="margin-top:0">🧭 De quel candidat suis-je proche ?</h2>
-      <p>Choisis un thème, donne ton avis sur quelques affirmations, et découvre ton pourcentage de proximité avec les positions de chaque candidat.</p>
-      <div class="theme-grid">${themes.map((t) => `<a class="theme-btn" href="#/match/${t.id}"><strong>${esc(t.title)}</strong><span class="muted small">${statementsFor(t.id).length} affirmations${done(t.id) ? ' · ✓ fait' : ''}</span></a>`).join('')}
-        <a class="theme-btn all" href="#/match/all"><strong>Tous les thèmes</strong><span class="muted small">${(K.statements || []).length} affirmations · résultat global</span></a></div>
-      <p class="muted small">${esc(K.statementsNote || '')}</p></div>
-    <div class="card"><h2 style="margin-top:0">🔁 Révision (méthode Anki)</h2><p>Une série de 10 questions sur les fiches déjà vues : tes erreurs reviennent dès le lendemain, les questions bien sues de plus en plus rarement.</p>
-      <p class="muted small">${dueItems(unlocked(), 999).length} question(s) à revoir aujourd'hui · ${mastered()} question(s) maîtrisée(s)</p><a class="btn" href="#/review">Réviser</a></div>
-    <div class="card"><h2 style="margin-top:0">⚡ Défi chrono</h2><p>60 secondes pour répondre juste au plus de questions possible, tirées des leçons déjà vues.</p>
-      <p class="muted small">Meilleur score : ${S.bestChrono || 0}</p><a class="btn" href="#/chrono">Lancer le défi</a></div>`;
+    <div class="quiz-cols">
+      <section class="qcol qcol-match"><div class="qcol-icon">🧭</div><h2>De quel candidat suis-je proche ?</h2>
+        <p>Donne ton avis sur quelques affirmations et découvre ton pourcentage de proximité avec chaque candidat.</p>
+        <div class="qcol-list">${themes.map((t) => `<a class="qcol-item" href="#/match/${t.id}"><span>${esc(t.title)}</span><small>${done(t.id) ? '✓ fait' : statementsFor(t.id).length + ' questions'}</small></a>`).join('')}</div>
+        <a class="btn big qcol-btn" href="#/match/all">Tous les thèmes · résultat global →</a>
+        <p class="muted tiny">${esc(K.statementsNote || '')}</p></section>
+      <section class="qcol"><div class="qcol-icon">🔁</div><h2>Révision</h2><p class="muted small" style="margin-top:-6px">Méthode Anki</p>
+        <p>10 questions sur les fiches déjà vues. Tes erreurs reviennent dès le lendemain, les questions bien sues de plus en plus rarement.</p>
+        <div class="qcol-stats"><div><b>${due}</b><span>à revoir aujourd'hui</span></div><div><b>${mastered()}</b><span>maîtrisées</span></div></div>
+        <a class="btn big qcol-btn" href="#/review">Réviser →</a></section>
+      <section class="qcol"><div class="qcol-icon">⚡</div><h2>Défi chrono</h2><p class="muted small" style="margin-top:-6px">60 secondes</p>
+        <p>Réponds juste au plus de questions possible en une minute, tirées des fiches déjà vues.</p>
+        <div class="qcol-stats"><div><b>${S.bestChrono || 0}</b><span>meilleur score</span></div></div>
+        <a class="btn big qcol-btn" href="#/chrono">Lancer le défi →</a></section>
+    </div>`;
 }
 function matchScores(statements) {
   return K.candidates.map((c) => {

@@ -373,3 +373,22 @@ body.landing .site-banner { display: none; }
 .mode-card.on small { color: rgba(255,255,255,.85); }
 .mode-card.on .mc-icon { background: rgba(255,255,255,.2); }
 @media (max-width: 760px) { .mode-cards { grid-template-columns: 1fr; gap: 8px; } .mode-card { padding: 10px 12px; } .mode-card .mc-icon { width: 40px; height: 40px; font-size: 22px; } }
+
+/* Questionnaires en trois colonnes */
+.quiz-cols { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 16px; align-items: start; margin-top: 14px; }
+.qcol { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+.qcol-match { border-color: color-mix(in srgb, var(--accent) 40%, transparent); background: linear-gradient(0deg, var(--accent-soft), var(--accent-soft)), var(--panel); }
+.qcol-icon { font-size: 34px; width: 60px; height: 60px; border-radius: 16px; background: var(--accent-soft); display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+.qcol h2 { margin: 0 0 8px; font-size: 21px; }
+.qcol p { margin: 0 0 12px; }
+.qcol-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.qcol-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); color: var(--text); font-size: 14px; }
+.qcol-item:hover { border-color: var(--accent); }
+.qcol-item small { color: var(--muted); white-space: nowrap; font-size: 12px; }
+.qcol-stats { display: flex; gap: 10px; margin: 4px 0 16px; }
+.qcol-stats > div { flex: 1; background: rgba(127,127,127,.07); border-radius: 12px; padding: 12px; text-align: center; }
+.qcol-stats b { display: block; font-size: 30px; color: var(--accent); line-height: 1.1; }
+.qcol-stats span { font-size: 12px; color: var(--muted); }
+.qcol-btn { justify-content: center; }
+@media (max-width: 1100px) { .quiz-cols { grid-template-columns: 1fr 1fr; } .qcol-match { grid-row: span 2; } }
+@media (max-width: 760px) { .quiz-cols { grid-template-columns: 1fr; } .qcol-match { grid-row: auto; } }
