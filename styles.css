@@ -359,3 +359,17 @@ body.landing .site-banner { display: none; }
 .urne .u-pile { animation: pile 3.4s ease-in-out infinite; transform-origin: 52px 96px; transform-box: view-box; }
 @keyframes pile { 0%, 80% { transform: translateY(0); } 88% { transform: translateY(-2px); } 100% { transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) { .urne .u-env, .urne .u-pile { animation: none; } }
+
+/* Apprendre : choix de l'affichage */
+.mode-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0 18px; }
+.mode-card { display: flex; gap: 14px; align-items: center; text-align: left; padding: 14px 16px; border-radius: 14px; border: 2px solid var(--line);
+  background: var(--panel); color: var(--text); font: inherit; cursor: pointer; transition: border-color .15s, transform .1s, box-shadow .15s; }
+.mode-card:hover { border-color: var(--accent); }
+.mode-card:active { transform: scale(.97); }
+.mode-card .mc-icon { font-size: 28px; width: 48px; height: 48px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: var(--accent-soft); }
+.mode-card strong { display: block; font-size: 16px; }
+.mode-card small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; line-height: 1.35; }
+.mode-card.on { border-color: var(--accent); background: var(--accent); color: #fff; box-shadow: 0 6px 18px rgba(0,85,164,.25); }
+.mode-card.on small { color: rgba(255,255,255,.85); }
+.mode-card.on .mc-icon { background: rgba(255,255,255,.2); }
+@media (max-width: 760px) { .mode-cards { grid-template-columns: 1fr; gap: 8px; } .mode-card { padding: 10px 12px; } .mode-card .mc-icon { width: 40px; height: 40px; font-size: 22px; } }
