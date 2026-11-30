@@ -903,11 +903,12 @@ if (sb) {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && user && pulled) { clearTimeout(syncTimer); pushProgress(); } });
 }
 /** Pastille de compte (en haut à droite, sur toutes les pages) : verte « Connecté » ou grise « Se connecter ». */
+window.addEventListener('resize', () => updateAccountUI());
 function updateAccountUI() {
   const on = typeof user !== 'undefined' && !!user;
   const pill = document.getElementById('account-pill');
   if (pill) { pill.classList.toggle('on', on); pill.title = on ? `Connecté : ${user.email}` : 'Se connecter pour sauvegarder ta progression';
-    pill.innerHTML = `<span class="ap-dot"></span><span class="ap-icon">👤</span><span class="ap-text">${on ? 'Connecté' : (innerWidth <= 760 ? 'Connexion' : 'Se connecter / Créer un compte')}</span>`; }
+    pill.innerHTML = `<span class="ap-dot"></span><span class="ap-icon">👤</span><span class="ap-text">${on ? 'Connecté' : (innerWidth <= 1000 ? 'Connexion' : 'Se connecter / Créer un compte')}</span>`; }
   const hl = document.getElementById('hero-login');
   if (hl) hl.innerHTML = on ? `<span class="hero-logged">✅ Connecté : ta progression est sauvegardée</span>`
     : `<a class="btn hero-login-btn" href="#/account">👤 Se connecter / créer un compte</a><span class="hero-login-sub">Gratuit, sans mot de passe : pour retrouver ta progression sur tous tes appareils</span>`;

@@ -718,3 +718,10 @@ a.chip { display: inline-block; }
   .site-banner .sb-text { right: 30%; } .site-banner strong { font-size: 21px; }
 }
 @keyframes sbStampM { 0% { opacity: 0; transform: rotate(-12deg) scale(2.4); } 70% { opacity: 1; transform: rotate(-12deg) scale(.94); } 100% { opacity: .92; transform: rotate(-12deg) scale(1); } }
+/* Le tampon n'est jamais recouvert par un bouton */
+@media (max-width: 1250px) {
+  .stamp { position: relative; top: 0 !important; left: 0 !important; right: 0 !important; margin: 0 auto 14px; width: max-content; }
+  .stamp-in { width: 130px; height: 130px; } .st-year { font-size: 32px; } .st-main { font-size: 13px; }
+}
+@media (max-width: 760px) { .stamp { margin-bottom: 18px; } }
+@media (min-width: 761px) and (max-width: 1100px) { .site-banner .sb-stamp { left: 415px; } }
