@@ -55,11 +55,12 @@ function streak() {
 }
 
 /* Répétition espacée (boîtes de Leitner) */
-const INTERVALS = { 1: 1, 2: 3, 3: 7, 4: 14, 5: 30 };
+// Méthode Anki simplifiée : une erreur revient le lendemain ; chaque bonne réponse espace davantage la question.
+const INTERVALS = { 1: 1, 2: 3, 3: 7, 4: 16, 5: 35, 6: 80 };
 const qid = (l, i) => `${l.id}#${i}`;
 function record(item, ok) {
   const old = S.memory[item.id]?.box || 0;
-  const box = ok ? Math.min(old + 1, 5) : 1;
+  const box = ok ? Math.min(old + 1, 6) : 1;
   S.memory[item.id] = { box, due: keyOf(addDays(today(), INTERVALS[box])) };
   S.answers[item.id] = ok;
   save();
@@ -70,6 +71,16 @@ function dueItems(lessons, limit = 3) {
   return lessons.flatMap(itemsOf).filter((it) => S.memory[it.id] && S.memory[it.id].due <= t)
     .sort((a, b) => S.memory[a.id].due.localeCompare(S.memory[b.id].due)).slice(0, limit);
 }
+/** Ordre « Anki » : d'abord les questions à revoir (erreurs, échéance passée), puis les nouvelles, enfin les mieux sues en dernier. */
+function ankiOrder(pool) {
+  const t = keyOf(today()), m = (it) => S.memory[it.id];
+  const due = shuffle(pool.filter((it) => m(it) && m(it).due <= t)).sort((a, b) => m(a).box - m(b).box);
+  const fresh = shuffle(pool.filter((it) => !m(it)));
+  const later = pool.filter((it) => m(it) && m(it).due > t).sort((a, b) => m(a).due.localeCompare(m(b).due) || m(a).box - m(b).box);
+  return due.concat(fresh, later);
+}
+/** Sélection de n questions selon Anki, présentées dans un ordre aléatoire. */
+const pickItems = (pool, n) => shuffle(ankiOrder(pool).slice(0, n));
 const mastered = () => Object.values(S.memory).filter((m) => m.box >= 3).length;
 const successRate = () => { const v = Object.values(S.answers); return v.length ? Math.round(100 * v.filter(Boolean).length / v.length) : null; };
 
@@ -142,20 +153,23 @@ function lessonContent(l, withTerms = true) {
   return h;
 }
 
-/** Enchaîne des questions ; appelle onFinish(score) à la fin. */
+/** Enchaîne des questions dans un ordre aléatoire (choix mélangés aussi), avec score permanent,
+ *  correction en vert/rouge et, comme Anki, les erreurs reposées une fois en fin de série. Appelle onFinish(score). */
 function quizRunner(el, items, { showSource = false, onFinish = () => {} } = {}) {
-  let i = 0, score = 0;
+  const queue = shuffle(items).map((it) => ({ it, retry: false }));
+  let i = 0, good = 0, answered = 0, firstGood = 0;
+  const scorebar = () => `<div class="scorebar"><span>✅ <strong>${good}</strong> bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''} sur <strong>${answered}</strong></span><span class="muted">Question ${Math.min(i + 1, queue.length)} / ${queue.length}</span></div>`;
   const draw = () => {
-    if (!items.length) { el.innerHTML = '<p class="muted">Aucune question pour le moment.</p>'; onFinish(0); return; }
-    if (i >= items.length) {
-      el.innerHTML = `<div class="row"><span style="font-size:34px">${score === items.length ? '⭐️' : '✅'}</span><div><h3 style="margin:0">${score} / ${items.length} bonnes réponses</h3>
-        <span class="muted small">Les questions ratées reviendront demain, les autres un peu plus tard.</span></div></div>`;
-      onFinish(score); return;
+    if (!queue.length) { el.innerHTML = '<p class="muted">Aucune question pour le moment.</p>'; onFinish(0); return; }
+    if (i >= queue.length) {
+      el.innerHTML = `${scorebar()}<div class="row" style="margin-top:12px"><span style="font-size:34px">${firstGood === items.length ? '⭐️' : '✅'}</span><div><h3 style="margin:0">${firstGood} / ${items.length} du premier coup</h3>
+        <span class="muted small">Méthode Anki : les erreurs reviendront dès demain, les bonnes réponses de plus en plus rarement.</span></div></div>`;
+      onFinish(firstGood); return;
     }
-    const it = items[i], q = it.quiz;
-    el.innerHTML = `<div class="muted small"><strong>Question ${i + 1} / ${items.length}</strong>${showSource ? ' · ' + esc(it.lesson.title) : ''}</div>
+    const { it, retry } = queue[i], q = it.quiz, perm = shuffle(q.choices.map((_, k) => k));
+    el.innerHTML = `${scorebar()}<div class="muted small" style="margin-top:10px">${retry ? '<span class="tag">↻ À revoir</span> ' : ''}${showSource ? esc(it.lesson.title) : ''}</div>
       <p><strong>${esc(q.question)}</strong></p>
-      ${q.choices.map((c, j) => `<button class="choice" data-j="${j}"><span>${esc(c)}</span><span class="mark"></span></button>`).join('')}
+      ${perm.map((j) => `<button class="choice" data-j="${j}"><span>${esc(q.choices[j])}</span><span class="mark"></span></button>`).join('')}
       <div class="feedback"></div>`;
     el.querySelectorAll('.choice').forEach((b) => b.addEventListener('click', () => {
       const j = Number(b.dataset.j), ok = j === q.answer;
@@ -164,10 +178,12 @@ function quizRunner(el, items, { showSource = false, onFinish = () => {} } = {})
         if (k === q.answer) { x.classList.add('right'); x.querySelector('.mark').textContent = '✓'; }
         else if (k === j) { x.classList.add('wrong'); x.querySelector('.mark').textContent = '✗'; }
       });
-      if (ok) score++;
-      record(it, ok);
-      el.querySelector('.feedback').innerHTML = `<p class="${ok ? 'ok' : 'ko'}">${ok ? 'Bonne réponse !' : 'Pas tout à fait.'}</p><p class="muted">${md(q.explanation)}</p>
-        <button class="btn next">${i + 1 < items.length ? 'Question suivante' : 'Voir mon score'}</button>`;
+      answered++; if (ok) good++;
+      if (!retry) { record(it, ok); if (ok) firstGood++; else queue.push({ it, retry: true }); }
+      el.querySelector('.scorebar').outerHTML = scorebar();
+      el.querySelector('.feedback').innerHTML = `<div class="fb ${ok ? 'fb-ok' : 'fb-ko'}"><strong>${ok ? '✅ Bonne réponse !' : '❌ Mauvaise réponse.'}</strong>
+        ${ok ? '' : `<br>La bonne réponse était : <strong>« ${esc(q.choices[q.answer])} »</strong>.`}<div class="fb-expl">${md(q.explanation)}</div></div>
+        <button class="btn next">${i + 1 < queue.length ? 'Question suivante' : 'Voir mon score'}</button>`;
       el.querySelector('.next').addEventListener('click', () => { i++; draw(); });
     }));
   };
@@ -220,21 +236,35 @@ function lessonRow(l) {
 /* ---------- Écrans ---------- */
 function viewToday() {
   const t = planDay(keyOf(today()));
-  const total = C.lessons.length, rate = successRate();
-  let h = `<div class="card"><div class="stats">${ring(S.completed.length, total)}<div>
-    <div class="big-num">J-${Math.max(0, daysLeft())}</div><div class="muted">avant le 1er tour · ${fmtLong(FIRST_ROUND)}</div>
-    <div class="small" style="margin-top:4px">🔥 <strong>${streak()}</strong> jour(s) d'affilée ${rate !== null ? ` · 🎯 ${rate} % de bonnes réponses` : ''} · 🧠 ${mastered()} questions maîtrisées</div></div></div></div>`;
-  const q = recapQueue(), qd = q.reduce((s, id) => s + recapSeconds(id), 0);
-  const audioCard = q.length ? `<a href="#/listen" style="color:inherit"><div class="card row between"><span>🎧 <strong>Récaps audio</strong><br><span class="muted small">${q.length > 1 ? `${q.length} récaps à écouter` : esc(recapTitle(q[0]))} · ≈ ${fmtDur(qd)}</span></span><span class="btn secondary small-btn">▶ Écouter</span></div></a>` : '';
+  const total = C.lessons.length, rate = successRate(), left = Math.max(0, daysLeft());
+  const dayNum = t ? PLAN.indexOf(t) + 1 : null;
+  const nCand = K.candidates.length, official = K.officialCount;
+  // 1. Les infos importantes
+  let h = `<div class="card info-card"><div class="countdown"><div class="big-num">J-${left}</div>
+      <div class="muted">avant le 1er tour<br><strong style="color:var(--text)">${cap(fmtLong(FIRST_ROUND))} 2027</strong></div></div>
+    <div class="info-grid">
+      <a class="info" href="#/candidates"><span class="info-num">${official || nCand}</span><span>${official ? 'candidats officiels' : 'candidats déclarés ou pressentis'}</span><small>${official ? 'Liste du Conseil constitutionnel' : 'Liste officielle : début mars 2027'}</small></a>
+      <div class="info"><span class="info-num">${fmtShort(parseKey(C.secondRound))}</span><span>2nd tour</span><small>Entre les deux premiers du 1er tour</small></div>
+      <div class="info"><span class="info-num">≈ 10-12 mars</span><span>Fin des inscriptions</span><small>Sur les listes électorales · service-public.fr</small></div>
+      <a class="info" href="#/program"><span class="info-num">${S.completed.length}/${total}</span><span>fiches lues</span><small>${rate !== null ? `${rate} % de bonnes réponses` : 'Ta progression'}${streak() ? ` · 🔥 ${streak()} j d'affilée` : ''}</small></a>
+    </div></div>`;
+  // 2. Le jour N
   if (t) {
     const w = weekByNum[t.week], done = sessionDone(t);
-    h += `<a href="#/${t.kind}/${t.key}" style="color:inherit"><div class="card accent">
-      <div class="row between"><span class="muted small"><strong>${w ? `SEMAINE ${w.number} · ${esc(w.title.toUpperCase())}` : ''}</strong></span>${done ? '<span class="ok small">✓ Faite</span>' : ''}</div>`;
-    if (t.kind === 'weekly') h += `<h1>Bilan de la semaine</h1><p class="muted">Récapitulatif des ${t.lessons.length} leçons, quiz de 10 questions et réflexion.</p>`;
-    else if (!t.lessons.length) h += `<h1>Séance de révision</h1><p class="muted">Pas de nouvelle leçon : consolide ce que tu as appris.</p>`;
-    else h += `<div class="muted small" style="color:var(--accent)"><strong>Séance du jour</strong></div>` + t.lessons.map((l) => `<span class="tag">${esc(l.discipline)}</span><h1>${esc(l.title)}</h1><p class="muted">${esc(l.teaser)}</p>`).join('');
-    h += `<div class="row between"><span class="muted small">⏱ ≈ ${dayMinutes(t)} min${t.kind === 'session' && t.lessons.length ? ' · Rappel → Leçon → Vocabulaire → Quiz → Réflexion' : ''}</span>
-      <span class="btn big">${done ? 'Refaire' : 'Commencer'} →</span></div></div></a>`;
+    const title = t.kind === 'weekly' ? `Bilan de la semaine${w ? ' · ' + w.title : ''}` : (t.lessons.length ? t.lessons.map((l) => l.title).join(' + ') : 'Séance de révision');
+    const summary = t.kind === 'weekly' ? `On récapitule les ${t.lessons.length} fiches de la semaine avec un quiz de 10 questions.`
+      : (t.lessons.length ? t.lessons.map((l) => l.teaser).join(' ') : 'Pas de nouvelle fiche : on consolide ce que tu as appris.');
+    h += `<a href="#/${t.kind}/${t.key}" style="color:inherit"><div class="card accent day-card">
+      <div class="row between"><span class="day-label">Jour ${dayNum}${w ? ` · Semaine ${w.number}` : ''}</span>${done ? '<span class="ok small">✓ Fait</span>' : ''}</div>
+      <h1>${esc(title)}</h1><p class="lead" style="margin-bottom:14px">${esc(summary)}</p>
+      <div class="row between wrap"><span class="muted small">⏱ ≈ ${dayMinutes(t)} min</span><span class="btn big">${done ? 'Refaire' : 'Commencer'} →</span></div></div></a>`;
+    // 3. Le récap audio du jour
+    const ids = recapIdsOf(t);
+    if (ids.length) {
+      const q = recapQueue(), sec = ids.reduce((s, id) => s + recapSeconds(id), 0);
+      h += `<div class="card row between wrap"><span>🎧 <strong>Récapitulatif audio du jour</strong><br><span class="muted small">${esc(recapTitle(ids[0]))} · ≈ ${fmtDur(sec)}${q.length > ids.length ? ` · ${q.length} récaps non écoutés au total` : ''}</span></span>
+        <button class="btn secondary small-btn" id="play-today">▶ Écouter</button></div>`;
+    }
   } else if (daysLeft() <= 0) {
     h += box('Jour de vote', '🗳️', "<p>Tu as fait le parcours. Va voter avec ta pièce d'identité (la carte électorale n'est pas obligatoire). Bureaux ouverts de 8 h à 19 h, jusqu'à 20 h dans certaines grandes villes.</p>");
   } else {
@@ -242,14 +272,12 @@ function viewToday() {
   }
   const m = missed();
   if (m.length) h += `<h2>À rattraper (${m.length})</h2><div class="card">${m.slice(0, 5).map(dayRow).join('')}</div>`;
-  const due = dueItems(unlocked(), 99).length;
-  h += audioCard;
-  h += `<div class="tiles"><a href="#/review" class="tile"><span>🔁</span><strong>Révision libre</strong><small>${due ? `${due} question(s) à revoir` : 'Questions au hasard'}</small></a>
-    <a href="#/quiz" class="tile"><span>🧭</span><strong>De quel candidat suis-je proche ?</strong><small>Questionnaire par thème</small></a>
-    <a href="#/chrono" class="tile"><span>⚡</span><strong>Défi chrono</strong><small>60 secondes de questions</small></a></div>`;
-  const next = PLAN.filter((d) => d.date > today()).slice(0, 3);
+  // 4. Les prochains jours
+  const next = PLAN.filter((d) => d.date > today()).slice(0, 4);
   if (next.length) h += `<h2>Les prochains jours</h2><div class="card">${next.map(dayRow).join('')}</div>`;
   $view.innerHTML = h;
+  const pt = document.getElementById('play-today');
+  if (pt) pt.onclick = () => { startPlaylist(recapIdsOf(t)); location.hash = '#/listen'; };
 }
 
 function viewSession(key) {
@@ -330,21 +358,21 @@ function viewLesson(id) {
 function viewReview() {
   const pool = unlocked();
   const load = (random) => {
-    let items = random ? [] : dueItems(pool, 10);
-    if (!items.length) items = shuffle(pool.flatMap(itemsOf)).slice(0, 10);
-    $view.innerHTML = `<h1>🔁 Révision libre</h1><p class="muted">Les questions à revoir aujourd'hui d'abord, sinon une série au hasard parmi les leçons déjà débloquées.</p>
+    const items = pickItems(pool.flatMap(itemsOf), 10);
+    const due = dueItems(pool, 999).length;
+    $view.innerHTML = `<h1>🔁 Révision (méthode Anki)</h1><p class="muted">${due ? `<strong>${due} question(s) à revoir aujourd'hui</strong> passent en priorité, puis` : 'Rien à revoir en priorité aujourd\'hui :'} des questions nouvelles, et enfin celles que tu connais le mieux. Les erreurs reviennent dès le lendemain.</p>
       <div class="card" id="q"></div><button class="btn secondary" id="again">Nouvelle série</button>`;
     quizRunner(document.getElementById('q'), items, { showSource: true });
     document.getElementById('again').onclick = () => load(true);
   };
-  if (!pool.length) { $view.innerHTML = '<h1>Révision libre</h1><p class="muted">Rien à réviser pour l\'instant : fais d\'abord quelques séances.</p>'; return; }
+  if (!pool.length) { $view.innerHTML = '<h1>Révision</h1><p class="muted">Rien à réviser pour l\'instant : fais d\'abord quelques séances.</p>'; return; }
   load(false);
 }
 
 let programMode = 'weeks', programQuery = '';
 function viewProgram() {
   const seg = (id, label) => `<button data-mode="${id}" class="${programMode === id ? 'on' : ''}">${label}</button>`;
-  let h = `<h1>Programme</h1><p class="muted">${C.lessons.length} leçons en ${C.weeks.length} semaines · ${C.lessons.reduce((s, l) => s + l.quizzes.length, 0)} questions · du lundi au samedi une séance, le dimanche un bilan.</p>
+  let h = `<h1>📚 Apprendre</h1><p class="muted">${C.lessons.length} leçons en ${C.weeks.length} semaines · ${C.lessons.reduce((s, l) => s + l.quizzes.length, 0)} questions · du lundi au samedi une séance, le dimanche un bilan.</p>
     <input type="text" class="search" id="search" placeholder="🔎 Rechercher une notion (ex. 49.3, dette, laïcité…)" value="${esc(programQuery)}">
     <div class="seg">${seg('weeks', 'Semaines')}${seg('themes', 'Thèmes')}${seg('calendar', 'Calendrier')}</div><div id="plist"></div>`;
   $view.innerHTML = h;
@@ -381,21 +409,25 @@ function viewProgram() {
 
 let candMode = 'list', candTheme = K.themes[0].id;
 function viewCandidates() {
-  const seg = (id, label) => `<button data-mode="${id}" class="${candMode === id ? 'on' : ''}">${label}</button>`;
-  let h = `<h1>Candidats</h1><p class="muted small">${esc(K.disclaimer)} <em>Données au ${esc(K.updatedAt)}.</em></p>
-    <div class="seg">${seg('list', 'Fiches')}${seg('compare', 'Comparer par thème')}</div>`;
+  const tab = (id, label) => `<button data-mode="${id}" class="tab ${candMode === id ? 'on' : ''}">${label}</button>`;
+  let h = `<h1>🗳️ Candidats</h1><p class="muted small">${esc(K.disclaimer)} <em>Données au ${esc(K.updatedAt)}.</em></p>
+    <div class="tabs">${tab('list', '👤 Fiches des candidats')}${tab('compare', '⚖️ Comparer par thème')}</div>`;
   if (candMode === 'list') {
     const fams = [...new Set(K.candidates.map((c) => c.family))];
-    h += fams.map((f) => `<div class="section-head"><h3>${esc(f)}</h3></div><div class="card">${K.candidates.filter((c) => c.family === f).map((c) =>
-      `<a class="list-item" href="#/candidate/${c.id}">${avatar(c)}<span class="grow"><strong>${esc(c.name)}</strong><br><span class="muted small">${esc(c.party)} · ${esc(c.status)}</span></span><span class="muted">›</span></a>`).join('')}</div>`).join('');
+    h += fams.map((f) => `<div class="section-head"><h3>${esc(f)}</h3></div><div class="cand-grid">${K.candidates.filter((c) => c.family === f).map((c) =>
+      `<a class="cand-card" href="#/candidate/${c.id}">${avatar(c, 56)}<span><strong>${esc(c.name)}</strong><br><span class="muted small">${esc(c.party)}</span><br><span class="muted tiny">${esc(c.status)}</span></span></a>`).join('')}</div>`).join('');
   } else {
-    h += `<select id="theme">${K.themes.map((t) => `<option value="${t.id}" ${t.id === candTheme ? 'selected' : ''}>${esc(t.title)}</option>`).join('')}</select>
-      <div class="card" style="margin-top:12px">${K.candidates.map((c) => `<div class="row" style="padding:10px 0;border-bottom:1px solid var(--line);align-items:flex-start">${avatar(c, 40)}<div><strong>${esc(c.name)}</strong> <span class="muted small">· ${esc(c.party)}</span>
-      <div class="${c.positions[candTheme] ? '' : 'muted'}">${esc(c.positions[candTheme] || 'Position non encore précisée — à compléter quand le programme sera publié.')}</div></div></div>`).join('')}</div>`;
+    const th = K.themes.find((t) => t.id === candTheme) || K.themes[0];
+    h += `<p class="muted small" style="margin:14px 0 6px">1. Choisis un thème :</p>
+      <div class="chips">${K.themes.map((t) => `<button class="chip ${t.id === th.id ? 'on' : ''}" data-theme="${t.id}">${esc(t.title)}</button>`).join('')}</div>
+      <p class="muted small" style="margin:16px 0 6px">2. Compare les positions sur « <strong>${esc(th.title)}</strong> » :</p>
+      <div class="compare-grid">${K.candidates.map((c) => { const p = c.positions[th.id];
+        return `<a class="cmp-card ${p ? '' : 'empty'}" href="#/candidate/${c.id}"><div class="row" style="gap:10px">${avatar(c, 40)}<div><strong>${esc(c.name)}</strong><br><span class="muted small">${esc(c.party)}</span></div></div>
+        <p>${esc(p || 'Position non encore précisée : à compléter quand le programme sera publié.')}</p></a>`; }).join('')}</div>`;
   }
   $view.innerHTML = h;
-  $view.querySelectorAll('.seg button').forEach((b) => b.onclick = () => { candMode = b.dataset.mode; viewCandidates(); });
-  const sel = document.getElementById('theme'); if (sel) sel.onchange = () => { candTheme = sel.value; viewCandidates(); };
+  $view.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => { candMode = b.dataset.mode; viewCandidates(); });
+  $view.querySelectorAll('[data-theme]').forEach((b) => b.onclick = () => { candTheme = b.dataset.theme; const y = main.scrollTop; viewCandidates(); main.scrollTop = y; });
 }
 
 const AGREE = ['Pas du tout', 'Plutôt pas', 'Neutre', 'Plutôt', 'Tout à fait'];
@@ -508,7 +540,13 @@ function viewListen() {
         <label class="small">Vitesse <select id="np-rate"><option value="0.85">0,85×</option><option value="0.95">0,95×</option><option value="1.05">1,05×</option><option value="1.2">1,2×</option></select></label></div>
       <p class="muted small" style="margin:10px 0 0">La voix est celle de ton appareil. Pour une voix plus naturelle : sur Mac et iPhone, télécharge une voix française « Améliorée » ou « Premium » (Réglages › Accessibilité › Contenu énoncé › Voix) ; sur ordinateur, le navigateur Edge propose des voix « Natural » très réalistes.</p></div>
     ${ids.length ? `<h2>À écouter</h2><div class="card">${ids.map(row).join('')}</div>` : ''}
-    ${past.length ? `<h2>Réécouter</h2><div class="card">${past.map(row).join('')}</div>` : ''}</div>`;
+    <h2>📚 Choisir un chapitre</h2><p class="muted small">Les mêmes chapitres que dans « Apprendre », semaine par semaine. Écoute une semaine entière ou une seule fiche.</p>
+    ${C.weeks.map((w) => { const wl = C.lessons.filter((l) => l.week === w.number).map((l) => l.id), all = wl.concat(['week-' + w.number]);
+      const heard = all.filter((x) => S.listened.includes(x)).length, sec = all.reduce((s, x) => s + recapSeconds(x), 0);
+      return `<details class="card chapter"${player.queue.some((x) => all.includes(x)) ? ' open' : ''}><summary><span class="grow"><strong>Semaine ${w.number} · ${esc(w.title)}</strong><br>
+        <span class="muted small">${all.length} récaps · ≈ ${fmtDur(sec)} · ${heard}/${all.length} écoutés</span></span>
+        <button class="btn small-btn" data-week="${w.number}">▶ Toute la semaine</button></summary>${all.map(row).join('')}</details>`; }).join('')}
+    ${past.length ? `<h2>Derniers récaps écoutés</h2><div class="card">${past.map(row).join('')}</div>` : ''}</div>`;
   const $ = (x) => document.getElementById(x);
   $('np-play').onclick = () => { if (player.playing) pausePlayer(); else if (player.queue.length) resumePlayer(); else startPlaylist(queue.length ? queue : past.slice(0, 1)); };
   $('np-prev').onclick = () => jumpItem(-1); $('np-next').onclick = () => jumpItem(1);
@@ -518,6 +556,8 @@ function viewListen() {
   $('np-rate').value = String(S.audioRate || 0.95);
   $('np-rate').onchange = (e) => { S.audioRate = Number(e.target.value); save(); if (player.playing) { TTS.cancel(); speakNext(); } };
   $view.querySelectorAll('[data-one]').forEach((b) => b.onclick = () => startPlaylist([b.dataset.one]));
+  $view.querySelectorAll('[data-week]').forEach((b) => b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); const n = Number(b.dataset.week);
+    startPlaylist(C.lessons.filter((l) => l.week === n).map((l) => l.id).concat(['week-' + n])); main.scrollTop = 0; });
   if (!queue.length && !past.length) $('np-play').disabled = true;
   updatePlayer();
 }
@@ -528,33 +568,41 @@ function viewChrono() {
   let pool = unlocked().flatMap(itemsOf);
   if (pool.length < 15) pool = C.lessons.filter((l) => l.week <= 2).flatMap(itemsOf);
   $view.innerHTML = `<div class="center"><div style="font-size:56px">⚡</div><h1>Défi chrono</h1>
-    <p class="lead">60 secondes pour répondre juste au plus de questions possible, tirées des leçons que tu as déjà vues.</p>
-    <p>Record : <strong>${S.bestChrono || 0}</strong> point${(S.bestChrono || 0) > 1 ? 's' : ''}</p><button class="btn big" id="go">C'est parti !</button></div>`;
+    <p class="lead">60 secondes pour répondre juste au plus de questions possible, tirées au hasard des fiches déjà vues (les questions à revoir passent en premier).</p>
+    <p>Record : <strong>${S.bestChrono || 0}</strong> bonne${(S.bestChrono || 0) > 1 ? 's' : ''} réponse${(S.bestChrono || 0) > 1 ? 's' : ''}</p><button class="btn big" id="go">C'est parti !</button></div>`;
   document.getElementById('go').onclick = () => {
-    const qs = shuffle(pool); let k = 0, score = 0, end = Date.now() + 60000, lock = false;
+    // Ordre Anki, mélangé par paquets de 10 pour que deux parties ne se ressemblent pas.
+    const ord = ankiOrder(pool), qs = [];
+    for (let s = 0; s < ord.length; s += 10) qs.push(...shuffle(ord.slice(s, s + 10)));
+    let k = 0, score = 0, answered = 0, lock = false;
+    const end = Date.now() + 60000;
     const draw = () => {
-      const it = qs[k % qs.length], q = it.quiz;
-      $view.innerHTML = `<div class="row between"><strong>⚡ ${score} point${score > 1 ? 's' : ''}</strong><span id="clock" class="big-clock"></span></div>
+      const it = qs[k % qs.length], q = it.quiz, perm = shuffle(q.choices.map((_, x) => x));
+      $view.innerHTML = `<div class="scorebar"><span>✅ <strong>${score}</strong> bonne${score > 1 ? 's' : ''} réponse${score > 1 ? 's' : ''} sur <strong>${answered}</strong></span><span id="clock" class="big-clock"></span></div>
         <div class="progress" style="margin:8px 0 18px"><div id="tbar"></div></div>
         <div class="card"><p class="muted small">${esc(it.lesson.title)}</p><p><strong>${esc(q.question)}</strong></p>
-        ${q.choices.map((c, j) => `<button class="choice" data-j="${j}"><span>${esc(c)}</span><span class="mark"></span></button>`).join('')}</div>`;
+        ${perm.map((j) => `<button class="choice" data-j="${j}"><span>${esc(q.choices[j])}</span><span class="mark"></span></button>`).join('')}<div id="fb"></div></div>`;
       $view.querySelectorAll('.choice').forEach((b) => b.onclick = () => {
         if (lock) return; lock = true;
         const ok = Number(b.dataset.j) === q.answer;
         b.classList.add(ok ? 'right' : 'wrong'); if (!ok) $view.querySelector(`.choice[data-j="${q.answer}"]`).classList.add('right');
-        if (ok) score++;
-        setTimeout(() => { lock = false; k++; if (Date.now() < end) draw(); }, ok ? 350 : 900);
+        answered++; if (ok) score++; record(it, ok);
+        $view.querySelector('.scorebar span').innerHTML = `✅ <strong>${score}</strong> bonne${score > 1 ? 's' : ''} réponse${score > 1 ? 's' : ''} sur <strong>${answered}</strong>`;
+        document.getElementById('fb').innerHTML = `<div class="fb ${ok ? 'fb-ok' : 'fb-ko'}"><strong>${ok ? '✅ Bonne réponse !' : '❌ Mauvaise réponse.'}</strong>${ok ? '' : ` La bonne réponse était : <strong>« ${esc(q.choices[q.answer])} »</strong>.`}</div>`;
+        setTimeout(() => { lock = false; k++; if (Date.now() < end && location.hash.startsWith('#/chrono')) draw(); }, ok ? 700 : 2000);
       });
     };
     const tick = setInterval(() => {
+      if (!location.hash.startsWith('#/chrono')) { clearInterval(tick); return; }
       const left = Math.max(0, end - Date.now()), c = document.getElementById('clock'), tb = document.getElementById('tbar');
-      if (c) c.textContent = Math.ceil(left / 1000) + ' s'; if (tb) tb.style.width = (100 * left / 60000) + '%';
+      if (c) c.textContent = '⏱ ' + Math.ceil(left / 1000) + ' s'; if (tb) tb.style.width = (100 * left / 60000) + '%';
       if (!left) {
         clearInterval(tick);
-        const record = score > (S.bestChrono || 0); if (record) S.bestChrono = score;
+        const best = score > (S.bestChrono || 0); if (best) S.bestChrono = score;
         save();
-        $view.innerHTML = `<div class="center"><div style="font-size:56px">${record && score ? '🏅' : '⏱'}</div><h1>${score} point${score > 1 ? 's' : ''}</h1>
-          <p class="lead">${record && score ? 'Nouveau record !' : `Record : ${S.bestChrono}`}</p><button class="btn big" id="again">Rejouer</button> <a class="btn secondary big" href="#/quiz">Questionnaires</a></div>`;
+        $view.innerHTML = `<div class="center"><div style="font-size:56px">${best && score ? '🏅' : '⏱'}</div><h1>${score} bonne${score > 1 ? 's' : ''} réponse${score > 1 ? 's' : ''} sur ${answered}</h1>
+          <p class="lead">${best && score ? 'Nouveau record !' : `Record : ${S.bestChrono}`}</p><p class="muted small">Tes erreurs reviendront dès demain dans la révision.</p>
+          <button class="btn big" id="again">Rejouer</button> <a class="btn secondary big" href="#/quiz">Questionnaires</a></div>`;
         document.getElementById('again').onclick = viewChrono;
       }
     }, 200);
@@ -568,12 +616,14 @@ const statementsFor = (theme) => (K.statements || []).filter((s) => theme === 'a
 function viewQuiz() {
   const themes = K.themes.filter((t) => statementsFor(t.id).length);
   const done = (t) => statementsFor(t).length && statementsFor(t).every((s) => S.matchAnswers[s.id] !== undefined);
-  $view.innerHTML = `<h1>🧩 Questionnaires</h1>
+  $view.innerHTML = `<h1>🧩 Questionnaires</h1><p class="muted">Révise avec des questions tirées au hasard, teste ta rapidité, ou découvre de quels candidats tu es proche.</p>
     <div class="card accent"><h2 style="margin-top:0">🧭 De quel candidat suis-je proche ?</h2>
       <p>Choisis un thème, donne ton avis sur quelques affirmations, et découvre ton pourcentage de proximité avec les positions de chaque candidat.</p>
       <div class="theme-grid">${themes.map((t) => `<a class="theme-btn" href="#/match/${t.id}"><strong>${esc(t.title)}</strong><span class="muted small">${statementsFor(t.id).length} affirmations${done(t.id) ? ' · ✓ fait' : ''}</span></a>`).join('')}
         <a class="theme-btn all" href="#/match/all"><strong>Tous les thèmes</strong><span class="muted small">${(K.statements || []).length} affirmations · résultat global</span></a></div>
       <p class="muted small">${esc(K.statementsNote || '')}</p></div>
+    <div class="card"><h2 style="margin-top:0">🔁 Révision (méthode Anki)</h2><p>Une série de 10 questions sur les fiches déjà vues : tes erreurs reviennent dès le lendemain, les questions bien sues de plus en plus rarement.</p>
+      <p class="muted small">${dueItems(unlocked(), 999).length} question(s) à revoir aujourd'hui · ${mastered()} question(s) maîtrisée(s)</p><a class="btn" href="#/review">Réviser</a></div>
     <div class="card"><h2 style="margin-top:0">⚡ Défi chrono</h2><p>60 secondes pour répondre juste au plus de questions possible, tirées des leçons déjà vues.</p>
       <p class="muted small">Meilleur score : ${S.bestChrono || 0}</p><a class="btn" href="#/chrono">Lancer le défi</a></div>`;
 }
@@ -585,7 +635,7 @@ function matchScores(statements) {
   }).sort((a, b) => (b.n >= 3) - (a.n >= 3) || (b.pct ?? -1) - (a.pct ?? -1));
 }
 function viewMatch(theme) {
-  const list = statementsFor(theme || 'all'); if (!list.length) return notFound();
+  const list = shuffle(statementsFor(theme || 'all')); if (!list.length) return notFound();
   const tTitle = theme === 'all' ? 'Tous les thèmes' : (K.themes.find((t) => t.id === theme) || {}).title;
   let i = list.findIndex((s) => S.matchAnswers[s.id] === undefined); if (i < 0) i = list.length;
   const draw = () => {
@@ -736,7 +786,7 @@ function route() {
   main.scrollTop = 0; renderSide();
 }
 /* Flèche de retour : revient à la page précédente du site, ou à la rubrique parente. */
-const PARENT = { lesson: 'program', session: 'today', weekly: 'today', review: 'today', candidate: 'candidates', match: 'quiz', chrono: 'quiz', sources: 'settings' };
+const PARENT = { lesson: 'program', session: 'today', weekly: 'today', review: 'quiz', candidate: 'candidates', match: 'quiz', chrono: 'quiz', sources: 'settings' };
 let navDepth = 0;
 window.addEventListener('hashchange', () => { navDepth++; route(); });
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-listen]'); if (b) { startPlaylist([b.dataset.listen]); location.hash = '#/listen'; } });
