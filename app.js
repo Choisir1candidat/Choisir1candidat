@@ -1,5 +1,7 @@
 /* Choisir 1 candidat — interface (JavaScript sans dépendance). Données : window.CURRICULUM, window.CANDIDATES (data.js). */
 'use strict';
+// iPhone/iPad : active l'effet « appui » (:active) dès que le doigt touche l'écran.
+document.addEventListener('touchstart', function () {}, { passive: true });
 
 const C = window.CURRICULUM;
 const K = window.CANDIDATES;

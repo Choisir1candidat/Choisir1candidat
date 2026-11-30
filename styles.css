@@ -745,3 +745,57 @@ a.chip { display: inline-block; }
 .date-input { display: block; margin-top: 4px; padding: 9px 12px; font: inherit; font-size: 15px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); }
 @media (max-width: 1100px) { .account-grid:has(> section:nth-child(3)) { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 760px) { .account-grid:has(> section:nth-child(3)) { grid-template-columns: 1fr; } }
+
+/* ============================================================
+   Finitions « Apple » (skill apple-design, d'après les WWDC 2018-2026)
+   Couche ajoutée en dernier : ne change pas la mise en page.
+   ============================================================ */
+/* 1. Typographie : police système, interlettrage et interligne selon la taille */
+html, body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+  font-optical-sizing: auto; text-rendering: optimizeLegibility; -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+h1, h2, .site-banner strong, .landing-hero h1, .big-num { font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif; }
+h1 { line-height: 1.1; letter-spacing: -.025em; font-weight: 700; text-wrap: balance; }
+h2 { line-height: 1.2; letter-spacing: -.015em; text-wrap: balance; }
+h3 { line-height: 1.3; letter-spacing: -.005em; }
+p, li { text-wrap: pretty; }
+
+.match-pct, .qcol-stats b, .scorebar { font-variant-numeric: tabular-nums; }
+
+/* 2. Réponse immédiate : retour visuel dès qu'on appuie, bref et sans rebond */
+.btn, .chip, .tabs .tab, .seg button, .tile, .theme-btn, .cand-card, .cand-mini, .cmp-card, .list-item, .choice, .qcol-item,
+a.pos-card, a.info, .src-link, .pos-pn a, .cand-backlink, nav a, .dot, .np-controls button, .side-promo, .bb-cta, .bb-close, .xp {
+  transition: transform 100ms ease-out, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, color 150ms ease; }
+.btn:active, .chip:active, .tabs .tab:active, .seg button:active, .tile:active, .theme-btn:active, .cand-card:active, .cand-mini:active, .cmp-card:active,
+.list-item:active, .choice:active:not(:disabled), .qcol-item:active, a.pos-card:active, a.info:active, .src-link:active, .pos-pn a:active,
+.cand-backlink:active, nav a:active, .dot:active, .np-controls button:active, .side-promo:active, .bb-cta:active, .bb-close:active, .xp:active { transform: scale(.97); }
+.tile:hover, .theme-btn:hover { transform: none; }
+.btn:hover { filter: none; background-color: color-mix(in srgb, var(--accent) 88%, #000); }
+.btn.secondary:hover { background-color: rgba(127,127,127,.22); }
+.btn.green:hover { background-color: color-mix(in srgb, var(--green) 88%, #000); }
+.btn.danger:hover { background-color: color-mix(in srgb, var(--red) 88%, #000); }
+
+/* 3. Focus clavier visible partout (accessibilité) */
+:where(a, button, summary, input, select, textarea, [tabindex]):focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 2px; border-radius: 10px; }
+
+/* 4. Matières : ombres plus douces et étagées, barres translucides */
+:root { --shadow: 0 0.5px 1px rgba(0,0,0,.04), 0 2px 6px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.04); }
+@media (max-width: 760px) {
+  .sidebar { background: color-mix(in srgb, var(--side) 78%, transparent); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 0; box-shadow: 0 0.5px 0 rgba(0,0,0,.12); }
+}
+.scorebar { background: color-mix(in srgb, var(--panel) 80%, transparent); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+
+/* 5. Accessibilité : réglages de l'appareil respectés */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+  .btn:active, .chip:active, .tabs .tab:active, .tile:active, .cand-card:active, .cand-mini:active, .list-item:active, .choice:active, nav a:active,
+  a.pos-card:active, a.info:active, .qcol-item:active, .mode-card:active, .back-btn:active, .account-pill:active { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .sidebar, .scorebar { background: var(--side); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .scorebar { background: var(--panel); }
+}
+@media (prefers-contrast: more) {
+  :root { --line: #8e8e93; }
+  .card, .tile, .cand-card, .cmp-card, .pos-card, .qcol, .fam-col, .info { border-width: 1.5px; }
+}
