@@ -332,13 +332,6 @@ function viewToday() {
       <div class="day-program"><span class="dp-label">Au programme de la séance (≈ ${dayMinutes(t)} min) :</span>
         <span class="dp-list">${(t.kind === 'weekly' ? ['🗂️ Récapitulatif', '✅ Quiz de 10 questions', '💡 Réflexion'] : ['🔁 Rappel', '📖 Leçon', '🔤 Vocabulaire', '❓ Quiz', '💡 Réflexion']).join('<i>›</i>')}</span></div>
       <div class="day-cta"><a class="btn big" href="#/${t.kind}/${t.key}">${done ? 'Refaire la séance' : 'Commencer la séance'} →</a></div></div></div>`;
-    // 3. Le récap audio du jour
-    const ids = recapIdsOf(t);
-    if (ids.length) {
-      const q = recapQueue(), sec = ids.reduce((s, id) => s + recapSeconds(id), 0);
-      h += `<div class="card row between wrap"><span>🎧 <strong>Récapitulatif audio du jour</strong><br><span class="muted small">${esc(recapTitle(ids[0]))} · ≈ ${fmtDur(sec)}${q.length > ids.length ? ` · ${q.length} récaps non écoutés au total` : ''}</span></span>
-        <button class="btn secondary small-btn" id="play-today">▶ Écouter</button></div>`;
-    }
   } else if (daysLeft() <= 0) {
     h += box('Jour de vote', '🗳️', "<p>Tu as fait le parcours. Va voter avec ta pièce d'identité (la carte électorale n'est pas obligatoire). Bureaux ouverts de 8 h à 19 h, jusqu'à 20 h dans certaines grandes villes.</p>");
   } else {
@@ -347,8 +340,6 @@ function viewToday() {
   const m = missed();
   if (m.length) h += `<div class="card catchup"><div class="box-title">⏳ À rattraper (${m.length})</div>${m.slice(0, 3).map(dayRow).join('')}</div>`;
   $view.innerHTML = `<div class="today-grid"><div class="today-main">${h}</div><aside class="today-side">${info}</aside></div>${promoCard('wide')}`;
-  const pt = document.getElementById('play-today');
-  if (pt) pt.onclick = () => { startPlaylist(recapIdsOf(t)); location.hash = '#/listen'; };
 }
 
 function viewSession(key) {
@@ -596,6 +587,7 @@ function viewJournal() {
 
 /* ---------- Récaps audio : lecture par la voix de synthèse de l'appareil (Web Speech API) ---------- */
 const TTS = window.speechSynthesis;
+if (TTS) TTS.onvoiceschanged = () => { if ((location.hash || '').startsWith('#/settings')) viewSettings(); };
 const ROMAN = { Ve: 'Cinquième', IVe: 'Quatrième', IIIe: 'Troisième', IIe: 'Deuxième', VIe: 'Sixième', XIXe: 'dix-neuvième', XXe: 'vingtième', XXIe: 'vingt-et-unième', XVIIIe: 'dix-huitième' };
 function spoken(s) {
   s = String(s).replace(/\*\*?(.+?)\*\*?/g, '$1').replace(/\b49\.3\b/g, 'quarante-neuf trois')
@@ -769,48 +761,6 @@ document.addEventListener('keydown', (e) => {
   waveSeek(id, Math.min(1, Math.max(0, (wavePos(id) + (e.key === 'ArrowRight' ? 3 : -3)) / d.total)));
 });
 
-function viewListen() {
-  if (!TTS) { $view.innerHTML = '<h1>🎧 Récapitulatif audios</h1><p class="muted">Ton navigateur ne permet pas la lecture à voix haute. Essaie avec Safari, Chrome ou Edge à jour.</p>'; return; }
-  const queue = recapQueue();
-  const past = PLAN.filter((d) => d.date <= today()).flatMap(recapIdsOf).filter((id) => S.listened.includes(id)).slice(-10).reverse();
-  const ids = player.queue.length ? player.queue : queue;
-  const total = ids.reduce((s, id) => s + recapSeconds(id), 0);
-  const row = (id) => `<div class="list-item" data-rid="${esc(id)}"><span class="check"></span><span class="grow">${esc(recapTitle(id))}<br><span class="muted small">≈ ${fmtDur(recapSeconds(id))}</span></span>
-    <button class="btn secondary small-btn" data-one="${esc(id)}">▶ Écouter</button></div>`;
-  const vs = frenchVoices();
-  $view.innerHTML = `<div id="player"><h1>🎧 Récapitulatif audios</h1>
-    <p class="muted">${ids.length ? `${ids.length} récap${ids.length > 1 ? 's' : ''} à écouter · ≈ ${fmtDur(total)}. Chaque récap lit le texte d'une fiche à voix haute ; les récaps non écoutés s'enchaînent automatiquement.` : 'Tu es à jour : tous les récaps disponibles ont été écoutés. Tu peux en réécouter ci-dessous.'}</p>
-    <div class="card np-card"><div id="np-title" class="np-title"></div>
-      <div class="progress" style="margin:14px 0 6px"><div id="np-bar"></div></div><div id="np-time" class="muted small" style="height:18px"></div>
-      <div class="np-controls"><button id="np-prev" title="Récap précédent">⏮</button><button id="np-back" title="Passage précédent">↺</button>
-        <button id="np-play" class="np-play">▶</button><button id="np-fwd" title="Passage suivant">↻</button><button id="np-next" title="Récap suivant">⏭</button></div>
-      <div class="row wrap" style="justify-content:center;gap:14px;margin-top:12px">
-        <label class="small">Voix <select id="np-voice">${vs.map((v) => `<option value="${esc(v.name)}">${esc(v.name.replace(/Microsoft |Google /, ''))}</option>`).join('') || '<option>Voix par défaut</option>'}</select></label>
-        <label class="small">Vitesse <select id="np-rate"><option value="0.85">0,85×</option><option value="0.95">0,95×</option><option value="1.05">1,05×</option><option value="1.2">1,2×</option></select></label></div>
-      <p class="muted small" style="margin:10px 0 0">La voix est celle de ton appareil. Pour une voix plus naturelle : sur Mac et iPhone, télécharge une voix française « Améliorée » ou « Premium » (Réglages › Accessibilité › Contenu énoncé › Voix) ; sur ordinateur, le navigateur Edge propose des voix « Natural » très réalistes.</p></div>
-    ${ids.length ? `<h2>À écouter</h2><div class="card">${ids.map(row).join('')}</div>` : ''}
-    <h2>📚 Choisir un chapitre</h2><p class="muted small">Les mêmes chapitres que dans « Apprendre », semaine par semaine. Écoute une semaine entière ou une seule fiche.</p>
-    ${C.weeks.map((w) => { const wl = C.lessons.filter((l) => l.week === w.number).map((l) => l.id), all = wl.concat(['week-' + w.number]);
-      const heard = all.filter((x) => S.listened.includes(x)).length, sec = all.reduce((s, x) => s + recapSeconds(x), 0);
-      return `<details class="card chapter"${player.queue.some((x) => all.includes(x)) ? ' open' : ''}><summary><span class="grow"><strong>Semaine ${w.number} · ${esc(w.title)}</strong><br>
-        <span class="muted small">${all.length} récaps · ≈ ${fmtDur(sec)} · ${heard}/${all.length} écoutés</span></span>
-        <button class="btn small-btn" data-week="${w.number}">▶ Toute la semaine</button></summary>${all.map(row).join('')}</details>`; }).join('')}
-    ${past.length ? `<h2>Derniers récaps écoutés</h2><div class="card">${past.map(row).join('')}</div>` : ''}</div>`;
-  const $ = (x) => document.getElementById(x);
-  $('np-play').onclick = () => { if (player.playing) pausePlayer(); else if (player.queue.length) resumePlayer(); else startPlaylist(queue.length ? queue : past.slice(0, 1)); };
-  $('np-prev').onclick = () => jumpItem(-1); $('np-next').onclick = () => jumpItem(1);
-  $('np-back').onclick = () => jumpPart(-1); $('np-fwd').onclick = () => jumpPart(1);
-  const pv = pickVoice(); if (pv) $('np-voice').value = pv.name;
-  $('np-voice').onchange = (e) => { S.voiceName = e.target.value; save(); if (player.playing) { TTS.cancel(); speakNext(); } };
-  $('np-rate').value = String(S.audioRate || 0.95);
-  $('np-rate').onchange = (e) => { S.audioRate = Number(e.target.value); save(); if (player.playing) { TTS.cancel(); speakNext(); } };
-  $view.querySelectorAll('[data-one]').forEach((b) => b.onclick = () => startPlaylist([b.dataset.one]));
-  $view.querySelectorAll('[data-week]').forEach((b) => b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); const n = Number(b.dataset.week);
-    startPlaylist(C.lessons.filter((l) => l.week === n).map((l) => l.id).concat(['week-' + n])); main.scrollTop = 0; });
-  if (!queue.length && !past.length) $('np-play').disabled = true;
-  updatePlayer();
-}
-if (TTS) TTS.onvoiceschanged = () => { if ((location.hash || '').startsWith('#/listen')) viewListen(); };
 
 /* ---------- Défi chrono ---------- */
 function viewChrono() {
@@ -935,7 +885,7 @@ function viewSources() {
   const lessonLinks = [...new Set(C.lessons.flatMap((l) => (l.sources || []).filter((x) => x.startsWith('http'))))];
   const feeds = (UPD.status || []).filter((x) => x.n !== undefined).map((x) => x.name);
   $view.innerHTML = `<h1>📚 Sources</h1>
-    <p class="muted">Toutes les sources utilisées pour rédiger les fiches, les schémas, les pages candidats et les questionnaires, ainsi que les photos et la voix des récaps. Le contenu est complété chaque jour à partir de l'actualité de ces sources.</p>
+    <p class="muted">Toutes les sources utilisées pour rédiger les fiches, les schémas, les pages candidats et les questionnaires, ainsi que les photos et la voix de lecture des fiches. Le contenu est complété chaque jour à partir de l'actualité de ces sources.</p>
     ${SRC.groups.map((g) => `<h2>${esc(g.title)}</h2><div class="card small">${g.note ? `<p class="muted">${esc(g.note)}</p>` : ''}${g.items.map((it) => `<div style="margin:5px 0">${it.url ? `<a href="${esc(it.url)}" target="_blank">${esc(it.name)}</a>` : `<strong>${esc(it.name)}</strong>`}${it.desc ? ` — <span class="muted">${esc(it.desc)}</span>` : ''}</div>`).join('')}</div>`).join('')}
     <h2>Liens cités dans les leçons</h2><div class="card small">${lessonLinks.map((u) => `<div><a href="${esc(u)}" target="_blank">${esc(u.replace('https://', ''))}</a></div>`).join('')}</div>
     <h2>Photos</h2><div class="card small">${Object.entries(IMG.candidates).map(([id, im]) => [K.candidates.find((c) => c.id === id)?.name || id, im]).concat(Object.entries(IMG.lessons).map(([id, im]) => [lessonById[id]?.title || id, im])).map(([n, im]) => `<p>${esc(n)} — ${credit(im)}</p>`).join('')}</div>`;
@@ -958,6 +908,10 @@ function viewSettings() {
   $view.innerHTML = `<h1>Réglages</h1>
     <h2>Apparence</h2><div class="card"><div class="seg" id="theme">${[['light','☀️ Clair'],['dark','🌙 Sombre'],['auto','Automatique']].map(([k,t]) => `<button data-t="${k}" class="${(S.theme||'light')===k?'on':''}">${t}</button>`).join('')}</div>
       <p class="muted small">« Automatique » suit le réglage clair/sombre de ton ordinateur ou de ton téléphone.</p></div>
+    ${TTS ? `<h2>🎧 Lecture audio des fiches</h2><div class="card"><div class="row wrap" style="gap:16px">
+      <label class="small">Voix <select id="set-voice">${frenchVoices().map((v) => `<option value="${esc(v.name)}">${esc(v.name.replace(/Microsoft |Google /, ''))}</option>`).join('') || '<option>Voix par défaut</option>'}</select></label>
+      <label class="small">Vitesse <select id="set-rate"><option value="0.85">0,85×</option><option value="0.95">0,95×</option><option value="1.05">1,05×</option><option value="1.2">1,2×</option></select></label></div>
+      <p class="muted small">La voix est celle de ton appareil. Pour une voix plus naturelle : sur Mac et iPhone, télécharge une voix française « Améliorée » ou « Premium » (Réglages › Accessibilité › Contenu énoncé › Voix) ; sur ordinateur, le navigateur Edge propose des voix « Natural » très réalistes.</p></div>` : ''}
     <h2>Calendrier</h2><div class="card">
       <p class="row">Début du parcours : <input type="date" id="sd" value="${esc(S.startDate)}" max="${C.firstRound}"></p>
       <p class="muted small">1er tour : ${fmtLong(FIRST_ROUND)} · 2nd tour : ${fmtLong(parseKey(C.secondRound))}. Du lundi au samedi une séance, le dimanche un bilan. Si tu commences plus tard, certaines séances contiennent deux fiches.</p></div>
@@ -975,8 +929,11 @@ function viewSettings() {
       <p class="small">© 2026 Choisir 1 candidat. Tous droits réservés. · <a href="plan-du-site.html">Toutes les fiches</a> · <a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a></p></div>`;
   document.querySelectorAll('#theme button').forEach((b) => b.onclick = () => { S.theme = b.dataset.t; save(); applyTheme(); viewSettings(); });
   document.getElementById('sd').onchange = (e) => { if (e.target.value) { S.startDate = e.target.value; buildPlan(); save(); } };
+  const sv = document.getElementById('set-voice'), sr = document.getElementById('set-rate');
+  if (sv) { const pv = pickVoice(); if (pv) sv.value = pv.name; sv.onchange = (e) => { S.voiceName = e.target.value; save(); }; }
+  if (sr) { sr.value = String(S.audioRate || 0.95); sr.onchange = (e) => { S.audioRate = Number(e.target.value); save(); updateWaves(); }; }
   document.getElementById('reset').onclick = () => {
-    if (confirm('Effacer la progression, les résultats de quiz, les séances, les récaps écoutés et les réponses aux questionnaires ? (Tes réponses « Et toi ? » sont conservées.)')) {
+    if (confirm('Effacer la progression, les résultats de quiz, les séances, les fiches écoutées et les réponses aux questionnaires ? (Tes réponses « Et toi ? » sont conservées.)')) {
       Object.assign(S, { completed: [], sessions: [], memory: {}, answers: {}, listened: [], bestChrono: 0, matchAnswers: {} }); save(); viewSettings();
     }
   };
@@ -1181,7 +1138,6 @@ function renderSide() {
   if (st) st.innerHTML = `📚 ${S.completed.length}/${C.lessons.length} leçons<br>🔥 ${streak()} jour(s) d'affilée<br>🧠 ${mastered()} questions maîtrisées`;
   updateAccountUI(); mobileBookBar();
   const sp = document.getElementById('side-support'); if (sp && SUPPORT_URL) sp.innerHTML = `<a class="side-promo" href="soutenir.html"><img src="img/livre.png?v=2" alt=""><span><strong>Élection Présidentielle 2027</strong><small class=\"nowrap\">Livre PDF · dès 3 €</small></span></a>${supportBtn('side')}`;
-  const nb = document.getElementById('listen-badge'); if (nb) { const n = recapQueue().length; nb.textContent = n || ''; nb.style.display = n ? '' : 'none'; }
 }
 function route() {
   const [, name, ...rest] = (location.hash || '#/').split('/'); const arg = rest.join('/') || undefined;
@@ -1190,7 +1146,7 @@ function route() {
     document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === name || (name === 'candidate' && a.dataset.nav === 'candidates')));
   const views = { today: viewToday, session: viewSession, weekly: viewWeekly, lesson: viewLesson, review: viewReview, program: viewProgram,
     candidates: viewCandidates, candidate: viewCandidate, position: viewPosition, decision: viewQuiz, journal: viewToday, settings: viewSettings,
-    listen: viewListen, night: viewListen, account: viewAccount, chrono: viewChrono, quiz: viewQuiz, match: viewMatch, sources: viewSources };
+    listen: viewToday, night: viewToday, account: viewAccount, chrono: viewChrono, quiz: viewQuiz, match: viewMatch, sources: viewSources };
   (views[name] || viewToday)(arg && decodeURIComponent(arg));
   const back = document.getElementById('back-btn');
   if (back) back.hidden = !PARENT[name];
@@ -1201,7 +1157,6 @@ function route() {
 const PARENT = { lesson: 'program', session: 'today', weekly: 'today', review: 'quiz', match: 'quiz', chrono: 'quiz', sources: 'settings' };
 let navDepth = 0;
 window.addEventListener('hashchange', () => { navDepth++; route(); });
-document.addEventListener('click', (e) => { const b = e.target.closest('[data-listen]'); if (b) { startPlaylist([b.dataset.listen]); location.hash = '#/listen'; } });
 document.getElementById('back-btn')?.addEventListener('click', () => {
   const name = (location.hash || '#/today').split('/')[1];
   if (navDepth > 0) { navDepth -= 2; history.back(); } else location.hash = '#/' + (PARENT[name] || 'today');
