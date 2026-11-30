@@ -1069,3 +1069,24 @@ body.night .card { background: rgba(255,255,255,.06); border-color: rgba(255,255
   color: #fff; background: var(--pc, #5f6b7a); }
 .qpill.soft { color: var(--text); background: var(--panel); border: 1px solid var(--line); font-weight: 600; }
 .qsrc { color: var(--muted); font-size: 12px; }
+
+/* Réglages : cartes compactes côte à côte, lignes « intitulé · réglage » (style Réglages iOS) */
+.set-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 10px; align-items: stretch; }
+.set-card { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--card-line); border-radius: 14px; padding: 14px 16px; box-shadow: var(--shadow); }
+.set-card h2 { font-size: 15px; margin: 0 0 6px; letter-spacing: 0; }
+.set-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 40px; padding: 4px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.set-card h2 + .set-row { border-top: 0; }
+.set-row select, .set-row input[type=date] { padding: 6px 9px; font-size: 14px; max-width: 60%; }
+.set-row .seg { margin: 0; }
+.set-row .seg button { padding: 6px 11px; font-size: 13px; }
+.set-hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+details.set-hint { border: 0; padding: 0; } details.set-hint summary { font-weight: 600; color: var(--accent); font-size: 12px; }
+.set-link { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 36px; padding: 4px 0; border-top: 1px solid var(--line); color: var(--text); font-size: 14px; }
+.set-card h2 + .set-link { border-top: 0; }
+.set-link small { color: var(--muted); font-size: 12px; margin-left: 4px; }
+.set-link > span:last-child { color: var(--muted); }
+.set-link:hover > span:first-child { color: var(--accent); }
+.set-danger { margin-top: auto; align-self: flex-start; color: var(--red); }
+.set-card .row { margin: 2px 0 6px; }
+@media (max-width: 1100px) { .set-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .set-grid { grid-template-columns: 1fr; } }

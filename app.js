@@ -926,28 +926,39 @@ function viewSources() {
 })();
 
 function viewSettings() {
-  $view.innerHTML = `<h1>Réglages</h1>
-    <h2>Apparence</h2><div class="card"><div class="seg" id="theme">${[['light','☀️ Clair'],['dark','🌙 Sombre'],['auto','Automatique']].map(([k,t]) => `<button data-t="${k}" class="${(S.theme||'light')===k?'on':''}">${t}</button>`).join('')}</div>
-      <p class="muted small">« Automatique » suit le réglage clair/sombre de ton ordinateur ou de ton téléphone.</p></div>
-    ${TTS ? `<h2>🎧 Lecture audio des fiches</h2><div class="card"><div class="row wrap" style="gap:16px">
-      <label class="small">Voix <select id="set-voice">${frenchVoices().map((v) => `<option value="${esc(v.name)}">${esc(v.name.replace(/Microsoft |Google /, ''))}</option>`).join('') || '<option>Voix par défaut</option>'}</select></label>
-      <label class="small">Vitesse <select id="set-rate"><option value="0.85">0,85×</option><option value="0.95">0,95×</option><option value="1.05">1,05×</option><option value="1.2">1,2×</option></select></label></div>
-      <p class="muted small">La voix est celle de ton appareil. Pour une voix plus naturelle : sur Mac et iPhone, télécharge une voix française « Améliorée » ou « Premium » (Réglages › Accessibilité › Contenu énoncé › Voix) ; sur ordinateur, le navigateur Edge propose des voix « Natural » très réalistes.</p></div>` : ''}
-    <h2>Calendrier</h2><div class="card">
-      <p class="row">Début du parcours : <input type="date" id="sd" value="${esc(S.startDate)}" max="${C.firstRound}"></p>
-      <p class="muted small">1er tour : ${fmtLong(FIRST_ROUND)} · 2nd tour : ${fmtLong(parseKey(C.secondRound))}. Du lundi au samedi une séance, le dimanche un bilan. Si tu commences plus tard, certaines séances contiennent deux fiches.</p></div>
-    <h2>📚 Sources</h2><div class="card"><p class="small">Toutes les sources utilisées (institutions, statistiques, médias, études, photos, voix) sont rassemblées dans un espace dédié.</p>
-      <a class="btn secondary" href="#/sources">Voir toutes les sources</a></div>
-    <h2>Sites officiels utiles</h2><div class="card small">
-      <div><a href="https://www.vie-publique.fr" target="_blank" rel="noopener">vie-publique.fr</a> — institutions et lois</div>
-      <div><a href="https://www.conseil-constitutionnel.fr" target="_blank" rel="noopener">Conseil constitutionnel</a> — candidats et parrainages</div>
-      <div><a href="https://www.insee.fr" target="_blank" rel="noopener">INSEE</a> — statistiques</div>
-      <div><a href="https://www.service-public.fr/particuliers/vosdroits/N47" target="_blank" rel="noopener">service-public.fr</a> — s'inscrire, procuration</div></div>
-    <h2>Données</h2><div class="card"><p class="muted small">Contenu du ${esc(C.updatedAt)}${UPD.update && UPD.update.updatedAt ? `, complété automatiquement le ${esc(new Date(UPD.update.updatedAt).toLocaleDateString('fr-FR'))}` : ''} · ${C.lessons.length} fiches. Ta progression est enregistrée uniquement dans ce navigateur : aucun compte, aucune donnée envoyée.</p>
-      <button class="btn secondary" id="reset">Réinitialiser ma progression</button></div>
-    <h2>À propos</h2><div class="card about">
-      <div class="row"><img class="logo-img" src="img/icon.png" alt="" style="width:56px;height:56px"><div><strong>Choisir 1 candidat</strong></div></div>
-      <p class="small">© 2026 Choisir 1 candidat. Tous droits réservés. · <a href="plan-du-site.html">Toutes les fiches</a> · <a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a></p></div>`;
+  const upd = UPD.update && UPD.update.updatedAt ? new Date(UPD.update.updatedAt).toLocaleDateString('fr-FR') : null;
+  const row = (label, ctrl) => `<div class="set-row"><span>${label}</span>${ctrl}</div>`;
+  $view.innerHTML = `<h1>⚙️ Réglages</h1>
+    <div class="set-grid">
+      <section class="set-card"><h2>🎨 Apparence</h2>
+        ${row('Thème', `<div class="seg" id="theme">${[['light','☀️ Clair'],['dark','🌙 Sombre'],['auto','Auto']].map(([k,t]) => `<button data-t="${k}" class="${(S.theme||'light')===k?'on':''}">${t}</button>`).join('')}</div>`)}
+        <p class="set-hint">« Auto » suit le réglage clair ou sombre de ton appareil.</p></section>
+      ${TTS ? `<section class="set-card"><h2>🎧 Lecture audio des fiches</h2>
+        ${row('Voix', `<select id="set-voice">${frenchVoices().map((v) => `<option value="${esc(v.name)}">${esc(v.name.replace(/Microsoft |Google /, ''))}</option>`).join('') || '<option>Voix par défaut</option>'}</select>`)}
+        ${row('Vitesse', '<select id="set-rate"><option value="0.85">0,85×</option><option value="0.95">0,95×</option><option value="1.05">1,05×</option><option value="1.2">1,2×</option></select>')}
+        <details class="set-hint"><summary>Avoir une voix plus naturelle</summary>Sur Mac et iPhone : Réglages › Accessibilité › Contenu énoncé › Voix, puis télécharge une voix française « Améliorée » ou « Premium ». Sur ordinateur, le navigateur Edge propose des voix « Natural ».</details></section>` : ''}
+      <section class="set-card"><h2>📅 Calendrier</h2>
+        ${row('Début du parcours', `<input type="date" id="sd" value="${esc(S.startDate)}" max="${C.firstRound}">`)}
+        ${row('1er tour', `<strong>${cap(fmtLong(FIRST_ROUND))}</strong>`)}
+        ${row('2nd tour', `<strong>${cap(fmtLong(parseKey(C.secondRound)))}</strong>`)}
+        <p class="set-hint">Une séance du lundi au samedi, un bilan le dimanche.</p></section>
+      <section class="set-card"><h2>📚 Sources et sites utiles</h2>
+        <a class="set-link" href="#/sources"><span>Toutes les sources du site</span><span>›</span></a>
+        <a class="set-link" href="https://www.vie-publique.fr" target="_blank" rel="noopener"><span>vie-publique.fr <small>institutions et lois</small></span><span>↗</span></a>
+        <a class="set-link" href="https://www.conseil-constitutionnel.fr" target="_blank" rel="noopener"><span>Conseil constitutionnel <small>candidats, parrainages</small></span><span>↗</span></a>
+        <a class="set-link" href="https://www.insee.fr" target="_blank" rel="noopener"><span>INSEE <small>statistiques</small></span><span>↗</span></a>
+        <a class="set-link" href="https://www.service-public.fr/particuliers/vosdroits/N47" target="_blank" rel="noopener"><span>service-public.fr <small>inscription, procuration</small></span><span>↗</span></a></section>
+      <section class="set-card"><h2>💾 Ma progression</h2>
+        ${row('Fiches lues', `<strong>${S.completed.length} / ${C.lessons.length}</strong>`)}
+        ${row('Contenu à jour le', `<strong>${esc(upd || C.updatedAt)}</strong>`)}
+        <p class="set-hint">Enregistrée dans ce navigateur, et dans ton compte si tu es connecté.</p>
+        <button class="btn secondary small-btn set-danger" id="reset">Réinitialiser ma progression</button></section>
+      <section class="set-card"><h2>ℹ️ À propos</h2>
+        <div class="row"><img class="logo-img" src="img/icon.png" alt="" style="width:44px;height:44px"><div><strong>Choisir 1 candidat</strong><br><span class="set-hint">© 2026 Choisir 1 candidat. Tous droits réservés.</span></div></div>
+        <a class="set-link" href="plan-du-site.html"><span>Toutes les fiches</span><span>›</span></a>
+        <a class="set-link" href="mentions-legales.html"><span>Mentions légales</span><span>›</span></a>
+        <a class="set-link" href="confidentialite.html"><span>Confidentialité</span><span>›</span></a></section>
+    </div>`;
   document.querySelectorAll('#theme button').forEach((b) => b.onclick = () => { S.theme = b.dataset.t; save(); applyTheme(); viewSettings(); });
   document.getElementById('sd').onchange = (e) => { if (e.target.value) { S.startDate = e.target.value; buildPlan(); save(); } };
   const sv = document.getElementById('set-voice'), sr = document.getElementById('set-rate');
