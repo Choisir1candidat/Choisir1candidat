@@ -466,11 +466,14 @@ function viewProgram() {
 }
 
 let candMode = 'list', candTheme = K.themes[0].id;
-function viewCandidates() {
+function viewCandidates(sel) {
+  if (typeof sel === 'string') sel = null;
   const tab = (id, label) => `<button data-mode="${id}" class="tab ${candMode === id ? 'on' : ''}">${label}</button>`;
   let h = `<h1>🗳️ Candidats</h1><details class="disclaimer"><summary class="muted small">ⓘ Positions estimées d'après les déclarations publiques · mises à jour chaque jour · données au ${esc(new Date(K.updatedAt).toLocaleDateString('fr-FR'))}</summary><p class="muted small">${esc(K.disclaimer)}</p></details>
     <div class="tabs">${tab('list', '👤 Fiches des candidats')}${tab('compare', '⚖️ Comparer par thème')}</div>`;
-  if (candMode === 'list') {
+  if (sel) {
+    h += `<div class="cand-panel">${candidateDetail(sel)}</div>`;
+  } else if (candMode === 'list') {
     // Une colonne par famille politique, de la gauche à la droite.
     const fams = [...new Set(K.candidates.map((c) => c.family))];
     h += `<div class="fam-cols">${fams.map((f, i) => `<section class="fam-col fam-${i}"><h3>${esc(f)}</h3>${K.candidates.filter((c) => c.family === f).map((c) =>
@@ -485,17 +488,17 @@ function viewCandidates() {
         <p>${esc(p || 'Position non encore précisée : à compléter quand le programme sera publié.')}</p></a>`; }).join('')}</div>`;
   }
   $view.innerHTML = h;
-  $view.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => { candMode = b.dataset.mode; viewCandidates(); });
+  const note = document.getElementById('note'); if (note && sel) note.oninput = (e) => { S.notes[sel.id] = e.target.value; save(); };
+  $view.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => { candMode = b.dataset.mode; if (location.hash !== '#/candidates') location.hash = '#/candidates'; else viewCandidates(); });
   $view.querySelectorAll('[data-theme]').forEach((b) => b.onclick = () => { candTheme = b.dataset.theme; const y = main.scrollTop; viewCandidates(); main.scrollTop = y; });
 }
 
 const AGREE = ['Pas du tout', 'Plutôt pas', 'Neutre', 'Plutôt', 'Tout à fait'];
 const THEME_ICON = { economie: '💶', travail: '💼', immigration: '🛂', securite: '🛡️', services: '🏥', ecologie: '🌱', europe: '🇪🇺', international: '🌍', institutions: '🏛️' };
 const themeIcon = (id) => THEME_ICON[id] || '📌';
-function viewCandidate(id) {
-  const c = K.candidates.find((x) => x.id === id); if (!c) return notFound();
+function candidateDetail(c) {
   const im = IMG.candidates[c.id], fi = [...new Set(K.candidates.map((x) => x.family))].indexOf(c.family);
-  $view.innerHTML = `<div class="cand-head fam-${fi}">${avatar(c, 110)}
+  return `<a class="cand-backlink" href="#/candidates">‹ Tous les candidats</a><div class="cand-head fam-${fi}">${avatar(c, 110)}
       <div class="cand-id"><h1>${esc(c.name)}</h1><p class="cand-party">${esc(c.party)} · <span class="fam-label">${esc(c.family)}</span></p><span class="tag">${esc(c.status)}</span>
         ${c.programUrl ? ` <a class="small" href="${esc(c.programUrl)}" target="_blank" rel="noopener">Site officiel ↗</a>` : ''}</div>
       <p class="cand-bio">${esc(c.bio)}${im ? `<br><span class="muted tiny">${credit(im)}</span>` : ''}</p></div>
@@ -505,7 +508,11 @@ function viewCandidate(id) {
       return `<div class="pos-card ${p ? '' : 'empty'}"><div class="pos-head"><span class="pos-icon">${themeIcon(t.id)}</span><h3>${esc(t.title)}</h3></div>
         <p>${esc(p || 'Non précisé à ce stade.')}</p></div>`; }).join('')}</div>
     <div class="card" style="margin-top:16px"><div class="box-title">📝 Mes notes sur ${esc(c.name)}</div><textarea id="note" placeholder="Ce qui te plaît, ce qui te gêne…" style="min-height:70px">${esc(S.notes[c.id] || '')}</textarea></div>`;
-  document.getElementById('note').oninput = (e) => { S.notes[c.id] = e.target.value; save(); };
+}
+/* La fiche d'un candidat s'affiche dans la page Candidats, sous les onglets (page dans la page). */
+function viewCandidate(id) {
+  const c = K.candidates.find((x) => x.id === id); if (!c) return notFound();
+  candMode = 'list'; viewCandidates(c);
 }
 
 const WEIGHTS = ['Ignoré', 'Normal', 'Important', 'Prioritaire'];
@@ -973,7 +980,7 @@ function route() {
   main.scrollTop = 0; renderSide();
 }
 /* Flèche de retour : revient à la page précédente du site, ou à la rubrique parente. */
-const PARENT = { lesson: 'program', session: 'today', weekly: 'today', review: 'quiz', candidate: 'candidates', match: 'quiz', chrono: 'quiz', sources: 'settings' };
+const PARENT = { lesson: 'program', session: 'today', weekly: 'today', review: 'quiz', match: 'quiz', chrono: 'quiz', sources: 'settings' };
 let navDepth = 0;
 window.addEventListener('hashchange', () => { navDepth++; route(); });
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-listen]'); if (b) { startPlaylist([b.dataset.listen]); location.hash = '#/listen'; } });

@@ -527,3 +527,12 @@ nav a .nav-label { width: auto; text-align: left; }
 .pos-card.empty p { color: var(--muted); font-style: italic; }
 @media (max-width: 1100px) { .pos-grid { grid-template-columns: 1fr 1fr; } .cand-head { grid-template-columns: auto 1fr; } .cand-bio { grid-column: 1 / -1; border-left: 0; padding-left: 0; } }
 @media (max-width: 640px) { .pos-grid { grid-template-columns: 1fr; } }
+
+/* Candidats : onglets pleine largeur, fiche affichée dans la page */
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.tabs .tab { padding: 14px 18px; font-size: 16px; text-align: center; transition: transform .1s, background .15s; }
+.tabs .tab:active { transform: scale(.98); }
+.cand-backlink { display: inline-flex; align-items: center; gap: 4px; margin: 14px 0 6px; font-weight: 700; font-size: 15px; padding: 6px 14px; border-radius: 999px; background: var(--accent-soft); }
+.cand-backlink:hover { background: var(--accent); color: #fff; }
+.cand-panel { animation: candIn .18s ease-out; }
+@keyframes candIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
