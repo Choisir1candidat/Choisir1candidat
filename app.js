@@ -31,7 +31,7 @@ const S = Object.assign({
   weights: {}, scores: {}, notes: {}, notifEnabled: true, notifTime: '08:00',
   listened: [], bestChrono: 0, matchAnswers: {}, sideWidth: 230, audioRate: 0.95, voiceName: '', theme: 'light',
 }, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (_) { return {}; } })());
-const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (_) {} scheduleNotifications(); renderSide(); };
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (_) {} scheduleNotifications(); renderSide(); if (window.queueSync) window.queueSync(); };
 const IMG = window.IMAGE_CREDITS || { candidates: {}, lessons: {} };
 // Adresse du fichier de mise à jour publié chaque jour (modifiable dans Réglages).
 const DEFAULT_UPDATE_URL = window.UPDATE_URL || '';
@@ -883,6 +883,108 @@ function viewImport(code) {
   importCode(code).then((ok) => { if (!ok) location.hash = '#/transfer'; });
 }
 
+/* ---------- Compte : connexion par e-mail et sauvegarde en ligne (Supabase, UE) ---------- */
+const SUPA = { url: 'https://vlemqipgcpdqvjkdtrpl.supabase.co', key: 'sb_publishable_9nInwoCxjK4QDbvin5dEmg_SgKCTiyV' };
+let sb = null, user = null, syncTimer = null, lastSync = null, pulled = false;
+try { if (window.supabase && SUPA.key) sb = window.supabase.createClient(SUPA.url, SUPA.key, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true, storageKey: 'c1c-auth' } }); } catch (_) { sb = null; }
+const uniq = (x, y) => [...new Set([...(x || []), ...(y || [])])];
+/** Fusionne la progression de cet appareil (a) et celle du compte (b) sans rien perdre. */
+function mergeStates(a, b) {
+  const m = Object.assign({}, b, a);
+  ['completed', 'sessions', 'listened'].forEach((k) => { m[k] = uniq(a[k], b[k]); });
+  m.memory = Object.assign({}, b.memory); Object.entries(a.memory || {}).forEach(([k, v]) => { const r = m.memory[k]; if (!r || (v.due || '') > (r.due || '')) m.memory[k] = v; });
+  ['answers', 'matchAnswers', 'weights', 'scores'].forEach((k) => { m[k] = Object.assign({}, b[k], a[k]); });
+  ['journal', 'notes'].forEach((k) => { m[k] = Object.assign({}, b[k]); Object.entries(a[k] || {}).forEach(([i, t]) => { if (t && String(t).length >= String(m[k][i] || '').length) m[k][i] = t; }); });
+  m.bestChrono = Math.max(a.bestChrono || 0, b.bestChrono || 0);
+  if (a.startDate && b.startDate) m.startDate = a.startDate < b.startDate ? a.startDate : b.startDate;
+  return m;
+}
+const cloudData = () => { const d = Object.assign({}, S); delete d.sideWidth; return d; };
+async function pushProgress() {
+  if (!sb || !user) return;
+  const { error } = await sb.from('progress').upsert({ user_id: user.id, data: cloudData(), updated_at: new Date().toISOString() });
+  if (!error) { lastSync = new Date(); const el = document.getElementById('sync-status'); if (el) el.textContent = syncLabel(); }
+}
+window.queueSync = () => { if (!sb || !user || !pulled) return; clearTimeout(syncTimer); syncTimer = setTimeout(pushProgress, 2500); };
+async function pullAndMerge() {
+  if (!sb || !user) return;
+  const { data, error } = await sb.from('progress').select('data').eq('user_id', user.id).maybeSingle();
+  if (error) return;
+  if (data && data.data) { const keep = S.sideWidth; Object.assign(S, mergeStates(S, data.data)); S.sideWidth = keep; buildPlan(); try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (_) {} applyTheme(); }
+  pulled = true; await pushProgress(); renderSide();
+}
+const syncLabel = () => lastSync ? `✅ Progression sauvegardée à ${lastSync.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : 'Synchronisation…';
+if (sb) {
+  sb.auth.onAuthStateChange((event, session) => {
+    const was = user; user = session ? session.user : null;
+    if (user && !pulled) setTimeout(async () => { await pullAndMerge(); if (location.search.includes('code=') || event === 'SIGNED_IN') { history.replaceState(null, '', location.pathname + '#/account'); route(); } else if ((location.hash || '').startsWith('#/account') || !was) route(); }, 0);
+    if (!user) { pulled = false; lastSync = null; }
+    renderSide();
+  });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && user && pulled) { clearTimeout(syncTimer); pushProgress(); } });
+}
+function viewAccount() {
+  if (!sb) { $view.innerHTML = '<h1>👤 Mon compte</h1><p class="muted">La connexion est momentanément indisponible. Ta progression reste enregistrée dans ce navigateur.</p>'; return; }
+  if (user) {
+    $view.innerHTML = `<h1>👤 Mon compte</h1>
+      <div class="account-grid">
+        <section class="qcol"><div class="qcol-icon">✅</div><h2>Tu es connecté</h2><p><strong>${esc(user.email)}</strong></p>
+          <p id="sync-status" class="muted">${syncLabel()}</p>
+          <p>Ta progression (fiches, quiz, révisions, questionnaires, carnet) est sauvegardée automatiquement. Connecte-toi avec la même adresse sur un autre appareil pour la retrouver.</p>
+          <div class="row wrap" style="gap:8px"><button class="btn" id="sync-now">🔄 Synchroniser maintenant</button><button class="btn secondary" id="logout">Se déconnecter</button></div></section>
+        <section class="qcol"><div class="qcol-icon">🗑️</div><h2>Supprimer mon compte</h2>
+          <p>Ton adresse e-mail et la progression sauvegardée en ligne seront <strong>définitivement effacées</strong>. La progression reste dans ce navigateur, sauf si tu la réinitialises dans Réglages.</p>
+          <button class="btn danger" id="delete">Supprimer mon compte et mes données</button></section>
+      </div>`;
+    document.getElementById('sync-now').onclick = async () => { await pullAndMerge(); toast('Progression synchronisée'); viewAccount(); };
+    document.getElementById('logout').onclick = async () => { clearTimeout(syncTimer); await pushProgress(); await sb.auth.signOut(); toast('Déconnecté'); viewAccount(); };
+    document.getElementById('delete').onclick = async () => {
+      if (!confirm('Supprimer définitivement ton compte et ta progression sauvegardée en ligne ?')) return;
+      const { error } = await sb.rpc('delete_my_account');
+      if (error) { alert("La suppression n'a pas abouti. Réessaie, ou écris à contact@choisir1candidat.fr."); return; }
+      await sb.auth.signOut(); toast('Compte supprimé'); viewAccount();
+    };
+    return;
+  }
+  $view.innerHTML = `<h1>👤 Se connecter</h1>
+    <p class="lead">Crée un compte gratuit avec ton e-mail pour <strong>sauvegarder ta progression</strong> et la retrouver sur tous tes appareils. Pas de mot de passe : tu reçois un code par e-mail.</p>
+    <div class="account-grid">
+      <section class="qcol"><div class="qcol-icon">✉️</div><h2 id="step-title">1. Ton adresse e-mail</h2>
+        <form id="f-email"><input type="email" id="email" required placeholder="prenom@exemple.fr" autocomplete="email" class="search" style="margin:4px 0 10px">
+          <label class="small row" style="align-items:flex-start;gap:8px"><input type="checkbox" id="consent" required style="margin-top:3px"><span>J'accepte que mon adresse e-mail et ma progression soient enregistrées pour la sauvegarde de mon compte (voir <a href="confidentialite.html" target="_blank">Confidentialité</a>).</span></label>
+          <button class="btn big" style="margin-top:12px" id="send">Recevoir mon code</button></form>
+        <form id="f-code" hidden><p>Un e-mail vient de t'être envoyé à <strong id="email-sent"></strong>. Tape le <strong>code à 6 chiffres</strong> (ou clique sur le lien de l'e-mail depuis ce navigateur).</p>
+          <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" class="search code-input">
+          <div class="row wrap" style="gap:8px;margin-top:10px"><button class="btn big" id="verify">Se connecter</button><button type="button" class="btn secondary" id="back-email">Changer d'adresse</button></div>
+          <p class="muted small">Rien reçu ? Regarde dans les courriers indésirables, puis réessaie dans une minute.</p></form>
+        <p id="acc-msg" class="small"></p></section>
+      <section class="qcol"><div class="qcol-icon">🔒</div><h2>Ce que ça change</h2>
+        <ul class="s-list-small"><li>Ta progression est sauvegardée automatiquement</li><li>Tu la retrouves sur ordinateur, téléphone et tablette</li><li>Aucun mot de passe à retenir</li><li>Tes données sont hébergées dans l'Union européenne</li><li>Tu peux supprimer ton compte à tout moment</li></ul>
+        <p class="muted small">Le compte est facultatif : sans compte, ta progression reste enregistrée dans ce navigateur.</p></section>
+    </div>`;
+  const msg = (t, ok) => { const m = document.getElementById('acc-msg'); m.textContent = t; m.className = 'small ' + (ok ? 'ok' : 'ko'); };
+  let email = '';
+  document.getElementById('f-email').onsubmit = async (e) => {
+    e.preventDefault(); email = document.getElementById('email').value.trim();
+    const b = document.getElementById('send'); b.disabled = true; b.textContent = 'Envoi…';
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
+    b.disabled = false; b.textContent = 'Recevoir mon code';
+    if (error) { msg(/rate|limit|seconds/i.test(error.message) ? "Trop de demandes : patiente une minute avant de réessayer." : /fetch|network|Failed/i.test(error.message) ? "Connexion au service impossible : vérifie ta connexion internet (ou désactive un bloqueur de publicité pour ce site) puis réessaie." : "L'envoi a échoué : vérifie l'adresse et réessaie.", false); return; }
+    document.getElementById('f-email').hidden = true; document.getElementById('f-code').hidden = false;
+    document.getElementById('email-sent').textContent = email; document.getElementById('step-title').textContent = '2. Ton code'; msg('', true);
+    document.getElementById('code').focus();
+  };
+  document.getElementById('back-email').onclick = () => { document.getElementById('f-email').hidden = false; document.getElementById('f-code').hidden = true; document.getElementById('step-title').textContent = '1. Ton adresse e-mail'; };
+  document.getElementById('f-code').onsubmit = async (e) => {
+    e.preventDefault(); const token = document.getElementById('code').value.replace(/\s/g, '');
+    const b = document.getElementById('verify'); b.disabled = true; b.textContent = 'Vérification…';
+    const { error } = await sb.auth.verifyOtp({ email, token, type: 'email' });
+    b.disabled = false; b.textContent = 'Se connecter';
+    if (error) { msg('Code incorrect ou expiré. Vérifie-le, ou demande un nouveau code.', false); return; }
+    toast('✅ Connecté : ta progression est sauvegardée');
+  };
+}
+
 /* ---------- Page d'accueil ---------- */
 function viewHome() {
   document.body.classList.add('landing');
@@ -908,6 +1010,7 @@ function renderSide() {
   const el = document.getElementById('side-countdown'); if (el) el.textContent = `J-${Math.max(0, daysLeft())} · 1er tour le 18 avril`;
   const st = document.getElementById('side-stats');
   if (st) st.innerHTML = `📚 ${S.completed.length}/${C.lessons.length} leçons<br>🔥 ${streak()} jour(s) d'affilée<br>🧠 ${mastered()} questions maîtrisées`;
+  const acc = document.getElementById('nav-account-label'); if (acc) acc.textContent = (typeof user !== 'undefined' && user) ? 'Mon compte' : 'Se connecter';
   const sp = document.getElementById('side-support'); if (sp && SUPPORT_URL) sp.innerHTML = `<a class="side-promo" href="soutenir.html"><img src="img/livre.png" alt=""><span><strong>Le guide complet</strong><small class=\"nowrap\">Livre PDF · dès 3 €</small></span></a>${supportBtn('side')}`;
   const nb = document.getElementById('listen-badge'); if (nb) { const n = recapQueue().length; nb.textContent = n || ''; nb.style.display = n ? '' : 'none'; }
 }
@@ -918,7 +1021,7 @@ function route() {
     document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === name || (name === 'candidate' && a.dataset.nav === 'candidates')));
   const views = { today: viewToday, session: viewSession, weekly: viewWeekly, lesson: viewLesson, review: viewReview, program: viewProgram,
     candidates: viewCandidates, candidate: viewCandidate, decision: viewQuiz, journal: viewJournal, settings: viewSettings,
-    listen: viewListen, night: viewListen, transfer: viewTransfer, import: viewImport, chrono: viewChrono, quiz: viewQuiz, match: viewMatch, sources: viewSources };
+    listen: viewListen, night: viewListen, account: viewAccount, transfer: viewTransfer, import: viewImport, chrono: viewChrono, quiz: viewQuiz, match: viewMatch, sources: viewSources };
   (views[name] || viewToday)(arg && decodeURIComponent(arg));
   const back = document.getElementById('back-btn');
   if (back) back.hidden = !PARENT[name];
