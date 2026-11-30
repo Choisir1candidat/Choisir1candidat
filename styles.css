@@ -659,3 +659,8 @@ a.chip { display: inline-block; }
   .site-banner strong { font-size: 21px; }
   .landing-hero .hero-promo { bottom: 16px; }
 }
+@media (max-width: 760px) {
+  .site-banner { height: 112px; }
+  .sidebar { padding-top: 10px; box-shadow: 0 2px 8px rgba(11,42,91,.08); }
+  nav#nav { padding-top: 4px; }
+}
