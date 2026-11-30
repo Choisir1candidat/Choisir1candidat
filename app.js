@@ -175,12 +175,24 @@ function lessonContent(l, withTerms = true) {
 
 /** Enchaîne des questions dans un ordre aléatoire (choix mélangés aussi), avec score permanent,
  *  correction en vert/rouge et, comme Anki, les erreurs reposées une fois en fin de série. Appelle onFinish(score). */
-function quizRunner(el, items, { showSource = false, onFinish = () => {} } = {}) {
-  const queue = shuffle(items).map((it) => ({ it, retry: false }));
+function quizRunner(el, items, { showSource = false, onFinish = () => {}, untilAll = false } = {}) {
+  // untilAll : on enchaîne toutes les questions (ordre Anki) jusqu'à les avoir toutes réussies ; une erreur revient 4 questions plus loin.
+  const queue = (untilAll ? items : shuffle(items)).map((it) => ({ it, retry: false }));
   let i = 0, good = 0, answered = 0, firstGood = 0;
-  const scorebar = () => `<div class="scorebar"><span>✅ <strong>${good}</strong> bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''} sur <strong>${answered}</strong></span><span class="muted">Question ${Math.min(i + 1, queue.length)} / ${queue.length}</span></div>`;
+  const solved = new Set(), remaining = () => items.length - solved.size;
+  if (untilAll) {
+    const finish = () => { const n = solved.size;
+      el.innerHTML = `<div class="row" style="margin-top:4px"><span style="font-size:34px">${n === items.length ? '🎉' : '✅'}</span><div><h3 style="margin:0">${n === items.length ? `Les ${items.length} questions sont réussies !` : `${n} / ${items.length} questions réussies`}</h3>
+        <span class="muted small">${firstGood} réussie${firstGood > 1 ? 's' : ''} du premier coup. Méthode Anki : les erreurs reviendront dès demain, les bonnes réponses de plus en plus rarement.</span></div></div>`;
+      onFinish(firstGood); };
+    el._finish = finish;
+  }
+  const scorebar = () => untilAll
+    ? `<div class="scorebar"><span>✅ <strong>${solved.size}</strong> / ${items.length} réussie${solved.size > 1 ? 's' : ''} · reste <strong>${remaining()}</strong></span><span class="muted">${answered} réponse${answered > 1 ? 's' : ''} données</span></div>`
+    : `<div class="scorebar"><span>✅ <strong>${good}</strong> bonne${good > 1 ? 's' : ''} réponse${good > 1 ? 's' : ''} sur <strong>${answered}</strong></span><span class="muted">Question ${Math.min(i + 1, queue.length)} / ${queue.length}</span></div>`;
   const draw = () => {
     if (!queue.length) { el.innerHTML = '<p class="muted">Aucune question pour le moment.</p>'; onFinish(0); return; }
+    if (i >= queue.length && untilAll) { el._finish(); return; }
     if (i >= queue.length) {
       el.innerHTML = `${scorebar()}<div class="row" style="margin-top:12px"><span style="font-size:34px">${firstGood === items.length ? '⭐️' : '✅'}</span><div><h3 style="margin:0">${firstGood} / ${items.length} du premier coup</h3>
         <span class="muted small">Méthode Anki : les erreurs reviendront dès demain, les bonnes réponses de plus en plus rarement.</span></div></div>`;
@@ -199,11 +211,14 @@ function quizRunner(el, items, { showSource = false, onFinish = () => {} } = {})
         else if (k === j) { x.classList.add('wrong'); x.querySelector('.mark').textContent = '✗'; }
       });
       answered++; if (ok) good++;
-      if (!retry) { record(it, ok); if (ok) firstGood++; else queue.push({ it, retry: true }); }
+      if (!retry) { record(it, ok); if (ok) firstGood++; }
+      if (ok) solved.add(it.id);
+      else if (untilAll) queue.splice(Math.min(queue.length, i + 5), 0, { it, retry: true });
+      else if (!retry) queue.push({ it, retry: true });
       el.querySelector('.scorebar').outerHTML = scorebar();
       el.querySelector('.feedback').innerHTML = `<div class="fb ${ok ? 'fb-ok' : 'fb-ko'}"><strong>${ok ? '✅ Bonne réponse !' : '❌ Mauvaise réponse.'}</strong>
-        ${ok ? '' : `<br>La bonne réponse était : <strong>« ${esc(q.choices[q.answer])} »</strong>.`}<div class="fb-expl">${md(q.explanation)}</div></div>
-        <button class="btn next">${i + 1 < queue.length ? 'Question suivante' : 'Voir mon score'}</button>`;
+        ${ok ? '' : `<br>La bonne réponse était : <strong>« ${esc(q.choices[q.answer])} »</strong>.`}<div class="fb-expl">${md(q.explanation)}</div>${q.source && /^https:\/\//.test(q.source) ? `<div class="fb-expl small">Source : <a href="${esc(q.source)}" target="_blank" rel="noopener">${esc(q.sourceName || q.source.replace(/^https:\/\/(www\.)?/, '').split('/')[0])}</a></div>` : ''}</div>
+        <button class="btn next">${i + 1 < queue.length ? 'Question suivante' : (untilAll ? 'Voir le bilan' : 'Voir mon score')}</button>`;
       el.querySelector('.next').addEventListener('click', () => { i++; draw(); });
     }));
   };
@@ -413,16 +428,20 @@ function viewLesson(id) {
 
 function viewReview() {
   const pool = unlocked();
-  const load = (random) => {
-    const items = pickItems(pool.flatMap(itemsOf), 10);
-    const due = dueItems(pool, 999).length;
-    $view.innerHTML = `<h1>🔁 Révision (méthode Anki)</h1><p class="muted">${due ? `<strong>${due} question(s) à revoir aujourd'hui</strong> passent en priorité, puis` : 'Rien à revoir en priorité aujourd\'hui :'} des questions nouvelles, et enfin celles que tu connais le mieux. Les erreurs reviennent dès le lendemain.</p>
-      <div class="card" id="q"></div><button class="btn secondary" id="again">Nouvelle série</button>`;
-    quizRunner(document.getElementById('q'), items, { showSource: true });
-    document.getElementById('again').onclick = () => load(true);
-  };
   if (!pool.length) { $view.innerHTML = '<h1>Révision</h1><p class="muted">Rien à réviser pour l\'instant : fais d\'abord quelques séances.</p>'; return; }
-  load(false);
+  const load = () => {
+    const all = pool.flatMap(itemsOf), items = ankiOrder(all), t = keyOf(today());
+    const due = all.filter((it) => S.memory[it.id] && S.memory[it.id].due <= t).length, fresh = all.filter((it) => !S.memory[it.id]).length;
+    $view.innerHTML = `<h1>🔁 Révision (méthode Anki)</h1>
+      <p class="muted"><strong>${all.length} questions disponibles</strong> sur les ${pool.length} fiches déjà débloquées · ${due} à revoir aujourd'hui · ${fresh} jamais vues.
+      Les questions à revoir passent en premier, puis les nouvelles, puis les mieux sues. Une erreur revient quelques questions plus loin : la série continue jusqu'à ce que tu les aies toutes réussies. Tu peux t'arrêter quand tu veux.</p>
+      <div class="card" id="q"></div><div class="row"><button class="btn secondary" id="stop">Arrêter et voir le bilan</button><button class="btn secondary" id="again">Recommencer</button></div>`;
+    const q = document.getElementById('q');
+    quizRunner(q, items, { showSource: true, untilAll: true, onFinish: () => { document.getElementById('stop').hidden = true; } });
+    document.getElementById('stop').onclick = () => { q._finish(); };
+    document.getElementById('again').onclick = load;
+  };
+  load();
 }
 
 let programMode = 'calendar', programQuery = '';
@@ -854,8 +873,8 @@ function viewQuiz() {
         <div class="qcol-list">${themes.map((t) => `<a class="qcol-item" href="#/match/${t.id}"><span>${esc(t.title)}</span><small>${done(t.id) ? '✓ fait' : statementsFor(t.id).length + ' questions'}</small></a>`).join('')}</div>
         <a class="btn big qcol-btn" href="#/match/all">Tous les thèmes · résultat global →</a></section>
       <section class="qcol"><div class="qcol-icon">🔁</div><h2>Révision</h2><p class="muted small" style="margin-top:-6px">Méthode Anki</p>
-        <p>10 questions sur les fiches déjà vues. Tes erreurs reviennent dès le lendemain, les questions bien sues de plus en plus rarement.</p>
-        <div class="qcol-stats"><div><b>${due}</b><span>à revoir aujourd'hui</span></div><div><b>${mastered()}</b><span>maîtrisées</span></div></div>
+        <p>Toutes les questions des fiches déjà vues, jusqu'à les avoir toutes réussies. Tes erreurs reviennent dès le lendemain, les questions bien sues de plus en plus rarement.</p>
+        <div class="qcol-stats"><div><b>${unlocked().flatMap(itemsOf).length}</b><span>questions disponibles</span></div><div><b>${due}</b><span>à revoir aujourd'hui</span></div><div><b>${mastered()}</b><span>maîtrisées</span></div></div>
         <a class="btn big qcol-btn" href="#/review">Réviser →</a></section>
       <section class="qcol"><div class="qcol-icon">⚡</div><h2>Défi chrono</h2><p class="muted small" style="margin-top:-6px">60 secondes</p>
         <p>Réponds juste au plus de questions possible en une minute, tirées des fiches déjà vues.</p>
@@ -970,7 +989,11 @@ function applyUpdate(u) {
   if (!u || typeof u !== 'object') return;
   if (u.candidates && Array.isArray(u.candidates.candidates)) Object.assign(K, u.candidates);
   if (u.details && u.details.cand) { Object.entries(u.details.cand).forEach(([cid, v]) => { const d = DET.cand[cid] = DET.cand[cid] || { general: [], themes: {} }; if (v.general) d.general = v.general; Object.assign(d.themes, v.themes || {}); }); if (u.details.themeLinks) Object.assign(DET.themeLinks, u.details.themeLinks); if (u.details.updatedAt) DET.updatedAt = u.details.updatedAt; }
-  Object.entries(u.lessonPatches || {}).forEach(([id, patch]) => { if (lessonById[id]) Object.assign(lessonById[id], patch); });
+  Object.entries(u.lessonPatches || {}).forEach(([id, patch]) => { if (lessonById[id]) { const { quizzes, ...rest } = patch || {}; Object.assign(lessonById[id], rest); } });
+  // Questions : on ne remplace jamais la liste (la progression est liée à la position de chaque question).
+  const okQuiz = (q) => q && typeof q.question === 'string' && Array.isArray(q.choices) && q.choices.length >= 2 && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.choices.length && typeof q.explanation === 'string';
+  Object.entries(u.quizFixes || {}).forEach(([id, fixes]) => { const l = lessonById[id]; if (!l) return; Object.entries(fixes || {}).forEach(([k, q]) => { if (l.quizzes[k] && okQuiz(q)) l.quizzes[k] = q; }); });
+  Object.entries(u.quizAdds || {}).forEach(([id, arr]) => { const l = lessonById[id]; if (!l || !Array.isArray(arr)) return; arr.forEach((q) => { if (okQuiz(q) && !l.quizzes.some((x) => x.question === q.question)) l.quizzes.push(q); }); });
 }
 async function runUpdates() {
   try {
@@ -978,7 +1001,7 @@ async function runUpdates() {
     if (!r.ok) return;
     const u = await r.json(); UPD = { at: new Date().toISOString(), update: u }; applyUpdate(u);
     const name = (location.hash || '#/today').split('/')[1];
-    if (['candidates', 'candidate', 'quiz', 'lesson', 'settings'].includes(name)) { const y = main.scrollTop; route(); main.scrollTop = y; }
+    if (['candidates', 'candidate', 'quiz', 'lesson', 'settings', 'decision'].includes(name)) { const y = main.scrollTop; route(); main.scrollTop = y; }
   } catch (_) {}
 }
 
