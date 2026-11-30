@@ -476,3 +476,20 @@ nav a .nav-label { width: auto; text-align: left; }
 @media (max-width: 1250px) { .compare-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 900px) { .compare-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .compare-grid { grid-template-columns: 1fr; } }
+
+/* Pastille de compte : toujours en haut à droite */
+.account-pill { position: fixed; top: 14px; right: 18px; z-index: 50; display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px 9px 12px;
+  border-radius: 999px; background: rgba(255,255,255,.95); color: #0b2a5b; font-weight: 700; font-size: 15px; box-shadow: 0 4px 16px rgba(11,42,91,.2);
+  border: 2px solid #c9d7e8; transition: transform .12s, box-shadow .15s; }
+.account-pill:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(11,42,91,.28); }
+.account-pill:active { transform: scale(.96); }
+.account-pill .ap-dot { width: 10px; height: 10px; border-radius: 50%; background: #9aa5b4; }
+.account-pill.on { border-color: #1e8e3e; color: #14632b; }
+.account-pill.on .ap-dot { background: #1e8e3e; box-shadow: 0 0 0 3px rgba(30,142,62,.2); }
+.account-pill:not(.on) { background: #0055a4; color: #fff; border-color: #0055a4; }
+.account-pill:not(.on) .ap-dot { background: #ffd54a; }
+.hero-login { margin-top: 16px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.landing-hero .btn.hero-login-btn { background: #fff; color: #0b2a5b; font-size: 16px; padding: 11px 22px; box-shadow: 0 4px 14px rgba(11,42,91,.15); }
+.hero-login-sub { font-size: 13px; color: #17396d; opacity: .85; }
+.hero-logged { font-size: 15px; font-weight: 600; color: #14632b; background: rgba(255,255,255,.85); padding: 8px 16px; border-radius: 999px; }
+@media (max-width: 760px) { .account-pill { top: auto; bottom: 16px; right: 14px; padding: 10px 16px 10px 12px; font-size: 14px; } }
