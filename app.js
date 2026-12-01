@@ -341,24 +341,26 @@ function toggleDone(what) {
   route();
   $view.querySelectorAll('details').forEach((x, k) => { if (open[k]) x.open = true; });
   main.scrollTop = y;
+  const again = $view.querySelector(`.check[data-toggle="${what}"]`); if (again && document.activeElement === document.body) again.focus({ preventScroll: true });
 }
 document.addEventListener('click', (e) => {
   const c = e.target.closest('.check[data-toggle]'); if (!c) return;
   e.preventDefault(); e.stopPropagation(); toggleDone(c.dataset.toggle);
 }, true);
-document.addEventListener('keydown', (e) => {
-  const c = e.target.closest && e.target.closest('.check[data-toggle]');
-  if (c && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); e.stopPropagation(); toggleDone(c.dataset.toggle); }
-}, true);
 
+/* Ligne de liste : le rond (bouton) coche / décoche sans ouvrir ; le reste de la ligne ouvre la fiche ou la séance. */
+function checkBtn(what, done, mark, labelOn, labelOff) {
+  return `<button type="button" class="check ${done ? 'done' : ''}" data-toggle="${what}" role="checkbox" aria-checked="${done}" title="${done ? labelOff : labelOn}" aria-label="${done ? labelOff : labelOn}">${done ? '✓' : mark}</button>`;
+}
 function dayRow(d) {
   const done = sessionDone(d);
-  return `<a class="list-item" href="#/${d.kind}/${d.key}"><span class="check ${done ? 'done' : ''}" data-toggle="day:${d.key}" role="checkbox" aria-checked="${done}" tabindex="0" title="${done ? 'Marquer comme non faite' : 'Marquer comme faite'}">${done ? '✓' : (d.kind === 'weekly' ? '★' : '')}</span>
-    <span class="grow"><strong>${esc(dayTitle(d))}</strong><br><span class="muted small">${cap(fmtLong(d.date))}</span></span><span class="muted">›</span></a>`;
+  return `<div class="list-item">${checkBtn('day:' + d.key, done, d.kind === 'weekly' ? '★' : '', 'Marquer comme faite', 'Marquer comme non faite')}
+    <a class="li-link" href="#/${d.kind}/${d.key}"><span class="grow"><strong>${esc(dayTitle(d))}</strong><br><span class="muted small">${cap(fmtLong(d.date))}</span></span><span class="muted">›</span></a></div>`;
 }
 function lessonRow(l) {
-  return `<a class="list-item" href="#/lesson/${l.id}"><span class="check ${isDone(l) ? 'done' : ''}" data-toggle="lesson:${l.id}" role="checkbox" aria-checked="${isDone(l)}" tabindex="0" title="${isDone(l) ? 'Marquer comme non lue' : 'Marquer comme lue'}">${isDone(l) ? '✓' : ''}</span>
-    <span class="grow">${esc(l.title)}<br><span class="muted small">${esc(l.discipline)}</span></span><span class="muted">›</span></a>`;
+  const done = isDone(l);
+  return `<div class="list-item">${checkBtn('lesson:' + l.id, done, '', 'Marquer comme lue', 'Marquer comme non lue')}
+    <a class="li-link" href="#/lesson/${l.id}"><span class="grow">${esc(l.title)}<br><span class="muted small">${esc(l.discipline)}</span></span><span class="muted">›</span></a></div>`;
 }
 
 /* ---------- Écrans ---------- */
