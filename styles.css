@@ -1287,3 +1287,16 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
   .ct-ic, .ct-listen .wp-play { width: 40px; height: 40px; }
   .ct-listen .wp-wave { height: 22px; }
 }
+/* Tuile « Écouter » : le lecteur reste dans son cadre, quelle que soit la largeur */
+.day-choices > * { min-width: 0; }
+.ct-listen { overflow: hidden; }
+.ct-listen .wave-player { min-width: 0; width: 100%; }
+.ct-listen .wp-main { min-width: 0; overflow: hidden; }
+.ct-listen .wp-head { min-width: 0; }
+.ct-listen .wp-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-listen .wp-wave { overflow: hidden; }
+@media (min-width: 1051px) and (max-width: 1500px) { .ct-listen .wp-wave i:nth-of-type(even) { display: none; } .ct-listen .wp-wave { gap: 2px; } }
+.ct-listen .wp-wave i { min-width: 0; }
+.day-choices { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+.ct-txt strong { white-space: nowrap; }
+@media (max-width: 1250px) { .day-choices { grid-template-columns: 1fr; } }
