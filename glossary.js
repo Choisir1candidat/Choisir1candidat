@@ -10,6 +10,11 @@
   const SCHUMAN = { name: 'Déclaration Schuman du 9 mai 1950 (Union européenne)', url: 'https://european-union.europa.eu/principles-countries-history/history-eu/1945-59/schuman-declaration-may-1950_fr' };
   const q = (text, author, source) => ({ text, author, source });
   window.GLOSS_EXTRA = {
+    // Mots absents des fiches, ajoutés à la demande : { term, definition, discipline (catégorie), lessons (fiches liées) }.
+    terms: [
+      { term: 'Remigration', discipline: 'Société', lessons: ['m6-04', 'm6-05'],
+        definition: 'Mot venu des mouvements identitaires et repris par une partie de l\'extrême droite européenne : il désigne le départ, contraint ou encouragé, de personnes immigrées, et parfois de leurs descendants, vers le pays d\'origine. Il n\'a pas de définition juridique en droit français. En 2022, Éric Zemmour (Reconquête) proposait un « ministère de la Remigration » ; ses opposants y voient un projet d\'expulsions massives contraire aux droits fondamentaux, notamment quand il vise des personnes de nationalité française.' },
+    ],
     quotes: {
       'laïcité': q('La France est une République indivisible, laïque, démocratique et sociale.', 'Constitution de 1958, article 1er', CONST),
       'souveraineté nationale': q('La souveraineté nationale appartient au peuple qui l\'exerce par ses représentants et par la voie du référendum.', 'Constitution de 1958, article 3', CONST),

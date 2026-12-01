@@ -640,9 +640,14 @@ const GLOSS = (() => {
   const m = new Map();
   C.lessons.forEach((l) => (l.terms || []).forEach((t) => {
     const k = t.term.trim().toLowerCase();
-    if (!m.has(k)) m.set(k, { term: t.term.trim(), def: t.definition, slug: glossSlug(t.term), lessons: [] });
+    if (!m.has(k)) m.set(k, { term: t.term.trim(), def: t.definition, slug: glossSlug(t.term), disc: l.discipline, lessons: [] });
     if (!m.get(k).lessons.includes(l)) m.get(k).lessons.push(l);
   }));
+  // Mots ajoutés à la main (glossary.js › terms) : absents des fiches, rattachés aux fiches du même sujet.
+  ((window.GLOSS_EXTRA || {}).terms || []).forEach((t) => {
+    const k = t.term.trim().toLowerCase();
+    if (!m.has(k)) m.set(k, { term: t.term.trim(), def: t.definition, slug: glossSlug(t.term), disc: t.discipline, extra: true, lessons: (t.lessons || []).map((id) => C.lessons.find((l) => l.id === id)).filter(Boolean) });
+  });
   return [...m.entries()].map(([k, v]) => ({ key: k, ...v })).sort((a, b) => a.term.localeCompare(b.term, 'fr', { sensitivity: 'base' }));
 })();
 const glossBySlug = Object.fromEntries(GLOSS.map((g) => [g.slug, g]));
@@ -670,31 +675,42 @@ function glossLink(root) {
 }
 function viewGlossary(slug) {
   const X = window.GLOSS_EXTRA || { quotes: {}, diagrams: {} };
-  const letters = [...new Set(GLOSS.map((g) => g.term[0].toUpperCase().normalize('NFD')[0]))];
+  const color = (d) => DISC_COLORS[d] || '#5f6b7a';
+  const cats = Object.keys(DISC_COLORS).map((d) => ({ d, n: GLOSS.filter((g) => g.disc === d).length })).filter((c) => c.n);
   const entry = (g) => {
     const qt = X.quotes[g.key], dg = X.diagrams[g.key], D = window.DIAGRAMS && window.DIAGRAMS.all;
-    return `<article class="card gl-entry" id="gl-${g.slug}" data-text="${esc((g.term + ' ' + g.def).toLowerCase())}">
-      <h2>${esc(g.term)}</h2><p class="gl-def">${esc(g.def)}</p>
+    return `<article class="card gl-entry" id="gl-${g.slug}" data-cat="${esc(g.disc)}" data-text="${esc((g.term + ' ' + g.def).toLowerCase())}" style="--pc:${color(g.disc)}" hidden>
+      <div class="gl-head"><h2>${esc(g.term)}</h2><span class="qpill" style="--pc:${color(g.disc)}">${esc(g.disc)}</span></div><p class="gl-def">${esc(g.def)}</p>
       ${qt ? `<blockquote class="gl-quote">« ${esc(qt.text)} »<footer>${esc(qt.author)} · <a href="${esc(qt.source.url)}" target="_blank" rel="noopener">${esc(qt.source.name)}</a></footer></blockquote>` : ''}
       ${dg && D && D[dg] ? `<details class="gl-diagram"><summary>📊 Voir le schéma</summary>${D[dg]()}</details>` : ''}
-      <p class="gl-seen muted small">Vu dans : ${g.lessons.map((l) => `<a href="#/lesson/${l.id}">${esc(l.title)}</a>`).join(' · ')}</p></article>`;
+      ${g.lessons.length ? `<p class="gl-seen muted small">${g.extra ? 'Pour aller plus loin' : 'Vu dans'} : ${g.lessons.map((l) => `<a href="#/lesson/${l.id}">${esc(l.title)}</a>`).join(' · ')}</p>` : ''}</article>`;
   };
   $view.innerHTML = `<h1>📖 Glossaire</h1>
-    <p class="lead">Les ${GLOSS.length} mots de la politique rencontrés dans les fiches, avec leur définition, des citations des textes officiels et des schémas. Dans les fiches, ces mots sont soulignés : clique dessus pour arriver ici.</p>
-    <input type="search" id="gl-search" class="gl-search" placeholder="Chercher un mot (ex. 49.3, laïcité, dette…)">
-    <nav class="gl-letters">${letters.map((L) => `<a href="#gl-letter-${L}" data-letter="${L}">${L}</a>`).join('')}</nav>
-    <div class="gl-list">${letters.map((L) => `<h3 class="gl-letter" id="gl-letter-${L}">${L}</h3>${GLOSS.filter((g) => g.term[0].toUpperCase().normalize('NFD')[0] === L).map(entry).join('')}`).join('')}</div>
+    <input type="search" id="gl-search" class="gl-search" placeholder="Chercher un mot parmi ${GLOSS.length} (ex. 49.3, laïcité, dette…)" aria-label="Chercher un mot du glossaire">
+    <div class="gl-cats">${cats.map((c) => `<button type="button" class="gl-cat" data-cat="${esc(c.d)}" style="--pc:${color(c.d)}" aria-pressed="false"><b>${esc(c.d)}</b><span>${c.n} mot${c.n > 1 ? 's' : ''}</span></button>`).join('')}</div>
+    <p class="gl-count muted small" hidden></p>
+    <div class="gl-list">${GLOSS.map(entry).join('')}</div>
     <p class="gl-empty muted" hidden>Aucun mot ne correspond.</p>`;
   const search = document.getElementById('gl-search');
-  search.addEventListener('input', () => {
-    const v = search.value.trim().toLowerCase(); let any = false;
-    $view.querySelectorAll('.gl-entry').forEach((e) => { const ok = !v || e.dataset.text.includes(v); e.hidden = !ok; any = any || ok; });
-    $view.querySelectorAll('.gl-letter').forEach((h) => { let n = h.nextElementSibling, vis = false; while (n && !n.classList.contains('gl-letter')) { if (!n.hidden) vis = true; n = n.nextElementSibling; } h.hidden = !vis; });
-    $view.querySelector('.gl-empty').hidden = any;
-  });
-  $view.querySelectorAll('.gl-letters a').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); document.getElementById(`gl-letter-${a.dataset.letter}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
-  // Arrivée depuis un lien d'une fiche : on va au mot et on le met en évidence.
-  if (slug && glossBySlug[slug]) setTimeout(() => { const el = document.getElementById(`gl-${slug}`); if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('gl-hit'); } }, 30);
+  const tiles = [...$view.querySelectorAll('.gl-cat')], entries = [...$view.querySelectorAll('.gl-entry')];
+  const count = $view.querySelector('.gl-count'), empty = $view.querySelector('.gl-empty');
+  let cat = null;
+  const show = () => {
+    const v = search.value.trim().toLowerCase();
+    tiles.forEach((t) => { const on = !v && t.dataset.cat === cat; t.classList.toggle('on', on); t.setAttribute('aria-pressed', on); });
+    let n = 0;
+    entries.forEach((e) => { const ok = v ? e.dataset.text.includes(v) : e.dataset.cat === cat; e.hidden = !ok; if (ok) n++; });
+    const active = !!(v || cat);
+    count.hidden = !active || !n; count.textContent = v ? `${n} mot${n > 1 ? 's' : ''} trouvé${n > 1 ? 's' : ''}` : `${cat} · ${n} mot${n > 1 ? 's' : ''}`;
+    empty.hidden = !active || n > 0;
+  };
+  search.addEventListener('input', show);
+  tiles.forEach((t) => t.addEventListener('click', () => { search.value = ''; cat = cat === t.dataset.cat ? null : t.dataset.cat; show(); if (cat) count.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+  // Arrivée depuis un lien d'une fiche : on ouvre la catégorie du mot et on le met en évidence.
+  if (slug && glossBySlug[slug]) {
+    cat = glossBySlug[slug].disc; show();
+    setTimeout(() => { const el = document.getElementById(`gl-${slug}`); if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('gl-hit'); } }, 30);
+  }
 }
 
 function viewLesson(id) {
