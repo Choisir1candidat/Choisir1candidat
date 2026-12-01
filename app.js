@@ -420,17 +420,25 @@ document.addEventListener('click', (e) => {
 function checkBtn(what, done, mark, labelOn, labelOff) {
   return `<button type="button" class="check ${done ? 'done' : ''}" data-toggle="${what}" data-mark="${mark}" role="checkbox" aria-checked="${done}" title="${done ? labelOff : labelOn}" aria-label="${done ? labelOff : labelOn}">${done ? '' : mark}</button>`;
 }
+/* Fiches bloquées : seules les fiches validées dans le parcours (ou cochées) sont consultables dans Apprendre. */
+const LOCK_MSG = 'Cette fiche est bloquée : pour y accéder, valide-la dans ton parcours (bouton « Continuer » de la page Aujourd’hui) ou obtiens le livre « Élection Présidentielle 2027 », qui contient toutes les fiches.';
+const lessonDay = (l) => PLAN.find((d) => d.kind === 'session' && d.lessons.includes(l));
+const doneMark = (on) => `<span class="check ${on ? 'done' : 'lock'}" aria-hidden="true">${on ? '' : '🔒'}</span>`;
+const lockedRow = (title, sub) => `<div class="list-item locked"><button type="button" class="li-link li-locked" data-locked title="Fiche bloquée">${doneMark(false)}<span class="grow"><strong>${esc(title)}</strong><br><span class="muted small">${sub}</span></span><span class="muted small nowrap">Bloquée</span></button></div>`;
+document.addEventListener('click', (e) => { if (e.target.closest('[data-locked]')) toast('🔒 ' + LOCK_MSG); });
 function dayRow(d) {
   const done = sessionDone(d);
   // Depuis « Apprendre », un jour de fiche ouvre simplement la fiche ; la séance guidée (étapes Leçon → Quizz → Terminé)
   // est réservée au parcours lancé depuis « Aujourd'hui ». Les bilans et les jours de révision gardent leur page.
   const href = d.kind === 'session' && d.lessons.length ? `#/lesson/${d.lessons[0].id}` : `#/${d.kind}/${d.key}`;
-  return `<div class="list-item">${checkBtn('day:' + d.key, done, d.kind === 'weekly' ? '★' : '', 'Marquer comme faite', 'Marquer comme non faite')}
-    <a class="li-link" href="${href}"><span class="grow"><strong>${esc(dayTitle(d))}</strong><br><span class="muted small">${cap(fmtLong(d.date))}</span></span><span class="muted">›</span></a></div>`;
+  if (!done) return lockedRow(dayTitle(d), cap(fmtLong(d.date)));
+  return `<div class="list-item">${doneMark(true)}
+    <a class="li-link" href="${href}"><span class="grow"><strong>${esc(dayTitle(d))}</strong><br><span class="muted small">${cap(fmtLong(d.date))} · validée</span></span><span class="muted">›</span></a></div>`;
 }
 function lessonRow(l) {
   const done = isDone(l);
-  return `<div class="list-item">${checkBtn('lesson:' + l.id, done, '', 'Marquer comme lue', 'Marquer comme non lue')}
+  if (!done) return lockedRow(l.title, esc(l.discipline));
+  return `<div class="list-item">${doneMark(true)}
     <a class="li-link" href="#/lesson/${l.id}"><span class="grow">${esc(l.title)}<br><span class="muted small">${esc(l.discipline)}</span></span><span class="muted">›</span></a></div>`;
 }
 
@@ -556,14 +564,17 @@ function viewToday() {
     const summary = t.kind === 'weekly' ? `On récapitule les ${t.lessons.length} fiches de la semaine avec un quizz de 10 questions.`
       : (t.lessons.length ? t.lessons.map((l) => l.teaser).join(' ') : 'Pas de nouvelle fiche : on consolide ce que tu as appris.');
     const mins = (nAud ? pend : [t]).reduce((m, d) => m + dayMinutes(d), 0);
+    // À jour : on peut prendre de l'avance (séance suivante du parcours) ou refaire une fiche déjà validée (page Apprendre).
+    const nextDay = nAud ? null : PLAN.find((d) => d.kind === 'session' && d.lessons.length && d.date > today() && !sessionDone(d));
     // Deux cadres : d'abord « Reprendre mon apprentissage » (bandeau avec le bouton Continuer), puis « Mon parcours » (frise et résultats).
     h += started() ? `<div class="day-wrap"><div class="card accent day-card day-go day-go-mini">
       <div class="dgm-text"><span class="day-label">Reprendre mon apprentissage</span>
       <p class="dgm-next">${nAud ? 'Prochaine séance' : 'Séance du jour'} : <strong>${esc(nAud ? dayTitle(first) : title)}</strong></p>
       <div class="day-status">${late
         ? `<span class="st-late">⏳ ${late} séance${late > 1 ? 's' : ''} en retard</span><span class="muted small">${late > 1 ? 'Elles s\'enchaînent' : 'Elle passe'} d'abord, puis ${done ? 'tu seras à jour' : 'celle du jour'} · ≈ ${mins} min</span>`
-        : `<span class="st-ok">✓ ${done ? 'À jour : séance du jour faite' : 'À jour'}</span><span class="muted small">${done ? 'Tu peux la refaire si tu veux' : `≈ ${mins} min`}</span>`}</div></div>
-      <a class="go-btn" href="#/${first.kind}/${first.key}">Continuer<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        : `<span class="st-ok">✓ ${done ? 'À jour : séance du jour faite' : 'À jour'}</span><span class="muted small">${done ? (nextDay ? 'Avance ou révise, au choix' : 'Tu peux refaire une fiche validée') : `≈ ${mins} min`}</span>`}</div></div>
+      ${nAud || !nextDay ? `<a class="go-btn" href="#/${first.kind}/${first.key}">Continuer<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`
+        : `<div class="go-choice"><a class="go-btn" href="#/session/${nextDay.key}" title="${esc(dayTitle(nextDay))}">Fiche suivante<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="go-btn ghost" href="#/program">Refaire une fiche</a></div>`}
       </div></div>`
       : `<div class="day-wrap"><div class="card accent day-card day-go day-go-mini">
       <div class="dgm-text"><span class="day-label">Commencer mon apprentissage</span>
@@ -760,13 +771,22 @@ function viewGlossary(slug) {
   }
 }
 
+/** Page introuvable (adresse d'une fiche, d'une séance ou d'un candidat qui n'existe plus). */
+function notFound() {
+  $view.innerHTML = `<div class="card lock-card"><div class="lock-ic">🔎</div><h1>Page introuvable</h1><p class="muted">Cette page n’existe pas ou plus.</p><div class="row wrap" style="justify-content:center;gap:10px"><a class="btn" href="#/today">Aujourd’hui</a><a class="btn secondary" href="#/program">Apprendre</a></div></div>`;
+}
 function viewLesson(id) {
   const l = lessonById[id]; if (!l) return notFound();
   // Fiche lue depuis « Apprendre » : la fiche seule (le quizz et « Et toi ? » sont dans les séances du parcours et la révision).
+  if (!isDone(l)) {
+    $view.innerHTML = `<div class="card lock-card"><div class="lock-ic">🔒</div><h1>${esc(l.title)}</h1><p class="muted">${esc(l.teaser || '')}</p>
+      <p>${esc(LOCK_MSG)}</p><div class="row wrap" style="justify-content:center;gap:10px"><a class="btn" href="#/today">Aller à mon parcours</a><a class="btn secondary" href="soutenir.html">Obtenir le livre</a></div></div>`;
+    return;
+  }
+  const d = lessonDay(l);
   $view.innerHTML = lessonContent(l) + `
-    <button class="btn big ${isDone(l) ? 'green' : ''}" id="done">${isDone(l) ? '✓ Leçon terminée' : 'Marquer comme lue'}</button>${promoCard(true)}`;
+    <div class="row wrap" style="gap:10px"><span class="btn big green" aria-disabled="true">✓ Fiche validée</span>${d ? `<a class="btn big secondary" href="#/session/${d.key}">↻ Refaire la séance (fiche + quizz)</a>` : ''}</div>${promoCard(true)}`;
   glossLink($view);
-  document.getElementById('done').onclick = () => { if (isDone(l)) S.completed = S.completed.filter((x) => x !== l.id); else S.completed.push(l.id); save(); viewLesson(id); };
 }
 
 function viewReview() {
@@ -792,6 +812,7 @@ function viewProgram() {
   let h = `<h1>📚 Apprendre</h1><p class="muted">${C.lessons.length} leçons en ${C.weeks.length} semaines · ${C.lessons.reduce((s, l) => s + l.quizzes.length, 0)} questions · chaque semaine : 6 séances d'une fiche, puis un bilan le 7e jour.</p>
     <div class="search-wrap"><input type="text" class="search" id="search" placeholder="🔎 Rechercher une notion (ex. 49.3, dette, laïcité…)" value="${esc(programQuery)}">
       <button type="button" class="search-clear" id="search-clear" aria-label="Effacer la recherche" title="Effacer"${programQuery ? '' : ' hidden'}>×</button></div>
+    <p class="lock-note">🔒 ${C.lessons.filter(isDone).length ? 'Les fiches validées (en vert) se relisent et se refont autant que tu veux. ' : ''}Les fiches grisées sont bloquées : pour y accéder, valide-les dans ton parcours (bouton « Continuer » de la page Aujourd’hui) ou obtiens <a href="soutenir.html">le livre « Élection Présidentielle 2027 »</a>, qui contient toutes les fiches.</p>
     <div class="mode-cards two">${seg('calendar', '🗓️', 'Mon parcours', 'Semaine par semaine, jour par jour')}${seg('themes', '🗂️', 'Par thème', 'Institutions, économie, écologie, Europe…')}</div><div id="plist"></div>`;
   $view.innerHTML = h;
   const list = document.getElementById('plist');

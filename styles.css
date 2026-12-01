@@ -2082,3 +2082,18 @@ body.landing { background: linear-gradient(180deg, #6fb0ea 0%, #a9d2f4 55%, #e3f
 .account-pill .ap-text { font-size: 16px; }
 .account-pill:hover, .account-pill:focus-visible, .account-pill.peek { padding: 8px 18px 8px 8px; }
 @media (max-width: 760px) { .account-pill, .account-pill.peek { padding: 5px; } .account-pill .ap-icon { width: 36px; height: 36px; font-size: 19px; } .account-pill .ap-dot { width: 13px; height: 13px; } }
+
+/* Apprendre : fiches bloquées (02/12/2026) */
+.lock-note { margin: 4px 0 14px; padding: 10px 14px; border-radius: 12px; background: var(--card, var(--panel)); border: 1px solid var(--card-line, var(--line)); font-size: 14px; color: var(--muted); }
+.lock-note a { color: var(--accent); font-weight: 600; }
+.list-item.locked { opacity: .55; }
+.li-link.li-locked { display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: 0; font: inherit; color: inherit; text-align: left; cursor: not-allowed; padding: inherit; }
+.check.lock { display: inline-grid; place-items: center; font-size: 13px; background: var(--line); border-color: transparent; }
+span.check { pointer-events: none; }
+.lock-card { text-align: center; max-width: 640px; margin: 20px auto; padding: 28px; }
+.lock-card .lock-ic { font-size: 44px; }
+/* Aujourd'hui : deux choix quand la séance du jour est faite */
+.go-choice { display: flex; flex-direction: row-reverse; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: flex-start; }
+.go-choice .go-btn { justify-content: center; }
+.go-btn.ghost { background: transparent !important; color: #fff !important; border: 2px solid rgba(255,255,255,.75); box-shadow: none; padding: 9px 20px; font-size: 15px; }
+.go-btn.ghost:hover { background: rgba(255,255,255,.12) !important; }
