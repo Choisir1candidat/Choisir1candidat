@@ -680,7 +680,7 @@ function viewCandidates(sel, pos) {
       `<a class="cand-mini" href="#/candidate/${c.id}">${avatar(c, 46)}<span><strong>${esc(c.name)}</strong><small>${esc(c.party)}</small></span></a>`).join('')}</section>`).join('')}</div>`;
     // Règle 2 : les autres candidats déclarés (ni parti au Parlement, ni testés dans les sondages) sont simplement listés.
     const others = (K.others || []).filter((o) => o && o.name);
-    if (others.length) h += `<section class="others"><h3>Autres candidats déclarés</h3>${K.othersNote ? `<p class="muted small">${esc(K.othersNote)}</p>` : ''}
+    if (others.length) h += `<section class="others"><h3>Autres candidats déclarés</h3>${(() => { let d = ''; try { const x = parseKey(String(K.updatedAt).slice(0, 10)), n = x.getDate(); d = `${n === 1 ? '1er' : n} ${x.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}`; } catch (_) {} return `<p class="muted small">Liste des candidats déclarés à date du ${d}.${K.othersNote ? ' ' + esc(K.othersNote) : ''}</p>`; })()}
       <ul>${others.map((o) => `<li><strong>${esc(o.name)}</strong>${o.party ? ` · <span class="muted">${esc(o.party)}</span>` : ''}${o.note ? ` <span class="muted small">(${esc(o.note)}${/^https:\/\//.test(o.url || '') ? ` · <a href="${esc(o.url)}" target="_blank" rel="noopener">source</a>` : ''})</span>` : ''}</li>`).join('')}</ul>${(K.withdrawn || []).length ? `<p class="muted small others-out"><strong>Candidatures retirées :</strong> ${K.withdrawn.map((o) => `${esc(o.name)}${o.note ? ` (${esc(o.note)})` : ''}`).join(' · ')}.</p>` : ''}</section>`;
   } else {
     const th = K.themes.find((t) => t.id === candTheme) || K.themes[0];
