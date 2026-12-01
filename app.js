@@ -645,7 +645,7 @@ function viewProgram() {
       }).join('');
       return;
     }
-    // Calendrier : les jours regroupés par semaine du parcours, toutes les semaines repliées.
+    // Calendrier : les jours regroupés par semaine du parcours ; seule la semaine en cours est ouverte.
     const t = keyOf(today());
     const groups = []; let wk = C.lessons[0].week;
     PLAN.forEach((d) => {
@@ -654,12 +654,12 @@ function viewProgram() {
       if (!g || g.week !== wk) { g = { week: wk, days: [] }; groups.push(g); }
       g.days.push(d);
     });
-    list.innerHTML = `<p class="plist-hint">${groups.length} semaines · ouvre une semaine pour voir son programme jour par jour</p>` + groups.map((g) => {
+    list.innerHTML = `<p class="plist-hint">${groups.length} semaines · la semaine en cours est ouverte ; ouvre les autres pour voir leur programme jour par jour</p>` + groups.map((g) => {
       const w = C.weeks.find((x) => x.number === g.week) || { number: g.week, title: '', goal: '' };
       const ls = g.days.flatMap((d) => d.kind === 'session' ? d.lessons : []);
       const cur = g.days.some((d) => d.key === t);
       const first = g.days[0].date, last = g.days[g.days.length - 1].date;
-      return `<details class="card chapter week-block${cur ? ' current' : ''}"><summary><span class="grow"><strong>Semaine ${w.number}${w.title ? ' · ' + esc(w.title) : ''}</strong>${cur ? ' <span class="tag">En cours</span>' : ''}<br>
+      return `<details class="card chapter week-block${cur ? ' current' : ''}"${cur ? ' open' : ''}><summary><span class="grow"><strong>Semaine ${w.number}${w.title ? ' · ' + esc(w.title) : ''}</strong>${cur ? ' <span class="tag">En cours</span>' : ''}<br>
         <span class="muted small">${fmtShort(first)} → ${fmtShort(last)}${w.goal ? ' · ' + esc(w.goal) : ''}</span></span><span class="muted small nowrap" data-lessons="${ls.map((l) => l.id).join(',')}">${ls.filter(isDone).length}/${ls.length} fiches</span></summary>
         ${g.days.map((d) => d.key === t ? dayRow(d).replace('class="list-item"', 'class="list-item highlight"') : dayRow(d)).join('')}</details>`;
     }).join('');
@@ -1914,8 +1914,8 @@ function route() {
     listen: viewToday, night: viewToday, account: viewAccount, chrono: viewChrono, quiz: viewQuiz, match: viewMatch, sources: viewSources, contact: viewContact, institutions: viewInstitutions };
   (views[name] || viewToday)(arg && decodeURIComponent(arg));
   const back = document.getElementById('back-btn');
-  // Bouton du haut : « Quitter » dans une séance ou un questionnaire (pour ne pas le confondre avec « Étape précédente »).
-  if (back) { back.hidden = !PARENT[name]; const quit = { session: 'Quitter la séance', weekly: 'Quitter le bilan', review: 'Quitter la révision', chrono: 'Quitter le défi', match: 'Quitter le questionnaire' }[name];
+  // Bouton du haut : « ← Retour » sur les pages d'apprentissage (séances, bilans), « Quitter » dans les questionnaires.
+  if (back) { back.hidden = !PARENT[name]; const quit = { review: 'Quitter la révision', chrono: 'Quitter le défi', match: 'Quitter le questionnaire' }[name];
     back.innerHTML = quit ? `<span class="arrow">✕</span> ${quit}` : '<span class="arrow">←</span> Retour'; back.classList.toggle('quit', !!quit); }
   document.title = (document.querySelector('#view h1')?.textContent || '').replace(/^[^\wÀ-ÿ«]+/, '').trim().slice(0, 60) + ' · Choisir 1 candidat';
   main.scrollTop = 0; renderSide();
