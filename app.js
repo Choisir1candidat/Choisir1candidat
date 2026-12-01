@@ -42,17 +42,18 @@ const SUPPORT_URL = 'https://fr.tipeee.com/choisir1candidat';
 /** Grand encart visuel : le livre PDF + soutien sur Tipeee. */
 function promoCard(compact) {
   if (!SUPPORT_URL) return '';
-  if (compact === 'wide') return `<div class="promo wide"><img src="img/livre.png?v=2" alt="Couverture du livre Élection Présidentielle 2027" class="promo-book">
+  // Tout le bandeau est un seul lien vers la page du livre ; « Je veux le livre » reste en mention, sans bouton.
+  const cta = '<span class="promo-cta">Je veux le livre · dès 3 € <i aria-hidden="true">→</i></span>';
+  if (compact === 'wide') return `<a class="promo wide promo-link" href="soutenir.html"><img src="img/livre.png?v=2" alt="Couverture du livre Élection Présidentielle 2027" class="promo-book">
     <div class="promo-text"><span class="promo-badge">📕 LIVRE PDF</span><h2>Le livre « Élection Présidentielle 2027 »</h2>
       <p>Toutes les fiches, les schémas, les quizz et les candidats thème par thème, réunis dans un livre à garder et à relire avant de voter.</p></div>
-    <div class="promo-btns"><a class="btn promo-main" href="soutenir.html">Je veux le livre · dès 3 €</a></div></div>`;
-  return `<div class="promo${compact ? ' compact' : ''}"><img src="img/livre.png?v=2" alt="Couverture du livre Élection Présidentielle 2027" class="promo-book">
+    ${cta}</a>`;
+  return `<a class="promo promo-link${compact ? ' compact' : ''}" href="soutenir.html"><img src="img/livre.png?v=2" alt="Couverture du livre Élection Présidentielle 2027" class="promo-book">
     <div class="promo-text"><span class="promo-badge">📕 LIVRE PDF</span>
       <h2>Le livre « Élection Présidentielle 2027 »</h2>
       <p>Toutes les fiches, les schémas, les quizz et les candidats thème par thème, réunis dans un livre à garder et à relire avant de voter.</p>
-      <div class="promo-btns"><a class="btn promo-main" href="soutenir.html">Je veux le livre · dès 3 €</a>
-        <a class="btn promo-alt" href="soutenir.html">❤️ Soutenir le site</a></div>
-      <p class="promo-note">Le site reste gratuit. Ton soutien sur Tipeee finance le temps passé à écrire, vérifier et mettre à jour les fiches chaque jour.</p></div></div>`;
+      ${cta}
+      <p class="promo-note">Le site reste gratuit. Ton soutien sur Tipeee finance le temps passé à écrire, vérifier et mettre à jour les fiches chaque jour.</p></div></a>`;
 }
 const supportBtn = (cls = '') => SUPPORT_URL ? `<a class="btn support ${cls}" href="soutenir.html">❤️ Soutenir le site</a>` : '';
 
