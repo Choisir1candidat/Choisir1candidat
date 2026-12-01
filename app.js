@@ -712,7 +712,9 @@ function viewCandidates(sel, pos) {
   } else if (candMode === 'list') {
     // Une colonne par famille politique, de la gauche à la droite.
     const fams = [...new Set(K.candidates.map((c) => c.family))];
-    h += `<div class="fam-cols" style="--nfam:${fams.length}">${fams.map((f, i) => `<section class="fam-col fam-${i}"><h3>${esc(f)}</h3>${K.candidates.filter((c) => c.family === f).map((c) =>
+    // --nrows : titre + le plus grand nombre de candidats d'une famille ; les colonnes partagent ces lignes (photos alignées).
+    const nrows = 1 + Math.max(...fams.map((f) => K.candidates.filter((c) => c.family === f).length));
+    h += `<div class="fam-cols" style="--nfam:${fams.length};--nrows:${nrows}">${fams.map((f, i) => `<section class="fam-col fam-${i}"><h3>${esc(f)}</h3>${K.candidates.filter((c) => c.family === f).map((c) =>
       `<a class="cand-mini" href="#/candidate/${c.id}">${avatar(c, 46)}<span><strong>${esc(c.name)}</strong><small>${esc(c.party)}</small></span></a>`).join('')}</section>`).join('')}</div>`;
     // Règle 2 : les autres candidats déclarés (ni parti au Parlement, ni testés dans les sondages) sont simplement listés.
     const others = (K.others || []).filter((o) => o && o.name);
