@@ -432,6 +432,8 @@ function viewToday() {
   const t = planDay(keyOf(today()));
   const total = C.lessons.length, rate = successRate(), left = Math.max(0, daysLeft());
   const dayNum = t ? PLAN.indexOf(t) + 1 : null;
+  const lessonIds = new Set(C.lessons.map((l) => l.id));
+  const nDone = S.completed.filter((id) => lessonIds.has(id)).length, pct = total ? Math.round(nDone / total * 100) : 0;
   const nCand = K.candidates.length + (K.others || []).length, official = K.officialCount;
   // 1. Les infos importantes (colonne de droite)
   const info = `<div class="card info-card"><div class="countdown">${URNE}<div class="big-num">J-${left}</div>
@@ -454,7 +456,10 @@ function viewToday() {
     const summary = t.kind === 'weekly' ? `On récapitule les ${t.lessons.length} fiches de la semaine avec un quizz de 10 questions.`
       : (t.lessons.length ? t.lessons.map((l) => l.teaser).join(' ') : 'Pas de nouvelle fiche : on consolide ce que tu as appris.');
     h += `<div class="day-wrap"><div class="card accent day-card">
-      <div class="row between"><span class="day-label">Jour ${dayNum}${w ? ` · Semaine ${w.number}` : ''}</span>${done ? '<span class="ok small">✓ Fait</span>' : ''}</div>
+      <div class="row between"><span class="day-label">Mon parcours</span><span class="muted small">Jour ${dayNum}${w ? ` · Semaine ${w.number}` : ''}${done ? ' · <span class="ok">✓ Fait</span>' : ''}</span></div>
+      <div class="parcours" role="progressbar" aria-label="Fiches étudiées" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${nDone}">
+        <div class="pc-bar"><span style="width:${pct}%"></span></div><span class="pc-meta"><strong>${nDone}/${total}</strong> fiches étudiées · ${pct} %</span>
+      </div>
       <h1>${esc(title)}</h1><p class="lead" style="margin-bottom:14px">${esc(summary)}</p>
       <div class="day-program"><span class="dp-label">Au programme de la séance (≈ ${dayMinutes(t)} min) :</span>
         <span class="dp-list">${(t.kind === 'weekly' ? ['🗂️ Récapitulatif', '✅ Quizz de 10 questions', '💡 Réflexion'] : ['🔁 Rappel', '📖 Leçon', '🔤 Vocabulaire', '❓ Quizz', '💡 Réflexion']).join('<i>›</i>')}</span></div>
