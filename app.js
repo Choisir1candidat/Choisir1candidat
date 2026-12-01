@@ -379,7 +379,7 @@ function viewToday() {
     const pend = pendingDays(), late = pend.filter((d) => d.key !== t.key).length, first = pend[0] || t;
     // Audio et séance sont liés : on écoute exactement les séances à faire, dans l'ordre (sinon, réécoute du jour).
     const audIds = (pend.length ? pend : [t]).flatMap(recapIdsOf), nAud = pend.length;
-    const dayAudio = TTS && audIds.length ? wavePlayer('pl:' + audIds.join('|'), nAud > 1 ? `🎧 Écouter les ${nAud} séances à la suite` : (nAud ? '🎧 Écouter la séance' : '🎧 Réécouter la séance')) : '';
+    const dayAudio = TTS && audIds.length ? wavePlayer('pl:' + audIds.join('|'), `<strong>${nAud > 1 ? `Écouter les ${nAud} séances` : (nAud ? 'Écouter la séance' : 'Réécouter la séance')}</strong>`) : '';
     const title = t.kind === 'weekly' ? `Bilan de la semaine${w ? ' · ' + w.title : ''}` : (t.lessons.length ? t.lessons.map((l) => l.title).join(' + ') : 'Séance de révision');
     const summary = t.kind === 'weekly' ? `On récapitule les ${t.lessons.length} fiches de la semaine avec un quizz de 10 questions.`
       : (t.lessons.length ? t.lessons.map((l) => l.teaser).join(' ') : 'Pas de nouvelle fiche : on consolide ce que tu as appris.');
@@ -391,9 +391,11 @@ function viewToday() {
       <div class="day-status">${late
         ? `<span class="st-late">⏳ ${late} séance${late > 1 ? 's' : ''} en retard</span><span class="muted small">${late > 1 ? 'Elles s\'enchaînent' : 'Elle passe'} d'abord, puis ${done ? 'tu seras à jour' : 'celle du jour'} — en lisant ou en écoutant, au choix.</span>`
         : `<span class="st-ok">✓ ${done ? 'À jour : séance du jour faite' : 'À jour'}</span><span class="muted small">${done ? 'Tu peux la refaire ou la réécouter.' : 'Lis la séance ou écoute-la : l\'une ou l\'autre valide la journée.'}</span>`}</div>
-      <div class="day-actions">
-        <a class="btn big day-read" href="#/${first.kind}/${first.key}">📖 ${nAud > 1 ? `Lire les ${nAud} séances` : (nAud ? 'Lire la séance' : 'Relire la séance')} →</a>
-        ${dayAudio ? `<span class="day-or">ou</span>${dayAudio}` : ''}
+      <div class="day-choices">
+        <a class="choice-tile ct-read" href="#/${first.kind}/${first.key}"><span class="ct-ic">📖</span>
+          <span class="ct-txt"><strong>${nAud > 1 ? `Lire les ${nAud} séances` : (nAud ? 'Lire la séance' : 'Relire la séance')}</strong><small>Leçon, quizz, réflexion · ≈ ${(nAud ? pend : [t]).reduce((m, d) => m + dayMinutes(d), 0)} min</small></span>
+          <span class="ct-go">→</span></a>
+        ${dayAudio ? `<div class="choice-tile ct-listen">${dayAudio}</div>` : ''}
       </div></div></div>`;
   } else if (daysLeft() <= 0) {
     h += box('Jour de vote', '🗳️', "<p>Tu as fait le parcours. Va voter avec ta pièce d'identité (la carte électorale n'est pas obligatoire). Bureaux ouverts de 8 h à 19 h, jusqu'à 20 h dans certaines grandes villes.</p>");
@@ -984,7 +986,6 @@ function viewSources() {
 })();
 
 /* ---------- Contact : formulaire qui prépare un e-mail (aucune donnée n'est envoyée à un service tiers) ---------- */
-const CONTACT_EMAIL = 'contact@choisir1candidat.fr';
 function viewContact() {
   const kinds = [['question', '❓ Question'], ['erreur', '⚠️ Signaler une erreur'], ['reclamation', '📣 Réclamation'], ['remarque', '💬 Remarque ou suggestion'], ['merci', '🙏 Remerciement'], ['autre', '✉️ Autre']];
   $view.innerHTML = `<h1>✉️ Contact</h1>
@@ -999,31 +1000,38 @@ function viewContact() {
           <label class="field"><span>Page concernée <small>(facultatif)</small></span><input type="text" name="about" maxlength="120" placeholder="ex. Fiche n° 12"></label>
         </div>
         <label class="field field-msg"><span>Message</span><textarea name="msg" required maxlength="4000" placeholder="Écris ton message ici…"></textarea></label>
+        <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
         <p class="contact-err" id="cf-err" hidden>Écris d'abord ton message.</p>
-        <div class="row wrap contact-send"><button class="btn big" type="submit">Envoyer le message →</button><span class="muted small">Ta messagerie s'ouvre, message prêt à envoyer.</span></div>
+        <div class="row wrap contact-send"><button class="btn big" type="submit" id="cf-send">Envoyer le message →</button><span class="muted small" id="cf-state">Envoyé directement depuis le site.</span></div>
       </form>
       <aside class="set-card contact-side">
-        <h2>Écrire directement</h2>
-        <p class="set-hint" style="margin-top:0">Si ta messagerie ne s'ouvre pas, copie l'adresse :</p>
-        <div class="contact-mail"><strong>${CONTACT_EMAIL}</strong><button class="btn secondary small-btn" id="cf-copy" type="button">Copier</button></div>
-        <h2 style="margin-top:18px">Bon à savoir</h2>
+        <h2>Bon à savoir</h2>
         <p class="set-hint" style="margin-top:0">Pour une erreur dans une fiche, indique la fiche et, si possible, une source : chaque correction est vérifiée avant d'être publiée.</p>
-        <p class="set-hint">Ton message part de ta propre messagerie : ce site ne le stocke pas. Voir la <a href="confidentialite.html">politique de confidentialité</a>.</p>
+        <p class="set-hint">Laisse ton e-mail si tu veux une réponse : il ne sert qu'à te répondre.</p>
+        <p class="set-hint">Ton message est enregistré de façon sécurisée (Supabase, serveurs dans l'Union européenne) et lu uniquement par l'éditeur du site. Voir la <a href="confidentialite.html">politique de confidentialité</a>.</p>
       </aside>
     </div>`;
   const f = document.getElementById('cf');
   f.elements.msg.oninput = () => { document.getElementById('cf-err').hidden = true; };
-  f.onsubmit = (e) => {
+  const t0 = Date.now();
+  f.onsubmit = async (e) => {
     e.preventDefault();
     const v = (n) => (f.elements[n].value || '').trim(), kind = kinds.find(([k]) => k === f.elements.kind.value) || kinds[0];
     if (!v('msg')) { document.getElementById('cf-err').hidden = false; f.elements.msg.focus(); return; }
-    const subject = `[Choisir 1 candidat] ${kind[1].replace(/^\S+\s/, '')}${v('about') ? ' · ' + v('about') : ''}`;
-    const body = `${v('msg')}\n\n—\nType : ${kind[1].replace(/^\S+\s/, '')}${v('about') ? `\nConcerne : ${v('about')}` : ''}${v('name') ? `\nPrénom : ${v('name')}` : ''}${v('email') ? `\nRépondre à : ${v('email')}` : ''}\nEnvoyé depuis choisir1candidat.fr`;
-    location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    toast('Ta messagerie s\'ouvre…');
-  };
-  document.getElementById('cf-copy').onclick = () => {
-    (navigator.clipboard ? navigator.clipboard.writeText(CONTACT_EMAIL) : Promise.reject()).then(() => toast('Adresse copiée'), () => toast(CONTACT_EMAIL));
+    if (v('website') || Date.now() - t0 < 2500) return; // piège à robots
+    const btn = document.getElementById('cf-send'), st = document.getElementById('cf-state');
+    btn.disabled = true; st.textContent = 'Envoi en cours…';
+    let ok = false;
+    try {
+      if (sb) { const { error, status } = await sb.from('contact_messages').insert({ kind: kind[0], name: v('name') || null, email: v('email') || null, about: v('about') || null, message: v('msg') }); ok = !error && status >= 200 && status < 300; }
+    } catch (_) { ok = false; }
+    if (ok) {
+      f.innerHTML = `<h2>Message envoyé ✓</h2><p>Merci ! Ton message a bien été reçu, je le lirai très vite.</p>
+        <div class="row"><button class="btn secondary" type="button" id="cf-again">Écrire un autre message</button><a class="btn" href="#/today">Retour à l'accueil</a></div>`;
+      document.getElementById('cf-again').onclick = viewContact;
+    } else {
+      btn.disabled = false; st.innerHTML = '<span class="contact-err">L\'envoi n\'a pas abouti. Vérifie ta connexion et réessaie dans un instant.</span>';
+    }
   };
 }
 
