@@ -1446,7 +1446,7 @@ function startHero(hero) {
     // Période de Noël : après 5 s sur l'accueil, le Père Noël sort de la cheminée.
     if (isChristmas()) setTimeout(() => { if (hero.isConnected && !document.hidden) runSanta(hero); }, 5000);
   };
-  getHeroSvg().then((svg) => { if (!hero.isConnected) return; art.innerHTML = svg; art.querySelector('svg')?.insertAdjacentHTML('beforeend', heroBirds()); art.classList.add('inline'); go(); }).catch(go);
+  getHeroSvg().then((svg) => { if (!hero.isConnected) return; art.innerHTML = svg; art.querySelector('svg')?.insertAdjacentHTML('beforeend', heroBirds()); art.classList.add('inline'); go(); }).catch(() => { art.classList.add('fallback'); go(); });
 }
 /* Oiseaux posés en haut des arbres du décor (coordonnées du SVG) ; au choc, ils s'envolent et quittent l'écran.
    [x, y du sommet de l'arbre, dx, dy du trajet, retard de réaction en s] — les oiseaux de gauche partent à gauche, ceux de droite à droite. */
