@@ -210,7 +210,7 @@ body.landing .view { padding: 0; }
 .landing-hero { position: relative; min-height: 100vh; display: flex; flex-direction: column; align-items: center; text-align: center;
   color: #0b2a5b; background: linear-gradient(180deg, #6fb0ea 0%, #a9d2f4 55%, #e3f0f8 100%); overflow: hidden; }
 .landing-hero .hero-text { padding: clamp(40px, 9vh, 110px) 24px 0; position: relative; z-index: 2; }
-.landing-hero .hero-art { width: 100%; flex: 1; min-height: 52vh; margin-top: 10px; background: url('img/elysee.svg') center bottom / auto 100% no-repeat; }
+.landing-hero .hero-art { width: 100%; flex: 1; min-height: 52vh; margin-top: 10px; background: url('img/elysee-accueil.svg?v=2') center bottom / auto 100% no-repeat; }
 .landing-hero .flag { width: 72px; height: 6px; border-radius: 3px; margin: 0 auto 22px; background: linear-gradient(90deg, #0055a4 33%, #fff 33% 66%, #e1000f 66%); }
 .landing-hero h1 { font-size: clamp(42px, 7.5vw, 88px); line-height: 1.02; margin: 0; letter-spacing: -.03em; font-weight: 800; color: #0b2a5b; }
 .landing-hero .tagline { font-size: clamp(17px, 2.2vw, 23px); margin: 16px 0 28px; color: #17396d; }
@@ -311,7 +311,7 @@ a.info:hover { background: var(--accent-soft); }
 /* Bannière en haut de toutes les pages */
 .site-banner { position: relative; display: block; flex: none; height: 132px; overflow: hidden; color: #0b2a5b;
   background: linear-gradient(180deg, #6fb0ea 0%, #a9d2f4 70%, #e3f0f8 100%); border-bottom: 1px solid rgba(11,42,91,.12); }
-.site-banner .sb-art { position: absolute; inset: 0; background: url('img/elysee.svg') right -120px bottom / auto 100% no-repeat; }
+.site-banner .sb-art { position: absolute; inset: 0; background: url('img/elysee.svg?v=2') right -120px bottom / auto 100% no-repeat; }
 .site-banner .sb-fade { position: absolute; left: 0; top: 0; bottom: 26px; width: 74%; background: linear-gradient(180deg, #6fb0ea, #a2cdf2); -webkit-mask-image: linear-gradient(90deg, #000 72%, transparent); mask-image: linear-gradient(90deg, #000 72%, transparent); }
 .site-banner::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: linear-gradient(180deg, #ead9b5, #d8c08f); z-index: 0; }
 .site-banner .sb-art { z-index: 1; -webkit-mask-image: linear-gradient(90deg, transparent calc(100% - 700px), #000 calc(100% - 560px)); mask-image: linear-gradient(90deg, transparent calc(100% - 700px), #000 calc(100% - 560px)); } .site-banner .sb-fade { z-index: 2; } .site-banner .sb-text { z-index: 3; }
@@ -1103,3 +1103,6 @@ details.set-hint { border: 0; padding: 0; } details.set-hint summary { font-weig
   .view > .wave-player .wp-play { width: 32px; height: 32px; }
   .day-late { margin-bottom: 6px; font-size: 13px; }
 }
+/* Bannière des pages : empreinte permanente, jamais animée */
+.site-banner .sb-stamp, .site-banner .sb-stamp .stamp-in { animation: none !important; }
+.site-banner .sb-stamp { opacity: .92; }
