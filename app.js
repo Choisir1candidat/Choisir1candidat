@@ -423,7 +423,7 @@ function checkBtn(what, done, mark, labelOn, labelOff) {
 /* Fiches bloquées : seules les fiches validées dans le parcours (ou cochées) sont consultables dans Apprendre. */
 const LOCK_MSG = 'Cette fiche n’est pas encore débloquée. Elle s’ouvrira quand tu la feras dans ton parcours (bouton « Continuer » de la page Aujourd’hui). Pour tout lire dès maintenant : le livre « Élection Présidentielle 2027 » contient toutes les fiches.';
 const lessonDay = (l) => PLAN.find((d) => d.kind === 'session' && d.lessons.includes(l));
-const doneMark = (on) => `<span class="check ${on ? 'done' : 'lock'}" aria-hidden="true">${on ? '' : '🔒'}</span>`;
+const doneMark = (on) => on ? '<span class="tick" aria-label="Fiche validée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : '<span class="check lock" aria-hidden="true">🔒</span>';
 const lockedRow = (title, sub) => `<div class="list-item locked"><button type="button" class="li-link li-locked" data-locked title="Fiche bloquée">${doneMark(false)}<span class="grow"><strong>${esc(title)}</strong><br><span class="muted small">${sub}</span></span><span class="muted small nowrap">Bloquée</span></button></div>`;
 document.addEventListener('click', (e) => { if (e.target.closest('[data-locked]')) toast('🔒 ' + LOCK_MSG); });
 function dayRow(d) {
@@ -816,7 +816,7 @@ function viewProgram() {
     <section class="unlock-card">
       <div class="uc-count"><span class="uc-num">${nOk}<small>/${total}</small></span><span>fiche${nOk > 1 ? 's' : ''} débloquée${nOk > 1 ? 's' : ''}</span></div>
       <div class="uc-text"><h2>🔓 Comment débloquer les fiches ?</h2>
-        <p><strong>Une nouvelle fiche par jour :</strong> le bouton « Continuer » de la page Aujourd’hui te fait faire la fiche du jour. Dès qu’elle est terminée, elle apparaît ici <span class="uc-green">en vert</span> : tu peux la relire et refaire son quizz quand tu veux.</p>
+        <p><strong>Une nouvelle fiche par jour :</strong> le bouton « Continuer » de la page Aujourd’hui te fait faire la fiche du jour. Dès qu’elle est terminée, elle est cochée ici <span class="uc-green">✓ en vert</span> : tu peux la relire et refaire son quizz quand tu veux.</p>
         <p><strong>Les fiches grises</strong> 🔒 se débloquent au fil de ton parcours. Tu veux tout lire dès maintenant ? Le livre « Élection Présidentielle 2027 » contient toutes les fiches.</p>
         <div class="uc-actions"><a class="go-btn" href="#/today">Continuer mon parcours${ARROW}</a><a class="btn secondary" href="soutenir.html">📘 Découvrir le livre</a></div></div>
     </section>
@@ -831,7 +831,7 @@ function viewProgram() {
       list.innerHTML = `<div class="card">${hits.map(lessonRow).join('') || '<p class="muted">Aucun résultat.</p>'}</div>`; return;
     }
     // Un bloc par thème ; ceux qui contiennent une fiche débloquée sont ouverts.
-    list.innerHTML = `<p class="plist-hint">${C.modules.length} thèmes · les fiches débloquées sont en vert</p>` + C.modules.map((m) => {
+    list.innerHTML = `<p class="plist-hint">${C.modules.length} thèmes · les fiches débloquées sont cochées ✓</p>` + C.modules.map((m) => {
       const ls = C.lessons.filter((l) => l.module === m.id), ok = ls.filter(isDone).length;
       return `<details class="card chapter"${ok ? ' open' : ''}><summary><span class="grow"><strong>${esc(m.title)}</strong><br><span class="muted small">${esc(m.subtitle)}</span></span>
         <span class="muted small nowrap" data-lessons="${ls.map((l) => l.id).join(',')}">${ok}/${ls.length} fiches</span></summary>${ls.map(lessonRow).join('')}</details>`;
