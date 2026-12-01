@@ -449,15 +449,17 @@ function renderNews() {
 
 /* « Mon parcours » : grande jauge des fiches étudiées, avec des paliers à atteindre (ils s'allument une fois franchis). */
 const PALIERS = [[0.1, '🌱', 'Premiers pas'], [0.25, '📜', 'Les bases'], [0.5, '⚖️', 'Mi-parcours'], [0.75, '🗳️', 'Presque prêt'], [1, '🏆', 'Prêt à voter']];
-function parcoursGauge(n, total) {
+function parcoursGauge(n, total, head = '') { // head : titre du cadre, mis sur la même ligne que le compteur (gain de hauteur)
   const pct = total ? Math.min(100, (n / total) * 100) : 0;
   const ms = PALIERS.map(([f, ic, lb]) => ({ need: Math.max(1, Math.round(f * total)), ic, lb, p: f * 100 }));
   const next = ms.find((m) => n < m.need);
+  const meta = `<div class="pc-meta"><span><strong>${n}/${total}</strong> fiches étudiées · ${Math.round(pct)} %</span>
+      <span class="pc-next">${next ? `Prochain palier : ${next.ic} <strong>${next.lb}</strong> dans ${next.need - n} fiche${next.need - n > 1 ? 's' : ''}` : '🏆 Parcours terminé, bravo !'}</span></div>`;
   return `<div class="parcours" role="progressbar" aria-label="Fiches étudiées" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${n}">
+    ${head ? `<div class="pc-head">${head}${meta}</div>` : ''}
     <div class="pc-track"><div class="pc-fill" style="width:${pct}%"></div>
       ${ms.map((m) => `<span class="pc-ms${n >= m.need ? ' on' : ''}${m === next ? ' next' : ''}" style="left:${m.p}%" title="${m.lb} : ${m.need} fiches"><i>${m.ic}</i><small>${m.lb}</small></span>`).join('')}</div>
-    <div class="pc-meta"><span><strong>${n}/${total}</strong> fiches étudiées · ${Math.round(pct)} %</span>
-      <span class="pc-next">${next ? `Prochain palier : ${next.ic} <strong>${next.lb}</strong> dans ${next.need - n} fiche${next.need - n > 1 ? 's' : ''}` : '🏆 Parcours terminé, bravo !'}</span></div></div>`;
+    ${head ? '' : meta}</div>`;
 }
 function viewToday() {
   const t = planDay(keyOf(today()));
@@ -486,9 +488,11 @@ function viewToday() {
     const title = t.kind === 'weekly' ? `Bilan de la semaine${w ? ' · ' + w.title : ''}` : (t.lessons.length ? t.lessons.map((l) => l.title).join(' + ') : 'Séance de révision');
     const summary = t.kind === 'weekly' ? `On récapitule les ${t.lessons.length} fiches de la semaine avec un quizz de 10 questions.`
       : (t.lessons.length ? t.lessons.map((l) => l.teaser).join(' ') : 'Pas de nouvelle fiche : on consolide ce que tu as appris.');
-    h += `<div class="day-wrap"><div class="card accent day-card">
-      <div class="row between"><span class="day-label">Mon parcours</span><span class="muted small">Jour ${dayNum}${w ? ` · Semaine ${w.number}` : ''}</span></div>
-      ${parcoursGauge(nDone, total)}
+    // Deux cadres séparés : « Mon parcours » (la frise) puis la séance du jour (leçon + lecteurs).
+    h += `<div class="card accent parcours-card">
+      ${parcoursGauge(nDone, total, `<span class="pc-title"><span class="day-label">Mon parcours</span><span class="muted small">Jour ${dayNum}${w ? ` · Semaine ${w.number}` : ''}</span></span>`)}</div>
+      <div class="day-wrap"><div class="card accent day-card">
+      <span class="day-label">Séance du jour</span>
       <div class="day-mid"><h1>${esc(title)}</h1><p class="lead" style="margin-bottom:14px">${esc(summary)}</p>
       <div class="day-program"><span class="dp-label">Au programme de la séance (≈ ${dayMinutes(t)} min) :</span>
         <span class="dp-list">${(t.kind === 'weekly' ? ['🗂️ Récapitulatif', '✅ Quizz de 10 questions', '💡 Réflexion'] : ['🔁 Rappel', '📖 Leçon', '🔤 Vocabulaire', '❓ Quizz', '💡 Réflexion']).join('<i>›</i>')}</span></div>

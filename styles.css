@@ -1845,3 +1845,51 @@ body.landing { background: linear-gradient(180deg, #6fb0ea 0%, #a9d2f4 55%, #e3f
 .hp-tag { position: absolute; top: -12px; left: 16px; font-style: normal; background: linear-gradient(180deg, #ffe9a0, #f6c64a); color: #6e1a25; font-size: 11px; font-weight: 800; letter-spacing: .08em; padding: 3px 10px; border-radius: 999px; }
 .hp-back .xm-price b { font-size: 24px; } .hp-back .xm-price s { font-size: 14px; }
 @media (max-width: 760px) { .hp-face { padding: 10px 14px 10px 10px; } .landing-hero .hero-promo.hp3d { width: auto; } }
+
+/* Aujourd'hui : « Mon parcours » (la frise) et la séance du jour sont deux cadres séparés.
+   Frise et icônes des paliers 1,5 fois plus grandes qu'avant (24 → 36 px, 50 → 75 px sur grand écran). */
+.today-main > .parcours-card { flex: none; padding: 16px 24px 12px; }
+.today-main .parcours-card .day-label, .today-main .day-card .day-label { font-size: 22px; letter-spacing: .04em; }
+.today-main .parcours-card .parcours { margin: 0; }
+.today-main .day-card > .day-label { display: block; margin-bottom: 4px; }
+@media (min-height: 861px), (max-width: 1050px) {
+  .pc-track { height: 36px; margin: 44px 40px 52px; }
+  .pc-ms i { width: 75px; height: 75px; font-size: 37px; border-width: 4px; }
+  .pc-ms small { top: 80px; font-size: 13.5px; }
+  .pc-ms:last-child small { right: -2px; }
+}
+@media (min-width: 1051px) and (max-height: 860px) {
+  .today-main .parcours-card, .today-main .day-card .day-label { padding-top: 10px; padding-bottom: 8px; }
+  .today-main .day-card > .day-label { padding: 0; }
+  .today-main .parcours-card .day-label, .today-main .day-card .day-label { font-size: 17px; }
+  .pc-track { height: 21px; margin: 28px 28px 26px; }
+  .pc-ms i { width: 48px; height: 48px; font-size: 24px; border-width: 3px; }
+}
+@media (min-width: 1051px) and (max-height: 700px) {
+  .today-main .parcours-card .day-label, .today-main .day-card .day-label { font-size: 15px; }
+  .pc-track { height: 15px; margin: 22px 22px 20px; }
+  .pc-ms i { width: 39px; height: 39px; font-size: 19px; }
+}
+@media (max-width: 600px) {
+  .today-main > .parcours-card { padding: 12px 16px 8px; }
+  .today-main .parcours-card .day-label, .today-main .day-card .day-label { font-size: 19px; }
+  .pc-track { height: 27px; margin: 30px 26px 32px; }
+  .pc-ms i { width: 54px; height: 54px; font-size: 27px; }
+}
+
+/* Cadre Mon parcours : titre, jour et compteur sur une seule ligne ; tuiles Lire / Écouter un peu moins hautes (la page tient sans défiler) */
+.pc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 20px; flex-wrap: wrap; }
+.pc-title { display: flex; align-items: baseline; gap: 12px; }
+.pc-head .pc-meta { gap: 4px 18px; }
+.today-main .day-mid { padding: 0; }
+@media (min-height: 861px), (max-width: 1050px) { .pc-track { margin: 32px 40px 46px; } }
+@media (min-width: 1051px) and (min-height: 861px) { .today-main .choice-tile { min-height: 66px; } }
+@media (min-height: 861px), (max-width: 1050px) { .pc-track { margin: 26px 40px 40px; } }
+@media (min-width: 1051px) { .today-main > .parcours-card { padding-top: 12px; padding-bottom: 8px; } }
+/* Écrans peu hauts : on garde la frise ×1,5 mais on resserre autour pour que la page tienne sans défiler */
+@media (min-width: 1051px) and (max-height: 860px) {
+  .today-main { gap: 10px; }
+  .today-main .day-card > .day-label, .pc-head .pc-next { display: none; }
+  .pc-track { margin: 16px 28px 14px; }
+}
+@media (min-width: 1051px) and (max-height: 700px) { .pc-track { margin: 12px 22px 10px; } }
