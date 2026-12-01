@@ -470,7 +470,7 @@ function viewToday() {
   const info = `<div class="card info-card"><div class="countdown">${URNE}<div class="big-num">J-${left}</div>
       <div class="muted">avant le 1er tour<br><strong style="color:var(--text)">${cap(fmtLong(FIRST_ROUND))} 2027</strong></div></div>
     <div class="info-grid">
-      <a class="info" href="#/candidates"><span class="info-num">${official || nCand}</span><span>${official ? 'candidats officiels' : 'candidats déclarés'}</span><small>${official ? 'Liste du Conseil constitutionnel' : 'Liste officielle : début mars 2027'}</small></a>
+      <a class="info" href="#/candidates"><span class="info-num" data-cand-count>${official || nCand}</span><span data-cand-label>${official ? 'candidats officiels' : 'candidats déclarés'}</span><small>${official ? 'Liste du Conseil constitutionnel' : 'Liste officielle : début mars 2027'}</small></a>
       <div class="info"><span class="info-num">${fmtShort(parseKey(C.secondRound))}</span><span>2nd tour</span><small>Entre les deux premiers du 1er tour</small></div>
       <div class="info"><span class="info-num">≈ 10-12 mars</span><span>Fin des inscriptions</span><small>Sur les listes électorales · service-public.fr</small></div>
       <a class="info" href="#/program"><span class="info-num">${doneCount()}/${total}</span><span>fiches lues</span><small>${rate !== null ? `${rate} % de bonnes réponses` : 'Ta progression'}${streak() ? ` · 🔥 ${streak()} j d'affilée` : ''}</small></a>
@@ -1264,6 +1264,9 @@ async function runUpdates() {
     const r = await fetch('update.json?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) return;
     const u = await r.json(); UPD = { at: new Date().toISOString(), update: u }; applyUpdate(u); renderNews();
+    try { localStorage.setItem('c1c-upd', JSON.stringify(u)); } catch (_) {}
+    // Aujourd'hui : on met à jour le nombre de candidats sur place (sans redessiner la page ni couper l'audio).
+    const cc = document.querySelector('[data-cand-count]'); if (cc) { cc.textContent = K.officialCount || K.candidates.length + (K.others || []).length; const cl = document.querySelector('[data-cand-label]'); if (cl) cl.textContent = K.officialCount ? 'candidats officiels' : 'candidats déclarés'; }
     const name = (location.hash || '#/today').split('/')[1];
     if (['candidates', 'candidate', 'quiz', 'lesson', 'settings', 'decision'].includes(name)) { const y = main.scrollTop; route(); main.scrollTop = y; }
   } catch (_) {}
@@ -1840,6 +1843,7 @@ document.addEventListener('error', (e) => {
 let lastDay = keyOf(today());
 setInterval(() => { const k = keyOf(today()); if (k !== lastDay) { lastDay = k; if ((location.hash || '#/today') === '#/today') route(); renderSide(); } }, 60000);
 scheduleNotifications();
+try { const cached = JSON.parse(localStorage.getItem('c1c-upd') || 'null'); if (cached) { applyUpdate(cached); UPD = { at: null, update: cached }; } } catch (_) {}
 route();
 runUpdates();
 setInterval(runUpdates, 6 * 3600 * 1000);
