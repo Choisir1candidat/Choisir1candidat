@@ -1433,45 +1433,73 @@ const getHeroSvg = () => heroSvg || (heroSvg = fetch('img/elysee-accueil.svg?v=3
   .then((t) => t.replace(/<style[\s\S]*?<\/style>/, '').replace(/<\?xml[^>]*>/, '')).catch((e) => { heroSvg = null; throw e; }));
 function startHero(hero) {
   if (!hero) return;
-  const art = hero.querySelector('.hero-art');
-  // Une seule horloge : le tampon (CSS, délai 0,4 s) et le choc (0,76 s) partent du même instant.
+  const art = hero.querySelector('.hero-art'), stamp = hero.querySelector('.stamp-in');
   const go = () => {
     if (!hero.isConnected) return;
-    void hero.offsetWidth; hero.classList.add('go');
-    setTimeout(() => { if (hero.isConnected) { art.classList.add('hit'); stampFx(); } }, 760);
+    const ctx = audioCtx(); // ouvert dès maintenant : il a 0,76 s pour être prêt avant le choc
+    void hero.offsetWidth; hero.classList.add('go'); void hero.offsetWidth;
+    // L'image décide : on attend l'heure exacte où l'animation du tampon démarre vraiment, puis on vise le choc
+    // (délai 0,4 s + 30 % de 1,2 s = 0,76 s). Arbres et drapeaux partent du même instant en CSS (délai .76s).
+    const an = stamp.getAnimations ? stamp.getAnimations().find((x) => x.animationName === 'stampSlam') : null;
+    if (an && an.ready) an.ready.then(() => { if (hero.isConnected) stampFx(ctx, (an.startTime ?? performance.now()) + 760); }).catch(() => {});
+    else stampFx(ctx, performance.now() + 760);
   };
   getHeroSvg().then((svg) => { if (!hero.isConnected) return; art.innerHTML = svg; art.classList.add('inline'); go(); }).catch(go);
 }
-function stampFx() {
+function audioCtx() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return null;
+  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+  try { fxCtx = fxCtx || new AC({ latencyHint: 'interactive' }); } catch (e) { return null; }
+  if (fxCtx.state === 'suspended') fxCtx.resume().catch(() => {});
+  return fxCtx;
+}
+/* impact = instant du choc, sur l'horloge de la page (performance.now). Le son est programmé sur l'horloge audio
+   en tenant compte du délai de sortie (enceintes, écouteurs Bluetooth), pour être entendu pile au moment du choc. */
+function stampFx(ctx, impact) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const active = !navigator.userActivation || navigator.userActivation.hasBeenActive;
   // Vibration : le choc, puis de petites secousses au rythme des arbres (0,2 s · 0,5 s · 0,85 s).
-  if (active && navigator.vibrate) try { navigator.vibrate([35, 150, 16, 300, 10, 340, 6]); } catch (e) {}
-  const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC || !active) return;
-  try { fxCtx = fxCtx || new AC(); } catch (e) { return; }
-  const ctx = fxCtx; if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-  const t0 = ctx.currentTime + 0.01, out = ctx.createGain(); out.gain.value = 0.9; out.connect(ctx.destination);
+  if (active && navigator.vibrate) setTimeout(() => { try { navigator.vibrate([35, 150, 16, 300, 10, 340, 6]); } catch (e) {} }, Math.max(0, impact - performance.now()));
+  if (!ctx) return;
+  const schedule = () => {
+    let t0;
+    const ts = ctx.getOutputTimestamp && ctx.getOutputTimestamp();
+    if (ts && ts.performanceTime > 0) t0 = ts.contextTime + (impact - ts.performanceTime) / 1000;
+    else t0 = ctx.currentTime + (impact - performance.now()) / 1000 - (ctx.outputLatency || ctx.baseLatency || 0);
+    if (t0 < ctx.currentTime - 0.08) return; // trop tard (onglet en arrière-plan…) : mieux vaut aucun son qu'un son décalé
+    playStamp(ctx, Math.max(t0, ctx.currentTime + 0.005));
+  };
+  if (ctx.state === 'running') schedule();
+  else ctx.resume().then(schedule).catch(() => {});
+}
+function playStamp(ctx, t0) {
+  const out = ctx.createGain(); out.gain.value = 0.95; out.connect(ctx.destination);
   const noise = (dur) => { const n = Math.ceil(ctx.sampleRate * dur), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; const s = ctx.createBufferSource(); s.buffer = b; return s; };
   const env = (g, t, pts) => { g.gain.setValueAtTime(0.0001, t); pts.forEach(([dt, v]) => g.gain.linearRampToValueAtTime(v, t + dt)); };
-  // 1. Le choc : coup sourd (grave qui chute) + claquement du caoutchouc sur le papier.
+  // 1. Le choc, grave et sourd : une basse qui tombe (85 → 38 Hz), un corps étouffé (bruit filtré sous 260 Hz)
+  //    et un tout petit contact du caoutchouc, lui aussi adouci (sous 700 Hz).
   const o = ctx.createOscillator(), og = ctx.createGain();
-  o.type = 'sine'; o.frequency.setValueAtTime(150, t0); o.frequency.exponentialRampToValueAtTime(45, t0 + 0.18);
-  og.gain.setValueAtTime(0.0001, t0); og.gain.exponentialRampToValueAtTime(0.9, t0 + 0.005); og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.25);
-  o.connect(og).connect(out); o.start(t0); o.stop(t0 + 0.3);
-  const c = noise(0.12), cf = ctx.createBiquadFilter(), cg = ctx.createGain();
-  cf.type = 'bandpass'; cf.frequency.value = 1400; cf.Q.value = 0.8;
-  cg.gain.setValueAtTime(0.0001, t0); cg.gain.exponentialRampToValueAtTime(0.55, t0 + 0.003); cg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.09);
-  c.connect(cf).connect(cg).connect(out); c.start(t0); c.stop(t0 + 0.12);
-  // 2. Les feuilles : souffle aigu qui suit la vitesse des arbres (hSway : allers-retours à 12 %, 30 %, 50 %, 70 % de 1,7 s).
+  o.type = 'sine'; o.frequency.setValueAtTime(85, t0); o.frequency.exponentialRampToValueAtTime(38, t0 + 0.22);
+  og.gain.setValueAtTime(0.0001, t0); og.gain.exponentialRampToValueAtTime(1, t0 + 0.006); og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.32);
+  o.connect(og).connect(out); o.start(t0); o.stop(t0 + 0.35);
+  const b = noise(0.2), bf = ctx.createBiquadFilter(), bg = ctx.createGain();
+  bf.type = 'lowpass'; bf.frequency.setValueAtTime(260, t0); bf.Q.value = 0.7;
+  bg.gain.setValueAtTime(0.0001, t0); bg.gain.exponentialRampToValueAtTime(0.9, t0 + 0.004); bg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.16);
+  b.connect(bf).connect(bg).connect(out); b.start(t0); b.stop(t0 + 0.2);
+  const c = noise(0.06), cf = ctx.createBiquadFilter(), cg = ctx.createGain();
+  cf.type = 'lowpass'; cf.frequency.value = 700;
+  cg.gain.setValueAtTime(0.0001, t0); cg.gain.exponentialRampToValueAtTime(0.25, t0 + 0.002); cg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.045);
+  c.connect(cf).connect(cg).connect(out); c.start(t0); c.stop(t0 + 0.06);
+  // 2. Les feuilles : souffle qui suit la vitesse des arbres (hSway, 1,6-1,8 s, allers-retours à 12/30/50/70 %).
   const L = 1.8, r = noise(L), hp = ctx.createBiquadFilter(), bp = ctx.createBiquadFilter(), rg = ctx.createGain();
-  hp.type = 'highpass'; hp.frequency.value = 2200; bp.type = 'bandpass'; bp.frequency.value = 5200; bp.Q.value = 0.6;
-  env(rg, t0, [[0.1, 0.17], [0.2, 0.09], [0.36, 0.14], [0.5, 0.06], [0.68, 0.09], [0.85, 0.035], [1.02, 0.05], [1.2, 0.02], [1.5, 0.012], [L, 0.0001]]);
+  hp.type = 'highpass'; hp.frequency.value = 1800; bp.type = 'bandpass'; bp.frequency.value = 4200; bp.Q.value = 0.6;
+  env(rg, t0, [[0.1, 0.15], [0.2, 0.08], [0.36, 0.12], [0.5, 0.05], [0.68, 0.08], [0.85, 0.03], [1.02, 0.045], [1.2, 0.018], [1.5, 0.01], [L, 0.0001]]);
   r.connect(hp).connect(bp).connect(rg).connect(out); r.start(t0); r.stop(t0 + L);
-  // 3. Les drapeaux : un claquement de tissu à chaque battement (hWave : 10 %, 28 %, 48 %, 70 % de 1,8 s).
-  [[0.18, 0.3], [0.5, 0.2], [0.86, 0.12], [1.26, 0.06]].forEach(([dt, v]) => {
+  // 3. Les drapeaux : un claquement de tissu à chaque battement (hWave : 10/28/48/70 % de 1,8 s).
+  [[0.18, 0.28], [0.5, 0.18], [0.86, 0.1], [1.26, 0.05]].forEach(([dt, v]) => {
     const f = noise(0.12), ff = ctx.createBiquadFilter(), fg = ctx.createGain(), t = t0 + dt;
-    ff.type = 'bandpass'; ff.frequency.value = 650; ff.Q.value = 1.2;
+    ff.type = 'bandpass'; ff.frequency.value = 550; ff.Q.value = 1.2;
     fg.gain.setValueAtTime(0.0001, t - 0.04); fg.gain.linearRampToValueAtTime(v, t); fg.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
     f.connect(ff).connect(fg).connect(out); f.start(t - 0.04); f.stop(t + 0.12);
   });
