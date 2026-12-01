@@ -1078,13 +1078,8 @@ function viewContact() {
         <p class="contact-err" id="cf-err" hidden>Écris d'abord ton message.</p>
         <div class="row wrap contact-send"><button class="btn big" type="submit" id="cf-send">Envoyer le message →</button><span class="muted small" id="cf-state">Envoyé directement depuis le site.</span></div>
       </form>
-      <aside class="set-card contact-side">
-        <h2>Bon à savoir</h2>
-        <p class="set-hint" style="margin-top:0">Pour une erreur dans une fiche, indique la fiche et, si possible, une source : chaque correction est vérifiée avant d'être publiée.</p>
-        <p class="set-hint">Laisse ton e-mail si tu veux une réponse : il ne sert qu'à te répondre.</p>
-        <p class="set-hint">Ton message est enregistré de façon sécurisée (Supabase, serveurs dans l'Union européenne) et lu uniquement par l'éditeur du site. Voir la <a href="confidentialite.html">politique de confidentialité</a>.</p>
-      </aside>
-    </div>`;
+    </div>
+    <p class="muted small contact-privacy">Ton message est enregistré de façon sécurisée (Supabase, serveurs dans l'Union européenne) et lu uniquement par l'éditeur du site. Voir la <a href="https://choisir1candidat.fr/confidentialite.html">politique de confidentialité</a>.</p>`;
   const f = document.getElementById('cf');
   f.elements.msg.oninput = () => { document.getElementById('cf-err').hidden = true; };
   const t0 = Date.now();

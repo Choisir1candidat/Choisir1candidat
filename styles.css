@@ -1415,3 +1415,7 @@ button.check.done { background: var(--green); border-color: var(--green); color:
 .others p { margin: 0 0 8px; }
 .others ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 18px; }
 .others li { font-size: 14px; line-height: 1.5; }
+
+/* Contact : plus d'encart « Bon à savoir », le formulaire prend toute la largeur ; mention de confidentialité dessous */
+.contact-grid { grid-template-columns: minmax(0, 1fr); }
+.contact-privacy { margin: 10px 2px 0; line-height: 1.5; }
