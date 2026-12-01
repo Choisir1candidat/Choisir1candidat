@@ -1454,3 +1454,21 @@ a.promo-link:focus-visible { outline: 3px solid #f2c14e; outline-offset: 3px; }
 a.promo-link:hover .promo-cta i { transform: translateX(4px); }
 .promo:not(.wide) .promo-cta { margin-top: 2px; }
 .others-out { margin: 10px 0 0 !important; }
+
+/* Lecteur audio : boutons ronds bien centrés (lecture/pause + arrêt) */
+.wave-player .wp-btns { display: flex; align-items: center; gap: 6px; flex: none; }
+.wave-player .wp-play, .wave-player .wp-stop, .mp-btn { display: grid; place-items: center; padding: 0 !important; line-height: 1; border-radius: 50%; border: 0; cursor: pointer; font-family: system-ui, sans-serif; }
+.wave-player .wp-play, .mp-play { width: 42px; height: 42px; font-size: 15px; background: var(--accent); color: #fff; }
+.wave-player .wp-stop, .mp-stop { width: 32px; height: 32px; font-size: 12px; background: var(--accent-soft); color: var(--accent); }
+.wave-player .wp-play:hover, .mp-play:hover { filter: brightness(1.1); }
+.wave-player .wp-stop:hover, .mp-stop:hover { background: var(--accent); color: #fff; }
+/* Mini-lecteur flottant quand on change de page */
+#mini-player { position: fixed; right: 20px; bottom: 20px; z-index: 60; display: flex; align-items: center; gap: 10px; max-width: min(420px, calc(100vw - 32px));
+  padding: 10px 12px 10px 10px; border-radius: 999px; background: var(--panel); border: 1.5px solid var(--card-line, var(--line)); box-shadow: 0 10px 30px rgba(11,42,91,.22); }
+#mini-player[hidden] { display: none; }
+#mini-player .mp-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+#mini-player .mp-txt small { color: var(--muted); font-size: 11px; }
+#mini-player .mp-title { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#mini-player .mp-close { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+#mini-player .mp-close:hover { background: rgba(127,127,127,.15); }
+@media (max-width: 760px) { #mini-player { left: 16px; right: 16px; bottom: 84px; max-width: none; } }

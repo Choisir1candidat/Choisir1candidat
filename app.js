@@ -789,7 +789,40 @@ function pausePlayer() { if (player.queue.length && player.parts.length) player.
 function resumePlayer() { if (player.queue.length) speakNext(); }
 function jumpItem(dir) { if (!player.queue.length) return; TTS.cancel(); player.i = Math.min(player.queue.length - 1, Math.max(0, player.i + dir)); loadItem(); speakNext(); }
 function jumpPart(dir) { if (!player.queue.length) return; TTS.cancel(); player.off = 0; player.p = Math.min(player.parts.length - 1, Math.max(0, player.p + dir)); speakNext(); }
+
+/* ---------- Arrêt et mini-lecteur flottant ----------
+   Arrêt : coupe la voix et remet la tête de lecture au tout début.
+   Mini-lecteur : visible dès qu'une lecture est en cours ou en pause et que sa fiche n'est pas affichée. */
+function stopPlayer() {
+  player.tok = (player.tok || 0) + 1; TTS && TTS.cancel();
+  player.playing = false; player.i = 0; if (player.queue.length) loadItem(); player.p = 0; player.off = 0;
+  updatePlayer();
+}
+function closePlayer() { stopPlayer(); player.queue = []; updatePlayer(); }
+function updateMini() {
+  let m = document.getElementById('mini-player');
+  if (!m) {
+    m = document.createElement('div'); m.id = 'mini-player'; m.hidden = true; m.setAttribute('role', 'region'); m.setAttribute('aria-label', 'Lecture audio en cours');
+    m.innerHTML = `<button class="mp-btn mp-play" aria-label="Lecture">▶</button><button class="mp-btn mp-stop" aria-label="Arrêter et revenir au début">■</button>
+      <span class="mp-txt"><small>🎧 Lecture audio</small><strong class="mp-title"></strong></span><button class="mp-close" aria-label="Fermer le lecteur">✕</button>`;
+    document.body.appendChild(m);
+    m.querySelector('.mp-play').onclick = () => { if (player.playing) pausePlayer(); else resumePlayer(); };
+    m.querySelector('.mp-stop').onclick = stopPlayer;
+    m.querySelector('.mp-close').onclick = closePlayer;
+  }
+  const id = player.queue[player.i], onPage = id && document.querySelector(`.wave-player[data-wp="${CSS.escape(id)}"]`);
+  m.hidden = !id || !!onPage;
+  if (!id) return;
+  const pl = m.querySelector('.mp-play'); pl.textContent = player.playing ? '❚❚' : '▶'; pl.setAttribute('aria-label', player.playing ? 'Pause' : 'Lecture');
+  const t = recapTitle(id.startsWith('pl:') ? id.slice(3).split('|')[0] : id); m.querySelector('.mp-title').textContent = t;
+}
+window.addEventListener('hashchange', () => setTimeout(updateMini, 0));
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.wp-stop'); if (!b) return;
+  const id = b.closest('.wave-player').dataset.wp; if (player.queue[player.i] === id) stopPlayer();
+});
 function updatePlayer(light) {
+  updateMini();
   updateWaves();
   const el = document.getElementById('player'); if (!el) return;
   const id = player.queue[player.i], active = player.queue.length > 0;
@@ -843,7 +876,7 @@ function waveData(id) {
 const mmss = (sec) => { sec = Math.max(0, Math.round(sec * 10) / 10); const m = Math.floor(sec / 60), r = sec - m * 60; return `${m}:${r < 10 ? '0' : ''}${r.toFixed(1).replace('.', ',')}`; };
 function wavePlayer(id, title = '🎧 Écouter cette fiche', extra = '') {
   const d = waveData(id);
-  return `<div class="wave-player" data-wp="${esc(id)}"><button class="wp-play" aria-label="Écouter">▶</button>
+  return `<div class="wave-player" data-wp="${esc(id)}"><div class="wp-btns"><button class="wp-play" aria-label="Écouter">▶</button><button class="wp-stop" aria-label="Arrêter et revenir au début">■</button></div>
     <div class="wp-main"><div class="wp-head"><span class="wp-title">${title}${extra}</span><span class="wp-time">0:00,0 / ${mmss(d.total / wordsPerSec())}</span></div>
     <div class="wp-wave" tabindex="0" role="slider" aria-label="Position de lecture" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       ${d.bars.map((h) => `<i style="height:${h}%"></i>`).join('')}<span class="wp-cursor"></span><span class="wp-tip"></span></div>${id.startsWith('pl:') ? '<div class="wp-now"></div>' : ''}</div></div>`;
