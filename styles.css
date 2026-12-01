@@ -1355,3 +1355,39 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 .account-pill.on:hover .ap-on, .account-pill.on:focus-visible .ap-on { display: none; }
 .account-pill.on:hover .ap-off, .account-pill.on:focus-visible .ap-off { display: inline; }
 .account-pill.on:hover { border-color: #b3261e; }
+
+/* Aujourd'hui : bandeau du livre un peu plus grand (dans la limite de la fenêtre) */
+.promo.wide { padding: 22px 30px; gap: 26px; }
+.promo.wide .promo-book { width: 96px; }
+.promo.wide h2 { font-size: 24px; margin: 8px 0 6px; }
+.promo.wide p { font-size: 15px; }
+.promo.wide .btn { font-size: 16px; padding: 12px 22px; }
+@media (min-width: 1051px) and (max-height: 860px) {
+  .promo.wide { padding: 14px 24px; gap: 20px; }
+  .promo.wide .promo-book { width: 70px; }
+  .promo.wide h2 { font-size: 20px; margin: 4px 0 3px; }
+  .promo.wide p { font-size: 13.5px; }
+  .promo.wide .btn { font-size: 15px; padding: 10px 18px; }
+}
+@media (min-width: 1051px) and (max-height: 700px) {
+  .promo.wide { padding: 8px 20px; }
+  .promo.wide .promo-book { width: 50px; }
+  .promo.wide h2 { font-size: 17px; }
+  .promo.wide p { font-size: 12.5px; }
+}
+@media (min-width: 1051px) and (min-height: 1000px) {
+  .promo.wide { padding: 30px 40px; gap: 34px; margin-top: 22px; }
+  .promo.wide .promo-book { width: 124px; }
+  .promo.wide h2 { font-size: 29px; margin: 10px 0 8px; }
+  .promo.wide p { font-size: 17px; line-height: 1.5; }
+  .promo.wide .btn { font-size: 18px; padding: 15px 28px; }
+  .promo.wide .promo-badge { font-size: 13px; padding: 5px 12px; }
+}
+@media (min-width: 861px) and (min-height: 861px) and (max-height: 999px) and (min-width: 1051px) {
+  .promo.wide { padding: 26px 34px; }
+  .promo.wide .promo-book { width: 108px; }
+  .promo.wide h2 { font-size: 26px; }
+  .promo.wide p { font-size: 16px; }
+}
+@media (min-width: 1051px) and (max-height: 640px) { .promo.wide { padding: 6px 18px; } }
+@media (min-width: 1051px) and (max-width: 1250px) and (max-height: 760px) { .promo.wide { padding-top: 7px; padding-bottom: 7px; } }
