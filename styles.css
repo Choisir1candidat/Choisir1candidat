@@ -2142,3 +2142,11 @@ span.check { pointer-events: none; }
 .today-main .day-card.day-go-mini { flex-wrap: wrap; row-gap: 6px; }
 .today-main .day-go-mini > .day-label.dgm-title { flex: 0 0 100%; margin: 0; white-space: normal; }
 @media (min-width: 761px) and (max-width: 1500px) { .today-main .day-go-mini > .day-label.dgm-title { font-size: 21px; } }
+/* Bandeau « Continuer mon apprentissage » : boutons toujours à droite, état en couleur (02/12/2026) */
+.today-main .day-go-mini > .dgm-text { flex: 1 1 0; min-width: 0; }
+.today-main .day-go-mini > .go-choice, .today-main .day-go-mini > .go-btn { flex: none; }
+.go-choice { flex-direction: row-reverse; flex-wrap: nowrap; }
+.today-main .day-go-mini .st-ok { background: #1e8e3e !important; color: #fff !important; border-color: #1e8e3e !important; }
+.today-main .day-go-mini .st-late { background: #d93025 !important; color: #fff !important; border-color: #d93025 !important; }
+@media (max-width: 760px) { .go-choice { flex-wrap: wrap; } }
+@media (min-width: 761px) and (max-width: 1250px) { .today-main .day-go-mini > .dgm-text { flex: 1 1 100%; } }
