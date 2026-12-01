@@ -276,6 +276,17 @@
      "institutions": "Référendums sur l'immigration."
     },
     "programUrl": "https://www.parti-reconquete.fr"
+   },
+   {
+    "id": "riner",
+    "name": "Teddy Riner",
+    "party": "Sans étiquette",
+    "family": "Sans étiquette",
+    "status": "Déclaré le 9 nov. 2026 (presse)",
+    "bio": "Judoka, champion olympique et multiple champion du monde. Première candidature à une élection ; testé dans les sondages depuis novembre 2026.",
+    "programUrl": "",
+    "positions": {
+    }
    }
   ],
   "statements": [
@@ -876,7 +887,28 @@
     }
    }
   ],
-  "statementsNote": "Positions estimées d'après les déclarations publiques et programmes connus au 29 novembre 2026, non validées par les candidats ; mises à jour au fil des publications. Une case vide signifie que la position n'est pas connue avec assez de certitude."
+  "statementsNote": "Positions estimées d'après les déclarations publiques et programmes connus au 29 novembre 2026, non validées par les candidats ; mises à jour au fil des publications. Une case vide signifie que la position n'est pas connue avec assez de certitude.",
+  "others": [
+   {
+    "name": "Nicolas Dupont-Aignan",
+    "party": "Debout la France",
+    "note": "Déclaré (presse)",
+    "url": "https://www.touteleurope.eu/vie-politique-des-etats-membres/presidentielle-2027-qui-sont-les-candidats-deja-declares/"
+   },
+   {
+    "name": "Francis Lalanne",
+    "party": "Sans étiquette",
+    "note": "Déclaré (presse)",
+    "url": "https://www.touteleurope.eu/vie-politique-des-etats-membres/presidentielle-2027-qui-sont-les-candidats-deja-declares/"
+   },
+   {
+    "name": "Benoît Mathieu",
+    "party": "Sans étiquette",
+    "note": "Déclaré (presse)",
+    "url": "https://www.touteleurope.eu/vie-politique-des-etats-membres/presidentielle-2027-qui-sont-les-candidats-deja-declares/"
+   }
+  ],
+  "othersNote": "Règle du site : une fiche complète pour les candidats d'un parti représenté au Parlement ou testés dans les sondages ; les autres candidats déclarés sont simplement listés ici. La liste officielle sera arrêtée par le Conseil constitutionnel en mars 2027."
  },
  "lessonPatches": {
   "m10-09": {
@@ -895,7 +927,8 @@
    "updatedAt": "2026-12-01"
   }
  },
- "quizAdds": {},
+ "quizAdds": {
+ },
  "quizFixes": {
   "m1-02": {
    "0": {

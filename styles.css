@@ -1406,3 +1406,12 @@ button.check.done { background: var(--green); border-color: var(--green); color:
 .vs-top { font-size: 9px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
 .vs-main { font-size: 17px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; line-height: 1; border-top: 2px solid #1e8e3e; padding-top: 4px; }
 @media (max-width: 760px) { .valid-stamp { margin: 0 0 8px 12px; } .vs-in { padding: 5px 10px 6px; border-width: 3px; } .vs-main { font-size: 14px; } .vs-top { font-size: 8px; } }
+
+/* Candidats : une colonne par famille (jusqu'à 6) et liste « Autres candidats déclarés » (règle 2) */
+.fam-5 { --fc: #6b7280; }
+@media (min-width: 1251px) { .fam-cols { grid-template-columns: repeat(var(--nfam, 5), minmax(0, 1fr)); } }
+.others { margin-top: 16px; padding: 14px 18px; background: var(--card, var(--panel)); border: 1px solid var(--card-line, var(--line)); border-radius: 14px; }
+.others h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; margin: 0 0 4px; }
+.others p { margin: 0 0 8px; }
+.others ul { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 18px; }
+.others li { font-size: 14px; line-height: 1.5; }

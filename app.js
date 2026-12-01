@@ -675,8 +675,12 @@ function viewCandidates(sel, pos) {
   } else if (candMode === 'list') {
     // Une colonne par famille politique, de la gauche à la droite.
     const fams = [...new Set(K.candidates.map((c) => c.family))];
-    h += `<div class="fam-cols">${fams.map((f, i) => `<section class="fam-col fam-${i}"><h3>${esc(f)}</h3>${K.candidates.filter((c) => c.family === f).map((c) =>
+    h += `<div class="fam-cols" style="--nfam:${fams.length}">${fams.map((f, i) => `<section class="fam-col fam-${i}"><h3>${esc(f)}</h3>${K.candidates.filter((c) => c.family === f).map((c) =>
       `<a class="cand-mini" href="#/candidate/${c.id}">${avatar(c, 46)}<span><strong>${esc(c.name)}</strong><small>${esc(c.party)}</small></span></a>`).join('')}</section>`).join('')}</div>`;
+    // Règle 2 : les autres candidats déclarés (ni parti au Parlement, ni testés dans les sondages) sont simplement listés.
+    const others = (K.others || []).filter((o) => o && o.name);
+    if (others.length) h += `<section class="others"><h3>Autres candidats déclarés</h3>${K.othersNote ? `<p class="muted small">${esc(K.othersNote)}</p>` : ''}
+      <ul>${others.map((o) => `<li><strong>${esc(o.name)}</strong>${o.party ? ` · <span class="muted">${esc(o.party)}</span>` : ''}${o.note ? ` <span class="muted small">(${esc(o.note)}${/^https:\/\//.test(o.url || '') ? ` · <a href="${esc(o.url)}" target="_blank" rel="noopener">source</a>` : ''})</span>` : ''}</li>`).join('')}</ul></section>`;
   } else {
     const th = K.themes.find((t) => t.id === candTheme) || K.themes[0];
     h += `<p class="muted small" style="margin:14px 0 6px">1. Choisis un thème <span class="swipe-hint">(fais glisser →)</span> :</p>
