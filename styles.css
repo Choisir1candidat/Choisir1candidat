@@ -1192,3 +1192,10 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 .contact-err { margin: 0; color: var(--red); font-size: 13px; font-weight: 600; }
 .contact-mail { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); font-size: 14px; overflow-wrap: anywhere; }
 @media (max-width: 900px) { .contact-grid { grid-template-columns: 1fr; } }
+/* Apprendre : croix pour effacer la recherche */
+.search-wrap { position: relative; }
+.search-wrap .search { padding-right: 44px; }
+.search-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); margin-top: -4px; width: 28px; height: 28px; border: 0; border-radius: 50%;
+  background: rgba(127,127,127,.2); color: var(--text); font-size: 18px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+.search-clear:hover { background: rgba(127,127,127,.32); }
+.search-clear[hidden] { display: none; }

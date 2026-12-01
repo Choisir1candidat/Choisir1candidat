@@ -507,7 +507,8 @@ let programMode = 'calendar', programQuery = '';
 function viewProgram() {
   const seg = (id, icon, label, sub) => `<button data-mode="${id}" class="mode-card ${programMode === id ? 'on' : ''}"><span class="mc-icon">${icon}</span><span><strong>${label}</strong><small>${sub}</small></span></button>`;
   let h = `<h1>📚 Apprendre</h1><p class="muted">${C.lessons.length} leçons en ${C.weeks.length} semaines · ${C.lessons.reduce((s, l) => s + l.quizzes.length, 0)} questions · du lundi au samedi une séance, le dimanche un bilan.</p>
-    <input type="text" class="search" id="search" placeholder="🔎 Rechercher une notion (ex. 49.3, dette, laïcité…)" value="${esc(programQuery)}">
+    <div class="search-wrap"><input type="text" class="search" id="search" placeholder="🔎 Rechercher une notion (ex. 49.3, dette, laïcité…)" value="${esc(programQuery)}">
+      <button type="button" class="search-clear" id="search-clear" aria-label="Effacer la recherche" title="Effacer"${programQuery ? '' : ' hidden'}>×</button></div>
     <div class="mode-cards two">${seg('calendar', '🗓️', 'Mon programme', 'Semaine par semaine, jour par jour')}${seg('themes', '🗂️', 'Par thème', 'Institutions, économie, écologie, Europe…')}</div><div id="plist"></div>`;
   $view.innerHTML = h;
   const list = document.getElementById('plist');
@@ -548,7 +549,10 @@ function viewProgram() {
   draw();
   $view.querySelectorAll('.mode-card').forEach((b) => b.onclick = () => { programMode = b.dataset.mode; viewProgram(); });
   const s = document.getElementById('search');
-  s.oninput = () => { programQuery = s.value; draw(); };
+  const clr = document.getElementById('search-clear');
+  s.oninput = () => { programQuery = s.value; clr.hidden = !s.value; draw(); };
+  clr.onclick = () => { s.value = ''; programQuery = ''; clr.hidden = true; draw(); s.focus(); };
+  s.onkeydown = (e) => { if (e.key === 'Escape' && s.value) { e.preventDefault(); clr.onclick(); } };
 }
 
 let candMode = 'list', candTheme = K.themes[0].id;
