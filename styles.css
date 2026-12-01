@@ -1334,3 +1334,19 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
   .ct-txt strong, .ct-listen .wp-title strong { font-size: 14.5px; }
   .day-status { margin-bottom: 6px; }
 }
+
+/* Petit rond des listes : cliquable pour cocher / décocher */
+.check[data-toggle] { cursor: pointer; transition: transform 100ms ease-out, background-color 150ms, border-color 150ms; }
+.check[data-toggle]:hover { border-color: var(--green); box-shadow: 0 0 0 4px var(--green-soft); }
+.check[data-toggle]:active { transform: scale(.85); }
+.list-item .check[data-toggle] { width: 24px; height: 24px; }
+
+/* Tag « Validée », façon graffiti au pochoir */
+.tag-valid { position: relative; display: inline-block; margin: 6px 0 12px 4px; padding: 5px 18px 7px; color: #fff; background: #1e8e3e;
+  font: 900 21px/1 "Arial Black", Impact, "Helvetica Neue", system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase;
+  transform: rotate(-4deg) skewX(-7deg); border-radius: 7px 16px 9px 18px / 14px 7px 16px 7px;
+  box-shadow: 4px 4px 0 #0b4d20, 0 0 0 3px var(--bg), 0 0 0 5px #1e8e3e; text-shadow: 2px 2px 0 rgba(0,0,0,.28); }
+.tag-valid::before { content: '✓ '; }
+.tag-valid::after { content: ''; position: absolute; left: 24%; top: calc(100% - 2px); width: 5px; height: 13px; border-radius: 0 0 4px 4px; background: #1e8e3e;
+  box-shadow: 38px -4px 0 -1px #1e8e3e, 70px 1px 0 0 #1e8e3e; }
+.steps + * .tag-valid, .view > .tag-valid + .steps { margin-top: 0; }

@@ -196,7 +196,7 @@ function lessonContent(l, withTerms = true) {
   const im = IMG.lessons[l.id];
   let h = im ? `<figure class="hero${im.small ? ' small' : ''}"><img src="${esc(im.file)}" alt="" loading="lazy" data-fallback="parent"><figcaption>${credit(im)}</figcaption></figure>` : '';
   h += `<div class="row wrap"><span class="tag">${esc(l.discipline)}</span><span class="muted small">Semaine ${l.week} · ${esc(moduleById[l.module].title)} · ~${l.minutes} min</span></div>
-    ${l.updatedAt ? `<div class="tag" style="background:rgba(30,142,62,.12);color:var(--green)">🆕 Mis à jour le ${esc(new Date(l.updatedAt).toLocaleDateString('fr-FR'))}</div>` : ''}<h1>${esc(l.title)}</h1><p class="lead">${esc(l.teaser)}</p>${window.speechSynthesis ? wavePlayer(l.id) : ''}`;
+    ${l.updatedAt ? `<div class="tag" style="background:rgba(30,142,62,.12);color:var(--green)">🆕 Mis à jour le ${esc(new Date(l.updatedAt).toLocaleDateString('fr-FR'))}</div>` : ''}${isDone(l) ? '<span class="tag-valid">Validée</span>' : ''}<h1>${esc(l.title)}</h1><p class="lead">${esc(l.teaser)}</p>${window.speechSynthesis ? wavePlayer(l.id) : ''}`;
   h += l.body.map((p) => `<p>${md(p)}</p>`).join('');
   if (window.DIAGRAMS) h += window.DIAGRAMS.forLesson(l.id);
   h += box('À retenir', '📌', `<ul>${l.keyPoints.map((k) => `<li>${md(k)}</li>`).join('')}</ul>`);
@@ -311,13 +311,53 @@ function ring(done, total) {
     <text x="43" y="41" text-anchor="middle" font-size="18" font-weight="700" fill="currentColor">${done}</text>
     <text x="43" y="57" text-anchor="middle" font-size="11" fill="var(--muted)">/ ${total}</text></svg>`;
 }
+/* Cocher / décocher à la main (petit rond des listes) : fiches lues, séances faites et audios restent cohérents. */
+function syncDays() {
+  PLAN.forEach((d) => {
+    if (d.kind !== 'session' || !d.lessons.length) return;
+    const all = d.lessons.every(isDone);
+    if (all && !sessionDone(d)) completeSession(d);
+    if (!all && sessionDone(d)) { S.sessions = S.sessions.filter((k) => k !== d.key); S.listened = S.listened.filter((x) => !recapIdsOf(d).includes(x)); }
+  });
+}
+function toggleDone(what) {
+  const [kind, id] = what.split(':');
+  if (kind === 'lesson') {
+    if (S.completed.includes(id)) S.completed = S.completed.filter((x) => x !== id); else S.completed.push(id);
+    S.listened = S.completed.includes(id) ? S.listened : S.listened.filter((x) => x !== id);
+    syncDays();
+  } else {
+    const d = planDay(id); if (!d) return;
+    if (sessionDone(d)) {
+      S.sessions = S.sessions.filter((k) => k !== d.key);
+      S.listened = S.listened.filter((x) => !recapIdsOf(d).includes(x));
+      if (d.kind === 'session') S.completed = S.completed.filter((x) => !d.lessons.some((l) => l.id === x));
+    } else completeSession(d);
+    syncDays();
+  }
+  save();
+  // Réaffiche la page en gardant ouvertes les sections dépliées et la position de défilement
+  const open = [...$view.querySelectorAll('details')].map((x) => x.open), y = main.scrollTop;
+  route();
+  $view.querySelectorAll('details').forEach((x, k) => { if (open[k]) x.open = true; });
+  main.scrollTop = y;
+}
+document.addEventListener('click', (e) => {
+  const c = e.target.closest('.check[data-toggle]'); if (!c) return;
+  e.preventDefault(); e.stopPropagation(); toggleDone(c.dataset.toggle);
+}, true);
+document.addEventListener('keydown', (e) => {
+  const c = e.target.closest && e.target.closest('.check[data-toggle]');
+  if (c && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); e.stopPropagation(); toggleDone(c.dataset.toggle); }
+}, true);
+
 function dayRow(d) {
   const done = sessionDone(d);
-  return `<a class="list-item" href="#/${d.kind}/${d.key}"><span class="check ${done ? 'done' : ''}">${done ? '✓' : (d.kind === 'weekly' ? '★' : '')}</span>
+  return `<a class="list-item" href="#/${d.kind}/${d.key}"><span class="check ${done ? 'done' : ''}" data-toggle="day:${d.key}" role="checkbox" aria-checked="${done}" tabindex="0" title="${done ? 'Marquer comme non faite' : 'Marquer comme faite'}">${done ? '✓' : (d.kind === 'weekly' ? '★' : '')}</span>
     <span class="grow"><strong>${esc(dayTitle(d))}</strong><br><span class="muted small">${cap(fmtLong(d.date))}</span></span><span class="muted">›</span></a>`;
 }
 function lessonRow(l) {
-  return `<a class="list-item" href="#/lesson/${l.id}"><span class="check ${isDone(l) ? 'done' : ''}">${isDone(l) ? '✓' : ''}</span>
+  return `<a class="list-item" href="#/lesson/${l.id}"><span class="check ${isDone(l) ? 'done' : ''}" data-toggle="lesson:${l.id}" role="checkbox" aria-checked="${isDone(l)}" tabindex="0" title="${isDone(l) ? 'Marquer comme non lue' : 'Marquer comme lue'}">${isDone(l) ? '✓' : ''}</span>
     <span class="grow">${esc(l.title)}<br><span class="muted small">${esc(l.discipline)}</span></span><span class="muted">›</span></a>`;
 }
 
@@ -449,7 +489,7 @@ function viewSession(key) {
   let i = 0;
   const draw = () => {
     const s = steps[i], needs = s.type === 'recall' || s.type === 'quiz';
-    let h = `<div class="steps"><div class="row between small muted"><span><strong>${cap(fmtLong(day.date))}</strong></span><span>Étape ${i + 1}/${steps.length} · ${s.label}</span></div>
+    let h = `${sessionDone(day) ? '<span class="tag-valid">Validée</span>' : ''}<div class="steps"><div class="row between small muted"><span><strong>${cap(fmtLong(day.date))}</strong></span><span>Étape ${i + 1}/${steps.length} · ${s.label}</span></div>
       <div class="progress" style="margin-top:6px"><div style="width:${100 * i / Math.max(steps.length - 1, 1)}%"></div></div></div><div id="step"></div>`;
     if (s.type !== 'done') h += `<div class="footer-bar"><button class="btn secondary" id="back" ${i === 0 ? 'style="visibility:hidden"' : ''}>‹ Retour</button>
       <button class="btn big" id="next" ${needs ? 'disabled' : ''}>${s.type === 'reflect' && i === steps.length - 2 ? 'Terminer la séance ✓' : 'Continuer ›'}</button></div>`;
@@ -482,7 +522,7 @@ function viewWeekly(key) {
   const day = planDay(key); if (!day) return notFound();
   const w = weekByNum[day.week];
   const wk = `week-${day.week || 0}`;
-  $view.innerHTML = `<div class="muted small"><strong>BILAN · ${w ? 'SEMAINE ' + w.number : ''}</strong></div><h1>${esc(w ? w.title : 'Bilan de la semaine')}</h1>
+  $view.innerHTML = `${sessionDone(day) ? '<span class="tag-valid">Validée</span>' : ''}<div class="muted small"><strong>BILAN · ${w ? 'SEMAINE ' + w.number : ''}</strong></div><h1>${esc(w ? w.title : 'Bilan de la semaine')}</h1>
     ${w ? `<p class="lead">${esc(w.goal)}</p>` : ''}
     ${box('Ce que tu as vu cette semaine', '🗂️', day.lessons.map((l) => `<details><summary>${esc(l.title)}</summary><ul>${l.keyPoints.map((k) => `<li>${md(k)}</li>`).join('')}</ul></details>`).join('') || '<p class="muted">Aucune leçon cette semaine.</p>')}
     <div class="card"><div class="box-title">✅ Quizz de la semaine</div><div id="q"></div></div>
