@@ -2097,3 +2097,16 @@ span.check { pointer-events: none; }
 .go-choice .go-btn { justify-content: center; }
 .go-btn.ghost { background: transparent !important; color: #fff !important; border: 2px solid rgba(255,255,255,.75); box-shadow: none; padding: 9px 20px; font-size: 15px; }
 .go-btn.ghost:hover { background: rgba(255,255,255,.12) !important; }
+
+/* Ma progression : encart « Comment débloquer les fiches ? » (02/12/2026) */
+.unlock-card { display: grid; grid-template-columns: auto 1fr; gap: 26px; align-items: center; margin: 6px 0 18px; padding: 24px 28px; border-radius: 18px; color: #fff;
+  background: linear-gradient(135deg, #0b3d91, #0055a4 60%, #1b6fc2); box-shadow: 0 10px 30px rgba(11,42,91,.22); }
+.uc-count { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 150px; padding: 18px 16px; border-radius: 16px; background: rgba(255,255,255,.12); text-align: center; font-size: 14px; }
+.uc-num { font-size: 52px; font-weight: 800; line-height: 1; } .uc-num small { font-size: 22px; font-weight: 700; opacity: .75; }
+.uc-text h2 { margin: 0 0 10px; font-size: 24px; color: #fff; }
+.uc-text p { margin: 0 0 8px; font-size: 16.5px; line-height: 1.5; color: rgba(255,255,255,.95); }
+.uc-green { background: #1e8e3e; color: #fff; padding: 1px 8px; border-radius: 999px; font-weight: 700; }
+.uc-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; align-items: center; }
+.unlock-card .go-btn { background: #fff !important; color: #0b3d91 !important; }
+.unlock-card .btn.secondary { background: transparent; color: #fff; border: 2px solid rgba(255,255,255,.75); }
+@media (max-width: 760px) { .unlock-card { grid-template-columns: 1fr; padding: 18px; gap: 14px; } .uc-count { flex-direction: row; gap: 10px; min-width: 0; padding: 10px 14px; } .uc-num { font-size: 36px; } .uc-text h2 { font-size: 20px; } .uc-text p { font-size: 15px; } }

@@ -421,7 +421,7 @@ function checkBtn(what, done, mark, labelOn, labelOff) {
   return `<button type="button" class="check ${done ? 'done' : ''}" data-toggle="${what}" data-mark="${mark}" role="checkbox" aria-checked="${done}" title="${done ? labelOff : labelOn}" aria-label="${done ? labelOff : labelOn}">${done ? '' : mark}</button>`;
 }
 /* Fiches bloquées : seules les fiches validées dans le parcours (ou cochées) sont consultables dans Apprendre. */
-const LOCK_MSG = 'Cette fiche est bloquée : pour y accéder, valide-la dans ton parcours (bouton « Continuer » de la page Aujourd’hui) ou obtiens le livre « Élection Présidentielle 2027 », qui contient toutes les fiches.';
+const LOCK_MSG = 'Cette fiche n’est pas encore débloquée. Elle s’ouvrira quand tu la feras dans ton parcours (bouton « Continuer » de la page Aujourd’hui). Pour tout lire dès maintenant : le livre « Élection Présidentielle 2027 » contient toutes les fiches.';
 const lessonDay = (l) => PLAN.find((d) => d.kind === 'session' && d.lessons.includes(l));
 const doneMark = (on) => `<span class="check ${on ? 'done' : 'lock'}" aria-hidden="true">${on ? '' : '🔒'}</span>`;
 const lockedRow = (title, sub) => `<div class="list-item locked"><button type="button" class="li-link li-locked" data-locked title="Fiche bloquée">${doneMark(false)}<span class="grow"><strong>${esc(title)}</strong><br><span class="muted small">${sub}</span></span><span class="muted small nowrap">Bloquée</span></button></div>`;
@@ -773,7 +773,7 @@ function viewGlossary(slug) {
 
 /** Page introuvable (adresse d'une fiche, d'une séance ou d'un candidat qui n'existe plus). */
 function notFound() {
-  $view.innerHTML = `<div class="card lock-card"><div class="lock-ic">🔎</div><h1>Page introuvable</h1><p class="muted">Cette page n’existe pas ou plus.</p><div class="row wrap" style="justify-content:center;gap:10px"><a class="btn" href="#/today">Aujourd’hui</a><a class="btn secondary" href="#/program">Apprendre</a></div></div>`;
+  $view.innerHTML = `<div class="card lock-card"><div class="lock-ic">🔎</div><h1>Page introuvable</h1><p class="muted">Cette page n’existe pas ou plus.</p><div class="row wrap" style="justify-content:center;gap:10px"><a class="btn" href="#/today">Aujourd’hui</a><a class="btn secondary" href="#/program">Ma progression</a></div></div>`;
 }
 function viewLesson(id) {
   const l = lessonById[id]; if (!l) return notFound();
@@ -806,15 +806,23 @@ function viewReview() {
   load();
 }
 
-let programMode = 'calendar', programQuery = '';
+let programQuery = '';
+/* « Ma progression » : les fiches rangées par thème (chacun démarre le parcours à une date différente).
+   Les fiches validées dans le parcours sont en vert et consultables ; les autres sont grisées et bloquées. */
 function viewProgram() {
-  const seg = (id, icon, label, sub) => `<button data-mode="${id}" class="mode-card ${programMode === id ? 'on' : ''}"><span class="mc-icon">${icon}</span><span><strong>${label}</strong><small>${sub}</small></span></button>`;
-  let h = `<h1>📚 Apprendre</h1><p class="muted">${C.lessons.length} leçons en ${C.weeks.length} semaines · ${C.lessons.reduce((s, l) => s + l.quizzes.length, 0)} questions · chaque semaine : 6 séances d'une fiche, puis un bilan le 7e jour.</p>
+  const nOk = C.lessons.filter(isDone).length, total = C.lessons.length;
+  const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  $view.innerHTML = `<h1>📚 Ma progression</h1>
+    <section class="unlock-card">
+      <div class="uc-count"><span class="uc-num">${nOk}<small>/${total}</small></span><span>fiche${nOk > 1 ? 's' : ''} débloquée${nOk > 1 ? 's' : ''}</span></div>
+      <div class="uc-text"><h2>🔓 Comment débloquer les fiches ?</h2>
+        <p><strong>Une nouvelle fiche par jour :</strong> le bouton « Continuer » de la page Aujourd’hui te fait faire la fiche du jour. Dès qu’elle est terminée, elle apparaît ici <span class="uc-green">en vert</span> : tu peux la relire et refaire son quizz quand tu veux.</p>
+        <p><strong>Les fiches grises</strong> 🔒 se débloquent au fil de ton parcours. Tu veux tout lire dès maintenant ? Le livre « Élection Présidentielle 2027 » contient toutes les fiches.</p>
+        <div class="uc-actions"><a class="go-btn" href="#/today">Continuer mon parcours${ARROW}</a><a class="btn secondary" href="soutenir.html">📘 Découvrir le livre</a></div></div>
+    </section>
     <div class="search-wrap"><input type="text" class="search" id="search" placeholder="🔎 Rechercher une notion (ex. 49.3, dette, laïcité…)" value="${esc(programQuery)}">
       <button type="button" class="search-clear" id="search-clear" aria-label="Effacer la recherche" title="Effacer"${programQuery ? '' : ' hidden'}>×</button></div>
-    <p class="lock-note">🔒 ${C.lessons.filter(isDone).length ? 'Les fiches validées (en vert) se relisent et se refont autant que tu veux. ' : ''}Les fiches grisées sont bloquées : pour y accéder, valide-les dans ton parcours (bouton « Continuer » de la page Aujourd’hui) ou obtiens <a href="soutenir.html">le livre « Élection Présidentielle 2027 »</a>, qui contient toutes les fiches.</p>
-    <div class="mode-cards two">${seg('calendar', '🗓️', 'Mon parcours', 'Semaine par semaine, jour par jour')}${seg('themes', '🗂️', 'Par thème', 'Institutions, économie, écologie, Europe…')}</div><div id="plist"></div>`;
-  $view.innerHTML = h;
+    <div id="plist"></div>`;
   const list = document.getElementById('plist');
   const draw = () => {
     const q = programQuery.trim().toLowerCase();
@@ -822,36 +830,14 @@ function viewProgram() {
       const hits = C.lessons.filter((l) => (l.title + ' ' + l.body.join(' ') + ' ' + (l.terms || []).map((t) => t.term).join(' ')).toLowerCase().includes(q));
       list.innerHTML = `<div class="card">${hits.map(lessonRow).join('') || '<p class="muted">Aucun résultat.</p>'}</div>`; return;
     }
-    if (programMode === 'themes') {
-      // Chaque thème est replié : la flèche l'ouvre.
-      list.innerHTML = `<p class="plist-hint">${C.modules.length} thèmes · ouvre un thème pour voir ses fiches</p>` + C.modules.map((m) => {
-        const ls = C.lessons.filter((l) => l.module === m.id);
-        return `<details class="card chapter"><summary><span class="grow"><strong>${esc(m.title)}</strong><br><span class="muted small">${esc(m.subtitle)}</span></span>
-          <span class="muted small nowrap" data-lessons="${ls.map((l) => l.id).join(',')}">${ls.filter(isDone).length}/${ls.length} fiches</span></summary>${ls.map(lessonRow).join('')}</details>`;
-      }).join('');
-      return;
-    }
-    // Calendrier : les jours regroupés par semaine du parcours ; seule la semaine en cours est ouverte.
-    const t = keyOf(today());
-    const groups = []; let wk = C.lessons[0].week;
-    PLAN.forEach((d) => {
-      if (d.week) wk = d.week;
-      let g = groups[groups.length - 1];
-      if (!g || g.week !== wk) { g = { week: wk, days: [] }; groups.push(g); }
-      g.days.push(d);
-    });
-    list.innerHTML = `<p class="plist-hint">${groups.length} semaines · la semaine en cours est ouverte ; ouvre les autres pour voir leur programme jour par jour</p>` + groups.map((g) => {
-      const w = C.weeks.find((x) => x.number === g.week) || { number: g.week, title: '', goal: '' };
-      const ls = g.days.flatMap((d) => d.kind === 'session' ? d.lessons : []);
-      const cur = g.days.some((d) => d.key === t);
-      const first = g.days[0].date, last = g.days[g.days.length - 1].date;
-      return `<details class="card chapter week-block${cur ? ' current' : ''}"${cur ? ' open' : ''}><summary><span class="grow"><strong>Semaine ${w.number}${w.title ? ' · ' + esc(w.title) : ''}</strong>${cur ? ' <span class="tag">En cours</span>' : ''}<br>
-        <span class="muted small">${fmtShort(first)} → ${fmtShort(last)}${w.goal ? ' · ' + esc(w.goal) : ''}</span></span><span class="muted small nowrap" data-lessons="${ls.map((l) => l.id).join(',')}">${ls.filter(isDone).length}/${ls.length} fiches</span></summary>
-        ${g.days.map((d) => d.key === t ? dayRow(d).replace('class="list-item"', 'class="list-item highlight"') : dayRow(d)).join('')}</details>`;
+    // Un bloc par thème ; ceux qui contiennent une fiche débloquée sont ouverts.
+    list.innerHTML = `<p class="plist-hint">${C.modules.length} thèmes · les fiches débloquées sont en vert</p>` + C.modules.map((m) => {
+      const ls = C.lessons.filter((l) => l.module === m.id), ok = ls.filter(isDone).length;
+      return `<details class="card chapter"${ok ? ' open' : ''}><summary><span class="grow"><strong>${esc(m.title)}</strong><br><span class="muted small">${esc(m.subtitle)}</span></span>
+        <span class="muted small nowrap" data-lessons="${ls.map((l) => l.id).join(',')}">${ok}/${ls.length} fiches</span></summary>${ls.map(lessonRow).join('')}</details>`;
     }).join('');
   };
   draw();
-  $view.querySelectorAll('.mode-card').forEach((b) => b.onclick = () => { programMode = b.dataset.mode; viewProgram(); });
   const s = document.getElementById('search');
   const clr = document.getElementById('search-clear');
   s.oninput = () => { programQuery = s.value; clr.hidden = !s.value; draw(); };
