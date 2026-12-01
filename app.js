@@ -1480,21 +1480,7 @@ function viewHome() {
 const heroFront = () => `<img src="img/livre.png?v=2" alt=""><span><strong>📕 Le livre PDF « Élection Présidentielle 2027 »</strong><br>Soutiens le site et reçois le livre · dès 8 €</span>`;
 const heroXmasInner = () => `<img src="img/livre.png?v=2" alt=""><span><strong>Le livre officiel Choisir 1 candidat + le Récapitulatif hebdomadaire</strong><br>${xmasPrice} · jusqu'au 31 décembre</span>`;
 const heroBookInner = () => !xmasOn() ? heroFront()
-  : `<span class="hp-inner"><span class="hp-face hp-front">${heroFront()}</span><span class="hp-face hp-back" aria-hidden="true"><em class="hp-tag">🎄 Offre de Noël</em>${heroXmasInner()}</span></span><i class="hp-bell" aria-hidden="true">🔔</i>`;
-function heroBells(hero) {
-  const card = hero.querySelector('.hero-promo'); if (!card || !xmasOn()) return;
-  card.classList.add('hp-ring'); setTimeout(() => card.classList.remove('hp-ring'), 1600);
-  const ctx = audioCtx(); if (!ctx) return;
-  const play = () => {
-    const out = ctx.createGain(); out.gain.value = 0.8; out.connect(ctx.destination);
-    // Deux petites volées de clochettes (grelots), comme un traîneau qui approche.
-    for (let k = 0; k < 14; k++) {
-      const t = ctx.currentTime + 0.02 + k * 0.085 + (k > 6 ? 0.25 : 0) + Math.random() * 0.02, f = 2300 + Math.random() * 900;
-      [1, 2.76, 5.4].forEach((m, j) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f * m; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07 / (j + 1), t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32 - j * 0.08); o.connect(g).connect(out); o.start(t); o.stop(t + 0.35); });
-    }
-  };
-  if (ctx.state === 'running') play(); else ctx.resume().then(play).catch(() => {});
-}
+  : `<span class="hp-inner"><span class="hp-face hp-front">${heroFront()}</span><span class="hp-face hp-back" aria-hidden="true"><em class="hp-tag">🎄 Offre de Noël</em>${heroXmasInner()}</span></span>`;
 function heroMorph(hero) {
   const card = hero.querySelector('.hero-promo.hp3d'); if (!card || !xmasOn()) return;
   card.classList.add('flipped'); // la transition CSS fait tourner la carte d'un seul mouvement (0,9 s)
@@ -1508,8 +1494,9 @@ function heroMorph(hero) {
 function xmasChime() {
   const ctx = audioCtx(); if (!ctx) return;
   const play = () => {
-    const t0 = ctx.currentTime + 0.03, out = ctx.createGain(); out.gain.value = 0.55; out.connect(ctx.destination);
-    [[1568, 0], [1319, 0.18], [1175, 0.36], [784, 0.6]].forEach(([f, dt], n) => {
+    const t0 = ctx.currentTime + 0.03, out = ctx.createGain(), soft = ctx.createBiquadFilter(); out.gain.value = 0.55;
+    soft.type = 'lowpass'; soft.frequency.value = 2600; soft.Q.value = 0.5; out.connect(soft).connect(ctx.destination); // moins d'aigus
+    [[1047, 0], [880, 0.18], [784, 0.36], [523, 0.6]].forEach(([f, dt], n) => {
       const t = t0 + dt, len = n === 3 ? 2.4 : 1.5;
       [[0.5, 0.25], [1, 1], [1.19, 0.35], [1.5, 0.25], [2, 0.3], [2.74, 0.12]].forEach(([m, a]) => {
         const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f * m;
@@ -1518,7 +1505,7 @@ function xmasChime() {
       });
     });
     for (let k = 0; k < 10; k++) { // grelots légers pendant que la carte tourne
-      const t = t0 + k * 0.09 + Math.random() * 0.02, f = 2600 + Math.random() * 800;
+      const t = t0 + k * 0.09 + Math.random() * 0.02, f = 1500 + Math.random() * 500;
       [1, 2.76].forEach((m, j) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f * m; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.03 / (j + 1), t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25); o.connect(g).connect(out); o.start(t); o.stop(t + 0.3); });
     }
   };
@@ -1546,10 +1533,10 @@ function startHero(hero) {
     if (an && an.ready) an.ready.then(() => { if (hero.isConnected) stampFx(ctx, (an.startTime ?? performance.now()) + 760); }).catch(() => {});
     else stampFx(ctx, performance.now() + 760);
     // Période de Noël : après 5 s sur l'accueil, le Père Noël sort de la cheminée.
-    if (isChristmas()) setTimeout(() => { if (hero.isConnected && !document.hidden) runSanta(hero); }, 5000);
-    // Offre de Noël : clochettes à 3 s, puis la carte du livre devient l'offre au moment où le Père Noël apparaît (5 s).
-    setTimeout(() => { if (hero.isConnected) heroBells(hero); }, 3000);
-    setTimeout(() => { if (hero.isConnected) heroMorph(hero); }, 5000);
+    if (isChristmas()) setTimeout(() => { if (hero.isConnected && !document.hidden) runSanta(hero); }, 3000);
+    // Offre de Noël : la carte du livre se retourne pendant le parcours du Père Noël (il est sonné sur le toit, vers 7 s),
+    // puis il vient s'asseoir dessus (voir runSanta).
+    setTimeout(() => { if (hero.isConnected) heroMorph(hero); }, 7200);
   };
   getHeroSvg().then((svg) => { if (!hero.isConnected) return; art.innerHTML = svg; art.querySelector('svg')?.insertAdjacentHTML('beforeend', heroBirds()); art.classList.add('inline'); go(); }).catch(() => { art.classList.add('fallback'); go(); });
 }
@@ -1651,20 +1638,15 @@ function santaChimney(svg, art) {
   svg.querySelector('.birds')?.insertAdjacentHTML('beforebegin', `<g class="santa-chimney"><rect x="${x - 14}" y="372" width="28" height="50" fill="#e9dcc0"/><rect x="${x - 18}" y="366" width="36" height="9" fill="#d6c39d"/></g>`);
   return x;
 }
-function santaSvg() {
-  const sack = (id) => `<g class="${id}"><path d="M-17 -2 Q-21 -30 -6 -40 L6 -40 Q21 -30 17 -2 Q0 6 -17 -2 Z" fill="#8a5a2b" stroke="#6b4320" stroke-width="2"/>
+/* Dessin du Père Noël (origine = sous ses bottes), partagé par le décor et par la carte où il finit assis. */
+const santaSack = (id) => `<g class="${id}"><path d="M-17 -2 Q-21 -30 -6 -40 L6 -40 Q21 -30 17 -2 Q0 6 -17 -2 Z" fill="#8a5a2b" stroke="#6b4320" stroke-width="2"/>
       <rect x="-12" y="-52" width="11" height="12" fill="#d0263a" rx="1.5"/><rect x="-7.5" y="-52" width="2" height="12" fill="#ffd24a"/>
       <rect x="1" y="-49" width="11" height="10" fill="#1e8e3e" rx="1.5"/><rect x="5.5" y="-49" width="2" height="10" fill="#ffd24a"/>
       <path d="M-7 -40 Q0 -44 7 -40" fill="none" stroke="#6b4320" stroke-width="3" stroke-linecap="round"/></g>`;
+function santaFigure() {
   const star = (a) => { const x = Math.cos(a) * 17, y = Math.sin(a) * 17; return `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" d="M0 -5 L1.5 -1.6 L5 -1.5 L2.3 0.9 L3.1 4.5 L0 2.5 L-3.1 4.5 L-2.3 0.9 L-5 -1.5 L-1.5 -1.6 Z" fill="#ffd24a" stroke="#e0a800" stroke-width=".6"/>`; };
   const arm = (cls, x) => `<g transform="translate(${x} -56)"><g class="${cls}"><rect x="-5" y="-2" width="10" height="21" rx="5" fill="#d0263a"/><rect x="-6" y="15" width="12" height="4" rx="2" fill="#fff"/><circle cx="0" cy="22.5" r="5" fill="#2e4a2a"/></g></g>`;
-  return `<g class="santa-scene" aria-hidden="true">
-    <defs><clipPath id="santa-clip" clipPathUnits="userSpaceOnUse"><rect x="-3000" y="-3000" width="8000" height="${3000 + SANTA.capY}"/></clipPath></defs>
-    <g class="santa-snow"></g>
-    ${sack('s-sack')}
-    <g class="santa-wrap" clip-path="url(#santa-clip)"><g class="s-body"><g class="s-waddle">
-      <g transform="translate(-24 -6)">${sack('s-backsack')}</g>
-      <ellipse cx="-9" cy="-3" rx="9" ry="5" fill="#1d1d1f"/><ellipse cx="10" cy="-3" rx="9" ry="5" fill="#1d1d1f"/>
+  return `      <ellipse cx="-9" cy="-3" rx="9" ry="5" fill="#1d1d1f"/><ellipse cx="10" cy="-3" rx="9" ry="5" fill="#1d1d1f"/>
       <rect x="-15" y="-22" width="11" height="18" fill="#c21f32"/><rect x="4" y="-22" width="11" height="18" fill="#c21f32"/>
       ${arm('s-armL', -25)}${arm('s-armR', 25)}
       <ellipse cx="0" cy="-38" rx="32" ry="26" fill="#d0263a"/>
@@ -1681,7 +1663,17 @@ function santaSvg() {
       <g class="s-dizzy" opacity="0" stroke="#1d1d1f" stroke-width="1.2" stroke-linecap="round"><path d="M-6.5 -70.5 l4 4 M-2.5 -70.5 l-4 4 M2.5 -70.5 l4 4 M6.5 -70.5 l-4 4"/></g>
       <path d="M-12 -74 Q-4 -100 16 -94 Q8 -84 12 -74 Z" fill="#d0263a"/>
       <rect x="-14" y="-78" width="28" height="7" rx="3.5" fill="#fff"/><circle cx="17" cy="-94" r="4.5" fill="#fff"/>
-      <g class="s-stars" opacity="0" transform="translate(0 -104) scale(1 .45)"><g class="s-stars-r">${[0, 2.1, 4.2].map(star).join('')}</g></g>
+      <g class="s-stars" opacity="0" transform="translate(0 -104) scale(1 .45)"><g class="s-stars-r">${[0, 2.1, 4.2].map(star).join('')}</g></g>`;
+}
+function santaSvg() {
+  const sack = santaSack;
+  return `<g class="santa-scene" aria-hidden="true">
+    <defs><clipPath id="santa-clip" clipPathUnits="userSpaceOnUse"><rect x="-3000" y="-3000" width="8000" height="${3000 + SANTA.capY}"/></clipPath></defs>
+    <g class="santa-snow"></g>
+    ${sack('s-sack')}
+    <g class="santa-wrap" clip-path="url(#santa-clip)"><g class="s-body"><g class="s-waddle">
+      <g transform="translate(-24 -6)">${sack('s-backsack')}</g>
+      ${santaFigure()}
     </g></g></g>
   </g>`;
 }
@@ -1695,7 +1687,9 @@ function runSanta(hero) {
   // --- Chorégraphie (secondes depuis le début) ---
   const landX = Math.min(cx + 40, SANTA.roofEnd - 14), walk1 = Math.max(0.4, (SANTA.roofEnd - landX) / 110);
   const sackX = SANTA.wingStart + 40, tEdge = 6.5 + walk1, tHop = tEdge + 0.35, tWing = tHop + 0.5, tSack = tWing + 0.5;
-  const tPick = tSack + 0.35, tGo = tPick + 0.3, walk2 = (SANTA.wingEnd - sackX) / 120, tEnd = tGo + walk2, D = tEnd + 0.9;
+  const tPick = tSack + 0.35, tGo = tPick + 0.3, walk2 = (SANTA.wingEnd - sackX) / 120, tEnd = tGo + walk2;
+  // Pendant l'offre de Noël, il ne part plus derrière l'arbre : une fois sa hotte ramassée, il saute s'asseoir sur la carte de l'offre.
+  const card = xmasOn() ? hero.querySelector('.hero-promo.hp3d') : null, D = card ? tGo : tEnd + 0.9;
   const P = (x, y, r = 0, sx = 1, sy = 1) => `translate(${x}px, ${y}px) translate(0px, -45px) rotate(${r}deg) scale(${sx}, ${sy}) translate(0px, 45px)`;
   const K = (frames) => frames.map(([t, x, y, r, sx, sy, e]) => ({ offset: Math.min(1, t / D), transform: P(x, y, r, sx, sy), easing: e || 'ease-in-out' }));
   const Y = SANTA.roofY, W = SANTA.wingY;
@@ -1710,12 +1704,12 @@ function runSanta(hero) {
     [tHop + 0.22, (SANTA.roofEnd + SANTA.wingStart) / 2, Y - 40, 360, 1, 1, 'ease-in'], [tWing, SANTA.wingStart, W, 360, 1.15, .82, 'ease-out'], [tWing + 0.15, SANTA.wingStart, W, 360],
     [tSack - 0.05, sackX - 12, W, 360], [tPick - 0.15, sackX - 12, W, 360, 1.08, .84], [tPick, sackX - 12, W, 360, 1, 1, 'linear'],
     [tGo, sackX - 12, W, 360, 1, 1, 'linear'], [tEnd, SANTA.wingEnd, W, 360, 1, 1, 'ease-out'], [tEnd + 0.4, SANTA.wingEnd + 60, W - 70, 375, 1, 1, 'ease-in'],
-    [D, SANTA.wingEnd + 110, W + 40, 390]];
+    [D, SANTA.wingEnd + 110, W + 40, 390]].filter((f) => !card || f[0] < tGo).concat(card ? [[D, sackX - 12, W, 360]] : []);
   const opts = { duration: D * 1000, fill: 'both' };
   const anims = [];
   const A = (el, kf, o = opts) => { if (el) anims.push(el.animate(kf, o)); };
   A(body, K(bodyFrames));
-  A(body, [{ opacity: 1 }, { opacity: 1, offset: (tEnd + 0.4) / D }, { opacity: 0 }], opts);
+  if (!card) A(body, [{ opacity: 1 }, { opacity: 1, offset: (tEnd + 0.4) / D }, { opacity: 0 }], opts);
   // Hotte : sort avec lui, vole plus loin et tombe sur l'aile du palais ; il la ramasse.
   const sk = $('.s-sack'), SK = (t, x, y, r = 0, e = 'ease-in-out') => ({ offset: t / D, transform: `translate(${x}px, ${y}px) rotate(${r}deg)`, easing: e });
   A(sk, [SK(0, cx, 470), SK(3.38, cx, 470, 0, 'ease-out'), SK(3.45, cx, 360, 0, 'ease-out'), SK(4.0, (cx + sackX) / 2, 200, 240, 'ease-in'),
@@ -1734,7 +1728,7 @@ function runSanta(hero) {
   A($('.s-stars-r'), [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 900, iterations: Infinity });
   // Dandinement pendant la marche.
   const wd = $('.s-waddle'), wad = (t1, t2) => { const n = Math.max(1, Math.round((t2 - t1) / 0.3)); A(wd, [{ transform: 'rotate(-5deg) translate(0px,0px)' }, { transform: 'rotate(5deg) translate(0px,-3px)' }], { duration: ((t2 - t1) / n) * 1000, delay: t1 * 1000, iterations: n, direction: 'alternate', easing: 'ease-in-out' }); };
-  wad(6.5, tEdge); wad(tWing + 0.15, tSack); wad(tGo, tEnd);
+  wad(6.5, tEdge); wad(tWing + 0.15, tSack); if (!card) wad(tGo, tEnd);
   // Il sort de la cheminée : on retire le masque au moment du « Hooop ».
   setTimeout(() => wrap.removeAttribute('clip-path'), 3400);
   // Neige légère pendant la scène.
@@ -1745,8 +1739,36 @@ function runSanta(hero) {
     A(snow.lastElementChild, [{ transform: `translate(${x}px, ${120 + Math.random() * 100}px)`, opacity: 0 }, { opacity: .9, offset: .15 }, { opacity: .9, offset: .8 },
       { transform: `translate(${x + 60 - Math.random() * 120}px, 900px)`, opacity: 0 }], { duration: 5000 + Math.random() * 3000, delay: dl, iterations: Math.ceil(D * 1000 / 6000), fill: 'both' });
   }
+  if (card) anims[0].finished.then(() => { if (!hero.isConnected) return; wrap.style.display = 'none'; santaOnCard(svg, card, sackX - 12, W); }).catch(() => {});
   setTimeout(() => { anims.forEach((a) => a.cancel()); sc.remove(); }, D * 1000 + 6000);
-  santaSounds(hero, { tEdge, tHop, tWing, tPick, tGo, tEnd, D });
+  santaSounds(hero, { tEdge, tHop, tWing, tPick, tGo, tEnd, D, card: !!card });
+}
+/* Fin de la scène pendant l'offre : le Père Noël quitte le décor (même taille à l'écran), saute sur la carte de l'offre,
+   s'assoit sur son bord, jambes pendantes devant, pose sa hotte à côté de lui et ne bouge plus. Il reste attaché à la carte. */
+function santaOnCard(svg, card, x, y) {
+  const ctm = svg.getScreenCTM(), p = svg.createSVGPoint(); p.x = x; p.y = y;
+  const from = p.matrixTransform(ctm), k = Math.min(1.05, Math.max(0.5, ctm.a)), cr = card.getBoundingClientRect();
+  const seatX = cr.width * 0.8, seatY = 22 * k; // assis sur le bord du haut (ses hanches au niveau du bord), à droite de la carte
+  const el = document.createElement('span'); el.className = 'santa-seat'; el.setAttribute('aria-hidden', 'true');
+  el.style.cssText = `left:${seatX - 50 * k}px;top:${seatY - 112 * k}px;width:${120 * k}px;height:${118 * k}px;transform-origin:${50 * k}px ${112 * k}px`;
+  el.innerHTML = `<svg viewBox="-50 -112 120 118" width="100%" height="100%" overflow="visible">
+    <g class="ss-back" transform="translate(-24 -6)">${santaSack('s-backsack')}</g>${santaFigure()}
+    <g transform="translate(44 -25)"><g class="ss-side" opacity="0">${santaSack('s-sidesack')}</g></g></svg>`;
+  card.appendChild(el);
+  const dx = from.x - (cr.left + seatX), dy = from.y - (cr.top + seatY), top = Math.min(dy, 0) - 140 * k;
+  const T = (tx, ty, r = 0, sx = 1, sy = 1) => `translate(${tx}px, ${ty}px) rotate(${r}deg) scale(${sx}, ${sy})`;
+  const jump = el.animate([
+    { transform: T(dx, dy), easing: 'ease-in-out' }, { transform: T(dx, dy, 0, 1.08, .86), offset: .14, easing: 'cubic-bezier(.2,.7,.4,1)' },
+    { transform: T(dx * .45, top, -12), offset: .55, easing: 'cubic-bezier(.5,0,.8,.6)' },
+    { transform: T(0, 0, 0, 1.14, .84), offset: .86, easing: 'ease-out' }, { transform: T(0, 0) }], { duration: 1150, fill: 'forwards' });
+  // Bras levés pendant le saut, puis posés le long du corps.
+  const arm = (sel, sgn) => el.querySelector(sel)?.animate([{ transform: `rotate(${sgn * 10}deg)` }, { transform: `rotate(${sgn * 150}deg)`, offset: .45 }, { transform: `rotate(${sgn * 10}deg)`, offset: .9 }, { transform: `rotate(${sgn * 10}deg)` }], { duration: 1150, fill: 'forwards' });
+  arm('.s-armL', 1); arm('.s-armR', -1);
+  // Une fois assis : il pose la hotte à côté de lui, puis plus rien ne bouge.
+  jump.finished.then(() => {
+    el.querySelector('.ss-back')?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, delay: 250, fill: 'forwards' });
+    el.querySelector('.ss-side')?.animate([{ opacity: 0, transform: 'translate(-30px, -18px)' }, { opacity: 1, transform: 'translate(-4px, -10px)', offset: .5 }, { opacity: 1, transform: 'translate(0px, 0px)' }], { duration: 380, delay: 250, easing: 'ease-out', fill: 'forwards' });
+  }).catch(() => {});
 }
 /* --- Sons du Père Noël : clochettes, bouchon, chute sourde, oiseaux qui tournent (pas de voix) --- */
 function santaSounds(hero, T) {
@@ -1755,11 +1777,12 @@ function santaSounds(hero, T) {
   const go = () => {
     const ts = ctx.getOutputTimestamp && ctx.getOutputTimestamp();
     const base = ts && ts.performanceTime > 0 ? ts.contextTime + (t0p - ts.performanceTime) / 1000 : ctx.currentTime + (t0p - performance.now()) / 1000;
-    const out = ctx.createGain(); out.gain.value = 0.85; out.connect(ctx.destination);
+    // Passe-bas : on coupe les aigus pour des clochettes douces, pas criardes.
+    const out = ctx.createGain(), soft = ctx.createBiquadFilter(); out.gain.value = 0.85; soft.type = 'lowpass'; soft.frequency.value = 2800; soft.Q.value = 0.5; out.connect(soft).connect(ctx.destination);
     const at = (t) => Math.max(ctx.currentTime + 0.005, base + t);
     const noise = (dur) => { const n = Math.ceil(ctx.sampleRate * dur), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; const s = ctx.createBufferSource(); s.buffer = b; return s; };
-    const bell = (t, v = 0.08, f = 2400) => { const tt = at(t); [1, 2.76, 5.4].forEach((m, k) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = f * m * (0.98 + Math.random() * 0.04); g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(v / (k + 1), tt + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.35 - k * 0.08); o.connect(g).connect(out); o.start(tt); o.stop(tt + 0.4); }); };
-    const jingle = (t, n = 6, v = 0.07) => { for (let i = 0; i < n; i++) bell(t + i * 0.07 + Math.random() * 0.03, v * (0.6 + Math.random() * 0.4), 2200 + Math.random() * 900); };
+    const bell = (t, v = 0.08, f = 1600) => { const tt = at(t); [1, 2.76, 5.4].forEach((m, k) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = f * m * (0.98 + Math.random() * 0.04); g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(v / (k + 1), tt + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.35 - k * 0.08); o.connect(g).connect(out); o.start(tt); o.stop(tt + 0.4); }); };
+    const jingle = (t, n = 6, v = 0.07) => { for (let i = 0; i < n; i++) bell(t + i * 0.07 + Math.random() * 0.03, v * (0.6 + Math.random() * 0.4), 1400 + Math.random() * 500); };
     const thud = (t, v = 1, f = 75) => { const tt = at(t), o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(f, tt); o.frequency.exponentialRampToValueAtTime(f * 0.45, tt + 0.2); g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(0.9 * v, tt + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.3); o.connect(g).connect(out); o.start(tt); o.stop(tt + 0.32);
       const s = noise(0.18), lp = ctx.createBiquadFilter(), sg = ctx.createGain(); lp.type = 'lowpass'; lp.frequency.value = 240; sg.gain.setValueAtTime(0.0001, tt); sg.gain.exponentialRampToValueAtTime(0.7 * v, tt + 0.004); sg.gain.exponentialRampToValueAtTime(0.0001, tt + 0.15); s.connect(lp).connect(sg).connect(out); s.start(tt); s.stop(tt + 0.18); };
     // 1. Le bonnet sort : clochettes.
@@ -1774,10 +1797,14 @@ function santaSounds(hero, T) {
     // 5. Sonné : petits oiseaux de dessin animé qui tournent (gazouillis).
     for (let t = 4.4; t < 6.1; t += 0.32) [0, 0.1].forEach((d) => { const tt = at(t + d), o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(2700, tt); o.frequency.exponentialRampToValueAtTime(3700, tt + 0.06); g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(0.045, tt + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.07); o.connect(g).connect(out); o.start(tt); o.stop(tt + 0.08); });
     // 6. Il marche (clochette à chaque pas), saute sur l'aile, ramasse la hotte, s'en va.
-    for (let t = 6.5; t < T.tEdge; t += 0.3) bell(t, 0.035, 2600);
-    thud(T.tWing, 0.5, 90); for (let t = T.tWing + 0.2; t < T.tPick; t += 0.3) bell(t, 0.035, 2600);
+    for (let t = 6.5; t < T.tEdge; t += 0.3) bell(t, 0.035, 1700);
+    thud(T.tWing, 0.5, 90); for (let t = T.tWing + 0.2; t < T.tPick; t += 0.3) bell(t, 0.035, 1700);
     jingle(T.tPick, 8, 0.07);
-    for (let t = T.tGo; t < T.tEnd + 0.6; t += 0.3) bell(t, 0.05 * Math.max(0.15, 1 - (t - T.tGo) / (T.tEnd - T.tGo + 0.8)), 2500 + Math.random() * 400);
+    if (T.card) { // 7. Il saute sur la carte de l'offre (élan, atterrissage sur les fesses), puis pose sa hotte.
+      { const tt = at(T.tGo + 0.1), w = noise(0.6), bp = ctx.createBiquadFilter(), wg = ctx.createGain(); bp.type = 'bandpass'; bp.Q.value = 2; bp.frequency.setValueAtTime(500, tt); bp.frequency.exponentialRampToValueAtTime(1500, tt + 0.35); bp.frequency.exponentialRampToValueAtTime(500, tt + 0.6);
+        wg.gain.setValueAtTime(0.0001, tt); wg.gain.linearRampToValueAtTime(0.1, tt + 0.25); wg.gain.exponentialRampToValueAtTime(0.0001, tt + 0.6); w.connect(bp).connect(wg).connect(out); w.start(tt); w.stop(tt + 0.6); }
+      jingle(T.tGo + 0.15, 4, 0.04); thud(T.tGo + 0.99, 0.6, 85); jingle(T.tGo + 1.0, 5, 0.045); thud(T.tGo + 1.55, 0.3, 110);
+    } else for (let t = T.tGo; t < T.tEnd + 0.6; t += 0.3) bell(t, 0.05 * Math.max(0.15, 1 - (t - T.tGo) / (T.tEnd - T.tGo + 0.8)), 1700 + Math.random() * 300);
   };
   if (ctx.state === 'running') go(); else ctx.resume().then(go).catch(() => {});
 }
