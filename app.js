@@ -377,6 +377,9 @@ function viewToday() {
   if (t) {
     const w = weekByNum[t.week], done = sessionDone(t);
     const pend = pendingDays(), late = pend.filter((d) => d.key !== t.key).length, first = pend[0] || t;
+    // Audio et séance sont liés : on écoute exactement les séances à faire, dans l'ordre (sinon, réécoute du jour).
+    const audIds = (pend.length ? pend : [t]).flatMap(recapIdsOf), nAud = pend.length;
+    const dayAudio = TTS && audIds.length ? wavePlayer('pl:' + audIds.join('|'), nAud > 1 ? `🎧 Écouter les ${nAud} séances à la suite` : (nAud ? '🎧 Écouter la séance' : '🎧 Réécouter la séance')) : '';
     const title = t.kind === 'weekly' ? `Bilan de la semaine${w ? ' · ' + w.title : ''}` : (t.lessons.length ? t.lessons.map((l) => l.title).join(' + ') : 'Séance de révision');
     const summary = t.kind === 'weekly' ? `On récapitule les ${t.lessons.length} fiches de la semaine avec un quizz de 10 questions.`
       : (t.lessons.length ? t.lessons.map((l) => l.teaser).join(' ') : 'Pas de nouvelle fiche : on consolide ce que tu as appris.');
@@ -385,8 +388,13 @@ function viewToday() {
       <h1>${esc(title)}</h1><p class="lead" style="margin-bottom:14px">${esc(summary)}</p>
       <div class="day-program"><span class="dp-label">Au programme de la séance (≈ ${dayMinutes(t)} min) :</span>
         <span class="dp-list">${(t.kind === 'weekly' ? ['🗂️ Récapitulatif', '✅ Quizz de 10 questions', '💡 Réflexion'] : ['🔁 Rappel', '📖 Leçon', '🔤 Vocabulaire', '❓ Quizz', '💡 Réflexion']).join('<i>›</i>')}</span></div>
-      ${late ? `<p class="day-late">⏳ ${late} séance${late > 1 ? 's' : ''} en retard : elle${late > 1 ? 's' : ''} s'enchaîne${late > 1 ? 'nt' : ''} d'abord, puis ${done ? 'tu seras à jour' : 'celle du jour'}.</p>` : ''}
-      <div class="day-cta"><a class="btn big" href="#/${first.kind}/${first.key}">${late ? `Rattraper ${late > 1 ? `les ${late} séances` : 'la séance'}${done ? '' : ' puis aujourd\'hui'}` : (done ? 'Refaire la séance' : 'Commencer la séance')} →</a></div></div></div>`;
+      <div class="day-status">${late
+        ? `<span class="st-late">⏳ ${late} séance${late > 1 ? 's' : ''} en retard</span><span class="muted small">${late > 1 ? 'Elles s\'enchaînent' : 'Elle passe'} d'abord, puis ${done ? 'tu seras à jour' : 'celle du jour'} — en lisant ou en écoutant, au choix.</span>`
+        : `<span class="st-ok">✓ ${done ? 'À jour : séance du jour faite' : 'À jour'}</span><span class="muted small">${done ? 'Tu peux la refaire ou la réécouter.' : 'Lis la séance ou écoute-la : l\'une ou l\'autre valide la journée.'}</span>`}</div>
+      <div class="day-actions">
+        <a class="btn big day-read" href="#/${first.kind}/${first.key}">📖 ${nAud > 1 ? `Lire les ${nAud} séances` : (nAud ? 'Lire la séance' : 'Relire la séance')} →</a>
+        ${dayAudio ? `<span class="day-or">ou</span>${dayAudio}` : ''}
+      </div></div></div>`;
   } else if (daysLeft() <= 0) {
     h += box('Jour de vote', '🗳️', "<p>Tu as fait le parcours. Va voter avec ta pièce d'identité (la carte électorale n'est pas obligatoire). Bureaux ouverts de 8 h à 19 h, jusqu'à 20 h dans certaines grandes villes.</p>");
   } else {
@@ -394,17 +402,7 @@ function viewToday() {
   }
   const m = missed();
   // Les séances en retard sont signalées dans l'encart du jour et s'enchaînent avec le bouton (plus d'encart « À rattraper »).
-  // Lecteur audio : tous les audios non écoutés jusqu'à aujourd'hui, à la suite (sinon, la fiche du jour à réécouter)
-  let audio = '';
-  if (TTS && t) {
-    const q = recapQueue(), ids = q.length ? q : recapIdsOf(t);
-    if (ids.length) {
-      const lateIds = q.filter((x) => !recapIdsOf(t).includes(x)).length;
-      const title = q.length > 1 ? `🎧 À écouter : ${q.length} audios à la suite` : (q.length ? '🎧 Audio du jour' : '🎧 Réécouter l\'audio du jour');
-      audio = wavePlayer('pl:' + ids.join('|'), title, lateIds ? ` <span class="wp-late">⏳ ${lateIds} en retard</span>` : '');
-    }
-  }
-  $view.innerHTML = `<div class="today-grid"><div class="today-main">${h}</div><aside class="today-side">${info}</aside></div>${audio}${promoCard('wide')}`;
+  $view.innerHTML = `<div class="today-grid"><div class="today-main">${h}</div><aside class="today-side">${info}</aside></div>${promoCard('wide')}`;
   updateWaves();
 }
 
