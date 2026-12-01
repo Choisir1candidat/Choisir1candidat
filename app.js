@@ -36,6 +36,19 @@ const S_DEFAULTS = () => ({
 // Réglages de l'appareil, gardés à la déconnexion (tout le reste est la progression liée au compte).
 const S_PREFS = ['sideWidth', 'audioRate', 'voiceName', 'theme', 'notifEnabled', 'notifTime'];
 const S = Object.assign(S_DEFAULTS(), (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (_) { return {}; } })());
+// Sans session enregistrée : la progression d'un compte n'est pas affichée. Une ancienne progression sans compte (d'avant S.owner)
+// est mise de côté une seule fois (civis-state-untagged) ; elle est fusionnée dans le compte à la prochaine connexion.
+(() => {
+  let auth = null; try { auth = JSON.parse(localStorage.getItem('c1c-auth') || 'null'); } catch (_) {}
+  if (auth && auth.refresh_token) return;
+  let migrated = false; try { migrated = !!localStorage.getItem('c1c-owner-migr'); localStorage.setItem('c1c-owner-migr', '1'); } catch (_) {}
+  const has = (S.completed || []).length || (S.sessions || []).length || Object.keys(S.memory || {}).length || S.started;
+  if (!S.owner && !(has && !migrated)) return;
+  try { if (!S.owner) localStorage.setItem('civis-state-untagged', JSON.stringify(S)); } catch (_) {}
+  const keep = {}; S_PREFS.forEach((k) => { if (k in S) keep[k] = S[k]; });
+  Object.keys(S).forEach((k) => delete S[k]); Object.assign(S, S_DEFAULTS(), keep);
+  try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (_) {}
+})();
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (_) {} scheduleNotifications(); renderSide(); if (window.queueSync) window.queueSync(); };
 const IMG = window.IMAGE_CREDITS || { candidates: {}, lessons: {} };
 // Adresse du fichier de mise à jour publié chaque jour (modifiable dans Réglages).
@@ -1455,6 +1468,7 @@ async function pullAndMerge() {
   if (error) return;
   // Progression d'un autre compte restée sur l'appareil : on ne la mélange pas.
   if (S.owner && S.owner !== user.id) clearLocalProgress();
+  try { const old = JSON.parse(localStorage.getItem('civis-state-untagged') || 'null'); if (old) { Object.assign(S, mergeStates(S, old)); localStorage.removeItem('civis-state-untagged'); } } catch (_) {}
   if (data && data.data) { const keep = S.sideWidth; Object.assign(S, mergeStates(S, data.data)); S.sideWidth = keep; }
   S.owner = user.id; buildPlan(); try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (_) {} applyTheme();
   pulled = true; await pushProgress(); renderSide();
