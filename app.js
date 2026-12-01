@@ -355,7 +355,7 @@ function flashcards(el, terms) {
 
 function reflection(key, prompt) {
   return `<p><strong>${esc(prompt)}</strong></p><textarea data-journal="${esc(key)}" placeholder="Écris librement…">${esc(S.journal[key] || '')}</textarea>
-    <p class="muted small">Facultatif — ta réponse est gardée jusqu'à la fermeture du site, et enregistrée dans ton compte si tu es connecté.</p>`;
+    <p class="muted small">Facultatif — ta réponse est gardée jusqu’à la fermeture du site, et enregistrée dans ton compte si tu es connecté.</p>`;
 }
 function bindJournal(root) {
   root.querySelectorAll('textarea[data-journal]').forEach((t) => t.addEventListener('input', () => {
@@ -1549,7 +1549,7 @@ function bindCalendar(rerender) {
   if (el) el.onchange = (e) => { if (e.target.value) { S.startDate = e.target.value; buildPlan(); save(); toast('Calendrier recalculé'); rerender(); } };
 }
 function viewAccount() {
-  if (!sb) { $view.innerHTML = '<h1>👤 Mon compte</h1><p class="muted">La connexion est momentanément indisponible. Ta progression est gardée jusqu'à la fermeture du site.</p>'; return; }
+  if (!sb) { $view.innerHTML = '<h1>👤 Mon compte</h1><p class="muted">La connexion est momentanément indisponible. Ta progression est gardée jusqu’à la fermeture du site.</p>'; return; }
   if (user) {
     $view.innerHTML = `<h1>👤 Mon compte</h1>
       <div class="account-grid">
