@@ -1951,3 +1951,35 @@ body.landing { background: linear-gradient(180deg, #6fb0ea 0%, #a9d2f4 55%, #e3f
 
 /* Quizz : le bouton de la dernière question (« Voir mon score ») est un vrai bouton principal, bien visible */
 .btn.q-last { margin-top: 12px; }
+
+/* Aujourd'hui (01/12/2026) : « Mon parcours » prend la place libre avec les tuiles de résultats ;
+   « Reprendre mon apprentissage » devient un bandeau compact (état + bouton Continuer). */
+@media (min-width: 1051px) { .today-main > .parcours-card { flex: 1; display: flex; flex-direction: column; min-height: 0; } .today-main > .day-wrap { flex: none; } }
+.pc-stats { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 10px; margin-top: 14px; }
+.pc-stat { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; padding: 14px 14px 12px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); color: var(--text) !important; text-decoration: none !important; min-width: 0; transition: border-color .15s, background-color .15s; }
+.pc-stat:hover { border-color: var(--accent); background: var(--accent-soft); }
+.pcs-ic { font-size: 22px; line-height: 1; }
+.pc-stat strong { display: block; font-size: 24px; font-weight: 800; letter-spacing: -.02em; color: var(--accent); line-height: 1.1; }
+.pc-stat small { display: block; font-size: 12.5px; line-height: 1.3; color: var(--muted); }
+.today-main .day-card.day-go-mini { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 12px 24px; padding-top: 14px; padding-bottom: 14px; }
+.dgm-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.dgm-next { margin: 0; font-size: 15px; }
+.day-go-mini .day-status { margin: 0; }
+@media (min-width: 1051px) and (max-height: 860px) { .pc-stats { gap: 8px; margin-top: 8px; } .pc-stat { padding: 9px 11px; gap: 3px; } .pc-stat strong { font-size: 19px; } .pcs-ic { font-size: 17px; } .pc-stat small { font-size: 11.5px; } .today-main .day-card.day-go-mini { padding-top: 10px; padding-bottom: 10px; } }
+@media (min-width: 1051px) and (max-height: 700px) { .pcs-ic { display: none; } .pc-stat small { font-size: 11px; } }
+@media (max-width: 760px) { .pc-stats { grid-template-columns: 1fr 1fr; } .today-main .day-card.day-go-mini { flex-direction: column; align-items: stretch; } .day-go-mini .go-btn { justify-content: center; } }
+
+.pc-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pc-stat strong { font-size: 30px; }
+@media (min-width: 1051px) and (max-height: 860px) { .pc-stat strong { font-size: 21px; } }
+@media (max-width: 760px) { .pc-stats { grid-template-columns: 1fr 1fr; } .pc-stat strong { font-size: 22px; } }
+@media (min-width: 1051px) and (max-height: 760px) {
+  .pc-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); flex: none; gap: 6px; margin-top: 6px; }
+  .pc-stat { padding: 6px 8px; gap: 1px; justify-content: flex-start; } .pcs-ic { display: none; }
+  .pc-stat strong { font-size: 17px; } .pc-stat small { font-size: 10.5px; line-height: 1.2; }
+}
+@media (min-width: 1051px) and (max-height: 760px) {
+  .pc-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; }
+  .pc-stat { flex-direction: row; align-items: baseline; gap: 6px; padding: 5px 9px; } .pc-stat small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (min-width: 1051px) and (max-height: 760px) { .pc-stat { flex-direction: column; align-items: flex-start; gap: 0; } .pc-stat small { white-space: normal; overflow: visible; } }

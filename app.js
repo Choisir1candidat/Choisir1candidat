@@ -390,8 +390,11 @@ function checkBtn(what, done, mark, labelOn, labelOff) {
 }
 function dayRow(d) {
   const done = sessionDone(d);
+  // Depuis « Apprendre », un jour de fiche ouvre simplement la fiche ; la séance guidée (étapes Leçon → Quizz → Terminé)
+  // est réservée au parcours lancé depuis « Aujourd'hui ». Les bilans et les jours de révision gardent leur page.
+  const href = d.kind === 'session' && d.lessons.length ? `#/lesson/${d.lessons[0].id}` : `#/${d.kind}/${d.key}`;
   return `<div class="list-item">${checkBtn('day:' + d.key, done, d.kind === 'weekly' ? '★' : '', 'Marquer comme faite', 'Marquer comme non faite')}
-    <a class="li-link" href="#/${d.kind}/${d.key}"><span class="grow"><strong>${esc(dayTitle(d))}</strong><br><span class="muted small">${cap(fmtLong(d.date))}</span></span><span class="muted">›</span></a></div>`;
+    <a class="li-link" href="${href}"><span class="grow"><strong>${esc(dayTitle(d))}</strong><br><span class="muted small">${cap(fmtLong(d.date))}</span></span><span class="muted">›</span></a></div>`;
 }
 function lessonRow(l) {
   const done = isDone(l);
@@ -466,6 +469,22 @@ function parcoursGauge(n, total, head = '') { // head : titre du cadre, mis sur 
       ${ms.map((m) => `<span class="pc-ms${n >= m.need ? ' on' : ''}${m === next ? ' next' : ''}" style="left:${m.p}%" title="${m.lb} : ${m.need} fiches"><i>${m.ic}</i><small>${m.lb}</small></span>`).join('')}</div>
     ${head ? '' : meta}</div>`;
 }
+/* Tuiles de résultats dans « Mon parcours » : ce que tu as déjà accompli (fiches, temps, quizz, révision, régularité, défi). */
+function parcoursStats() {
+  const lessonIds = new Set(C.lessons.map((l) => l.id)), total = C.lessons.length;
+  const mins = S.sessions.map(planDay).filter(Boolean).reduce((m, d) => m + dayMinutes(d), 0);
+  const time = mins < 60 ? `${mins} min` : `${Math.floor(mins / 60)} h${mins % 60 ? ' ' + String(mins % 60).padStart(2, '0') : ''}`;
+  const rate = successRate(), nMatch = Object.keys(S.matchAnswers || {}).length;
+  const tiles = [
+    ['📖', `${S.completed.filter((id) => lessonIds.has(id)).length}/${total}`, 'fiches étudiées', '#/program'],
+    ['⏱️', time, "d'apprentissage", '#/program'],
+    ['✅', rate === null ? '—' : `${rate} %`, 'de bonnes réponses', '#/review'],
+    ['🧠', `${mastered()}`, 'questions maîtrisées', '#/review'],
+    ['⚡', `${S.bestChrono || 0}`, 'record au défi chrono', '#/chrono'],
+    ['🧭', nMatch ? `${nMatch}` : '—', nMatch ? 'réponses au questionnaire' : 'questionnaire à faire', '#/quiz'],
+  ];
+  return `<div class="pc-stats">${tiles.map(([ic, v, lb, href]) => `<a class="pc-stat" href="${href}"><span class="pcs-ic" aria-hidden="true">${ic}</span><strong>${v}</strong><small>${lb}</small></a>`).join('')}</div>`;
+}
 function viewToday() {
   const t = planDay(keyOf(today()));
   const total = C.lessons.length, rate = successRate(), left = Math.max(0, daysLeft());
@@ -491,26 +510,18 @@ function viewToday() {
     const title = t.kind === 'weekly' ? `Bilan de la semaine${w ? ' · ' + w.title : ''}` : (t.lessons.length ? t.lessons.map((l) => l.title).join(' + ') : 'Séance de révision');
     const summary = t.kind === 'weekly' ? `On récapitule les ${t.lessons.length} fiches de la semaine avec un quizz de 10 questions.`
       : (t.lessons.length ? t.lessons.map((l) => l.teaser).join(' ') : 'Pas de nouvelle fiche : on consolide ce que tu as appris.');
-    // Étapes de la séance, en tuiles : elles donnent du contenu au cadre (nombre de mots, de questions…).
-    const nTerms = t.lessons.reduce((m, l) => m + (l.terms?.length || 0), 0), nQ = t.lessons.reduce((m, l) => m + l.quizzes.length, 0);
-    const pl = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
-    const steps = t.kind === 'weekly'
-      ? [['🗂️', 'Récapitulatif', `Les ${pl(t.lessons.length, 'fiche')} de la semaine`], ['✅', 'Quizz', '10 questions'], ['💡', 'Réflexion', 'Une question pour toi']]
-      : !t.lessons.length ? [['🔁', 'Révision', 'Questions des fiches déjà vues']]
-      : [['🔁', 'Rappel', 'Questions des fiches déjà vues'], ['📖', 'Leçon', `${pl(t.lessons.length, 'fiche')} · ≈ ${t.lessons.reduce((m, l) => m + l.minutes, 0)} min`],
-        ...(nTerms ? [['🔤', 'Vocabulaire', pl(nTerms, 'mot clé').replace('mot clés', 'mots clés')]] : []), ['❓', 'Quizz', pl(nQ, 'question')], ['💡', 'Réflexion', 'Une question pour toi']];
     const mins = (nAud ? pend : [t]).reduce((m, d) => m + dayMinutes(d), 0);
     // Deux cadres séparés : « Mon parcours » (la frise) puis « Reprendre mon apprentissage » (le cours du jour et le bouton Continuer).
     h += `<div class="card accent parcours-card">
-      ${parcoursGauge(nDone, total, `<span class="pc-title"><span class="day-label">Mon parcours</span><span class="muted small">Jour ${dayNum}${w ? ` · Semaine ${w.number}` : ''}</span></span>`)}</div>
-      <div class="day-wrap"><div class="card accent day-card day-go">
-      <div class="dg-head"><span class="day-label">Reprendre mon apprentissage</span>${w ? `<span class="muted small">Semaine ${w.number} · ${esc(w.title)}</span>` : ''}</div>
-      <div class="dg-main"><h1>${esc(title)}</h1><p class="lead">${esc(summary)}</p></div>
-      <ol class="dg-steps" aria-label="Au programme de la séance">${steps.map(([ic, lb, sub]) => `<li><span class="dg-ic" aria-hidden="true">${ic}</span><span><strong>${lb}</strong><small>${sub}</small></span></li>`).join('')}</ol>
-      <div class="dg-foot"><div class="day-status">${late
+      ${parcoursGauge(nDone, total, `<span class="pc-title"><span class="day-label">Mon parcours</span><span class="muted small">Jour ${dayNum}${w ? ` · Semaine ${w.number}` : ''}</span></span>`)}
+      ${parcoursStats()}</div>
+      <div class="day-wrap"><div class="card accent day-card day-go day-go-mini">
+      <div class="dgm-text"><span class="day-label">Reprendre mon apprentissage</span>
+      <p class="dgm-next">${nAud ? 'Prochaine séance' : 'Séance du jour'} : <strong>${esc(nAud ? dayTitle(first) : title)}</strong></p>
+      <div class="day-status">${late
         ? `<span class="st-late">⏳ ${late} séance${late > 1 ? 's' : ''} en retard</span><span class="muted small">${late > 1 ? 'Elles s\'enchaînent' : 'Elle passe'} d'abord, puis ${done ? 'tu seras à jour' : 'celle du jour'} · ≈ ${mins} min</span>`
-        : `<span class="st-ok">✓ ${done ? 'À jour : séance du jour faite' : 'À jour'}</span><span class="muted small">${done ? 'Tu peux la refaire si tu veux' : 'Séance du jour'} · ≈ ${mins} min</span>`}</div>
-      <a class="go-btn" href="#/${first.kind}/${first.key}">Continuer<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+        : `<span class="st-ok">✓ ${done ? 'À jour : séance du jour faite' : 'À jour'}</span><span class="muted small">${done ? 'Tu peux la refaire si tu veux' : `≈ ${mins} min`}</span>`}</div></div>
+      <a class="go-btn" href="#/${first.kind}/${first.key}">Continuer<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </div></div>`;
   } else if (daysLeft() <= 0) {
     h += box('Jour de vote', '🗳️', "<p>Tu as fait le parcours. Va voter avec ta pièce d'identité (la carte électorale n'est pas obligatoire). Bureaux ouverts de 8 h à 19 h, jusqu'à 20 h dans certaines grandes villes.</p>");
@@ -1918,7 +1929,7 @@ function route() {
   // Bouton du haut : « ← Retour » sur les pages d'apprentissage (séances, bilans), « Quitter » dans les questionnaires.
   if (back) { back.hidden = !PARENT[name]; const quit = { review: 'Quitter la révision', chrono: 'Quitter le défi', match: 'Quitter le questionnaire' }[name];
     back.innerHTML = quit ? `<span class="arrow">✕</span> ${quit}` : '<span class="arrow">←</span> Retour'; back.classList.toggle('quit', !!quit); }
-  document.title = (document.querySelector('#view h1')?.textContent || '').replace(/^[^\wÀ-ÿ«]+/, '').trim().slice(0, 60) + ' · Choisir 1 candidat';
+  document.title = (document.querySelector('#view h1')?.textContent || document.querySelector('#nav a.active')?.textContent || '').replace(/^[^\wÀ-ÿ«]+/, '').trim().slice(0, 60) + ' · Choisir 1 candidat';
   main.scrollTop = 0; renderSide();
 }
 /* Flèche de retour : revient à la page précédente du site, ou à la rubrique parente. */
