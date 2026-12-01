@@ -557,7 +557,9 @@ function viewSession(key) {
   steps.push({ type: 'done', label: 'Terminé' });
   let i = 0;
   const draw = () => {
-    const s = steps[i], needs = s.type === 'recall' || s.type === 'quiz';
+    // On peut toujours passer à l'étape suivante, même au milieu d'un quizz (les réponses déjà données sont enregistrées) :
+    // bloquer jusqu'à la dernière question, erreurs reposées comprises, a été jugé bloquant.
+    const s = steps[i], needs = false;
     const lbl = (x) => (x.label === 'Quiz' ? 'Quizz' : x.label);
     let h = `<div class="steps"><div class="row between small muted"><span><strong>Séance du ${fmtLong(day.date)}</strong></span><span>Étape ${i + 1} sur ${steps.length}</span></div>
       <ol class="step-track">${steps.map((x, k) => `<li class="${k < i ? 'past' : k === i ? 'now' : ''}"><span>${k < i ? '✓' : k + 1}</span>${esc(lbl(x))}</li>`).join('')}</ol></div><div id="step"></div>`;
