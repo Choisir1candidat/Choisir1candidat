@@ -60,7 +60,7 @@ function promoCard(compact) {
   if (!SUPPORT_URL) return '';
   if (xmasOn()) return xmasCard(compact);
   // Tout le bandeau est un seul lien vers la page du livre ; « Je veux le livre » reste en mention, sans bouton.
-  const cta = '<span class="promo-cta">Je veux le livre · 8 € <i aria-hidden="true">→</i></span>';
+  const cta = '<span class="promo-cta">Je veux le livre · dès 8 € <i aria-hidden="true">→</i></span>';
   if (compact === 'wide') return `<a class="promo wide promo-link" href="soutenir.html"><img src="img/livre.png?v=2" alt="Couverture du livre Élection Présidentielle 2027" class="promo-book">
     <div class="promo-text"><span class="promo-badge">📕 LIVRE PDF</span><h2>Le livre « Élection Présidentielle 2027 »</h2>
       <p>Toutes les fiches, les schémas, les quizz et les candidats thème par thème, réunis dans un livre à garder et à relire avant de voter.</p></div>
@@ -1439,7 +1439,7 @@ function mobileBookBar() {
   if (bar) return;
   bar = document.createElement('div'); bar.id = 'book-bar'; bar.className = 'book-bar';
   bar.innerHTML = xmasOn() ? `<a href="soutenir.html" class="bb-link"><img src="img/livre.png?v=2" alt=""><span><strong>🎄 Offre Noël : <b>5 €</b> <s>10 €</s></strong><small>Livre PDF + fiche · jusqu'au 31/12</small></span><span class="bb-cta">J'en profite</span></a>`
-    : `<a href="soutenir.html" class="bb-link"><img src="img/livre.png?v=2" alt=""><span><strong>Livre « Élection Présidentielle 2027 »</strong><small>Le guide PDF · 8 €</small></span><span class="bb-cta">Je le veux</span></a>`;
+    : `<a href="soutenir.html" class="bb-link"><img src="img/livre.png?v=2" alt=""><span><strong>Livre « Élection Présidentielle 2027 »</strong><small>Le guide PDF · dès 8 €</small></span><span class="bb-cta">Je le veux</span></a>`;
   bar.classList.toggle('xmas', xmasOn());
   bar.innerHTML += `
     <button class="bb-close" aria-label="Fermer">✕</button>`;
@@ -1462,12 +1462,37 @@ function viewHome() {
       <p class="tagline">Mieux comprendre pour mieux choisir.</p>
       <a class="btn" href="#/today">Commencer →</a>
       <p class="sub">Présidentielle 2027 · une fiche par jour, neutre et sourcée · gratuit</p>
-      ${SUPPORT_URL ? (xmasOn() ? `<a class="hero-promo xmas" href="soutenir.html"><img src="img/livre.png?v=2" alt=""><span><strong>Le livre PDF + la fiche récapitulative</strong><br>${xmasPrice} · jusqu'au 31 décembre</span></a>` : `<a class="hero-promo" href="soutenir.html"><img src="img/livre.png?v=2" alt=""><span><strong>📕 Le livre PDF « Élection Présidentielle 2027 »</strong><br>Soutiens le site et reçois le livre · 8 €</span></a>`) : ''}
+      ${SUPPORT_URL ? `<a class="hero-promo" href="soutenir.html">${heroBookInner()}</a>` : ''}
     </div>
     <div class="hero-art" role="img" aria-label="Illustration du palais de l'Élysée"></div>
     <div class="hero-foot">© 2026 Choisir 1 candidat · <a href="mentions-legales.html">Mentions légales</a></div>
   </section>`;
   startHero($view.querySelector('.landing-hero'));
+}
+/* Carte du livre sur l'accueil. Pendant l'offre de Noël : à 3 s les clochettes sonnent (cloche qui s'agite sur la carte),
+   à 5 s, quand le Père Noël sort de la cheminée, la carte se retourne et devient l'offre de Noël. */
+const heroBookInner = () => `<img src="img/livre.png?v=2" alt=""><span><strong>📕 Le livre PDF « Élection Présidentielle 2027 »</strong><br>Soutiens le site et reçois le livre · dès 8 €</span><i class="hp-bell" aria-hidden="true">🔔</i>`;
+const heroXmasInner = () => `<img src="img/livre.png?v=2" alt=""><span><strong>Le livre PDF + la fiche récapitulative</strong><br>${xmasPrice} · jusqu'au 31 décembre</span>`;
+function heroBells(hero) {
+  const card = hero.querySelector('.hero-promo'); if (!card || !xmasOn()) return;
+  card.classList.add('ring'); setTimeout(() => card.classList.remove('ring'), 1600);
+  const ctx = audioCtx(); if (!ctx) return;
+  const play = () => {
+    const out = ctx.createGain(); out.gain.value = 0.8; out.connect(ctx.destination);
+    // Deux petites volées de clochettes (grelots), comme un traîneau qui approche.
+    for (let k = 0; k < 14; k++) {
+      const t = ctx.currentTime + 0.02 + k * 0.085 + (k > 6 ? 0.25 : 0) + Math.random() * 0.02, f = 2300 + Math.random() * 900;
+      [1, 2.76, 5.4].forEach((m, j) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f * m; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.07 / (j + 1), t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32 - j * 0.08); o.connect(g).connect(out); o.start(t); o.stop(t + 0.35); });
+    }
+  };
+  if (ctx.state === 'running') play(); else ctx.resume().then(play).catch(() => {});
+}
+function heroMorph(hero) {
+  const card = hero.querySelector('.hero-promo'); if (!card || !xmasOn()) return;
+  const swap = () => { card.innerHTML = heroXmasInner(); card.classList.add('xmas'); };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return swap();
+  card.classList.add('flip-out');
+  setTimeout(() => { swap(); card.classList.remove('flip-out'); card.classList.add('flip-in'); setTimeout(() => card.classList.remove('flip-in'), 450); }, 330);
 }
 /* ---------- Accueil : tampon, décor, son et vibration synchronisés ----------
    1. Le décor est inséré dans la page (une image de fond ne rejoue pas ses animations une fois en cache).
@@ -1492,6 +1517,9 @@ function startHero(hero) {
     else stampFx(ctx, performance.now() + 760);
     // Période de Noël : après 5 s sur l'accueil, le Père Noël sort de la cheminée.
     if (isChristmas()) setTimeout(() => { if (hero.isConnected && !document.hidden) runSanta(hero); }, 5000);
+    // Offre de Noël : clochettes à 3 s, puis la carte du livre devient l'offre au moment où le Père Noël apparaît (5 s).
+    setTimeout(() => { if (hero.isConnected) heroBells(hero); }, 3000);
+    setTimeout(() => { if (hero.isConnected) heroMorph(hero); }, 5000);
   };
   getHeroSvg().then((svg) => { if (!hero.isConnected) return; art.innerHTML = svg; art.querySelector('svg')?.insertAdjacentHTML('beforeend', heroBirds()); art.classList.add('inline'); go(); }).catch(() => { art.classList.add('fallback'); go(); });
 }
@@ -1808,7 +1836,7 @@ function renderSide() {
   const st = document.getElementById('side-stats');
   if (st) st.innerHTML = `📚 ${doneCount()}/${C.lessons.length} leçons<br>🔥 ${streak()} jour(s) d'affilée<br>🧠 ${mastered()} questions maîtrisées`;
   updateAccountUI(); mobileBookBar();
-  const sp = document.getElementById('side-support'); if (sp && SUPPORT_URL) sp.innerHTML = `<a class="side-promo" href="soutenir.html"><img src="img/livre.png?v=2" alt=""><span><strong>Élection Présidentielle 2027</strong><small class="nowrap">Livre PDF · 8 €</small></span></a>` + supportBtn('side');
+  const sp = document.getElementById('side-support'); if (sp && SUPPORT_URL) sp.innerHTML = `<a class="side-promo" href="soutenir.html"><img src="img/livre.png?v=2" alt=""><span><strong>Élection Présidentielle 2027</strong><small class="nowrap">Livre PDF · dès 8 €</small></span></a>` + supportBtn('side');
 }
 function route() {
   const [, name, ...rest] = (location.hash || '#/').split('/'); const arg = rest.join('/') || undefined;

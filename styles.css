@@ -1778,3 +1778,17 @@ body.landing { background: linear-gradient(180deg, #6fb0ea 0%, #a9d2f4 55%, #e3f
 .book-bar.xmas .bb-cta { color: #0b2a5b; }
 /* Petits écrans peu hauts : quelques pixels de plus */
 @media (min-width: 1051px) and (max-height: 640px) { .pc-meta { font-size: 12px; } .parcours { margin-top: 2px; } .pc-track { margin: 8px 10px; } .promo.xmas.wide { padding: 6px 16px; } .promo.xmas.wide h2 { font-size: 17px; } }
+
+/* Accueil : carte du livre sans « Spécial » ; clochettes à 3 s ; à 5 s elle se retourne en offre de Noël */
+.landing-hero .hero-promo:not(.xmas)::before { display: none; }
+.landing-hero .hero-promo { perspective: 800px; }
+.hero-promo .hp-bell { position: absolute; top: -16px; right: 14px; font-size: 26px; font-style: normal; opacity: 0; transform-origin: 50% 10%; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.3)); }
+.hero-promo.ring .hp-bell { animation: hpBell 1.5s ease-in-out both; }
+@keyframes hpBell { 0% { opacity: 0; transform: translateY(6px) rotate(0); } 10% { opacity: 1; transform: none; } 18% { transform: rotate(22deg); } 28% { transform: rotate(-20deg); } 38% { transform: rotate(16deg); } 48% { transform: rotate(-12deg); } 58% { transform: rotate(8deg); } 68% { transform: rotate(-4deg); } 85% { opacity: 1; transform: rotate(0); } 100% { opacity: 0; } }
+.hero-promo.ring { animation: hpShake .5s ease-in-out 2; }
+@keyframes hpShake { 25% { transform: rotate(-1.2deg); } 75% { transform: rotate(1.2deg); } }
+.hero-promo.flip-out { animation: hpFlipOut .33s ease-in forwards !important; }
+.hero-promo.flip-in { animation: hpFlipIn .45s cubic-bezier(.2,.8,.3,1.2) both !important; }
+@keyframes hpFlipOut { to { transform: rotateY(90deg) scale(.96); } }
+@keyframes hpFlipIn { from { transform: rotateY(-90deg) scale(.96); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hero-promo.ring, .hero-promo.ring .hp-bell { animation: none; } }
