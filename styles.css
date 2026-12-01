@@ -1480,3 +1480,8 @@ a.promo-link:hover .promo-cta i { transform: translateX(4px); }
 .pc-meta { font-size: 13px; white-space: nowrap; }
 @media (max-width: 480px) { .parcours { flex-wrap: wrap; gap: 6px; } .pc-bar { flex-basis: 100%; } }
 @media (min-width: 1051px) and (max-height: 760px) { .parcours { margin-top: 4px; } .pc-bar { height: 8px; } .pc-meta { font-size: 12px; } }
+/* Mini-lecteur : retour à la fiche d'où la lecture a été lancée */
+#mini-player a.mp-txt { color: var(--text); text-decoration: none; }
+#mini-player a.mp-txt:hover .mp-title { color: var(--accent); }
+#mini-player .mp-back { flex: none; padding: 6px 11px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+#mini-player .mp-back:hover { background: var(--accent); color: #fff; }

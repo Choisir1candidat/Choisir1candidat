@@ -769,7 +769,7 @@ function frenchVoices() {
 }
 const player = { queue: [], i: 0, parts: [], p: 0, playing: false };
 function pickVoice() { const vs = frenchVoices(); return vs.find((v) => v.name === S.voiceName) || vs[0] || null; }
-function startPlaylist(ids) { if (!ids.length || !TTS) return; TTS.cancel(); player.queue = ids; player.i = 0; loadItem(); speakNext(); }
+function startPlaylist(ids) { if (!ids.length || !TTS) return; TTS.cancel(); player.queue = ids; player.i = 0; player.from = location.hash || '#/today'; loadItem(); speakNext(); }
 function loadItem() { const id = player.queue[player.i]; player.parts = recapParagraphs(id).flatMap(chunks); player.p = 0; player.off = 0; }
 function speakNext() {
   if (!TTS || !player.queue.length) return;
@@ -809,7 +809,7 @@ function updateMini() {
   if (!m) {
     m = document.createElement('div'); m.id = 'mini-player'; m.hidden = true; m.setAttribute('role', 'region'); m.setAttribute('aria-label', 'Lecture audio en cours');
     m.innerHTML = `<button class="mp-btn mp-play" aria-label="Lecture">▶</button><button class="mp-btn mp-stop" aria-label="Arrêter et revenir au début">■</button>
-      <span class="mp-txt"><small>🎧 Lecture audio</small><strong class="mp-title"></strong></span><button class="mp-close" aria-label="Fermer le lecteur">✕</button>`;
+      <a class="mp-txt" title="Revenir à la fiche en cours de lecture"><small>🎧 Lecture audio</small><strong class="mp-title"></strong></a><a class="mp-back" title="Revenir à la fiche en cours de lecture" aria-label="Revenir à la fiche en cours de lecture">↩ Fiche</a><button class="mp-close" aria-label="Fermer le lecteur">✕</button>`;
     document.body.appendChild(m);
     m.querySelector('.mp-play').onclick = () => { if (player.playing) pausePlayer(); else resumePlayer(); };
     m.querySelector('.mp-stop').onclick = stopPlayer;
@@ -820,6 +820,7 @@ function updateMini() {
   if (!id) return;
   const pl = m.querySelector('.mp-play'); pl.textContent = player.playing ? '❚❚' : '▶'; pl.setAttribute('aria-label', player.playing ? 'Pause' : 'Lecture');
   const t = recapTitle(id.startsWith('pl:') ? id.slice(3).split('|')[0] : id); m.querySelector('.mp-title').textContent = t;
+  m.querySelectorAll('.mp-txt, .mp-back').forEach((a) => { a.href = player.from || '#/today'; });
 }
 window.addEventListener('hashchange', () => setTimeout(updateMini, 0));
 document.addEventListener('click', (e) => {
