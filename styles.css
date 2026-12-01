@@ -1612,3 +1612,53 @@ body.landing { background: linear-gradient(180deg, #6fb0ea 0%, #a9d2f4 55%, #e3f
 /* Fiches : liste des sources officielles */
 .src-list { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; }
 .src-list a { color: var(--accent); }
+
+/* ---------- Lecteur audio : icônes dessinées, deux boutons de même taille ---------- */
+.wave-player .wp-play, .wave-player .wp-stop, .mp-btn { width: 40px !important; height: 40px !important; padding: 0 !important; border-radius: 50%; display: grid; place-items: center; flex: none; }
+.wave-player .wp-play, .mp-play { background: var(--accent); color: #fff; box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 35%, transparent); }
+.wave-player .wp-stop, .mp-stop { background: var(--accent-soft); color: var(--accent); }
+.wave-player .wp-play svg, .wave-player .wp-stop svg, .mp-btn svg { width: 20px; height: 20px; display: block; }
+.wave-player .wp-stop svg, .mp-stop svg { width: 16px; height: 16px; }
+.wave-player .wp-btns { gap: 8px; }
+
+/* ---------- Aujourd'hui : tuiles « Lire » et « Écouter » identiques ---------- */
+.today-main .choice-tile { display: flex; align-items: center; gap: 16px; }
+.today-main .ct-read { padding-top: 10px; padding-bottom: 10px; }
+.today-main .choice-tile .ct-ic { flex: none; }
+.today-main .choice-tile .ct-ic svg { width: 24px; height: 24px; }
+.ct-listen .wave-player { flex: 1; min-width: 0; padding: 0 !important; margin: 0 !important; gap: 16px; background: none; border: 0; box-shadow: none; }
+.ct-listen .wave-player .wp-btns { order: 2; }
+.ct-listen .wave-player .wp-main { order: 1; flex: 1; min-width: 0; }
+.ct-listen .wp-title strong { font-size: 15.5px; }
+
+/* ---------- Séance : étapes nommées et boutons qui disent où ils mènent ---------- */
+.step-track { list-style: none; display: flex; gap: 6px; margin: 10px 0 0; padding: 0; flex-wrap: wrap; }
+.step-track li { display: flex; align-items: center; gap: 6px; padding: 5px 11px 5px 5px; border-radius: 99px; font-size: 13px; font-weight: 600; color: var(--muted); background: var(--panel); border: 1px solid var(--line); }
+.step-track li span { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: 11px; background: var(--line); color: var(--muted); }
+.step-track li.past { color: var(--green); border-color: color-mix(in srgb, var(--green) 35%, transparent); }
+.step-track li.past span { background: var(--green); color: #fff; }
+.step-track li.now { color: #fff; background: var(--accent); border-color: var(--accent); }
+.step-track li.now span { background: #fff; color: var(--accent); }
+.step-nav { align-items: center; gap: 12px; }
+.step-nav .step-hint { flex: 1; text-align: center; }
+.btn.ghost { background: transparent !important; color: var(--accent) !important; border: 1.5px solid var(--line) !important; box-shadow: none !important; }
+.btn.ghost:hover:not([disabled]) { border-color: var(--accent) !important; }
+.btn.ghost[disabled] { opacity: .4; }
+/* « Question suivante » reste dans la carte du quizz, en bouton secondaire, pour ne pas se confondre avec « Étape suivante » */
+.btn.q-next { background: var(--accent-soft) !important; color: var(--accent) !important; box-shadow: none !important; margin-top: 12px; }
+.btn.q-next:hover { background: var(--accent) !important; color: #fff !important; }
+/* Bouton du haut « Quitter » : discret, à gauche, sans ressembler aux boutons de progression */
+.back-btn.quit { background: transparent !important; color: var(--muted) !important; border: 1.5px solid var(--line) !important; box-shadow: none !important; }
+.back-btn.quit:hover { color: var(--red) !important; border-color: color-mix(in srgb, var(--red) 40%, transparent) !important; }
+
+/* ---------- Fin de séance : pleine page, contenu centré, livre en bas ---------- */
+.view:has(.session-done) { display: flex; flex-direction: column; min-height: calc(100% - 92px); box-sizing: border-box; padding-bottom: 24px; }
+.view:has(.session-done) > #step { flex: 1; display: flex; flex-direction: column; }
+.session-done { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; float: none; width: 100%; }
+.session-done .sd-stats { justify-content: center; }
+.session-done .row { justify-content: center; }
+.sd-promo { margin-top: auto; padding-top: 16px; }
+/* Tuiles Lire / Écouter : même marge, titres à la même hauteur (la ligne « En lecture » est déjà dans le mini-lecteur) */
+.today-main .day-choices .choice-tile { padding-left: 18px !important; padding-right: 18px !important; }
+.today-main .ct-listen .wp-now { display: none !important; }
+.today-main .ct-listen .wp-head { margin-bottom: 4px; }
