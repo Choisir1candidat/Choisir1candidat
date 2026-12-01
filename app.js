@@ -424,7 +424,7 @@ function checkBtn(what, done, mark, labelOn, labelOff) {
 const LOCK_MSG = 'Cette fiche n’est pas encore débloquée. Elle s’ouvrira quand tu la feras dans ton parcours (bouton « Continuer » de la page Aujourd’hui). Pour tout lire dès maintenant : le livre « Élection Présidentielle 2027 » contient toutes les fiches.';
 const lessonDay = (l) => PLAN.find((d) => d.kind === 'session' && d.lessons.includes(l));
 const doneMark = (on) => on ? '<span class="tick" aria-label="Fiche validée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : '<span class="check lock" aria-hidden="true">🔒</span>';
-const lockedRow = (title, sub) => `<div class="list-item locked"><button type="button" class="li-link li-locked" data-locked title="Fiche bloquée">${doneMark(false)}<span class="grow"><strong>${esc(title)}</strong><br><span class="muted small">${sub}</span></span><span class="muted small nowrap">Bloquée</span></button></div>`;
+const lockedRow = (title, sub) => `<div class="list-item locked" data-locked role="button" tabindex="0" title="Fiche bloquée">${doneMark(false)}<span class="li-link"><span class="grow">${esc(title)}<br><span class="muted small">${sub}</span></span><span class="muted small nowrap">Bloquée</span></span></div>`;
 document.addEventListener('click', (e) => { if (e.target.closest('[data-locked]')) toast('🔒 ' + LOCK_MSG); });
 function dayRow(d) {
   const done = sessionDone(d);
@@ -816,7 +816,7 @@ function viewProgram() {
     <section class="unlock-card">
       <div class="uc-count"><span class="uc-num">${nOk}<small>/${total}</small></span><span>fiche${nOk > 1 ? 's' : ''} débloquée${nOk > 1 ? 's' : ''}</span></div>
       <div class="uc-text"><h2>🔓 Comment débloquer les fiches ?</h2>
-        <p><strong>Les fiches grises</strong> 🔒 se débloquent au fil de ton parcours. Pour accéder à toutes les fiches dès maintenant, procure-toi le livre « Élection Présidentielle 2027 ».</p>
+        <p><strong>Les fiches grises</strong> 🔒 se débloquent au fil de ton parcours. Pour accéder à toutes les fiches dès maintenant, tu peux cliquer sur le lien ci-dessous.</p>
         <div class="uc-actions"><a class="go-btn" href="#/today">Continuer mon parcours${ARROW}</a><a class="btn uc-book" href="soutenir.html">📘 Débloquer les fiches</a></div></div>
     </section>
     <div class="search-wrap"><input type="text" class="search" id="search" placeholder="🔎 Rechercher une notion (ex. 49.3, dette, laïcité…)" value="${esc(programQuery)}">

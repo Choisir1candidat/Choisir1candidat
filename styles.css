@@ -2114,3 +2114,14 @@ span.check { pointer-events: none; }
 .tick svg { width: 24px; height: 24px; }
 .unlock-card .btn.uc-book { background: #f2c94c; color: #0b2a5b; border: 0; font-weight: 800; font-size: 16px; padding: 13px 24px; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
 .unlock-card .btn.uc-book:hover { background: #f5d76e; transform: translateY(-1px); }
+/* Ma progression : alignements (02/12/2026) */
+.list-item.locked { cursor: not-allowed; }
+.list-item .tick, .list-item .check.lock { width: 24px; height: 24px; flex: none; }
+.check.lock { border: 0; font-size: 14px; }
+.unlock-card { align-items: stretch; grid-template-columns: 170px 1fr; }
+.uc-count { min-width: 0; gap: 6px; }
+.uc-text { display: flex; flex-direction: column; justify-content: center; }
+.uc-text h2 { line-height: 1.2; }
+.uc-text p { margin: 0; }
+.uc-actions { margin-top: 16px; }
+@media (max-width: 760px) { .unlock-card { grid-template-columns: 1fr; } }
