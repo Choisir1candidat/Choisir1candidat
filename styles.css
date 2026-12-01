@@ -1609,3 +1609,6 @@ a.in-node li:last-child { padding-left: 0; }
 .hero-art .bird .bw { stroke-width: 4.5; }
 /* Accueil : le ciel est là dès le premier instant (boot.js met body.landing avant le chargement des données) */
 body.landing { background: linear-gradient(180deg, #6fb0ea 0%, #a9d2f4 55%, #e3f0f8 100%) fixed; }
+/* Fiches : liste des sources officielles */
+.src-list { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 14px; }
+.src-list a { color: var(--accent); }

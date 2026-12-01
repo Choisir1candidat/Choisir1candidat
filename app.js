@@ -125,6 +125,7 @@ function ankiOrder(pool) {
 }
 /** Sélection de n questions selon Anki, présentées dans un ordre aléatoire. */
 const pickItems = (pool, n) => shuffle(ankiOrder(pool).slice(0, n));
+const doneCount = () => { const ids = new Set(C.lessons.map((l) => l.id)); return S.completed.filter((id) => ids.has(id)).length; };
 const mastered = () => Object.values(S.memory).filter((m) => m.box >= 3).length;
 const successRate = () => { const v = Object.values(S.answers); return v.length ? Math.round(100 * v.filter(Boolean).length / v.length) : null; };
 
@@ -205,7 +206,8 @@ function lessonContent(l, withTerms = true) {
   h += box('À retenir', '📌', `<ul>${l.keyPoints.map((k) => `<li>${md(k)}</li>`).join('')}</ul>`);
   if (l.debate) h += box('Le débat', '💬', `<p>${md(l.debate)}</p>`);
   if (withTerms && l.terms?.length) h += box('Vocabulaire', '📖', l.terms.map((t) => `<p><strong>${esc(t.term)}</strong><br><span class="muted">${esc(t.definition)}</span></p>`).join(''));
-  if (l.sources?.length) h += box('Pour aller plus loin', '🔗', l.sources.map((s) => s.startsWith('http') ? `<div><a href="${esc(s)}" target="_blank">${esc(s.replace('https://', ''))}</a></div>` : `<div class="muted">${esc(s)}</div>`).join(''));
+  // Sources : texte, lien seul, ou { name, url } (sources officielles vérifiées).
+  if (l.sources?.length) h += box('Sources', '📚', `<ul class="src-list">${l.sources.map((s) => typeof s === 'object' ? `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a></li>` : s.startsWith('http') ? `<li><a href="${esc(s)}" target="_blank" rel="noopener">${esc(s.replace('https://', ''))}</a></li>` : `<li class="muted">${esc(s)}</li>`).join('')}</ul>`);
   return h;
 }
 
@@ -442,7 +444,7 @@ function viewToday() {
       <a class="info" href="#/candidates"><span class="info-num">${official || nCand}</span><span>${official ? 'candidats officiels' : 'candidats déclarés'}</span><small>${official ? 'Liste du Conseil constitutionnel' : 'Liste officielle : début mars 2027'}</small></a>
       <div class="info"><span class="info-num">${fmtShort(parseKey(C.secondRound))}</span><span>2nd tour</span><small>Entre les deux premiers du 1er tour</small></div>
       <div class="info"><span class="info-num">≈ 10-12 mars</span><span>Fin des inscriptions</span><small>Sur les listes électorales · service-public.fr</small></div>
-      <a class="info" href="#/program"><span class="info-num">${S.completed.length}/${total}</span><span>fiches lues</span><small>${rate !== null ? `${rate} % de bonnes réponses` : 'Ta progression'}${streak() ? ` · 🔥 ${streak()} j d'affilée` : ''}</small></a>
+      <a class="info" href="#/program"><span class="info-num">${doneCount()}/${total}</span><span>fiches lues</span><small>${rate !== null ? `${rate} % de bonnes réponses` : 'Ta progression'}${streak() ? ` · 🔥 ${streak()} j d'affilée` : ''}</small></a>
     </div></div>`;
   let h = '';
   // 2. Le jour N
@@ -523,7 +525,7 @@ function viewSession(key) {
       const nxt = PLAN.find((d) => d.date > today()), pendAll = pendingDays(), pendNext = pendAll[0];
       el.innerHTML = `<div class="center session-done"><div class="sd-emoji">🎉</div><h1>Séance terminée !</h1>
         <div class="row sd-stats"><div><div class="big-num">${streak()}</div><div class="muted small">🔥 jour(s) d'affilée</div></div>
-        <div><div class="big-num">${S.completed.length}/${C.lessons.length}</div><div class="muted small">📚 leçons</div></div>
+        <div><div class="big-num">${doneCount()}/${C.lessons.length}</div><div class="muted small">📚 leçons</div></div>
         <div><div class="big-num">${mastered()}</div><div class="muted small">🧠 questions maîtrisées</div></div></div>
         ${pendNext ? `<p class="muted">Encore ${pendAll.length} séance${pendAll.length > 1 ? 's' : ''} pour être à jour : ${esc(dayTitle(pendNext))}</p>
           <div class="row" style="justify-content:center"><a class="btn big" href="#/${pendNext.kind}/${pendNext.key}">Séance suivante →</a><a class="btn big secondary" href="#/today">Retour à l'accueil</a></div>`
@@ -1095,7 +1097,7 @@ function viewMatch(theme) {
 /* ---------- Sources ---------- */
 function viewSources() {
   const SRC = window.SOURCES || { groups: [] };
-  const lessonLinks = [...new Set(C.lessons.flatMap((l) => (l.sources || []).filter((x) => x.startsWith('http'))))];
+  const lessonLinks = [...new Set(C.lessons.flatMap((l) => (l.sources || []).map((x) => (typeof x === 'object' ? x.url : x)).filter((x) => x && x.startsWith('http'))))];
   const feeds = (UPD.status || []).filter((x) => x.n !== undefined).map((x) => x.name);
   $view.innerHTML = `<h1>📚 Sources</h1>
     <p class="muted">Toutes les sources utilisées pour rédiger les fiches, les schémas, les pages candidats et les questionnaires, ainsi que les photos et la voix de lecture des fiches. Le contenu est complété chaque jour à partir de l'actualité de ces sources.</p>
@@ -1186,7 +1188,7 @@ function viewSettings() {
         <a class="set-link" href="https://www.insee.fr" target="_blank" rel="noopener"><span>INSEE <small>statistiques</small></span><span>↗</span></a>
         <a class="set-link" href="https://www.service-public.fr/particuliers/vosdroits/N47" target="_blank" rel="noopener"><span>service-public.fr <small>inscription, procuration</small></span><span>↗</span></a></section>
       <section class="set-card"><h2>💾 Ma progression</h2>
-        ${row('Fiches lues', `<strong>${S.completed.length} / ${C.lessons.length}</strong>`)}
+        ${row('Fiches lues', `<strong>${doneCount()} / ${C.lessons.length}</strong>`)}
         ${row('Contenu à jour le', `<strong>${esc(upd || C.updatedAt)}</strong>`)}
         <p class="set-hint">Enregistrée dans ce navigateur, et dans ton compte si tu es connecté.</p>
         <button class="btn secondary small-btn set-danger" id="reset">Réinitialiser ma progression</button></section>
@@ -1762,7 +1764,7 @@ const main = document.getElementById('main');
 function renderSide() {
   const el = document.getElementById('side-countdown'); if (el) el.textContent = `J-${Math.max(0, daysLeft())} · 1er tour le 18 avril`;
   const st = document.getElementById('side-stats');
-  if (st) st.innerHTML = `📚 ${S.completed.length}/${C.lessons.length} leçons<br>🔥 ${streak()} jour(s) d'affilée<br>🧠 ${mastered()} questions maîtrisées`;
+  if (st) st.innerHTML = `📚 ${doneCount()}/${C.lessons.length} leçons<br>🔥 ${streak()} jour(s) d'affilée<br>🧠 ${mastered()} questions maîtrisées`;
   updateAccountUI(); mobileBookBar();
   const sp = document.getElementById('side-support'); if (sp && SUPPORT_URL) sp.innerHTML = `<a class="side-promo" href="soutenir.html"><img src="img/livre.png?v=2" alt=""><span><strong>Élection Présidentielle 2027</strong><small class=\"nowrap\">Livre PDF · dès 3 €</small></span></a>${supportBtn('side')}`;
 }
