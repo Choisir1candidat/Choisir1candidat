@@ -1,10 +1,10 @@
 {
- "version": 2,
- "updatedAt": "2026-11-30T04:42:52+00:00",
- "notice": "Statut de Marine Le Pen précisé (pourvoi en cassation en cours) et premières actualités de campagne ajoutées.",
+ "version": 3,
+ "updatedAt": "2026-12-01T04:43:54+00:00",
+ "notice": "Accord Écologistes–LFI autour de Jean-Luc Mélenchon (vote des adhérents écologistes du 10 au 13 décembre) ; retrait de François Ruffin pris en compte ; 16 questions de révision désormais sourcées.",
  "candidates": {
-  "updatedAt": "2026-11-30",
-  "disclaimer": "Situation au 30 novembre 2026, d'après la presse. Les positions résument des prises de parole et programmes antérieurs, en attendant les programmes officiels de 2027 : vérifie-les sur les sites des candidats et mets ce fichier à jour (Réglages → Mise à jour). La liste officielle sera arrêtée par le Conseil constitutionnel après la collecte des 500 parrainages.",
+  "updatedAt": "2026-12-01",
+  "disclaimer": "Situation au 1er décembre 2026, d'après la presse. Les positions résument des prises de parole et programmes antérieurs, en attendant les programmes officiels de 2027 : vérifie-les sur les sites des candidats et mets ce fichier à jour (Réglages → Mise à jour). La liste officielle sera arrêtée par le Conseil constitutionnel après la collecte des 500 parrainages.",
   "themes": [
    {
     "id": "economie",
@@ -109,7 +109,7 @@
     "name": "François Ruffin",
     "party": "Debout ! (indépendant)",
     "family": "Gauche",
-    "status": "Déclaré (presse)",
+    "status": "Retiré (21 nov. 2026)",
     "bio": "Né en 1975. Journaliste, réalisateur (Merci patron !), député de la Somme depuis 2017, ex-LFI.",
     "positions": {
      "travail": "Revalorisation des métiers du lien (aides à domicile, AESH…), protection contre la concurrence déloyale, retour sur la réforme des retraites.",
@@ -123,7 +123,7 @@
     "name": "Marine Tondelier",
     "party": "Les Écologistes",
     "family": "Gauche",
-    "status": "Déclarée, désignée par son parti",
+    "status": "Déclarée ; accord avec LFI pour soutenir J.-L. Mélenchon annoncé le 30 nov. 2026, soumis au vote des adhérents (10-13 déc.)",
     "bio": "Née en 1986. Secrétaire nationale des Écologistes depuis 2022, figure du Nouveau Front populaire en 2024.",
     "positions": {
      "economie": "Taxation des ultra-riches (taxe Zucman), fiscalité écologique redistributive.",
@@ -878,8 +878,254 @@
   ],
   "statementsNote": "Positions estimées d'après les déclarations publiques et programmes connus au 29 novembre 2026, non validées par les candidats ; mises à jour au fil des publications. Une case vide signifie que la position n'est pas connue avec assez de certitude."
  },
- "lessonPatches": {},
+ "lessonPatches": {
+  "m10-09": {
+   "teaser": "Tondelier, Ruffin, Roussel : les autres voix de la gauche.",
+   "body": [
+    "**Marine Tondelier** (née en 1986), secrétaire nationale des Écologistes, figure médiatique du Nouveau Front populaire de 2024. Elle s'est déclarée candidate et a été désignée par son parti fin 2025. Priorités : climat, justice sociale, services publics, union de la gauche. Le 30 novembre 2026, elle a annoncé un accord de coalition entre Les Écologistes et La France insoumise pour soutenir Jean-Luc Mélenchon ; il doit être validé par un vote des adhérents écologistes du 10 au 13 décembre 2026, après lequel elle retirerait sa candidature.",
+    "**François Ruffin** (né en 1975), député de la Somme, réalisateur (Merci patron !), ancien insoumis devenu critique de Mélenchon, fondateur de son mouvement Debout !. Il défend une gauche « du travail » tournée vers les classes populaires des petites villes et campagnes. Candidat déclaré, il a retiré sa candidature le 21 novembre 2026, après l'échec du projet de « grande primaire » de la gauche, sans soutenir aucun candidat.",
+    "**Fabien Roussel** (né en 1969), secrétaire national du PCF, 2,3 % en 2022, défend une gauche du travail, la réindustrialisation, le nucléaire et la sécurité. **À vérifier** : le projet de primaire de la « gauche unitaire » prévue en octobre 2026 a été fortement perturbé ; certaines candidatures peuvent fusionner ou se retirer d'ici mars. La dispersion de la gauche est un enjeu central pour ses chances d'atteindre le 2nd tour."
+   ],
+   "keyPoints": [
+    "Ruffin a retiré sa candidature le 21 novembre 2026, sans consigne de vote.",
+    "Tondelier (Écologistes) : accord annoncé le 30 novembre 2026 pour soutenir Mélenchon, soumis au vote des adhérents (10-13 décembre).",
+    "Roussel (PCF) : candidature déclarée.",
+    "La dispersion de la gauche réduit ses chances d'accéder au 2nd tour."
+   ],
+   "updatedAt": "2026-12-01"
+  }
+ },
+ "quizAdds": {},
+ "quizFixes": {
+  "m1-02": {
+   "0": {
+    "question": "Sur quelle question le clivage gauche-droite est-il apparu en 1789 ?",
+    "choices": [
+     "La peine de mort",
+     "Le veto du roi",
+     "L'impôt sur le revenu"
+    ],
+    "answer": 1,
+    "explanation": "Les députés favorables à un veto royal se placent à droite, les opposants à gauche.",
+    "source": "https://www.vie-publique.fr/parole-dexpert/268500-lopposition-gauche-droite-dans-la-vie-politique-francaise",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Où s'asseyaient les opposants au veto royal en 1789 ?",
+    "choices": [
+     "À droite du président",
+     "À gauche du président",
+     "Au centre"
+    ],
+    "answer": 1,
+    "explanation": "D'où le nom de « gauche ».",
+    "source": "https://www.vie-publique.fr/parole-dexpert/268500-lopposition-gauche-droite-dans-la-vie-politique-francaise",
+    "sourceName": "Vie publique"
+   },
+   "2": {
+    "question": "Schématiquement, quelle valeur la gauche met-elle d'abord en avant ?",
+    "choices": [
+     "L'égalité",
+     "L'ordre",
+     "La tradition"
+    ],
+    "answer": 0,
+    "explanation": "La droite insiste davantage sur la liberté économique, l'ordre et la continuité.",
+    "source": "https://www.vie-publique.fr/parole-dexpert/268500-lopposition-gauche-droite-dans-la-vie-politique-francaise",
+    "sourceName": "Vie publique"
+   }
+  },
+  "m1-03": {
+   "1": {
+    "question": "Quel axe oppose intégration européenne et souveraineté nationale ?",
+    "choices": [
+     "L'axe économique",
+     "L'axe européen et mondial",
+     "L'axe culturel"
+    ],
+    "answer": 1,
+    "explanation": "C'est le clivage révélé par le référendum de 2005.",
+    "source": "https://www.publicsenat.fr/actualites/politique/20-ans-apres-la-plaie-encore-vive-du-referendum-sur-la-constitution-europeenne",
+    "sourceName": "Public Sénat"
+   }
+  },
+  "m1-07": {
+   "0": {
+    "question": "Quel penseur est associé au conservatisme moderne, critique de la Révolution française ?",
+    "choices": [
+     "Edmund Burke",
+     "Karl Marx",
+     "Adam Smith"
+    ],
+    "answer": 0,
+    "explanation": "Ses « Réflexions sur la Révolution de France » (1790) sont le texte fondateur du conservatisme.",
+    "source": "https://www.universalis.fr/encyclopedie/edmund-burke/",
+    "sourceName": "Encyclopædia Universalis"
+   },
+   "1": {
+    "question": "Le populisme est surtout…",
+    "choices": [
+     "Une doctrine économique précise",
+     "Un style politique opposant le peuple aux élites",
+     "Une forme de monarchie"
+    ],
+    "answer": 1,
+    "explanation": "Il peut se combiner avec des idéologies très différentes, de droite ou de gauche.",
+    "source": "https://www.universalis.fr/encyclopedie/populisme/2-pour-une-approche-conceptuelle/",
+    "sourceName": "Encyclopædia Universalis"
+   },
+   "2": {
+    "question": "Quelle idéologie insiste d'abord sur la limitation du pouvoir et les droits individuels ?",
+    "choices": [
+     "Le libéralisme",
+     "Le nationalisme",
+     "Le communisme"
+    ],
+    "answer": 0,
+    "explanation": "Montesquieu et Locke en sont les grandes références politiques.",
+    "source": "https://www.larousse.fr/encyclopedie/philosophie/lib%C3%A9ralisme/191820",
+    "sourceName": "Larousse"
+   }
+  },
+  "m1-08": {
+   "0": {
+    "question": "Que signifie « République indivisible » ?",
+    "choices": [
+     "Une seule souveraineté et une même loi pour tous",
+     "Le président ne peut pas être destitué",
+     "Les régions n'existent pas"
+    ],
+    "answer": 0,
+    "explanation": "Cela n'empêche pas la décentralisation ni des statuts particuliers outre-mer.",
+    "source": "https://www.vie-publique.fr/fiches/19562-quels-sont-les-principes-fondamentaux-de-la-republique-francaise",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Un citoyen européen résidant en France peut voter…",
+    "choices": [
+     "à la présidentielle",
+     "aux municipales et européennes",
+     "à aucune élection"
+    ],
+    "answer": 1,
+    "explanation": "Depuis le traité de Maastricht.",
+    "source": "https://www.service-public.gouv.fr/particuliers/vosdroits/F34852/0_4",
+    "sourceName": "Service-public.fr"
+   },
+   "2": {
+    "question": "Qui a théorisé la séparation des pouvoirs dans « De l'esprit des lois » ?",
+    "choices": [
+     "Rousseau",
+     "Montesquieu",
+     "Voltaire"
+    ],
+    "answer": 1,
+    "explanation": "En 1748 : « il faut que, par la disposition des choses, le pouvoir arrête le pouvoir ».",
+    "source": "https://www.universalis.fr/encyclopedie/separation-des-pouvoirs/",
+    "sourceName": "Encyclopædia Universalis"
+   }
+  },
+  "m1-04": {
+   "0": {
+    "question": "Un milliard d'euros représente environ quelle part du PIB français (environ 3 000 Md€) ?",
+    "choices": [
+     "3 %",
+     "0,3 %",
+     "0,03 %"
+    ],
+    "answer": 2,
+    "explanation": "1 / 3 000 ≈ 0,03 %. Retenir l'ordre de grandeur du PIB aide à relativiser les annonces.",
+    "source": "https://www.insee.fr/fr/statistiques/8988797",
+    "sourceName": "INSEE"
+   }
+  },
+  "m1-05": {
+   "0": {
+    "question": "Un candidat A est à 21 %, B à 19 % dans un sondage de 1 000 personnes. Que peut-on conclure ?",
+    "choices": [
+     "A est sûr d'être devant",
+     "Ils sont statistiquement au coude-à-coude",
+     "B va perdre"
+    ],
+    "answer": 1,
+    "explanation": "L'écart (2 points) est inférieur aux marges d'erreur cumulées.",
+    "source": "https://www.publicsenat.fr/article/politique/sondages-comment-fonctionne-la-marge-d-erreur-201683",
+    "sourceName": "Public Sénat"
+   },
+   "1": {
+    "question": "Quand la publication de sondages est-elle interdite ?",
+    "choices": [
+     "La semaine précédant le vote",
+     "La veille et le jour du scrutin",
+     "Jamais"
+    ],
+    "answer": 1,
+    "explanation": "Jusqu'à la fermeture des derniers bureaux.",
+    "source": "https://www.vie-publique.fr/eclairage/23927-presidentielle-quelles-regles-pour-les-sondages-dopinion",
+    "sourceName": "Vie publique"
+   },
+   "2": {
+    "question": "Qu'est-ce que le « redressement » d'un sondage ?",
+    "choices": [
+     "Corriger les résultats bruts selon les votes passés et la structure de la population",
+     "Inventer des chiffres",
+     "Supprimer les indécis"
+    ],
+    "answer": 0,
+    "explanation": "Chaque institut a sa propre méthode.",
+    "source": "https://www.vie-publique.fr/questions-reponses/269387-les-sondages-dopinion-foire-aux-questions-faq",
+    "sourceName": "Vie publique"
+   }
+  },
+  "m1-06": {
+   "0": {
+    "question": "Combien de présidents de la Ve République ont été élus dès le 1er tour ?",
+    "choices": [
+     "Aucun",
+     "Un (de Gaulle)",
+     "Trois"
+    ],
+    "answer": 0,
+    "explanation": "Même de Gaulle, en 1965, a été mis en ballottage par Mitterrand.",
+    "source": "https://www.vie-publique.fr/eclairage/24174-election-presidentielle-1965-ses-specificites",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Les noms des parrains sont-ils publics ?",
+    "choices": [
+     "Non, ils sont secrets",
+     "Oui, depuis 2016 intégralement",
+     "Seulement pour les maires"
+    ],
+    "answer": 1,
+    "explanation": "Ce qui rend certains maires réticents à parrainer.",
+    "source": "https://www.vie-publique.fr/loi/20963-modernisation-des-regles-applicables-lelection-presidentielle-temps",
+    "sourceName": "Vie publique"
+   }
+  }
+ },
  "news": [
+  {
+   "date": "2026-11-30",
+   "title": "Les Écologistes annoncent un accord avec LFI autour de Jean-Luc Mélenchon",
+   "summary": "Marine Tondelier a annoncé sur France 2 un accord de coalition (programmatique et législatif) avec La France insoumise pour soutenir Jean-Luc Mélenchon. Les adhérents écologistes doivent se prononcer du 10 au 13 décembre ; en cas de vote favorable, elle retirerait sa candidature.",
+   "source": "franceinfo ; France 24, 30/11/2026",
+   "url": "https://www.franceinfo.fr/elections/marine-tondelier-annonce-que-les-ecologistes-ont-conclu-un-accord-avec-lfi-et-souhaite-faire-campagne-pour-que-jean-luc-melenchon-gagne-l-election-presidentielle_8307546.html"
+  },
+  {
+   "date": "2026-11-30",
+   "title": "Droite et centre : réunion autour de Gérard Larcher sans accord",
+   "summary": "Le président du Sénat a réuni Gabriel Attal, David Lisnard, Édouard Philippe et Bruno Retailleau pour chercher une candidature unique. Selon Gérard Larcher, « les divergences demeurent » sur la méthode de départage et sur l'organisation de débats préalables.",
+   "source": "franceinfo (direct), 30/11/2026",
+   "url": "https://www.franceinfo.fr/elections/presidentielle/direct-election-presidentielle-les-candidats-du-centre-et-de-la-droite-se-reunissent-autour-de-gerard-larcher-pour-sortir-de-l-impasse_8306520.html"
+  },
+  {
+   "date": "2026-11-21",
+   "title": "François Ruffin retire sa candidature",
+   "summary": "Prenant « acte de l'impasse » après l'échec du projet de grande primaire de la gauche, François Ruffin renonce à se présenter, sans soutenir aucun candidat ; il poursuit son action avec son mouvement Debout !.",
+   "source": "France 24 ; LCP, 21/11/2026",
+   "url": "https://www.france24.com/fr/france/20261121-pr%C3%A9sidentielle-prenant-acte-de-l-impasse-de-sa-campagne-fran%C3%A7ois-ruffin-retire-sa-candidature"
+  },
   {
    "date": "2026-11-28",
    "title": "François Hollande repousse sa décision à janvier ou février",
