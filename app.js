@@ -566,9 +566,10 @@ function viewToday() {
     const mins = (nAud ? pend : [t]).reduce((m, d) => m + dayMinutes(d), 0);
     // À jour : on peut prendre de l'avance (séance suivante du parcours) ou refaire une fiche déjà validée (page Apprendre).
     const nextDay = nAud ? null : PLAN.find((d) => d.kind === 'session' && d.lessons.length && d.date > today() && !sessionDone(d));
-    // Deux cadres : d'abord « Reprendre mon apprentissage » (bandeau avec le bouton Continuer), puis « Mon parcours » (frise et résultats).
+    // Deux cadres : d'abord « Continuer mon apprentissage » (bandeau avec le bouton Continuer), puis « Mon parcours » (frise et résultats).
     h += started() ? `<div class="day-wrap"><div class="card accent day-card day-go day-go-mini">
-      <div class="dgm-text"><span class="day-label">Reprendre mon apprentissage</span>
+      <span class="day-label dgm-title">🚀 Continuer mon apprentissage</span>
+      <div class="dgm-text">
       <p class="dgm-next">${nAud ? 'Prochaine séance' : 'Séance du jour'} : <strong>${esc(nAud ? dayTitle(first) : title)}</strong></p>
       <div class="day-status">${late
         ? `<span class="st-late">⏳ ${late} séance${late > 1 ? 's' : ''} en retard</span><span class="muted small">${late > 1 ? 'Elles s\'enchaînent' : 'Elle passe'} d'abord, puis ${done ? 'tu seras à jour' : 'celle du jour'} · ≈ ${mins} min</span>`

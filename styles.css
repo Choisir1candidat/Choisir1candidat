@@ -2125,3 +2125,20 @@ span.check { pointer-events: none; }
 .uc-text p { margin: 0; }
 .uc-actions { margin-top: 16px; }
 @media (max-width: 760px) { .unlock-card { grid-template-columns: 1fr; } }
+/* Aujourd'hui : titre du bandeau plus visible, boutons de même taille (02/12/2026) */
+.today-main .day-go-mini .day-label.dgm-title { display: block; font-size: 27px; font-weight: 800; letter-spacing: .01em; text-transform: none; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.18); margin-bottom: 4px; }
+@media (min-width: 1051px) and (max-height: 860px) { .today-main .day-go-mini .day-label.dgm-title { font-size: 22px; } }
+@media (min-width: 1051px) and (max-height: 700px) { .today-main .day-go-mini .day-label.dgm-title { font-size: 19px; } }
+@media (max-width: 600px) { .today-main .day-go-mini .day-label.dgm-title { font-size: 21px; } }
+.go-choice { align-items: center; }
+.go-choice .go-btn, .go-choice .go-btn.ghost, .day-go-mini > .go-btn { height: 48px; padding: 0 22px; font-size: 16px; box-sizing: border-box; justify-content: center; }
+.go-choice .go-btn { min-width: 180px; }
+.uc-actions .go-btn, .uc-actions .btn.uc-book { height: 48px; padding: 0 24px; font-size: 16px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 220px; }
+@media (min-width: 761px) and (max-width: 1500px) { .go-choice { flex-wrap: nowrap; gap: 8px; } .go-choice .go-btn, .go-choice .go-btn.ghost { min-width: 0; height: 42px; padding: 0 14px; font-size: 14.5px; white-space: nowrap; } }
+@media (min-width: 1051px) and (max-width: 1500px) { .today-main .day-go-mini .day-label.dgm-title { font-size: 20px; white-space: nowrap; } }
+@media (min-width: 761px) and (max-width: 1050px) { .today-main .day-go-mini .day-label.dgm-title { font-size: 19px; } }
+@media (min-width: 761px) and (max-width: 1500px) { .day-go-mini .dgm-text { min-width: 0; } .today-main .day-go-mini .day-label.dgm-title { font-size: 19px; white-space: normal; } .go-choice .go-btn, .go-choice .go-btn.ghost { height: 40px; padding: 0 12px; font-size: 14px; gap: 6px; } .go-choice .go-btn svg { width: 16px; height: 16px; } }
+/* Bandeau : titre seul sur sa ligne, texte à gauche et boutons à droite en dessous */
+.today-main .day-card.day-go-mini { flex-wrap: wrap; row-gap: 6px; }
+.today-main .day-go-mini > .day-label.dgm-title { flex: 0 0 100%; margin: 0; white-space: normal; }
+@media (min-width: 761px) and (max-width: 1500px) { .today-main .day-go-mini > .day-label.dgm-title { font-size: 21px; } }
