@@ -219,7 +219,7 @@ function quizRunner(el, items, { showSource = false, onFinish = () => {}, untilA
   if (untilAll) {
     const finish = () => { const n = solved.size;
       el.innerHTML = `<div class="row" style="margin-top:4px"><span style="font-size:34px">${n === items.length ? '🎉' : '✅'}</span><div><h3 style="margin:0">${n === items.length ? `Les ${items.length} questions sont réussies !` : `${n} / ${items.length} questions réussies`}</h3>
-        <span class="muted small">${firstGood} réussie${firstGood > 1 ? 's' : ''} du premier coup. Méthode Anki : les erreurs reviendront dès demain, les bonnes réponses de plus en plus rarement.</span></div></div>`;
+        <span class="muted small">${firstGood} réussie${firstGood > 1 ? 's' : ''} du premier coup. Répétition espacée : les erreurs reviendront dès demain, les bonnes réponses de plus en plus rarement.</span></div></div>`;
       onFinish(firstGood); };
     el._finish = finish;
   }
@@ -231,7 +231,7 @@ function quizRunner(el, items, { showSource = false, onFinish = () => {}, untilA
     if (i >= queue.length && untilAll) { el._finish(); return; }
     if (i >= queue.length) {
       el.innerHTML = `${scorebar()}<div class="row" style="margin-top:12px"><span style="font-size:34px">${firstGood === items.length ? '⭐️' : '✅'}</span><div><h3 style="margin:0">${firstGood} / ${items.length} du premier coup</h3>
-        <span class="muted small">Méthode Anki : les erreurs reviendront dès demain, les bonnes réponses de plus en plus rarement.</span></div></div>`;
+        <span class="muted small">Répétition espacée : les erreurs reviendront dès demain, les bonnes réponses de plus en plus rarement.</span></div></div>`;
       onFinish(firstGood); return;
     }
     const { it, retry } = queue[i], q = it.quiz, perm = shuffle(q.choices.map((_, k) => k));
@@ -567,7 +567,7 @@ function viewReview() {
     const all = C.lessons.flatMap(allItemsOf), items = ankiOrder(all), t = keyOf(today());
     const due = all.filter((it) => S.memory[it.id] && S.memory[it.id].due <= t).length, fresh = all.filter((it) => !S.memory[it.id]).length;
     const seen = unlocked().length, voc = all.filter((it) => it.kind === 'term').length;
-    $view.innerHTML = `<h1>🔁 Révision (méthode Anki)</h1>
+    $view.innerHTML = `<h1>🔁 Révision (répétition espacée)</h1>
       <p class="muted"><strong>${all.length} questions disponibles</strong> sur les ${C.lessons.length} fiches du site (dont ${voc} de vocabulaire) · ${due} à revoir aujourd'hui · ${fresh} jamais vues.
       Les questions à revoir passent en premier, puis les nouvelles${seen ? ` (d'abord celles ${seen > 1 ? `des ${seen} fiches déjà vues` : 'de la fiche déjà vue'})` : ''}, puis les mieux sues. Une erreur revient quelques questions plus loin : la série continue jusqu'à ce que tu les aies toutes réussies. Tu peux t'arrêter quand tu veux.</p>
       <div class="card" id="q"></div><div class="row"><button class="btn secondary" id="stop">Arrêter et voir le bilan</button><button class="btn secondary" id="again">Recommencer</button></div>`;
@@ -963,28 +963,43 @@ function viewChrono() {
   if (pool.length < 15) pool = C.lessons.filter((l) => l.week <= 2).flatMap(itemsOf);
   $view.innerHTML = `<div class="center"><div style="font-size:56px">⚡</div><h1>Défi chrono</h1>
     <p class="lead">60 secondes pour répondre juste au plus de questions possible, tirées au hasard des fiches déjà vues (les questions à revoir passent en premier).</p>
-    <p>Record : <strong>${S.bestChrono || 0}</strong> bonne${(S.bestChrono || 0) > 1 ? 's' : ''} réponse${(S.bestChrono || 0) > 1 ? 's' : ''}</p><button class="btn big" id="go">C'est parti !</button></div>`;
+    <p>Record : <strong>${S.bestChrono || 0}</strong> bonne${(S.bestChrono || 0) > 1 ? 's' : ''} réponse${(S.bestChrono || 0) > 1 ? 's' : ''}</p><button class="btn big" id="go">C'est parti !</button>
+    <p class="kbd-help">Clavier : <kbd>Espace</kbd> pour lancer · <kbd>A</kbd> <kbd>Z</kbd> <kbd>E</kbd> pour répondre · <kbd>Espace</kbd> pour voir la réponse, puis pour passer à la suite</p></div>`;
+  QUIZ_KEYS.fn = (e) => { if (!location.hash.startsWith('#/chrono') || !document.getElementById('go')) return false; if (e.key === ' ' || e.key === 'Enter') { document.getElementById('go').click(); return true; } return false; };
   document.getElementById('go').onclick = () => {
     // Ordre Anki, mélangé par paquets de 10 pour que deux parties ne se ressemblent pas.
     const ord = ankiOrder(pool), qs = [];
     for (let s = 0; s < ord.length; s += 10) qs.push(...shuffle(ord.slice(s, s + 10)));
-    let k = 0, score = 0, answered = 0, lock = false;
+    let k = 0, score = 0, answered = 0, lock = false, timer = null;
     const end = Date.now() + 60000;
     const draw = () => {
       const it = qs[k % qs.length], q = it.quiz, perm = shuffle(q.choices.map((_, x) => x));
       $view.innerHTML = `<div class="scorebar"><span>✅ <strong>${score}</strong> bonne${score > 1 ? 's' : ''} réponse${score > 1 ? 's' : ''} sur <strong>${answered}</strong></span><span id="clock" class="big-clock"></span></div>
         <div class="progress" style="margin:8px 0 18px"><div id="tbar"></div></div>
         <div class="card"><p class="muted small">${esc(it.lesson.title)}</p><p><strong>${esc(q.question)}</strong></p>
-        ${perm.map((j) => `<button class="choice" data-j="${j}"><span>${esc(q.choices[j])}</span><span class="mark"></span></button>`).join('')}<div id="fb"></div></div>`;
-      $view.querySelectorAll('.choice').forEach((b) => b.onclick = () => {
+        ${perm.map((j, n) => `<button class="choice" data-j="${j}"><span class="key-hint">${QKEYS[n] || ''}</span><span class="grow">${esc(q.choices[j])}</span><span class="mark"></span></button>`).join('')}<div id="fb"></div>
+        <p class="kbd-help">Clavier : ${perm.map((_, n) => `<kbd>${QKEYS[n]}</kbd>`).join(' ')} pour répondre · <kbd>Espace</kbd> pour voir la réponse, puis pour passer à la suite</p></div>`;
+      const next = () => { clearTimeout(timer); lock = false; k++; if (Date.now() < end && location.hash.startsWith('#/chrono')) draw(); };
+      // j = -1 : réponse affichée avec Espace (comptée comme une erreur, comme dans la Révision).
+      const choose = (j) => {
         if (lock) return; lock = true;
-        const ok = Number(b.dataset.j) === q.answer;
-        b.classList.add(ok ? 'right' : 'wrong'); if (!ok) $view.querySelector(`.choice[data-j="${q.answer}"]`).classList.add('right');
+        const ok = j === q.answer, b = $view.querySelector(`.choice[data-j="${j}"]`);
+        $view.querySelectorAll('.choice').forEach((x) => { x.disabled = true; });
+        if (b) b.classList.add(ok ? 'right' : 'wrong'); if (!ok) $view.querySelector(`.choice[data-j="${q.answer}"]`).classList.add('right');
         answered++; if (ok) score++; record(it, ok);
         $view.querySelector('.scorebar span').innerHTML = `✅ <strong>${score}</strong> bonne${score > 1 ? 's' : ''} réponse${score > 1 ? 's' : ''} sur <strong>${answered}</strong>`;
-        document.getElementById('fb').innerHTML = `<div class="fb ${ok ? 'fb-ok' : 'fb-ko'}"><strong>${ok ? '✅ Bonne réponse !' : '❌ Mauvaise réponse.'}</strong>${ok ? '' : ` La bonne réponse était : <strong>« ${esc(q.choices[q.answer])} »</strong>.`}</div>`;
-        setTimeout(() => { lock = false; k++; if (Date.now() < end && location.hash.startsWith('#/chrono')) draw(); }, ok ? 700 : 2000);
-      });
+        document.getElementById('fb').innerHTML = `<div class="fb ${ok ? 'fb-ok' : 'fb-ko'}"><strong>${ok ? '✅ Bonne réponse !' : (j < 0 ? '👀 Réponse affichée.' : '❌ Mauvaise réponse.')}</strong>${ok ? '' : ` La bonne réponse était : <strong>« ${esc(q.choices[q.answer])} »</strong>.`}</div>`;
+        timer = setTimeout(next, ok ? 700 : 2000);
+      };
+      $view.querySelectorAll('.choice').forEach((b) => b.onclick = () => choose(Number(b.dataset.j)));
+      // Clavier : A / Z / E répondent ; Espace affiche la réponse, puis passe tout de suite à la question suivante.
+      QUIZ_KEYS.fn = (e) => {
+        if (!location.hash.startsWith('#/chrono') || Date.now() >= end) return false;
+        if (e.key === ' ' || e.key === 'Enter') { if (!lock) choose(-1); else next(); return true; }
+        const n = QKEYS.indexOf(e.key.toUpperCase());
+        if (!lock && n >= 0 && n < perm.length) { choose(perm[n]); return true; }
+        return false;
+      };
     };
     const tick = setInterval(() => {
       if (!location.hash.startsWith('#/chrono')) { clearInterval(tick); return; }
@@ -1017,7 +1032,7 @@ function viewQuiz() {
         <p>Donne ton avis sur quelques affirmations et découvre ton pourcentage de proximité avec chaque candidat.</p>
         <div class="qcol-list">${themes.map((t) => `<a class="qcol-item" href="#/match/${t.id}"><span>${esc(t.title)}</span><small>${done(t.id) ? '✓ fait' : statementsFor(t.id).length + ' questions'}</small></a>`).join('')}</div>
         <a class="btn big qcol-btn" href="#/match/all">Tous les thèmes · résultat global →</a></section>
-      <section class="qcol"><div class="qcol-icon">🔁</div><h2>Révision</h2><p class="muted small" style="margin-top:-6px">Méthode Anki</p>
+      <section class="qcol"><div class="qcol-icon">🔁</div><h2>Révision</h2><p class="muted small" style="margin-top:-6px">Répétition espacée</p>
         <p>Toutes les questions du site (fiches et vocabulaire), celles des fiches déjà vues en premier, jusqu'à les avoir toutes réussies. Tes erreurs reviennent dès le lendemain, les questions bien sues de plus en plus rarement.</p>
         <div class="qcol-stats"><div><b>${C.lessons.flatMap(allItemsOf).length}</b><span>questions disponibles</span></div><div><b>${due}</b><span>à revoir aujourd'hui</span></div><div><b>${mastered()}</b><span>maîtrisées</span></div></div>
         <a class="btn big qcol-btn" href="#/review">Réviser →</a></section>
