@@ -482,29 +482,25 @@ function viewToday() {
   if (t) {
     const w = weekByNum[t.week], done = sessionDone(t);
     const pend = pendingDays(), late = pend.filter((d) => d.key !== t.key).length, first = pend[0] || t;
-    // Audio et séance sont liés : on écoute exactement les séances à faire, dans l'ordre (sinon, réécoute du jour).
-    const audIds = (pend.length ? pend : [t]).flatMap(recapIdsOf), nAud = pend.length;
-    const dayAudio = TTS && audIds.length ? wavePlayer('pl:' + audIds.join('|'), `<strong>${nAud > 1 ? `Écouter les ${nAud} séances` : (nAud ? 'Écouter la séance' : 'Réécouter la séance')}</strong>`) : '';
+    const nAud = pend.length; // séances à faire (en retard + celle du jour si elle n'est pas faite)
     const title = t.kind === 'weekly' ? `Bilan de la semaine${w ? ' · ' + w.title : ''}` : (t.lessons.length ? t.lessons.map((l) => l.title).join(' + ') : 'Séance de révision');
     const summary = t.kind === 'weekly' ? `On récapitule les ${t.lessons.length} fiches de la semaine avec un quizz de 10 questions.`
       : (t.lessons.length ? t.lessons.map((l) => l.teaser).join(' ') : 'Pas de nouvelle fiche : on consolide ce que tu as appris.');
     // Deux cadres séparés : « Mon parcours » (la frise) puis la séance du jour (leçon + lecteurs).
     h += `<div class="card accent parcours-card">
       ${parcoursGauge(nDone, total, `<span class="pc-title"><span class="day-label">Mon parcours</span><span class="muted small">Jour ${dayNum}${w ? ` · Semaine ${w.number}` : ''}</span></span>`)}</div>
-      <div class="day-wrap"><div class="card accent day-card">
-      <span class="day-label">Séance du jour</span>
+      <div class="day-wrap"><div class="card accent day-card day-go">
+      <div class="dg-text"><span class="day-label">Reprendre mon apprentissage</span>
       <div class="day-mid"><h1>${esc(title)}</h1><p class="lead" style="margin-bottom:14px">${esc(summary)}</p>
       <div class="day-program"><span class="dp-label">Au programme de la séance (≈ ${dayMinutes(t)} min) :</span>
         <span class="dp-list">${(t.kind === 'weekly' ? ['🗂️ Récapitulatif', '✅ Quizz de 10 questions', '💡 Réflexion'] : ['🔁 Rappel', '📖 Leçon', '🔤 Vocabulaire', '❓ Quizz', '💡 Réflexion']).join('<i>›</i>')}</span></div>
       <div class="day-status">${late
-        ? `<span class="st-late">⏳ ${late} séance${late > 1 ? 's' : ''} en retard</span><span class="muted small">${late > 1 ? 'Elles s\'enchaînent' : 'Elle passe'} d'abord, puis ${done ? 'tu seras à jour' : 'celle du jour'} — en lisant ou en écoutant, au choix.</span>`
-        : `<span class="st-ok">✓ ${done ? 'À jour : séance du jour faite' : 'À jour'}</span><span class="muted small">${done ? 'Tu peux la refaire ou la réécouter.' : 'Lis la séance ou écoute-la : l\'une ou l\'autre valide la journée.'}</span>`}</div></div>
-      <div class="day-choices">
-        <a class="choice-tile ct-read" href="#/${first.kind}/${first.key}"><span class="ct-ic">${ICON.book}</span>
-          <span class="ct-txt"><strong>${nAud > 1 ? `Lire les ${nAud} séances` : (nAud ? 'Lire la séance' : 'Relire la séance')}</strong><small>Leçon, quizz, réflexion · ≈ ${(nAud ? pend : [t]).reduce((m, d) => m + dayMinutes(d), 0)} min</small></span>
-          <span class="ct-go">→</span></a>
-        ${dayAudio ? `<div class="choice-tile ct-listen"><span class="ct-ic">${ICON.headphones}</span>${dayAudio}</div>` : ''}
-      </div></div></div>`;
+        ? `<span class="st-late">⏳ ${late} séance${late > 1 ? 's' : ''} en retard</span><span class="muted small">${late > 1 ? 'Elles s\'enchaînent' : 'Elle passe'} d'abord, puis ${done ? 'tu seras à jour' : 'celle du jour'}.</span>`
+        : `<span class="st-ok">✓ ${done ? 'À jour : séance du jour faite' : 'À jour'}</span><span class="muted small">${done ? 'Tu peux la refaire si tu veux.' : 'Appuie sur le bouton pour commencer.'}</span>`}</div></div></div>
+      <a class="go-btn" href="#/${first.kind}/${first.key}" aria-label="${nAud ? 'Continuer mon apprentissage' : 'Refaire la séance du jour'}">
+        <span class="go-circle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="go-txt"><strong>${nAud ? 'Continuer' : 'Refaire'}</strong><small>${nAud > 1 ? `${nAud} séances · ` : ''}≈ ${(nAud ? pend : [t]).reduce((m, d) => m + dayMinutes(d), 0)} min</small></span></a>
+      </div></div>`;
   } else if (daysLeft() <= 0) {
     h += box('Jour de vote', '🗳️', "<p>Tu as fait le parcours. Va voter avec ta pièce d'identité (la carte électorale n'est pas obligatoire). Bureaux ouverts de 8 h à 19 h, jusqu'à 20 h dans certaines grandes villes.</p>");
   } else {
