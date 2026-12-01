@@ -44,12 +44,12 @@ function promoCard(compact) {
   if (!SUPPORT_URL) return '';
   if (compact === 'wide') return `<div class="promo wide"><img src="img/livre.png?v=2" alt="Couverture du livre Élection Présidentielle 2027" class="promo-book">
     <div class="promo-text"><span class="promo-badge">📕 LIVRE PDF</span><h2>Le livre « Élection Présidentielle 2027 »</h2>
-      <p>Toutes les fiches, les schémas, les quiz et les candidats thème par thème, réunis dans un livre à garder et à relire avant de voter.</p></div>
+      <p>Toutes les fiches, les schémas, les quizz et les candidats thème par thème, réunis dans un livre à garder et à relire avant de voter.</p></div>
     <div class="promo-btns"><a class="btn promo-main" href="soutenir.html">Je veux le livre · dès 3 €</a></div></div>`;
   return `<div class="promo${compact ? ' compact' : ''}"><img src="img/livre.png?v=2" alt="Couverture du livre Élection Présidentielle 2027" class="promo-book">
     <div class="promo-text"><span class="promo-badge">📕 LIVRE PDF</span>
       <h2>Le livre « Élection Présidentielle 2027 »</h2>
-      <p>Toutes les fiches, les schémas, les quiz et les candidats thème par thème, réunis dans un livre à garder et à relire avant de voter.</p>
+      <p>Toutes les fiches, les schémas, les quizz et les candidats thème par thème, réunis dans un livre à garder et à relire avant de voter.</p>
       <div class="promo-btns"><a class="btn promo-main" href="soutenir.html">Je veux le livre · dès 3 €</a>
         <a class="btn promo-alt" href="soutenir.html">❤️ Soutenir le site</a></div>
       <p class="promo-note">Le site reste gratuit. Ton soutien sur Tipeee finance le temps passé à écrire, vérifier et mettre à jour les fiches chaque jour.</p></div></div>`;
@@ -378,13 +378,13 @@ function viewToday() {
     const w = weekByNum[t.week], done = sessionDone(t);
     const pend = pendingDays(), late = pend.filter((d) => d.key !== t.key).length, first = pend[0] || t;
     const title = t.kind === 'weekly' ? `Bilan de la semaine${w ? ' · ' + w.title : ''}` : (t.lessons.length ? t.lessons.map((l) => l.title).join(' + ') : 'Séance de révision');
-    const summary = t.kind === 'weekly' ? `On récapitule les ${t.lessons.length} fiches de la semaine avec un quiz de 10 questions.`
+    const summary = t.kind === 'weekly' ? `On récapitule les ${t.lessons.length} fiches de la semaine avec un quizz de 10 questions.`
       : (t.lessons.length ? t.lessons.map((l) => l.teaser).join(' ') : 'Pas de nouvelle fiche : on consolide ce que tu as appris.');
     h += `<div class="day-wrap"><div class="card accent day-card">
       <div class="row between"><span class="day-label">Jour ${dayNum}${w ? ` · Semaine ${w.number}` : ''}</span>${done ? '<span class="ok small">✓ Fait</span>' : ''}</div>
       <h1>${esc(title)}</h1><p class="lead" style="margin-bottom:14px">${esc(summary)}</p>
       <div class="day-program"><span class="dp-label">Au programme de la séance (≈ ${dayMinutes(t)} min) :</span>
-        <span class="dp-list">${(t.kind === 'weekly' ? ['🗂️ Récapitulatif', '✅ Quiz de 10 questions', '💡 Réflexion'] : ['🔁 Rappel', '📖 Leçon', '🔤 Vocabulaire', '❓ Quiz', '💡 Réflexion']).join('<i>›</i>')}</span></div>
+        <span class="dp-list">${(t.kind === 'weekly' ? ['🗂️ Récapitulatif', '✅ Quizz de 10 questions', '💡 Réflexion'] : ['🔁 Rappel', '📖 Leçon', '🔤 Vocabulaire', '❓ Quizz', '💡 Réflexion']).join('<i>›</i>')}</span></div>
       ${late ? `<p class="day-late">⏳ ${late} séance${late > 1 ? 's' : ''} en retard : elle${late > 1 ? 's' : ''} s'enchaîne${late > 1 ? 'nt' : ''} d'abord, puis ${done ? 'tu seras à jour' : 'celle du jour'}.</p>` : ''}
       <div class="day-cta"><a class="btn big" href="#/${first.kind}/${first.key}">${late ? `Rattraper ${late > 1 ? `les ${late} séances` : 'la séance'}${done ? '' : ' puis aujourd\'hui'}` : (done ? 'Refaire la séance' : 'Commencer la séance')} →</a></div></div></div>`;
   } else if (daysLeft() <= 0) {
@@ -441,7 +441,7 @@ function viewSession(key) {
     if (s.type === 'recall') { el.innerHTML = `<h1>🔁 ${s.label === 'Rappel' ? 'Rappel du jour' : 'Révision'}</h1><p class="muted">Quelques questions des séances précédentes, au bon moment pour ne pas oublier.</p><div class="card" id="q"></div>`; quizRunner(document.getElementById('q'), s.items, { showSource: true, onFinish: enable }); }
     if (s.type === 'lesson') el.innerHTML = lessonContent(s.l, false);
     if (s.type === 'vocab') { el.innerHTML = `<h1>📖 Vocabulaire</h1><p class="muted">${esc(s.l.title)}</p><div id="fc"></div>`; flashcards(document.getElementById('fc'), s.l.terms); }
-    if (s.type === 'quiz') { el.innerHTML = `<h1>❓ Quiz</h1><p class="muted">${esc(s.l.title)}</p><div class="card" id="q"></div>`; quizRunner(document.getElementById('q'), itemsOf(s.l), { onFinish: enable }); }
+    if (s.type === 'quiz') { el.innerHTML = `<h1>❓ Quizz</h1><p class="muted">${esc(s.l.title)}</p><div class="card" id="q"></div>`; quizRunner(document.getElementById('q'), itemsOf(s.l), { onFinish: enable }); }
     if (s.type === 'reflect') { el.innerHTML = `<h1>💡 Et toi ?</h1><div class="card">${reflection(s.l.id, s.l.reflection || "Qu'est-ce que tu retiens de cette leçon ?")}</div>`; bindJournal(el); }
     if (s.type === 'done') {
       const nxt = PLAN.find((d) => d.date > today()), pendAll = pendingDays(), pendNext = pendAll[0];
@@ -467,7 +467,7 @@ function viewWeekly(key) {
   $view.innerHTML = `<div class="muted small"><strong>BILAN · ${w ? 'SEMAINE ' + w.number : ''}</strong></div><h1>${esc(w ? w.title : 'Bilan de la semaine')}</h1>
     ${w ? `<p class="lead">${esc(w.goal)}</p>` : ''}
     ${box('Ce que tu as vu cette semaine', '🗂️', day.lessons.map((l) => `<details><summary>${esc(l.title)}</summary><ul>${l.keyPoints.map((k) => `<li>${md(k)}</li>`).join('')}</ul></details>`).join('') || '<p class="muted">Aucune leçon cette semaine.</p>')}
-    <div class="card"><div class="box-title">✅ Quiz de la semaine</div><div id="q"></div></div>
+    <div class="card"><div class="box-title">✅ Quizz de la semaine</div><div id="q"></div></div>
     <div class="card"><div class="box-title">💡 Réflexion de la semaine</div>${reflection(wk, "Qu'as-tu appris cette semaine qui t'a surpris ? Ton opinion a-t-elle bougé sur un sujet ?")}</div>
     <div class="row wrap"><button class="btn big ${sessionDone(day) ? 'green' : ''}" id="val">${sessionDone(day) ? '✓ Bilan terminé' : 'Valider mon bilan'}</button>
     ${sessionDone(day) && pendingDays()[0] ? `<a class="btn big" href="#/${pendingDays()[0].kind}/${pendingDays()[0].key}">Séance suivante →</a><span class="muted small">Encore ${pendingDays().length} pour être à jour</span>` : ''}</div>`;
@@ -478,7 +478,7 @@ function viewWeekly(key) {
 
 function viewLesson(id) {
   const l = lessonById[id]; if (!l) return notFound();
-  $view.innerHTML = lessonContent(l) + `<div class="card"><div class="box-title">❓ Quiz</div><div id="q"></div></div>
+  $view.innerHTML = lessonContent(l) + `<div class="card"><div class="box-title">❓ Quizz</div><div id="q"></div></div>
     ${l.reflection ? `<div class="card"><div class="box-title">💡 Et toi ?</div>${reflection(l.id, l.reflection)}</div>` : ''}
     <button class="btn big ${isDone(l) ? 'green' : ''}" id="done">${isDone(l) ? '✓ Leçon terminée' : 'Marquer comme lue'}</button>${promoCard(true)}`;
   quizRunner(document.getElementById('q'), itemsOf(l));
@@ -981,6 +981,48 @@ function viewSources() {
   grip.addEventListener('dblclick', () => { apply(230); S.sideWidth = 230; save(); });
 })();
 
+/* ---------- Contact : formulaire qui prépare un e-mail (aucune donnée n'est envoyée à un service tiers) ---------- */
+const CONTACT_EMAIL = 'contact@choisir1candidat.fr';
+function viewContact() {
+  const kinds = [['question', '❓ Question'], ['erreur', '⚠️ Signaler une erreur'], ['reclamation', '📣 Réclamation'], ['remarque', '💬 Remarque ou suggestion'], ['merci', '🙏 Remerciement'], ['autre', '✉️ Autre']];
+  $view.innerHTML = `<h1>✉️ Contact</h1>
+    <p class="muted contact-intro">Une question, une erreur dans une fiche, une réclamation, une idée ou simplement un merci : écris-moi. Je lis tous les messages.</p>
+    <div class="contact-grid">
+      <form class="set-card contact-form" id="cf" novalidate>
+        <h2>Ton message</h2>
+        <div class="contact-kinds" role="radiogroup" aria-label="Type de message">${kinds.map(([k, t], n) => `<label class="chip"><input type="radio" name="kind" value="${k}"${n === 0 ? ' checked' : ''}> ${t}</label>`).join('')}</div>
+        <label class="field"><span>Ton prénom <small>(facultatif)</small></span><input type="text" name="name" autocomplete="given-name" maxlength="60"></label>
+        <label class="field"><span>Ton e-mail pour la réponse <small>(facultatif)</small></span><input type="email" name="email" autocomplete="email" maxlength="120"></label>
+        <label class="field"><span>Fiche ou page concernée <small>(facultatif)</small></span><input type="text" name="about" maxlength="120" placeholder="ex. Fiche n° 12, page Candidats…"></label>
+        <label class="field"><span>Message</span><textarea name="msg" required maxlength="4000" placeholder="Écris ton message ici…"></textarea></label>
+        <p class="contact-err" id="cf-err" hidden>Écris d'abord ton message.</p>
+        <div class="row wrap"><button class="btn big" type="submit">Envoyer le message →</button><span class="muted small">Ta messagerie s'ouvre avec le message déjà rempli : il ne reste qu'à l'envoyer.</span></div>
+      </form>
+      <aside class="set-card contact-side">
+        <h2>Écrire directement</h2>
+        <p class="set-hint" style="margin-top:0">Si ta messagerie ne s'ouvre pas, copie l'adresse :</p>
+        <div class="contact-mail"><strong>${CONTACT_EMAIL}</strong><button class="btn secondary small-btn" id="cf-copy" type="button">Copier</button></div>
+        <h2 style="margin-top:18px">Bon à savoir</h2>
+        <p class="set-hint" style="margin-top:0">Pour une erreur dans une fiche, indique la fiche et, si possible, une source : chaque correction est vérifiée avant d'être publiée.</p>
+        <p class="set-hint">Ton message part de ta propre messagerie : ce site ne le stocke pas. Voir la <a href="confidentialite.html">politique de confidentialité</a>.</p>
+      </aside>
+    </div>`;
+  const f = document.getElementById('cf');
+  f.elements.msg.oninput = () => { document.getElementById('cf-err').hidden = true; };
+  f.onsubmit = (e) => {
+    e.preventDefault();
+    const v = (n) => (f.elements[n].value || '').trim(), kind = kinds.find(([k]) => k === f.elements.kind.value) || kinds[0];
+    if (!v('msg')) { document.getElementById('cf-err').hidden = false; f.elements.msg.focus(); return; }
+    const subject = `[Choisir 1 candidat] ${kind[1].replace(/^\S+\s/, '')}${v('about') ? ' · ' + v('about') : ''}`;
+    const body = `${v('msg')}\n\n—\nType : ${kind[1].replace(/^\S+\s/, '')}${v('about') ? `\nConcerne : ${v('about')}` : ''}${v('name') ? `\nPrénom : ${v('name')}` : ''}${v('email') ? `\nRépondre à : ${v('email')}` : ''}\nEnvoyé depuis choisir1candidat.fr`;
+    location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    toast('Ta messagerie s\'ouvre…');
+  };
+  document.getElementById('cf-copy').onclick = () => {
+    (navigator.clipboard ? navigator.clipboard.writeText(CONTACT_EMAIL) : Promise.reject()).then(() => toast('Adresse copiée'), () => toast(CONTACT_EMAIL));
+  };
+}
+
 function viewSettings() {
   const upd = UPD.update && UPD.update.updatedAt ? new Date(UPD.update.updatedAt).toLocaleDateString('fr-FR') : null;
   const row = (label, ctrl) => `<div class="set-row"><span>${label}</span>${ctrl}</div>`;
@@ -1021,7 +1063,7 @@ function viewSettings() {
   if (sv) { const pv = pickVoice(); if (pv) sv.value = pv.name; sv.onchange = (e) => { S.voiceName = e.target.value; save(); }; }
   if (sr) { sr.value = String(S.audioRate || 0.95); sr.onchange = (e) => { S.audioRate = Number(e.target.value); save(); updateWaves(); }; }
   document.getElementById('reset').onclick = () => {
-    if (confirm('Effacer la progression, les résultats de quiz, les séances, les fiches écoutées et les réponses aux questionnaires ? (Tes réponses « Et toi ? » sont conservées.)')) {
+    if (confirm('Effacer la progression, les résultats de quizz, les séances, les fiches écoutées et les réponses aux questionnaires ? (Tes réponses « Et toi ? » sont conservées.)')) {
       Object.assign(S, { completed: [], sessions: [], memory: {}, answers: {}, listened: [], bestChrono: 0, matchAnswers: {} }); save(); viewSettings();
     }
   };
@@ -1125,7 +1167,7 @@ function viewAccount() {
       <div class="account-grid">
         <section class="qcol"><div class="qcol-icon">✅</div><h2>Tu es connecté</h2><p><strong>${esc(user.email)}</strong></p>
           <p id="sync-status" class="muted">${syncLabel()}</p>
-          <p>Ta progression (fiches, quiz, révisions, questionnaires, réponses « Et toi ? ») est sauvegardée automatiquement. Connecte-toi avec la même adresse sur un autre appareil pour la retrouver.</p>
+          <p>Ta progression (fiches, quizz, révisions, questionnaires, réponses « Et toi ? ») est sauvegardée automatiquement. Connecte-toi avec la même adresse sur un autre appareil pour la retrouver.</p>
           <div class="row wrap qcol-actions" style="gap:8px"><button class="btn" id="sync-now">🔄 Synchroniser maintenant</button><button class="btn secondary" id="logout">Se déconnecter</button></div></section>
         ${calendarCard()}
         <section class="qcol"><div class="qcol-icon">🗑️</div><h2>Supprimer mon compte</h2>
@@ -1234,7 +1276,7 @@ function route() {
     document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === name || (name === 'candidate' && a.dataset.nav === 'candidates')));
   const views = { today: viewToday, session: viewSession, weekly: viewWeekly, lesson: viewLesson, review: viewReview, program: viewProgram,
     candidates: viewCandidates, candidate: viewCandidate, position: viewPosition, decision: viewQuiz, journal: viewToday, settings: viewSettings,
-    listen: viewToday, night: viewToday, account: viewAccount, chrono: viewChrono, quiz: viewQuiz, match: viewMatch, sources: viewSources };
+    listen: viewToday, night: viewToday, account: viewAccount, chrono: viewChrono, quiz: viewQuiz, match: viewMatch, sources: viewSources, contact: viewContact };
   (views[name] || viewToday)(arg && decodeURIComponent(arg));
   const back = document.getElementById('back-btn');
   if (back) back.hidden = !PARENT[name];
