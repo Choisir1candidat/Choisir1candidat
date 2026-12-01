@@ -11,13 +11,13 @@ body{margin:0;overflow:hidden;background:#4e1119;color:#fff}
   background:radial-gradient(circle at 80% 10%,rgba(246,198,74,.16) 0,transparent 30%),linear-gradient(135deg,#4e1119 0%,#6e1a25 55%,#87232f 100%)}
 html.after-xmas .s-page{background:radial-gradient(circle at 80% 10%,#fff3c4 0,transparent 30%),linear-gradient(160deg,#6fb0ea 0%,#a9d2f4 60%,#e3f0f8 100%);color:#0b2a5b}
 html.after-xmas body{background:#a9d2f4}
-.s-top{position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(20px,4vw,64px);max-width:1200px;width:100%;margin:0 auto}
+.s-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:clamp(20px,4vw,64px);width:100%}
 .s-back{position:absolute;top:0;left:0;color:#6e1a25;font-weight:600;font-size:14px;background:rgba(255,255,255,.88);padding:7px 14px;border-radius:999px;text-decoration:none}
 html.after-xmas .s-back{color:#0b2a5b}
-.s-offer{display:flex;flex-direction:column;gap:clamp(6px,1.2vh,12px);padding-top:clamp(30px,5vh,44px);min-width:0}
+.s-offer{flex:1;display:flex;flex-direction:column;gap:clamp(6px,1.2vh,12px);padding-top:clamp(30px,5vh,44px);min-width:0}
 .s-badge{align-self:flex-start;font-weight:800;letter-spacing:.06em;font-size:12.5px;padding:6px 12px;border-radius:8px;background:rgba(246,198,74,.16);color:#f6d77a;border:1px solid rgba(246,198,74,.45)}
 html.after-xmas .s-badge{background:#e1000f;color:#fff;border:0}
-.s-offer h1{margin:0;font-size:clamp(24px,min(3.2vw,4.4vh),46px);line-height:1.08;letter-spacing:-.025em;font-weight:800;color:inherit}
+.s-offer h1{margin:0;font-size:clamp(24px,min(3.4vw,5vh),56px);line-height:1.08;letter-spacing:-.025em;font-weight:800;color:inherit}
 .s-price{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin:0;font-size:clamp(15px,2vh,19px)}
 .s-price s{opacity:.65} .s-price strong{background:#fff;color:#6e1a25;padding:2px 12px;border-radius:9px;font-size:1.45em}
 html.after-xmas .s-price strong{color:#e1000f}
@@ -28,7 +28,7 @@ html.after-xmas .s-list li::before{color:#1e8e3e}
 .s-img{flex:none;height:clamp(140px,30vh,300px)}
 .s-img img{height:100%;width:auto;display:block;filter:drop-shadow(0 14px 22px rgba(0,0,0,.35));transform:rotate(-3deg);border-radius:14px}
 .s-pay{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
-.s-widget{width:100%;max-width:1200px;height:715px;background:#fff;border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.28);overflow:hidden;position:relative}
+.s-widget{width:100%;height:715px;background:#fff;border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.28);overflow:hidden;position:relative}
 .s-widget-in{position:absolute;top:0;left:0;transform-origin:0 0}
 .s-widget iframe{display:block;border:0 !important}
 .s-foot{margin:0;text-align:center;font-size:11.5px;opacity:.75;line-height:1.5}
@@ -75,7 +75,7 @@ html.after-xmas .s-offer.no-xm{display:flex}
   function fit() {
     if (matchMedia('(max-width: 900px)').matches) { box.style.height = ''; box.style.width = ''; return; }
     var f = inner.querySelector('iframe'), natH = f ? (parseFloat(f.getAttribute('height')) || f.offsetHeight || 715) : 715;
-    var k = Math.min(1, pay.clientHeight / natH), W = Math.min(pay.clientWidth, 1200);
+    var k = Math.min(1, pay.clientHeight / natH), W = pay.clientWidth;
     box.style.height = Math.floor(natH * k) + 'px'; box.style.width = W + 'px';
     inner.style.width = (W / k) + 'px'; inner.style.transform = 'scale(' + k + ')';
   }
