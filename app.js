@@ -1443,6 +1443,8 @@ function startHero(hero) {
     const an = stamp.getAnimations ? stamp.getAnimations().find((x) => x.animationName === 'stampSlam') : null;
     if (an && an.ready) an.ready.then(() => { if (hero.isConnected) stampFx(ctx, (an.startTime ?? performance.now()) + 760); }).catch(() => {});
     else stampFx(ctx, performance.now() + 760);
+    // Période de Noël : après 5 s sur l'accueil, le Père Noël sort de la cheminée.
+    if (isChristmas()) setTimeout(() => { if (hero.isConnected && !document.hidden) runSanta(hero); }, 5000);
   };
   getHeroSvg().then((svg) => { if (!hero.isConnected) return; art.innerHTML = svg; art.querySelector('svg')?.insertAdjacentHTML('beforeend', heroBirds()); art.classList.add('inline'); go(); }).catch(go);
 }
@@ -1526,6 +1528,174 @@ function playStamp(ctx, t0) {
     f.connect(ff).connect(fg).connect(out); f.start(t - 0.04); f.stop(t + 0.12);
   });
 }
+/* ---------- Accueil, période de Noël (1er décembre - 6 janvier) : le Père Noël coincé dans la cheminée ----------
+   Après 5 s sur l'accueil : son bonnet sort de la cheminée, il regarde autour de lui, se tortille (gros ventre coincé)
+   en grognant, puis « Hooooop ! » il jaillit, fait un salto, retombe assis sur le toit, sonné (étoiles qui tournent),
+   voit que sa hotte est tombée sur l'aile du palais, saute la chercher, la met sur son dos et s'en va en se dandinant.
+   Tout est dessiné en SVG dans le décor et animé avec une seule horloge ; les sons sont calés sur la même horloge
+   (Web Audio pour les bruitages, voix de synthèse grave pour les paroles). Coordonnées = celles du SVG du décor. */
+const isChristmas = () => { const d = new Date(), m = d.getMonth(), j = d.getDate(); return m === 11 || (m === 0 && j <= 6); };
+const SANTA = { capY: 366, roofY: 416, roofEnd: 1236, wingY: 512, wingStart: 1290, wingEnd: 1492, chimneyX: 1180 };
+function santaChimney(svg, art) {
+  // Cheminée de droite si elle est visible ; sinon (écran étroit, iPhone) on en ajoute une sur la partie visible du toit.
+  const toScreen = (x, y) => { const p = svg.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(svg.getScreenCTM()); };
+  const r = art.getBoundingClientRect(), s = toScreen(SANTA.chimneyX, SANTA.capY);
+  if (s.x > r.left + 40 && s.x < r.right - 60) return SANTA.chimneyX;
+  const inv = svg.getScreenCTM().inverse(), p = svg.createSVGPoint(); p.x = r.left + r.width * 0.68; p.y = s.y;
+  const x = Math.round(Math.min(1150, Math.max(700, p.matrixTransform(inv).x)));
+  svg.querySelector('.birds')?.insertAdjacentHTML('beforebegin', `<g class="santa-chimney"><rect x="${x - 14}" y="372" width="28" height="50" fill="#e9dcc0"/><rect x="${x - 18}" y="366" width="36" height="9" fill="#d6c39d"/></g>`);
+  return x;
+}
+function santaSvg() {
+  const sack = (id) => `<g class="${id}"><path d="M-17 -2 Q-21 -30 -6 -40 L6 -40 Q21 -30 17 -2 Q0 6 -17 -2 Z" fill="#8a5a2b" stroke="#6b4320" stroke-width="2"/>
+      <rect x="-12" y="-52" width="11" height="12" fill="#d0263a" rx="1.5"/><rect x="-7.5" y="-52" width="2" height="12" fill="#ffd24a"/>
+      <rect x="1" y="-49" width="11" height="10" fill="#1e8e3e" rx="1.5"/><rect x="5.5" y="-49" width="2" height="10" fill="#ffd24a"/>
+      <path d="M-7 -40 Q0 -44 7 -40" fill="none" stroke="#6b4320" stroke-width="3" stroke-linecap="round"/></g>`;
+  const star = (a) => { const x = Math.cos(a) * 17, y = Math.sin(a) * 17; return `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" d="M0 -5 L1.5 -1.6 L5 -1.5 L2.3 0.9 L3.1 4.5 L0 2.5 L-3.1 4.5 L-2.3 0.9 L-5 -1.5 L-1.5 -1.6 Z" fill="#ffd24a" stroke="#e0a800" stroke-width=".6"/>`; };
+  const arm = (cls, x) => `<g transform="translate(${x} -56)"><g class="${cls}"><rect x="-5" y="-2" width="10" height="21" rx="5" fill="#d0263a"/><rect x="-6" y="15" width="12" height="4" rx="2" fill="#fff"/><circle cx="0" cy="22.5" r="5" fill="#2e4a2a"/></g></g>`;
+  return `<g class="santa-scene" aria-hidden="true">
+    <defs><clipPath id="santa-clip" clipPathUnits="userSpaceOnUse"><rect x="-3000" y="-3000" width="8000" height="${3000 + SANTA.capY}"/></clipPath></defs>
+    <g class="santa-snow"></g>
+    ${sack('s-sack')}
+    <g class="santa-wrap" clip-path="url(#santa-clip)"><g class="s-body"><g class="s-waddle">
+      <g transform="translate(-24 -6)">${sack('s-backsack')}</g>
+      <ellipse cx="-9" cy="-3" rx="9" ry="5" fill="#1d1d1f"/><ellipse cx="10" cy="-3" rx="9" ry="5" fill="#1d1d1f"/>
+      <rect x="-15" y="-22" width="11" height="18" fill="#c21f32"/><rect x="4" y="-22" width="11" height="18" fill="#c21f32"/>
+      ${arm('s-armL', -25)}${arm('s-armR', 25)}
+      <ellipse cx="0" cy="-38" rx="32" ry="26" fill="#d0263a"/>
+      <ellipse cx="-9" cy="-48" rx="10" ry="7" fill="#e85a6a" opacity=".55"/>
+      <rect x="-3.5" y="-62" width="7" height="48" fill="#fff"/>
+      <path d="M-31 -41 Q0 -35 31 -41 L31 -33 Q0 -27 -31 -33 Z" fill="#1d1d1f"/><rect x="-6" y="-41" width="12" height="10" rx="2" fill="none" stroke="#ffd24a" stroke-width="3"/>
+      <path d="M-30 -24 Q0 -10 30 -24 Q28 -14 0 -11 Q-28 -14 -30 -24 Z" fill="#fff"/>
+      <circle cx="0" cy="-67" r="12" fill="#f6c9a8"/>
+      <path d="M-14 -66 Q-16 -50 -6 -45 Q0 -40 6 -45 Q16 -50 14 -66 Q8 -58 0 -60 Q-8 -58 -14 -66 Z" fill="#fff"/>
+      <circle cx="-7" cy="-63" r="2.6" fill="#f2a1a1"/><circle cx="7" cy="-63" r="2.6" fill="#f2a1a1"/>
+      <path d="M-8 -60 Q-4 -63 0 -60 Q4 -63 8 -60 Q4 -56 0 -58.5 Q-4 -56 -8 -60 Z" fill="#fff"/>
+      <circle cx="0" cy="-63.5" r="2.6" fill="#e08a7a"/>
+      <g class="s-eyes"><circle cx="-4.5" cy="-68.5" r="1.6" fill="#1d1d1f"/><circle cx="4.5" cy="-68.5" r="1.6" fill="#1d1d1f"/></g>
+      <g class="s-dizzy" opacity="0" stroke="#1d1d1f" stroke-width="1.2" stroke-linecap="round"><path d="M-6.5 -70.5 l4 4 M-2.5 -70.5 l-4 4 M2.5 -70.5 l4 4 M6.5 -70.5 l-4 4"/></g>
+      <path d="M-12 -74 Q-4 -100 16 -94 Q8 -84 12 -74 Z" fill="#d0263a"/>
+      <rect x="-14" y="-78" width="28" height="7" rx="3.5" fill="#fff"/><circle cx="17" cy="-94" r="4.5" fill="#fff"/>
+      <g class="s-stars" opacity="0" transform="translate(0 -104) scale(1 .45)"><g class="s-stars-r">${[0, 2.1, 4.2].map(star).join('')}</g></g>
+    </g></g></g>
+  </g>`;
+}
+function runSanta(hero) {
+  const art = hero.querySelector('.hero-art'), svg = art && art.querySelector('svg');
+  if (!svg || !hero.isConnected || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cx = santaChimney(svg, art);
+  svg.querySelector('.birds')?.insertAdjacentHTML('afterend', santaSvg());
+  const sc = svg.querySelector('.santa-scene'), body = sc.querySelector('.s-body'), wrap = sc.querySelector('.santa-wrap');
+  const $ = (c) => sc.querySelector(c);
+  // --- Chorégraphie (secondes depuis le début) ---
+  const landX = Math.min(cx + 40, SANTA.roofEnd - 14), walk1 = Math.max(0.4, (SANTA.roofEnd - landX) / 110);
+  const sackX = SANTA.wingStart + 40, tEdge = 6.5 + walk1, tHop = tEdge + 0.35, tWing = tHop + 0.5, tSack = tWing + 0.5;
+  const tPick = tSack + 0.35, tGo = tPick + 0.3, walk2 = (SANTA.wingEnd - sackX) / 120, tEnd = tGo + walk2, D = tEnd + 0.9;
+  const P = (x, y, r = 0, sx = 1, sy = 1) => `translate(${x}px, ${y}px) translate(0px, -45px) rotate(${r}deg) scale(${sx}, ${sy}) translate(0px, 45px)`;
+  const K = (frames) => frames.map(([t, x, y, r, sx, sy, e]) => ({ offset: Math.min(1, t / D), transform: P(x, y, r, sx, sy), easing: e || 'ease-in-out' }));
+  const Y = SANTA.roofY, W = SANTA.wingY;
+  const bodyFrames = [
+    [0, cx, 470], [0.5, cx, 442, 0, 1, 1, 'ease-out'], [1.0, cx, 425], [1.25, cx, 425, -7], [1.5, cx, 425, 7], [1.65, cx, 425, 0],
+    [1.85, cx, 410, -8, .94, 1.06], [2.1, cx, 419, 6, 1.06, .94], [2.4, cx, 404, -9, .93, 1.07], [2.7, cx, 415, 8, 1.05, .95],
+    [3.0, cx, 398, -5, .9, 1.1], [3.3, cx, 409, 0, 1.12, .88, 'cubic-bezier(.2,.8,.3,1)'],
+    [3.42, cx, 355, 0, .88, 1.15, 'ease-out'], [3.8, (cx + landX) / 2, 230, 200, 1, 1, 'ease-in'],
+    [4.15, landX, Y, 360, 1.25, .72, 'ease-out'], [4.32, landX, Y, 360, .94, 1.06], [4.5, landX, Y, 360],
+    [4.9, landX, Y, 352], [5.3, landX, Y, 368], [5.7, landX, Y, 353], [6.1, landX, Y, 366], [6.3, landX, Y, 360],
+    [6.5, landX, Y, 360, 1, 1, 'linear'], [tEdge, SANTA.roofEnd, Y, 360], [tEdge + 0.15, SANTA.roofEnd, Y, 372], [tHop, SANTA.roofEnd, Y, 360, 1.05, .9, 'ease-out'],
+    [tHop + 0.22, (SANTA.roofEnd + SANTA.wingStart) / 2, Y - 40, 360, 1, 1, 'ease-in'], [tWing, SANTA.wingStart, W, 360, 1.15, .82, 'ease-out'], [tWing + 0.15, SANTA.wingStart, W, 360],
+    [tSack - 0.05, sackX - 12, W, 360], [tPick - 0.15, sackX - 12, W, 360, 1.08, .84], [tPick, sackX - 12, W, 360, 1, 1, 'linear'],
+    [tGo, sackX - 12, W, 360, 1, 1, 'linear'], [tEnd, SANTA.wingEnd, W, 360, 1, 1, 'ease-out'], [tEnd + 0.4, SANTA.wingEnd + 60, W - 70, 375, 1, 1, 'ease-in'],
+    [D, SANTA.wingEnd + 110, W + 40, 390]];
+  const opts = { duration: D * 1000, fill: 'both' };
+  const anims = [];
+  const A = (el, kf, o = opts) => { if (el) anims.push(el.animate(kf, o)); };
+  A(body, K(bodyFrames));
+  A(body, [{ opacity: 1 }, { opacity: 1, offset: (tEnd + 0.4) / D }, { opacity: 0 }], opts);
+  // Hotte : sort avec lui, vole plus loin et tombe sur l'aile du palais ; il la ramasse.
+  const sk = $('.s-sack'), SK = (t, x, y, r = 0, e = 'ease-in-out') => ({ offset: t / D, transform: `translate(${x}px, ${y}px) rotate(${r}deg)`, easing: e });
+  A(sk, [SK(0, cx, 470), SK(3.38, cx, 470, 0, 'ease-out'), SK(3.45, cx, 360, 0, 'ease-out'), SK(4.0, (cx + sackX) / 2, 200, 240, 'ease-in'),
+    SK(4.6, sackX, W, 400, 'ease-out'), SK(4.75, sackX + 6, W - 14, 410, 'ease-in'), SK(4.9, sackX + 9, W, 400), SK(tPick - 0.01, sackX + 9, W, 400), SK(D, sackX + 9, W, 400)]);
+  A(sk, [{ opacity: 0 }, { opacity: 0, offset: 3.4 / D }, { opacity: 1, offset: 3.42 / D }, { opacity: 1, offset: tPick / D }, { opacity: 0, offset: (tPick + 0.01) / D }, { opacity: 0 }]);
+  A($('.s-backsack'), [{ opacity: 0 }, { opacity: 0, offset: tPick / D }, { opacity: 1, offset: (tPick + 0.01) / D }, { opacity: 1 }]);
+  // Bras : levés pour s'extraire, agités pendant le vol, baissés une fois assis.
+  const arms = (s) => [[0, 0], [1.6, 0], [1.75, 150], [2.05, 128], [2.35, 160], [2.65, 125], [2.95, 165], [3.3, 140], [3.8, 175], [4.15, 120], [4.4, 25], [tPick - 0.2, 25], [tPick, 60], [tPick + 0.2, 10], [D, 10]]
+    .map(([t, a]) => ({ offset: t / D, transform: `rotate(${s * a}deg)` }));
+  A($('.s-armL'), arms(1)); A($('.s-armR'), arms(-1));
+  // Yeux : regarde à gauche, à droite ; croix quand il est sonné.
+  A($('.s-eyes'), [{ transform: 'translate(0px,0px)' }, { transform: 'translate(0px,0px)', offset: 1.1 / D }, { transform: 'translate(-2px,0px)', offset: 1.25 / D }, { transform: 'translate(2px,0px)', offset: 1.5 / D }, { transform: 'translate(0px,0px)', offset: 1.65 / D }, { transform: 'translate(0px,0px)' }]);
+  A($('.s-eyes'), [{ opacity: 1 }, { opacity: 1, offset: 4.12 / D }, { opacity: 0, offset: 4.14 / D }, { opacity: 0, offset: 6.2 / D }, { opacity: 1, offset: 6.22 / D }, { opacity: 1 }]);
+  A($('.s-dizzy'), [{ opacity: 0 }, { opacity: 0, offset: 4.12 / D }, { opacity: 1, offset: 4.14 / D }, { opacity: 1, offset: 6.2 / D }, { opacity: 0, offset: 6.22 / D }, { opacity: 0 }]);
+  A($('.s-stars'), [{ opacity: 0 }, { opacity: 0, offset: 4.25 / D }, { opacity: 1, offset: 4.45 / D }, { opacity: 1, offset: 6.0 / D }, { opacity: 0, offset: 6.25 / D }, { opacity: 0 }]);
+  A($('.s-stars-r'), [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 900, iterations: Infinity });
+  // Dandinement pendant la marche.
+  const wd = $('.s-waddle'), wad = (t1, t2) => { const n = Math.max(1, Math.round((t2 - t1) / 0.3)); A(wd, [{ transform: 'rotate(-5deg) translate(0px,0px)' }, { transform: 'rotate(5deg) translate(0px,-3px)' }], { duration: ((t2 - t1) / n) * 1000, delay: t1 * 1000, iterations: n, direction: 'alternate', easing: 'ease-in-out' }); };
+  wad(6.5, tEdge); wad(tWing + 0.15, tSack); wad(tGo, tEnd);
+  // Il sort de la cheminée : on retire le masque au moment du « Hooop ».
+  setTimeout(() => wrap.removeAttribute('clip-path'), 3400);
+  // Neige légère pendant la scène.
+  const snow = $('.santa-snow');
+  for (let i = 0; i < 38; i++) {
+    const x = -300 + Math.random() * 2300, s = 1.5 + Math.random() * 2.5, dl = Math.random() * 3000;
+    snow.insertAdjacentHTML('beforeend', `<circle r="${s.toFixed(1)}" fill="#fff" opacity=".9"/>`);
+    A(snow.lastElementChild, [{ transform: `translate(${x}px, ${120 + Math.random() * 100}px)`, opacity: 0 }, { opacity: .9, offset: .15 }, { opacity: .9, offset: .8 },
+      { transform: `translate(${x + 60 - Math.random() * 120}px, 900px)`, opacity: 0 }], { duration: 5000 + Math.random() * 3000, delay: dl, iterations: Math.ceil(D * 1000 / 6000), fill: 'both' });
+  }
+  setTimeout(() => { anims.forEach((a) => a.cancel()); sc.remove(); }, D * 1000 + 6000);
+  santaSounds(hero, { tEdge, tHop, tWing, tPick, tGo, tEnd, D });
+}
+/* --- Sons du Père Noël : clochettes, grognements, « Hooooop ! », bouchon, chute sourde, oiseaux qui tournent, voix grave --- */
+function santaSounds(hero, T) {
+  const t0p = performance.now();
+  // Paroles (voix de synthèse de l'appareil, grave et lente) — seulement si aucune lecture audio n'est en cours.
+  const say = (t, txt, pitch = 0.35, rate = 0.85) => setTimeout(() => {
+    if (!hero.isConnected || !TTS || (typeof player !== 'undefined' && player.playing) || TTS.speaking) return;
+    const u = new SpeechSynthesisUtterance(txt), vs = frenchVoices();
+    const v = vs.find((x) => /thomas|daniel|henri|paul|nicolas|jacques|male|homme/i.test(x.name)) || vs[0];
+    if (v) u.voice = v; u.lang = v ? v.lang : 'fr-FR'; u.pitch = pitch; u.rate = rate; u.volume = 0.9; u.santa = true;
+    try { TTS.speak(u); } catch (e) {}
+  }, t * 1000);
+  say(0.95, 'Oh là là…'); say(2.05, 'Je suis coincé !', 0.3, 0.9); say(4.75, 'Ouh… ma tête…', 0.3, 0.75);
+  say(T.tEdge - 0.35, 'Oh non… mes cadeaux !', 0.35, 0.95); say(T.tPick + 0.25, 'Ho ho ho !', 0.25, 0.8);
+  const ctx = audioCtx(); if (!ctx) return;
+  const go = () => {
+    const ts = ctx.getOutputTimestamp && ctx.getOutputTimestamp();
+    const base = ts && ts.performanceTime > 0 ? ts.contextTime + (t0p - ts.performanceTime) / 1000 : ctx.currentTime + (t0p - performance.now()) / 1000;
+    const out = ctx.createGain(); out.gain.value = 0.85; out.connect(ctx.destination);
+    const at = (t) => Math.max(ctx.currentTime + 0.005, base + t);
+    const noise = (dur) => { const n = Math.ceil(ctx.sampleRate * dur), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; const s = ctx.createBufferSource(); s.buffer = b; return s; };
+    const bell = (t, v = 0.08, f = 2400) => { const tt = at(t); [1, 2.76, 5.4].forEach((m, k) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = f * m * (0.98 + Math.random() * 0.04); g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(v / (k + 1), tt + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.35 - k * 0.08); o.connect(g).connect(out); o.start(tt); o.stop(tt + 0.4); }); };
+    const jingle = (t, n = 6, v = 0.07) => { for (let i = 0; i < n; i++) bell(t + i * 0.07 + Math.random() * 0.03, v * (0.6 + Math.random() * 0.4), 2200 + Math.random() * 900); };
+    const thud = (t, v = 1, f = 75) => { const tt = at(t), o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(f, tt); o.frequency.exponentialRampToValueAtTime(f * 0.45, tt + 0.2); g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(0.9 * v, tt + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.3); o.connect(g).connect(out); o.start(tt); o.stop(tt + 0.32);
+      const s = noise(0.18), lp = ctx.createBiquadFilter(), sg = ctx.createGain(); lp.type = 'lowpass'; lp.frequency.value = 240; sg.gain.setValueAtTime(0.0001, tt); sg.gain.exponentialRampToValueAtTime(0.7 * v, tt + 0.004); sg.gain.exponentialRampToValueAtTime(0.0001, tt + 0.15); s.connect(lp).connect(sg).connect(out); s.start(tt); s.stop(tt + 0.18); };
+    // Voix « bouche fermée » : grognements d'effort et « Hooooop » (scie filtrée sur des formants de voyelle).
+    const grunt = (t, dur, f1, f2, v = 0.22, formant = 520) => { const tt = at(t), o = ctx.createOscillator(), vib = ctx.createOscillator(), vg = ctx.createGain(), bp = ctx.createBiquadFilter(), bp2 = ctx.createBiquadFilter(), g = ctx.createGain();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(f1, tt); o.frequency.linearRampToValueAtTime(f2, tt + dur); vib.frequency.value = 6.5; vg.gain.value = 4; vib.connect(vg).connect(o.frequency);
+      bp.type = 'bandpass'; bp.frequency.value = formant; bp.Q.value = 2.5; bp2.type = 'lowpass'; bp2.frequency.value = 1400;
+      g.gain.setValueAtTime(0.0001, tt); g.gain.linearRampToValueAtTime(v, tt + 0.06); g.gain.setValueAtTime(v, tt + dur - 0.08); g.gain.exponentialRampToValueAtTime(0.0001, tt + dur);
+      o.connect(bp).connect(bp2).connect(g).connect(out); o.start(tt); o.stop(tt + dur + 0.02); vib.start(tt); vib.stop(tt + dur + 0.02); };
+    // 1. Le bonnet sort : clochettes.
+    jingle(0.05, 7, 0.06);
+    // 2. Coincé : grognements.
+    grunt(1.8, 0.32, 118, 96, 0.22, 480); grunt(2.35, 0.38, 125, 100, 0.24, 520); grunt(2.65, 0.25, 140, 120, 0.2, 560); grunt(2.95, 0.36, 120, 92, 0.26, 470);
+    // 3. « Hoooo-op ! » puis bouchon qui saute et sifflement du vol.
+    grunt(3.02, 0.3, 150, 165, 0.26, 430); grunt(3.32, 0.16, 190, 330, 0.3, 700);
+    { const tt = at(3.4), o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(380, tt); o.frequency.exponentialRampToValueAtTime(1300, tt + 0.05); g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(0.35, tt + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.08); o.connect(g).connect(out); o.start(tt); o.stop(tt + 0.1);
+      const w = noise(0.75), bp = ctx.createBiquadFilter(), wg = ctx.createGain(); bp.type = 'bandpass'; bp.Q.value = 3; bp.frequency.setValueAtTime(600, tt); bp.frequency.exponentialRampToValueAtTime(2400, tt + 0.4); bp.frequency.exponentialRampToValueAtTime(700, tt + 0.75);
+      wg.gain.setValueAtTime(0.0001, tt); wg.gain.linearRampToValueAtTime(0.12, tt + 0.2); wg.gain.exponentialRampToValueAtTime(0.0001, tt + 0.75); w.connect(bp).connect(wg).connect(out); w.start(tt); w.stop(tt + 0.75); }
+    jingle(3.45, 5, 0.05);
+    // 4. Il retombe sur les fesses : bruit sourd + clochettes secouées ; la hotte tombe à son tour, les cadeaux s'entrechoquent.
+    thud(4.15, 1, 70); jingle(4.17, 4, 0.05); thud(4.6, 0.55, 95); [4.63, 4.7, 4.78].forEach((t) => { const tt = at(t), s = noise(0.03), bp = ctx.createBiquadFilter(), g = ctx.createGain(); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 4; g.gain.setValueAtTime(0.25, tt); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.03); s.connect(bp).connect(g).connect(out); s.start(tt); s.stop(tt + 0.04); });
+    // 5. Sonné : petits oiseaux de dessin animé qui tournent (gazouillis).
+    for (let t = 4.4; t < 6.1; t += 0.32) [0, 0.1].forEach((d) => { const tt = at(t + d), o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(2700, tt); o.frequency.exponentialRampToValueAtTime(3700, tt + 0.06); g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(0.045, tt + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.07); o.connect(g).connect(out); o.start(tt); o.stop(tt + 0.08); });
+    // 6. Il marche (clochette à chaque pas), saute sur l'aile, ramasse la hotte, s'en va.
+    for (let t = 6.5; t < T.tEdge; t += 0.3) bell(t, 0.035, 2600);
+    thud(T.tWing, 0.5, 90); for (let t = T.tWing + 0.2; t < T.tPick; t += 0.3) bell(t, 0.035, 2600);
+    jingle(T.tPick, 8, 0.07);
+    for (let t = T.tGo; t < T.tEnd + 0.6; t += 0.3) bell(t, 0.05 * Math.max(0.15, 1 - (t - T.tGo) / (T.tEnd - T.tGo + 0.8)), 2500 + Math.random() * 400);
+  };
+  if (ctx.state === 'running') go(); else ctx.resume().then(go).catch(() => {});
+}
+window.addEventListener('hashchange', () => { if (TTS && TTS.speaking && !(typeof player !== 'undefined' && player.playing)) TTS.cancel(); });
 // Clic sur la bannière : on revient à l'accueil sans recharger tout le site (évite un double chargement).
 document.querySelector('.site-banner')?.addEventListener('click', (e) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
