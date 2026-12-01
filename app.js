@@ -756,6 +756,9 @@ function recapParagraphs(id) {
     return [`Bilan de la semaine ${n}. ${w ? w.title : ''}.`, w ? spoken(w.goal) : ''].concat(C.lessons.filter((l) => l.week === n).map((l) => `${l.title}. ${spoken(l.keyPoints[0])}`)).filter(Boolean);
   }
   const l = lessonById[id]; if (!l) return [];
+  // Texte audio rédigé pour l'oral (audio.js) s'il existe ; sinon, la fiche elle-même.
+  const au = (window.AUDIO || {})[id];
+  if (Array.isArray(au) && au.length) return [`Fiche numéro ${lessonNum[id]}. ${l.title}${/[.?!…]$/.test(l.title) ? '' : '.'}`].concat(au.map(spoken));
   return [`Fiche de révision numéro ${lessonNum[id]}. ${l.title}.`].concat(l.body.map(spoken), l.debate ? ['Le débat. ' + spoken(l.debate)] : []);
 }
 /* Découpe en phrases courtes : certains navigateurs coupent les énoncés trop longs. */
