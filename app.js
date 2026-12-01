@@ -988,17 +988,19 @@ const CONTACT_EMAIL = 'contact@choisir1candidat.fr';
 function viewContact() {
   const kinds = [['question', '❓ Question'], ['erreur', '⚠️ Signaler une erreur'], ['reclamation', '📣 Réclamation'], ['remarque', '💬 Remarque ou suggestion'], ['merci', '🙏 Remerciement'], ['autre', '✉️ Autre']];
   $view.innerHTML = `<h1>✉️ Contact</h1>
-    <p class="muted contact-intro">Une question, une erreur dans une fiche, une réclamation, une idée ou simplement un merci : écris-moi. Je lis tous les messages.</p>
+    <p class="muted contact-intro">Une question, une erreur, une réclamation, une idée ou un merci : écris-moi, je lis tous les messages.</p>
     <div class="contact-grid">
       <form class="set-card contact-form" id="cf" novalidate>
         <h2>Ton message</h2>
         <div class="contact-kinds" role="radiogroup" aria-label="Type de message">${kinds.map(([k, t], n) => `<label class="chip"><input type="radio" name="kind" value="${k}"${n === 0 ? ' checked' : ''}> ${t}</label>`).join('')}</div>
-        <label class="field"><span>Ton prénom <small>(facultatif)</small></span><input type="text" name="name" autocomplete="given-name" maxlength="60"></label>
-        <label class="field"><span>Ton e-mail pour la réponse <small>(facultatif)</small></span><input type="email" name="email" autocomplete="email" maxlength="120"></label>
-        <label class="field"><span>Fiche ou page concernée <small>(facultatif)</small></span><input type="text" name="about" maxlength="120" placeholder="ex. Fiche n° 12, page Candidats…"></label>
-        <label class="field"><span>Message</span><textarea name="msg" required maxlength="4000" placeholder="Écris ton message ici…"></textarea></label>
+        <div class="field-row">
+          <label class="field"><span>Prénom <small>(facultatif)</small></span><input type="text" name="name" autocomplete="given-name" maxlength="60"></label>
+          <label class="field"><span>Ton e-mail <small>(facultatif)</small></span><input type="email" name="email" autocomplete="email" maxlength="120"></label>
+          <label class="field"><span>Page concernée <small>(facultatif)</small></span><input type="text" name="about" maxlength="120" placeholder="ex. Fiche n° 12"></label>
+        </div>
+        <label class="field field-msg"><span>Message</span><textarea name="msg" required maxlength="4000" placeholder="Écris ton message ici…"></textarea></label>
         <p class="contact-err" id="cf-err" hidden>Écris d'abord ton message.</p>
-        <div class="row wrap"><button class="btn big" type="submit">Envoyer le message →</button><span class="muted small">Ta messagerie s'ouvre avec le message déjà rempli : il ne reste qu'à l'envoyer.</span></div>
+        <div class="row wrap contact-send"><button class="btn big" type="submit">Envoyer le message →</button><span class="muted small">Ta messagerie s'ouvre, message prêt à envoyer.</span></div>
       </form>
       <aside class="set-card contact-side">
         <h2>Écrire directement</h2>
