@@ -497,9 +497,9 @@ function viewToday() {
       <div class="day-status">${late
         ? `<span class="st-late">⏳ ${late} séance${late > 1 ? 's' : ''} en retard</span><span class="muted small">${late > 1 ? 'Elles s\'enchaînent' : 'Elle passe'} d'abord, puis ${done ? 'tu seras à jour' : 'celle du jour'}.</span>`
         : `<span class="st-ok">✓ ${done ? 'À jour : séance du jour faite' : 'À jour'}</span><span class="muted small">${done ? 'Tu peux la refaire si tu veux.' : 'Appuie sur le bouton pour commencer.'}</span>`}</div></div></div>
-      <a class="go-btn" href="#/${first.kind}/${first.key}" aria-label="${nAud ? 'Continuer mon apprentissage' : 'Refaire la séance du jour'}">
+      <a class="go-btn" href="#/${first.kind}/${first.key}" aria-label="Continuer mon apprentissage">
         <span class="go-circle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <span class="go-txt"><strong>${nAud ? 'Continuer' : 'Refaire'}</strong><small>${nAud > 1 ? `${nAud} séances · ` : ''}≈ ${(nAud ? pend : [t]).reduce((m, d) => m + dayMinutes(d), 0)} min</small></span></a>
+        <span class="go-txt"><strong>Continuer</strong><small>${nAud > 1 ? `${nAud} séances · ` : ''}≈ ${(nAud ? pend : [t]).reduce((m, d) => m + dayMinutes(d), 0)} min</small></span></a>
       </div></div>`;
   } else if (daysLeft() <= 0) {
     h += box('Jour de vote', '🗳️', "<p>Tu as fait le parcours. Va voter avec ta pièce d'identité (la carte électorale n'est pas obligatoire). Bureaux ouverts de 8 h à 19 h, jusqu'à 20 h dans certaines grandes villes.</p>");

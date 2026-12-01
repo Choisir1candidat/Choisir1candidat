@@ -1928,3 +1928,16 @@ body.landing { background: linear-gradient(180deg, #6fb0ea 0%, #a9d2f4 55%, #e3f
   .fam-col { display: grid; grid-row: span var(--nrows, 6); grid-template-rows: subgrid; row-gap: 0; align-content: start; }
   .fam-col > h3 { align-self: end; }
 }
+
+/* Bouton « Continuer » plus sobre (demande du 01/12/2026) : bleu uni du site, sans relief ni pulsation, taille raisonnable */
+.go-btn { gap: 8px; padding: 0 8px 0 0; }
+.go-circle { width: 72px; height: 72px; background: var(--accent); animation: none;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 30%, transparent); }
+.go-circle svg { width: 32px; height: 32px; filter: none; }
+.go-btn:hover .go-circle { transform: translateY(-2px); background: color-mix(in srgb, var(--accent) 88%, #000); }
+.go-btn:active .go-circle { transform: scale(.96); box-shadow: 0 3px 8px color-mix(in srgb, var(--accent) 25%, transparent); }
+.go-txt strong { font-size: 16px; font-weight: 700; }
+.go-txt small { font-size: 12px; }
+@media (min-width: 1051px) and (max-height: 860px) { .go-circle { width: 64px; height: 64px; } .go-circle svg { width: 28px; height: 28px; } .go-txt strong { font-size: 15px; } }
+@media (min-width: 1051px) and (max-height: 700px) { .go-circle { width: 56px; height: 56px; box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 28%, transparent); } .go-circle svg { width: 26px; height: 26px; } }
+@media (max-width: 600px) { .go-circle { width: 60px; height: 60px; } .go-circle svg { width: 28px; height: 28px; } }
