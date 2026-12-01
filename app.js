@@ -486,20 +486,26 @@ function viewToday() {
     const title = t.kind === 'weekly' ? `Bilan de la semaine${w ? ' · ' + w.title : ''}` : (t.lessons.length ? t.lessons.map((l) => l.title).join(' + ') : 'Séance de révision');
     const summary = t.kind === 'weekly' ? `On récapitule les ${t.lessons.length} fiches de la semaine avec un quizz de 10 questions.`
       : (t.lessons.length ? t.lessons.map((l) => l.teaser).join(' ') : 'Pas de nouvelle fiche : on consolide ce que tu as appris.');
-    // Deux cadres séparés : « Mon parcours » (la frise) puis la séance du jour (leçon + lecteurs).
+    // Étapes de la séance, en tuiles : elles donnent du contenu au cadre (nombre de mots, de questions…).
+    const nTerms = t.lessons.reduce((m, l) => m + (l.terms?.length || 0), 0), nQ = t.lessons.reduce((m, l) => m + l.quizzes.length, 0);
+    const pl = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
+    const steps = t.kind === 'weekly'
+      ? [['🗂️', 'Récapitulatif', `Les ${pl(t.lessons.length, 'fiche')} de la semaine`], ['✅', 'Quizz', '10 questions'], ['💡', 'Réflexion', 'Une question pour toi']]
+      : !t.lessons.length ? [['🔁', 'Révision', 'Questions des fiches déjà vues']]
+      : [['🔁', 'Rappel', 'Questions des fiches déjà vues'], ['📖', 'Leçon', `${pl(t.lessons.length, 'fiche')} · ≈ ${t.lessons.reduce((m, l) => m + l.minutes, 0)} min`],
+        ...(nTerms ? [['🔤', 'Vocabulaire', pl(nTerms, 'mot clé').replace('mot clés', 'mots clés')]] : []), ['❓', 'Quizz', pl(nQ, 'question')], ['💡', 'Réflexion', 'Une question pour toi']];
+    const mins = (nAud ? pend : [t]).reduce((m, d) => m + dayMinutes(d), 0);
+    // Deux cadres séparés : « Mon parcours » (la frise) puis « Reprendre mon apprentissage » (le cours du jour et le bouton Continuer).
     h += `<div class="card accent parcours-card">
       ${parcoursGauge(nDone, total, `<span class="pc-title"><span class="day-label">Mon parcours</span><span class="muted small">Jour ${dayNum}${w ? ` · Semaine ${w.number}` : ''}</span></span>`)}</div>
       <div class="day-wrap"><div class="card accent day-card day-go">
-      <div class="dg-text"><span class="day-label">Reprendre mon apprentissage</span>
-      <div class="day-mid"><h1>${esc(title)}</h1><p class="lead" style="margin-bottom:14px">${esc(summary)}</p>
-      <div class="day-program"><span class="dp-label">Au programme de la séance (≈ ${dayMinutes(t)} min) :</span>
-        <span class="dp-list">${(t.kind === 'weekly' ? ['🗂️ Récapitulatif', '✅ Quizz de 10 questions', '💡 Réflexion'] : ['🔁 Rappel', '📖 Leçon', '🔤 Vocabulaire', '❓ Quizz', '💡 Réflexion']).join('<i>›</i>')}</span></div>
-      <div class="day-status">${late
-        ? `<span class="st-late">⏳ ${late} séance${late > 1 ? 's' : ''} en retard</span><span class="muted small">${late > 1 ? 'Elles s\'enchaînent' : 'Elle passe'} d'abord, puis ${done ? 'tu seras à jour' : 'celle du jour'}.</span>`
-        : `<span class="st-ok">✓ ${done ? 'À jour : séance du jour faite' : 'À jour'}</span><span class="muted small">${done ? 'Tu peux la refaire si tu veux.' : 'Appuie sur le bouton pour commencer.'}</span>`}</div></div></div>
-      <a class="go-btn" href="#/${first.kind}/${first.key}" aria-label="Continuer mon apprentissage">
-        <span class="go-circle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <span class="go-txt"><strong>Continuer</strong><small>${nAud > 1 ? `${nAud} séances · ` : ''}≈ ${(nAud ? pend : [t]).reduce((m, d) => m + dayMinutes(d), 0)} min</small></span></a>
+      <div class="dg-head"><span class="day-label">Reprendre mon apprentissage</span>${w ? `<span class="muted small">Semaine ${w.number} · ${esc(w.title)}</span>` : ''}</div>
+      <div class="dg-main"><h1>${esc(title)}</h1><p class="lead">${esc(summary)}</p></div>
+      <ol class="dg-steps" aria-label="Au programme de la séance">${steps.map(([ic, lb, sub]) => `<li><span class="dg-ic" aria-hidden="true">${ic}</span><span><strong>${lb}</strong><small>${sub}</small></span></li>`).join('')}</ol>
+      <div class="dg-foot"><div class="day-status">${late
+        ? `<span class="st-late">⏳ ${late} séance${late > 1 ? 's' : ''} en retard</span><span class="muted small">${late > 1 ? 'Elles s\'enchaînent' : 'Elle passe'} d'abord, puis ${done ? 'tu seras à jour' : 'celle du jour'} · ≈ ${mins} min</span>`
+        : `<span class="st-ok">✓ ${done ? 'À jour : séance du jour faite' : 'À jour'}</span><span class="muted small">${done ? 'Tu peux la refaire si tu veux' : 'Séance du jour'} · ≈ ${mins} min</span>`}</div>
+      <a class="go-btn" href="#/${first.kind}/${first.key}">Continuer<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
       </div></div>`;
   } else if (daysLeft() <= 0) {
     h += box('Jour de vote', '🗳️', "<p>Tu as fait le parcours. Va voter avec ta pièce d'identité (la carte électorale n'est pas obligatoire). Bureaux ouverts de 8 h à 19 h, jusqu'à 20 h dans certaines grandes villes.</p>");
