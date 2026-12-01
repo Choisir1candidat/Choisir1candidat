@@ -2073,3 +2073,12 @@ body.landing { background: linear-gradient(180deg, #6fb0ea 0%, #a9d2f4 55%, #e3f
 @media (max-width: 1100px) { .gl-cats { grid-template-columns: repeat(5, 1fr); } .gl-cat.gl-all { grid-row: auto; grid-column: 1 / -1; min-height: 52px; } }
 @media (max-width: 760px) { .gl-cats { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 560px) { .gl-cats { grid-template-columns: 1fr 1fr; gap: 8px; } .gl-cat { padding: 10px 12px; min-height: 56px; } .gl-person { grid-template-columns: 1fr; } .gl-photo img { width: 120px; height: 150px; } }
+
+/* Bouton de compte plus visible (02/12/2026) : plus grand, voyant rouge si non connecté */
+.account-pill { padding: 8px; }
+.account-pill .ap-icon { width: 40px; height: 40px; font-size: 22px; }
+.account-pill .ap-dot { width: 15px; height: 15px; right: -3px; bottom: -3px; }
+.account-pill:not(.on) .ap-dot { background: #d93025; box-shadow: 0 0 0 2px rgba(217,48,37,.25); }
+.account-pill .ap-text { font-size: 16px; }
+.account-pill:hover, .account-pill:focus-visible, .account-pill.peek { padding: 8px 18px 8px 8px; }
+@media (max-width: 760px) { .account-pill, .account-pill.peek { padding: 5px; } .account-pill .ap-icon { width: 36px; height: 36px; font-size: 19px; } .account-pill .ap-dot { width: 13px; height: 13px; } }

@@ -28,11 +28,14 @@ const FIRST_ROUND = parseKey(C.firstRound);
 
 /* ---------- État persistant (stockage local) ---------- */
 const STORE = 'civis-state-v2';
-const S = Object.assign({
+const S_DEFAULTS = () => ({
   startDate: keyOf(today()), completed: [], sessions: [], memory: {}, answers: {}, journal: {},
   weights: {}, scores: {}, notes: {}, notifEnabled: true, notifTime: '08:00',
   listened: [], bestChrono: 0, matchAnswers: {}, sideWidth: 230, audioRate: 0.95, voiceName: '', theme: 'light',
-}, (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (_) { return {}; } })());
+});
+// Réglages de l'appareil, gardés à la déconnexion (tout le reste est la progression liée au compte).
+const S_PREFS = ['sideWidth', 'audioRate', 'voiceName', 'theme', 'notifEnabled', 'notifTime'];
+const S = Object.assign(S_DEFAULTS(), (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (_) { return {}; } })());
 const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (_) {} scheduleNotifications(); renderSide(); if (window.queueSync) window.queueSync(); };
 const IMG = window.IMAGE_CREDITS || { candidates: {}, lessons: {} };
 // Adresse du fichier de mise à jour publié chaque jour (modifiable dans Réglages).
@@ -1458,16 +1461,24 @@ if (sb) {
   sb.auth.onAuthStateChange((event, session) => {
     const was = user; user = session ? session.user : null; authKnown = true;
     if (user && !pulled) setTimeout(async () => { await pullAndMerge(); if (location.search.includes('code=')) { history.replaceState(null, '', location.pathname + '#/account'); route(); } else { const h = location.hash || ''; if (h.startsWith('#/account') || h.startsWith('#/today') || h === '' || h === '#/') route(); else renderSide(); } }, 0);
-    if (!user) { pulled = false; lastSync = null; }
+    if (!user) { pulled = false; lastSync = null; if (event === 'SIGNED_OUT' && was) { clearLocalProgress(); route(); } }
     renderSide();
   });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && user && pulled) { clearTimeout(syncTimer); pushProgress(); } });
 }
+/** À la déconnexion : la progression (déjà enregistrée dans le compte) est retirée de cet appareil ; elle revient à la reconnexion. */
+function clearLocalProgress() {
+  const keep = {}; S_PREFS.forEach((k) => { if (k in S) keep[k] = S[k]; });
+  Object.keys(S).forEach((k) => delete S[k]);
+  Object.assign(S, S_DEFAULTS(), keep);
+  try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (_) {}
+  buildPlan(); renderSide();
+}
 async function logout() {
   if (!sb) return;
   clearTimeout(syncTimer); try { await pushProgress(); } catch (_) {}
-  await sb.auth.signOut(); user = null; pulled = false; updateAccountUI(); toast('Déconnecté');
-  if ((location.hash || '').startsWith('#/account')) viewAccount();
+  await sb.auth.signOut(); user = null; pulled = false; clearLocalProgress(); updateAccountUI(); toast('Déconnecté : ta progression est gardée dans ton compte');
+  route();
 }
 /** Pastille de compte (en haut à droite, sur toutes les pages) : verte « Connecté » ou grise « Se connecter ». */
 window.addEventListener('resize', () => updateAccountUI());
@@ -1482,7 +1493,7 @@ function updateAccountUI() {
     pill.setAttribute('href', on ? '#' : '#/account');
     pill.querySelector('.ap-text').innerHTML = on ? '<span class="ap-on">Connecté</span><span class="ap-off">Se déconnecter</span>' : 'Se connecter';
     // Le bouton ne sert qu'à se connecter ou se déconnecter (la page « Mon compte » est dans le menu).
-    pill.onclick = on ? async (e) => { e.preventDefault(); if (!confirm('Se déconnecter ? Ta progression reste enregistrée dans ton compte.')) return; await logout(); } : null;
+    pill.onclick = on ? async (e) => { e.preventDefault(); if (!confirm('Se déconnecter ? Ta progression est enregistrée dans ton compte : elle disparaîtra de cet appareil et reviendra quand tu te reconnecteras.')) return; await logout(); } : null;
     // À l'arrivée : le bouton s'affiche en entier un instant (une fois l'état de connexion connu), puis se replie.
     if (!pill.dataset.intro && (authKnown || !sb)) { pill.dataset.intro = '1'; pill.classList.add('peek'); setTimeout(() => pill.classList.remove('peek'), 1800); } }
   const hl = document.getElementById('hero-login');

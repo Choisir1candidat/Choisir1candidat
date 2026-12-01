@@ -358,5 +358,135 @@ window.AUDIO = {
     "Le jour du vote, les bureaux sont ouverts de huit heures à dix-neuf heures, et jusqu'à vingt heures dans certaines grandes villes. Prends une pièce d'identité : elle est obligatoire dans les communes de plus de mille habitants. Ta carte électorale, elle, est conseillée mais pas obligatoire.",
     "Ensuite, tu prends les bulletins, tu passes par l'isoloir pour choisir en secret, tu glisses ton bulletin dans l'enveloppe, puis dans l'urne. Et tu signes la liste d'émargement. Les premiers résultats tombent à vingt heures.",
     "Pour résumer. Vérifie ton inscription. Pour deux mille vingt-sept, la date limite est le douze mars en mairie, le dix mars en ligne. Pense à la procuration si tu es absent. Et n'oublie pas ta pièce d'identité.",
-  ]
+  ],
+  "m3-11": [
+      "Aujourd'hui, on regarde l'État de plus près : ceux qui le font tourner, et ceux qui le contrôlent.",
+      "D'abord, l'administration. Fin deux mille vingt-quatre, près de cinq millions neuf cent mille personnes travaillent pour le public, soit environ un emploi sur cinq. Il y a trois grandes familles : la fonction publique de l'État, avec les enseignants, les policiers ou les militaires ; la fonction publique territoriale, dans les mairies, les départements et les régions ; et la fonction publique hospitalière.",
+      "Dans chaque département, le préfet représente l'État. Il est nommé par le gouvernement. Il veille à l'ordre public, gère les crises, et vérifie que les décisions des mairies ou des départements respectent la loi. On appelle ça le contrôle de légalité.",
+      "Ensuite, les contre-pouvoirs. Le Conseil d'État conseille le gouvernement sur ses projets de loi, et juge les conflits entre les citoyens et l'administration. La Cour des comptes vérifie comment l'argent public est dépensé. Des autorités indépendantes surveillent des domaines sensibles : la CNIL pour tes données personnelles, l'Arcom pour la télévision et internet, la Haute Autorité pour la transparence pour les élus. Et le Défenseur des droits peut être saisi gratuitement si tu t'estimes discriminé.",
+      "Pour résumer. L'État, c'est près de six millions d'agents. Le préfet le représente sur le terrain. Et plusieurs institutions indépendantes le contrôlent : Conseil d'État, Cour des comptes, autorités indépendantes, Défenseur des droits."
+  ],
+  "m6-07": [
+      "Aujourd'hui, on parle de la justice : comment elle est organisée, et pourquoi elle est sous pression.",
+      "En France, il y a deux ordres de justice. La justice judiciaire règle les conflits entre personnes, comme un divorce ou un licenciement, et juge les infractions. Tout en haut, il y a la Cour de cassation. La justice administrative règle les conflits avec l'administration. Tout en haut, il y a le Conseil d'État.",
+      "Il y a aussi deux sortes de magistrats. Les juges du siège jugent ; on ne peut pas les déplacer contre leur gré, c'est ce qui garantit leur indépendance. Les procureurs, eux, forment le parquet : ils lancent les poursuites au nom de la société, et ils dépendent du ministre de la Justice.",
+      "La justice manque de moyens. La France a environ onze juges pour cent mille habitants, l'un des taux les plus bas d'Europe de l'Ouest. Les délais sont longs.",
+      "Et les prisons débordent. En septembre deux mille vingt-cinq, il y avait plus de quatre-vingt-quatre mille détenus pour environ soixante-trois mille places. Au printemps deux mille vingt-six, on a dépassé quatre-vingt-huit mille détenus, un record. Certains dorment sur des matelas par terre.",
+      "Pour résumer. Deux ordres de justice, avec la Cour de cassation et le Conseil d'État au sommet. Des juges indépendants et des procureurs qui poursuivent. Et des prisons très surpeuplées."
+  ],
+  "m9-04": [
+      "Aujourd'hui, une question qui revient souvent : d'où vient l'argent de la politique, et qui contrôle les élus ?",
+      "Depuis les années quatre-vingt-dix, les entreprises n'ont plus le droit de financer les partis ni les candidats. Un particulier peut donner au maximum sept mille cinq cents euros par an aux partis. Et l'État verse une aide publique aux partis, selon leurs résultats aux législatives : un peu plus de soixante-quatre millions d'euros en deux mille vingt-six. Le Rassemblement national en est le premier bénéficiaire.",
+      "Les dépenses de campagne sont plafonnées. Une commission, la CNCCFP, vérifie chaque compte de campagne. En deux mille douze, celui de Nicolas Sarkozy a été rejeté pour dépassement.",
+      "En deux mille treize, après l'affaire Cahuzac, un ministre du Budget qui cachait de l'argent à l'étranger, on a créé la Haute Autorité pour la transparence de la vie publique. Les ministres et les parlementaires doivent lui déclarer leur patrimoine et leurs intérêts.",
+      "Pour résumer. Pas d'argent des entreprises, des dons plafonnés, une aide publique selon les voix, des campagnes contrôlées, et une Haute Autorité qui surveille le patrimoine des élus."
+  ],
+  "m3-08": [
+      "Aujourd'hui, on parle de ceux qui décident près de chez toi : les collectivités locales.",
+      "La France compte près de trente-cinq mille communes, un record en Europe, cent un départements et dix-huit régions. Les communes se regroupent aussi en intercommunalités, pour gérer ensemble les transports, les déchets ou l'eau.",
+      "Avant, c'était le préfet qui décidait. En mille neuf cent quatre-vingt-deux, les lois Defferre ont changé ça : ce sont désormais les élus locaux qui décident, et le préfet vérifie seulement que c'est légal. C'est la décentralisation.",
+      "Qui fait quoi ? La commune s'occupe de l'état civil, de l'urbanisme et des écoles. Le département s'occupe de l'aide sociale, comme le RSA, et des collèges. La région s'occupe de l'économie, des lycées et des trains régionaux.",
+      "Pour résumer. Communes, départements, régions. Depuis mille neuf cent quatre-vingt-deux, ils décident eux-mêmes. Et le grand débat, c'est le millefeuille : trop d'échelons, ou pas assez de moyens ?"
+  ],
+  "m6-10": [
+      "Aujourd'hui, on parle des fractures entre les territoires.",
+      "D'un côté, les grandes métropoles, qui concentrent les emplois qualifiés. De l'autre, des villes moyennes, des campagnes et des zones autour des villes qui se sentent oubliées. Le géographe Christophe Guilluy parle de France périphérique. D'autres chercheurs trouvent cette opposition trop simple.",
+      "Fin deux mille dix-huit, les Gilets jaunes ont rendu ces fractures visibles : il faut la voiture pour tout, les gares, les maternités ou les bureaux de poste ferment, et il manque des médecins.",
+      "Il y a aussi les quartiers prioritaires de la politique de la ville. Un peu plus de cinq millions de personnes y vivent. La pauvreté et le chômage y sont bien plus élevés qu'ailleurs.",
+      "Pour résumer. Métropoles, périurbain, campagnes et quartiers populaires ne vivent pas la même réalité. Et ces écarts se retrouvent dans les votes."
+  ],
+  "m8-07": [
+      "Aujourd'hui, direction l'outre-mer.",
+      "Grâce à ses territoires d'outre-mer, la France est présente sur tous les océans, et possède le deuxième espace maritime du monde. Il y a des départements, comme la Guadeloupe, la Martinique, la Guyane, La Réunion et Mayotte, et des territoires avec des statuts particuliers, comme la Polynésie.",
+      "La vie y est souvent plus difficile : les prix sont beaucoup plus élevés, le chômage et la pauvreté aussi. Mayotte, le département le plus pauvre, a été dévasté par le cyclone Chido en décembre deux mille vingt-quatre.",
+      "En Nouvelle-Calédonie, la question est celle de l'indépendance. Après les violences des années quatre-vingt, deux accords ont ramené la paix : Matignon en mille neuf cent quatre-vingt-huit, puis Nouméa en mille neuf cent quatre-vingt-dix-huit. Trois référendums ont ensuite dit non à l'indépendance. En deux mille vingt-quatre, une réforme du corps électoral a provoqué des émeutes. Un nouvel accord, signé à Bougival en deux mille vingt-cinq, reste contesté.",
+      "Pour résumer. Les outre-mer donnent à la France une présence mondiale, mais vivent des difficultés fortes. Et l'avenir de la Nouvelle-Calédonie reste en discussion."
+  ],
+  "m4-01": [
+      "Cette semaine, on fait le tour des familles politiques. On commence tout à gauche : les communistes et l'extrême gauche.",
+      "Le Parti communiste naît en mille neuf cent vingt, au congrès de Tours. Après la guerre, c'est le premier parti de France, avec plus de vingt-huit pour cent des voix. Il participe au gouvernement de la Libération, celui qui crée la Sécurité sociale.",
+      "Ensuite, il décline, surtout après la chute de l'Union soviétique. Aujourd'hui, avec Fabien Roussel, il défend les salaires, l'industrie et les services publics, et il soutient le nucléaire.",
+      "L'extrême gauche, comme Lutte ouvrière, veut renverser le capitalisme par la mobilisation des travailleurs. Elle se présente à la présidentielle pour porter ce message, avec autour d'un pour cent des voix.",
+      "Pour résumer. Un Parti communiste né en mille neuf cent vingt, très puissant après la guerre, aujourd'hui affaibli. Et une extrême gauche qui veut sortir du capitalisme."
+  ],
+  "m4-02": [
+      "Aujourd'hui, La France insoumise.",
+      "Elle est fondée en deux mille seize par Jean-Luc Mélenchon, un ancien ministre socialiste. En deux mille vingt-deux, il obtient près de vingt-deux pour cent, et rate le second tour d'à peine plus d'un point. Depuis deux mille dix-sept, LFI est la première force de gauche à la présidentielle.",
+      "Son programme s'appelle L'Avenir en commun. Il propose une sixième République, la retraite à soixante ans, une forte hausse du SMIC, une planification écologique et des impôts beaucoup plus progressifs.",
+      "LFI a été au cœur des alliances de gauche : la NUPES en deux mille vingt-deux, puis le Nouveau Front populaire en deux mille vingt-quatre. Elle assume un style combatif. Ses adversaires le jugent trop radical pour gagner ; ses partisans y voient de la cohérence.",
+      "Pour résumer. LFI, c'est la gauche de rupture : une nouvelle République, la retraite à soixante ans et la planification écologique."
+  ],
+  "m4-03": [
+      "Aujourd'hui, le Parti socialiste.",
+      "En mille neuf cent soixante et onze, au congrès d'Épinay, François Mitterrand prend la tête du PS. Le parti gouvernera longtemps : avec Mitterrand, puis avec Lionel Jospin, puis avec François Hollande.",
+      "Son idée, c'est la social-démocratie : on garde l'économie de marché, mais on la corrige, avec la protection sociale, les services publics et des impôts qui redistribuent.",
+      "Après le quinquennat Hollande, le PS s'effondre : six pour cent en deux mille dix-sept, moins de deux pour cent en deux mille vingt-deux. Mais il garde beaucoup d'élus locaux. En deux mille vingt-quatre, la liste menée par Raphaël Glucksmann remonte à près de quatorze pour cent aux européennes. Et en octobre deux mille vingt-six, Raphaël Glucksmann gagne la primaire organisée avec le PS.",
+      "Pour résumer. Le PS, c'est la gauche de gouvernement. Tombé très bas, il cherche à se reconstruire, avec une grande question : s'allier ou non avec LFI."
+  ],
+  "m4-04": [
+      "Aujourd'hui, les écologistes.",
+      "Le premier candidat écologiste à la présidentielle, c'est René Dumont, en mille neuf cent soixante-quatorze. Les Verts sont créés dans les années quatre-vingt, et s'appellent aujourd'hui Les Écologistes.",
+      "Leurs priorités : le climat, la biodiversité, moins de pesticides, les transports collectifs, et historiquement la sortie du nucléaire.",
+      "À la présidentielle, ils font des petits scores : moins de cinq pour cent en deux mille vingt-deux. Mais ils sont plus forts aux européennes et dans les grandes villes, comme Lyon, Bordeaux ou Grenoble. Leur électorat est plutôt jeune, diplômé et urbain.",
+      "Pour résumer. Un parti centré sur l'environnement, fort en ville, plus faible à la présidentielle, et divisé entre décroissance et croissance verte."
+  ],
+  "m4-05": [
+      "Aujourd'hui, le centre et le macronisme.",
+      "Le centre a une longue histoire : les démocrates-chrétiens après la guerre, l'UDF de Valéry Giscard d'Estaing, puis le MoDem de François Bayrou. Il aime l'Europe, le marché régulé et le compromis.",
+      "En deux mille dix-sept, Emmanuel Macron crée En Marche, aujourd'hui Renaissance. Il veut dépasser la gauche et la droite. Sa politique : baisser les impôts des entreprises pour relancer la production, réformer le travail et les retraites, défendre l'Europe.",
+      "Aujourd'hui, le bloc central, ce sont surtout trois partis : Renaissance, le MoDem et Horizons, le parti d'Édouard Philippe. Ses électeurs sont souvent retraités, cadres ou aisés.",
+      "Emmanuel Macron ne peut pas se représenter : la Constitution interdit plus de deux mandats de suite. Pour résumer : le centre est devenu une force de gouvernement, mais doit trouver son successeur."
+  ],
+  "m4-06": [
+      "Aujourd'hui, la droite.",
+      "L'historien René Rémond distingue trois droites. Une droite traditionnelle et religieuse. Une droite libérale, attachée à la liberté d'entreprendre. Et une droite d'autorité, attachée à la nation et au lien direct avec le peuple. Le gaullisme vient de cette dernière.",
+      "Le parti gaulliste a souvent changé de nom : RPR avec Jacques Chirac, UMP avec Nicolas Sarkozy, et Les Républicains depuis deux mille quinze. Il a gouverné une grande partie de la cinquième République.",
+      "En deux mille vingt-deux, Valérie Pécresse fait moins de cinq pour cent : la droite est coincée entre Emmanuel Macron et le Rassemblement national. Mais elle garde beaucoup d'élus locaux, et la majorité au Sénat.",
+      "Pour résumer. Une droite gaulliste longtemps dominante, aujourd'hui affaiblie, menée par Bruno Retailleau sur une ligne plus conservatrice, et divisée sur ses alliances."
+  ],
+  "m4-07": [
+      "Aujourd'hui, le Rassemblement national.",
+      "Le Front national est fondé en mille neuf cent soixante-douze autour de Jean-Marie Le Pen. Il grandit dans les années quatre-vingt sur l'immigration et l'insécurité. En deux mille deux, il crée un choc en arrivant au second tour de la présidentielle.",
+      "En deux mille onze, Marine Le Pen prend la tête du parti et veut le rendre plus fréquentable : c'est la dédiabolisation. Le parti devient le Rassemblement national en deux mille dix-huit.",
+      "Depuis, il progresse : plus de quarante et un pour cent au second tour de deux mille vingt-deux, première place aux européennes de deux mille vingt-quatre avec la liste de Jordan Bardella, et premier groupe à l'Assemblée.",
+      "Son idée centrale, c'est la priorité nationale : donner la priorité aux Français pour l'emploi, le logement social et certaines aides. Ses adversaires la jugent contraire à la Constitution ; ses partisans y voient une protection des classes populaires.",
+      "Pour résumer. Le RN est passé d'un parti protestataire au premier parti de France en voix. Et la situation judiciaire de Marine Le Pen reste à suivre dans l'actualité."
+  ],
+  "m4-08": [
+      "Aujourd'hui, Reconquête et la droite nationaliste.",
+      "Éric Zemmour, journaliste et essayiste, crée Reconquête en deux mille vingt et un, et obtient un peu plus de sept pour cent en deux mille vingt-deux.",
+      "Son discours porte sur l'identité. Il reprend la thèse du grand remplacement, l'idée que la population serait remplacée de façon organisée. Les démographes réfutent cette thèse.",
+      "Il propose de réduire l'immigration presque à zéro, de supprimer le droit du sol, et il défend l'union des droites : LR, RN et Reconquête ensemble.",
+      "Il existe aussi de petits partis souverainistes, qui veulent par exemple sortir de l'Union européenne : c'est le Frexit.",
+      "Pour résumer. Reconquête, c'est une droite identitaire, plus libérale en économie que le RN, qui rêve d'unir toutes les droites."
+  ],
+  "m10-01": [
+      "Aujourd'hui, on regarde le paysage politique avant deux mille vingt-sept.",
+      "Depuis deux mille vingt-deux, il y a trois grands blocs. La gauche. Le centre. Et la droite nationale, avec le RN. Les Républicains essaient d'exister entre les deux derniers. On appelle ça la tripartition.",
+      "Pour être candidat, il faut cinq cents signatures d'élus, venant d'au moins trente départements. C'est le Conseil constitutionnel qui vérifie, et qui publie la liste officielle quelques semaines avant le vote.",
+      "Fin deux mille vingt-six, les sondages placent souvent le candidat du RN en tête. Mais attention : un sondage n'est pas une prédiction. En deux mille dix-sept et en deux mille vingt-deux, tout a bougé dans les derniers mois.",
+      "Pour résumer. Trois blocs, cinq cents parrainages, et un premier tour le dix-huit avril deux mille vingt-sept. Suis l'actualité."
+  ],
+  "m4-09": [
+      "Aujourd'hui, une question passionnante : qui vote pour qui ?",
+      "Après chaque élection, des instituts interrogent les électeurs. On voit des tendances, même si chacun reste libre.",
+      "Le RN est fort chez les ouvriers et les employés, et dans les zones rurales et autour des villes. La France insoumise est forte chez les jeunes et dans les quartiers populaires. Le bloc central est fort chez les retraités et les cadres. Les écologistes, chez les diplômés des grandes villes.",
+      "Et puis il y a ceux qui ne votent pas. Les jeunes et les plus modestes s'abstiennent plus. Les plus de soixante ans votent beaucoup. Résultat : les retraités pèsent plus lourd dans les urnes que dans la population.",
+      "Pour résumer. L'âge, le métier, le diplôme et le lieu de vie influencent fortement le vote."
+  ],
+  "m9-01": [
+      "Aujourd'hui, on parle de ceux qui ne votent pas.",
+      "À la présidentielle, l'abstention augmente : environ quinze pour cent en mille neuf cent soixante-cinq, plus de vingt-six pour cent au premier tour de deux mille vingt-deux. Aux législatives de deux mille vingt-deux, plus d'un électeur sur deux n'a pas voté. En deux mille vingt-quatre, après la dissolution, la participation est remontée, avec environ un tiers d'abstention.",
+      "Beaucoup d'abstentionnistes ne sont pas fâchés avec le vote pour toujours : ils votent pour la présidentielle, et pas pour le reste.",
+      "Les enquêtes montrent aussi une forte défiance envers les partis et les responsables politiques. Les maires restent les élus préférés des Français.",
+      "Le vote blanc est compté à part, mais il ne change pas le résultat. Et en France, voter n'est pas obligatoire.",
+      "Pour résumer. L'abstention progresse, surtout chez les jeunes et les plus modestes, et la confiance dans les politiques est faible."
+  ],
+  "m5-22": [
+      "Aujourd'hui, on parle des syndicats et du patronat.",
+      "En France, seulement environ dix pour cent des salariés sont syndiqués. C'est très peu. Pourtant, plus de neuf salariés sur dix sont protégés par une convention collective, car les accords signés par les syndicats s'appliquent à tout le monde.",
+      "Le poids de chaque syndicat est mesuré par les élections professionnelles. Les résultats publiés en deux mille vingt-cinq placent la CFDT en tête, devant la CGT, puis FO, la CFE-CGC et la CFTC. Côté patrons, il y a le Medef, la CPME et l'U2P.",
+      "Syndicats et patronat gèrent ensemble l'assurance chômage et les retraites complémentaires du privé. Et le gouvernement doit les consulter avant de réformer le travail.",
+      "Pour résumer. Peu de syndiqués, mais des syndicats qui négocient pour presque tous les salariés, avec la CFDT en tête."
+  ],
 };
