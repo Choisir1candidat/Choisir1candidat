@@ -146,24 +146,27 @@ const doneCount = () => { const ids = new Set(C.lessons.map((l) => l.id)); retur
 const mastered = () => Object.values(S.memory).filter((m) => m.box >= 3).length;
 const successRate = () => { const v = Object.values(S.answers); return v.length ? Math.round(100 * v.filter(Boolean).length / v.length) : null; };
 
-/* ---------- Planning : lun-sam séance, dimanche bilan ---------- */
+/* ---------- Planning : semaines de 7 jours depuis le début, 6 séances puis 1 bilan ---------- */
 let PLAN = [];
 function buildPlan() {
   const start = parseKey(S.startDate);
   const end = addDays(FIRST_ROUND, -1);
   const n = Math.max(1, daysBetween(start, end) + 1);
-  const dates = Array.from({ length: n }, (_, i) => addDays(start, i));
-  const isReview = (i) => i > 0 && dates[i].getDay() === 0;
-  const sessionIdx = dates.map((_, i) => i).filter((i) => !isReview(i));
-  const buckets = {};
-  C.lessons.forEach((l, i) => { const d = sessionIdx[Math.floor(i * sessionIdx.length / C.lessons.length)]; (buckets[d] = buckets[d] || []).push(l); });
-  let since = [];
-  PLAN = dates.map((date, i) => {
-    if (isReview(i)) { const day = { date, key: keyOf(date), kind: 'weekly', lessons: since }; since = []; return day; }
-    const ls = buckets[i] || []; since = since.concat(ls);
-    return { date, key: keyOf(date), kind: 'session', lessons: ls };
-  });
-  PLAN.forEach((d) => { d.week = d.lessons.length ? d.lessons[d.lessons.length - 1].week : null; });
+  // Semaines régulières de 7 jours à partir du jour de début : 6 séances (une fiche par jour), puis le bilan le 7e jour.
+  // Si on commence tard et qu'il n'y a pas assez de semaines, on regroupe des semaines du programme (le bilan reste en fin de semaine).
+  // Les jours restants avant le vote sont des séances de révision.
+  PLAN = Array.from({ length: n }, (_, i) => { const date = addDays(start, i); return { date, key: keyOf(date), kind: 'session', lessons: [], week: null }; });
+  const weeks = [...new Set(C.lessons.map((l) => l.week))].sort((a, b) => a - b);
+  const spread = (ls, from, len) => ls.forEach((l, i) => PLAN[from + Math.floor(i * len / ls.length)].lessons.push(l));
+  const K = Math.min(weeks.length, Math.floor(n / 7));
+  if (!K) { spread(C.lessons, 0, n); PLAN.forEach((d) => { d.week = d.lessons.length ? d.lessons[d.lessons.length - 1].week : null; }); return; }
+  for (let b = 0; b < K; b++) {
+    const ws = weeks.slice(Math.floor(b * weeks.length / K), Math.floor((b + 1) * weeks.length / K)), wk = ws[ws.length - 1];
+    const ls = C.lessons.filter((l) => ws.includes(l.week));
+    spread(ls, b * 7, 6);
+    for (let i = 0; i < 6; i++) PLAN[b * 7 + i].week = wk;
+    Object.assign(PLAN[b * 7 + 6], { kind: 'weekly', lessons: ls, week: wk });
+  }
 }
 buildPlan();
 try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (_) {}
@@ -619,7 +622,7 @@ function viewReview() {
 let programMode = 'calendar', programQuery = '';
 function viewProgram() {
   const seg = (id, icon, label, sub) => `<button data-mode="${id}" class="mode-card ${programMode === id ? 'on' : ''}"><span class="mc-icon">${icon}</span><span><strong>${label}</strong><small>${sub}</small></span></button>`;
-  let h = `<h1>📚 Apprendre</h1><p class="muted">${C.lessons.length} leçons en ${C.weeks.length} semaines · ${C.lessons.reduce((s, l) => s + l.quizzes.length, 0)} questions · du lundi au samedi une séance, le dimanche un bilan.</p>
+  let h = `<h1>📚 Apprendre</h1><p class="muted">${C.lessons.length} leçons en ${C.weeks.length} semaines · ${C.lessons.reduce((s, l) => s + l.quizzes.length, 0)} questions · chaque semaine : 6 séances d'une fiche, puis un bilan le 7e jour.</p>
     <div class="search-wrap"><input type="text" class="search" id="search" placeholder="🔎 Rechercher une notion (ex. 49.3, dette, laïcité…)" value="${esc(programQuery)}">
       <button type="button" class="search-clear" id="search-clear" aria-label="Effacer la recherche" title="Effacer"${programQuery ? '' : ' hidden'}>×</button></div>
     <div class="mode-cards two">${seg('calendar', '🗓️', 'Mon parcours', 'Semaine par semaine, jour par jour')}${seg('themes', '🗂️', 'Par thème', 'Institutions, économie, écologie, Europe…')}</div><div id="plist"></div>`;
@@ -1224,7 +1227,7 @@ function viewSettings() {
         ${row('Début du parcours', `<input type="date" id="sd" value="${esc(S.startDate)}" max="${C.firstRound}">`)}
         ${row('1er tour', `<strong>${cap(fmtLong(FIRST_ROUND))}</strong>`)}
         ${row('2nd tour', `<strong>${cap(fmtLong(parseKey(C.secondRound)))}</strong>`)}
-        <p class="set-hint">Une séance du lundi au samedi, un bilan le dimanche.</p></section>
+        <p class="set-hint">Chaque semaine : 6 séances d'une fiche, puis un bilan le 7e jour.</p></section>
       <section class="set-card"><h2>📚 Sources et sites utiles</h2>
         <a class="set-link" href="#/sources"><span>Toutes les sources du site</span><span>›</span></a>
         <a class="set-link" href="https://www.vie-publique.fr" target="_blank" rel="noopener"><span>vie-publique.fr <small>institutions et lois</small></span><span>↗</span></a>
@@ -1358,7 +1361,7 @@ function calendarCard() {
   return `<section class="qcol"><div class="qcol-icon">📅</div><h2>Mon calendrier</h2>
     <label class="small">Date de début du parcours<br><input type="date" id="acc-sd" value="${esc(S.startDate)}" max="${C.firstRound}" class="date-input"></label>
     <div class="qcol-stats" style="margin-top:12px"><div><b>${perDay ? perDay.toFixed(1).replace('.', ',') : '–'}</b><span>fiche(s) par jour en moyenne</span></div><div><b>${left.length}</b><span>séances restantes</span></div></div>
-    <p class="small" style="margin:0">${C.lessons.length} fiches réparties du lundi au samedi jusqu'au ${fmtLong(addDays(FIRST_ROUND, -1))}, bilan le dimanche. ${maxDay > 1 ? `Certains jours comptent jusqu'à <strong>${maxDay} fiches</strong>.` : 'Une fiche par jour.'} Il te reste <strong>${remaining}</strong> fiche(s) à lire.</p>
+    <p class="small" style="margin:0">${C.lessons.length} fiches réparties jusqu'au ${fmtLong(addDays(FIRST_ROUND, -1))} : 6 séances par semaine, puis un bilan le 7e jour. ${maxDay > 1 ? `Certains jours comptent jusqu'à <strong>${maxDay} fiches</strong>.` : 'Une fiche par jour.'} Il te reste <strong>${remaining}</strong> fiche(s) à lire.</p>
     <p class="muted small" style="margin-top:8px">Change la date de début pour recalculer le rythme : plus tu commences tôt, moins il y a de fiches par jour.</p></section>`;
 }
 function bindCalendar(rerender) {
