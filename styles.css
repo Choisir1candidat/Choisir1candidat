@@ -2050,15 +2050,26 @@ body.landing { background: linear-gradient(180deg, #6fb0ea 0%, #a9d2f4 55%, #e3f
   .today-main .day-card.day-go-mini { padding-top: 10px; padding-bottom: 10px; }
 }
 
-/* Glossaire : cases de catégories (couleurs des disciplines, comme la Révision) */
-.gl-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin: 4px 0 16px; }
-.gl-cat { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--card-line, var(--line)); border-left: 5px solid var(--pc); background: var(--card, var(--panel)); color: var(--text, inherit); font: inherit; text-align: left; cursor: pointer; transition: transform .15s, box-shadow .15s, background .15s; }
-.gl-cat b { font-size: 16px; color: var(--pc); }
-.gl-cat span { font-size: 13px; color: var(--muted); }
+/* Glossaire : cases de catégories (couleurs des disciplines, comme la Révision) ; « Toutes catégories » en premier, sur deux lignes */
+.gl-cats { display: grid; grid-template-columns: 1.15fr repeat(5, 1fr); gap: 10px; margin: 4px 0 16px; }
+.gl-cat { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 3px; min-height: 64px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--card-line, var(--line)); border-left: 5px solid var(--pc); background: var(--card, var(--panel)); color: var(--text, inherit); font: inherit; text-align: left; cursor: pointer; transition: transform .15s, box-shadow .15s, background .15s; min-width: 0; }
+.gl-cat b { font-size: 15px; color: var(--pc); line-height: 1.2; }
+.gl-cat span { font-size: 12.5px; color: var(--muted); }
+.gl-cat.gl-all { grid-row: span 2; border-left-width: 1px; border-color: var(--pc); }
+.gl-cat.gl-all b { font-size: 18px; }
 .gl-cat:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,.08); }
 .gl-cat.on { background: var(--pc); border-color: var(--pc); }
 .gl-cat.on b, .gl-cat.on span { color: #fff; }
 .gl-count { margin: 0 0 8px; scroll-margin-top: 16px; font-weight: 600; }
 .gl-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .gl-entry { border-left: 4px solid var(--pc) !important; }
-@media (max-width: 520px) { .gl-cats { grid-template-columns: 1fr 1fr; } .gl-cat { padding: 11px 12px; } }
+.gl-person { display: grid; grid-template-columns: 150px 1fr; gap: 18px; align-items: start; }
+.gl-photo { margin: 0; }
+.gl-photo img { width: 150px; height: 190px; object-fit: cover; object-position: 50% 20%; border-radius: 12px; display: block; background: var(--line); }
+.gl-photo figcaption { font-size: 10.5px; color: var(--muted); margin-top: 4px; line-height: 1.3; overflow-wrap: anywhere; }
+.gl-pbody p { margin: 0 0 8px; } .gl-dates { color: var(--muted); font-size: 14px; }
+.gl-facts-t { font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--pc); margin: 10px 0 4px; }
+.gl-facts { margin: 0 0 8px; padding-left: 20px; } .gl-facts li { margin: 3px 0; }
+@media (max-width: 1100px) { .gl-cats { grid-template-columns: repeat(5, 1fr); } .gl-cat.gl-all { grid-row: auto; grid-column: 1 / -1; min-height: 52px; } }
+@media (max-width: 760px) { .gl-cats { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .gl-cats { grid-template-columns: 1fr 1fr; gap: 8px; } .gl-cat { padding: 10px 12px; min-height: 56px; } .gl-person { grid-template-columns: 1fr; } .gl-photo img { width: 120px; height: 150px; } }
