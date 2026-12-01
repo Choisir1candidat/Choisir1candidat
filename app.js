@@ -51,7 +51,7 @@ function xmasCard(compact) {
   return `<a class="promo promo-link xmas${wide ? ' wide' : ''}${compact && !wide ? ' compact' : ''}" href="soutenir.html">
     <span class="xm-visual" aria-hidden="true"><span class="xm-fiche"><i></i>Fiche<br>récap</span><img src="img/livre.png?v=2" alt="" class="promo-book"><span class="xm-santa">🎅<i>🎁</i><b>🎁</b></span></span>
     <div class="promo-text"><span class="promo-badge xm-badge">🎄 OFFRE SPÉCIALE NOËL · −50 %</span>
-      <h2>Le livre PDF + la fiche récapitulative</h2>
+      <h2>Le livre officiel Choisir 1 candidat + la fiche récapitulative</h2>
       <p>Tout pour comprendre la présidentielle, à s'offrir ou à offrir. <strong>Jusqu'au 31 décembre à minuit</strong> · ${xmasLeft()}</p>
       ${wide ? '' : `<span class="xm-buy">${xmasPrice}<span class="promo-cta">J'en profite <i aria-hidden="true">→</i></span></span>`}</div>
     ${wide ? `<span class="xm-buy">${xmasPrice}<span class="promo-cta">J'en profite <i aria-hidden="true">→</i></span></span>` : ''}</a>`;
@@ -1438,7 +1438,7 @@ function mobileBookBar() {
   if (closed || !SUPPORT_URL || landing) { if (bar) bar.remove(); return; }
   if (bar) return;
   bar = document.createElement('div'); bar.id = 'book-bar'; bar.className = 'book-bar';
-  bar.innerHTML = xmasOn() ? `<a href="soutenir.html" class="bb-link"><img src="img/livre.png?v=2" alt=""><span><strong>🎄 Offre Noël : <b>5 €</b> <s>10 €</s></strong><small>Livre PDF + fiche · jusqu'au 31/12</small></span><span class="bb-cta">J'en profite</span></a>`
+  bar.innerHTML = xmasOn() ? `<a href="soutenir.html" class="bb-link"><img src="img/livre.png?v=2" alt=""><span><strong>🎄 Offre Noël : <b>5 €</b> <s>10 €</s></strong><small>Livre officiel + fiche · jusqu'au 31/12</small></span><span class="bb-cta">J'en profite</span></a>`
     : `<a href="soutenir.html" class="bb-link"><img src="img/livre.png?v=2" alt=""><span><strong>Livre « Élection Présidentielle 2027 »</strong><small>Le guide PDF · dès 8 €</small></span><span class="bb-cta">Je le veux</span></a>`;
   bar.classList.toggle('xmas', xmasOn());
   bar.innerHTML += `
@@ -1472,7 +1472,7 @@ function viewHome() {
 /* Carte du livre sur l'accueil. Pendant l'offre de Noël : à 3 s les clochettes sonnent (cloche qui s'agite sur la carte),
    à 5 s, quand le Père Noël sort de la cheminée, la carte se retourne et devient l'offre de Noël. */
 const heroBookInner = () => `<img src="img/livre.png?v=2" alt=""><span><strong>📕 Le livre PDF « Élection Présidentielle 2027 »</strong><br>Soutiens le site et reçois le livre · dès 8 €</span><i class="hp-bell" aria-hidden="true">🔔</i>`;
-const heroXmasInner = () => `<img src="img/livre.png?v=2" alt=""><span><strong>Le livre PDF + la fiche récapitulative</strong><br>${xmasPrice} · jusqu'au 31 décembre</span>`;
+const heroXmasInner = () => `<img src="img/livre.png?v=2" alt=""><span><strong>Le livre officiel Choisir 1 candidat + la fiche récapitulative</strong><br>${xmasPrice} · jusqu'au 31 décembre</span>`;
 function heroBells(hero) {
   const card = hero.querySelector('.hero-promo'); if (!card || !xmasOn()) return;
   card.classList.add('ring'); setTimeout(() => card.classList.remove('ring'), 1600);
