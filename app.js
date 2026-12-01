@@ -1453,7 +1453,10 @@ async function pullAndMerge() {
   if (!sb || !user) return;
   const { data, error } = await sb.from('progress').select('data').eq('user_id', user.id).maybeSingle();
   if (error) return;
-  if (data && data.data) { const keep = S.sideWidth; Object.assign(S, mergeStates(S, data.data)); S.sideWidth = keep; buildPlan(); try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (_) {} applyTheme(); }
+  // Progression d'un autre compte restée sur l'appareil : on ne la mélange pas.
+  if (S.owner && S.owner !== user.id) clearLocalProgress();
+  if (data && data.data) { const keep = S.sideWidth; Object.assign(S, mergeStates(S, data.data)); S.sideWidth = keep; }
+  S.owner = user.id; buildPlan(); try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (_) {} applyTheme();
   pulled = true; await pushProgress(); renderSide();
 }
 const syncLabel = () => lastSync ? `✅ Progression sauvegardée à ${lastSync.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : 'Synchronisation…';
@@ -1461,7 +1464,8 @@ if (sb) {
   sb.auth.onAuthStateChange((event, session) => {
     const was = user; user = session ? session.user : null; authKnown = true;
     if (user && !pulled) setTimeout(async () => { await pullAndMerge(); if (location.search.includes('code=')) { history.replaceState(null, '', location.pathname + '#/account'); route(); } else { const h = location.hash || ''; if (h.startsWith('#/account') || h.startsWith('#/today') || h === '' || h === '#/') route(); else renderSide(); } }, 0);
-    if (!user) { pulled = false; lastSync = null; if (event === 'SIGNED_OUT' && was) { clearLocalProgress(); route(); } }
+    // Sans connexion, la progression d'un compte (S.owner) ne reste pas affichée : elle revient à la reconnexion.
+    if (!user) { pulled = false; lastSync = null; if (S.owner || (event === 'SIGNED_OUT' && was)) { clearLocalProgress(); route(); } }
     renderSide();
   });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && user && pulled) { clearTimeout(syncTimer); pushProgress(); } });
