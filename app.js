@@ -158,6 +158,8 @@ const dayMinutes = (d) => d.kind === 'weekly' ? 12 : Math.max(10, d.lessons.redu
 function scheduleNotifications() {}
 
 /* ---------- Récaps audio ---------- */
+/** Séances à faire jusqu'à aujourd'hui inclus (les plus anciennes d'abord) : on les enchaîne jusqu'à être à jour. */
+const pendingDays = () => { const t = today(); return PLAN.filter((d) => d.date <= t && d.lessons.length && !sessionDone(d)); };
 const recapIdsOf = (d) => (d.kind === 'weekly' ? (d.week ? ['week-' + d.week] : []) : d.lessons.map((l) => l.id));
 const lessonNum = Object.fromEntries(C.lessons.map((l, i) => [l.id, i + 1]));
 const recapTitle = (id) => id.startsWith('week-') ? `Bilan de la semaine ${id.slice(5)} · ${weekByNum[id.slice(5)]?.title || ''}` : `Fiche n° ${lessonNum[id]} · ${lessonById[id]?.title || id}`;
@@ -345,6 +347,7 @@ function viewToday() {
   // 2. Le jour N
   if (t) {
     const w = weekByNum[t.week], done = sessionDone(t);
+    const pend = pendingDays(), late = pend.filter((d) => d.key !== t.key).length, first = pend[0] || t;
     const title = t.kind === 'weekly' ? `Bilan de la semaine${w ? ' · ' + w.title : ''}` : (t.lessons.length ? t.lessons.map((l) => l.title).join(' + ') : 'Séance de révision');
     const summary = t.kind === 'weekly' ? `On récapitule les ${t.lessons.length} fiches de la semaine avec un quiz de 10 questions.`
       : (t.lessons.length ? t.lessons.map((l) => l.teaser).join(' ') : 'Pas de nouvelle fiche : on consolide ce que tu as appris.');
@@ -353,15 +356,27 @@ function viewToday() {
       <h1>${esc(title)}</h1><p class="lead" style="margin-bottom:14px">${esc(summary)}</p>
       <div class="day-program"><span class="dp-label">Au programme de la séance (≈ ${dayMinutes(t)} min) :</span>
         <span class="dp-list">${(t.kind === 'weekly' ? ['🗂️ Récapitulatif', '✅ Quiz de 10 questions', '💡 Réflexion'] : ['🔁 Rappel', '📖 Leçon', '🔤 Vocabulaire', '❓ Quiz', '💡 Réflexion']).join('<i>›</i>')}</span></div>
-      <div class="day-cta"><a class="btn big" href="#/${t.kind}/${t.key}">${done ? 'Refaire la séance' : 'Commencer la séance'} →</a></div></div></div>`;
+      ${late ? `<p class="day-late">⏳ ${late} séance${late > 1 ? 's' : ''} en retard : elle${late > 1 ? 's' : ''} s'enchaîne${late > 1 ? 'nt' : ''} d'abord, puis ${done ? 'tu seras à jour' : 'celle du jour'}.</p>` : ''}
+      <div class="day-cta"><a class="btn big" href="#/${first.kind}/${first.key}">${late ? `Rattraper ${late > 1 ? `les ${late} séances` : 'la séance'}${done ? '' : ' puis aujourd\'hui'}` : (done ? 'Refaire la séance' : 'Commencer la séance')} →</a></div></div></div>`;
   } else if (daysLeft() <= 0) {
     h += box('Jour de vote', '🗳️', "<p>Tu as fait le parcours. Va voter avec ta pièce d'identité (la carte électorale n'est pas obligatoire). Bureaux ouverts de 8 h à 19 h, jusqu'à 20 h dans certaines grandes villes.</p>");
   } else {
     h += box('Le parcours commence bientôt', '📅', `<p>Ta première séance est prévue le ${fmtLong(parseKey(S.startDate))}. Tu peux changer la date de début dans les Réglages.</p>`);
   }
   const m = missed();
-  if (m.length) h += `<div class="card catchup"><div class="box-title">⏳ À rattraper (${m.length})</div>${m.slice(0, 3).map(dayRow).join('')}</div>`;
-  $view.innerHTML = `<div class="today-grid"><div class="today-main">${h}</div><aside class="today-side">${info}</aside></div>${promoCard('wide')}`;
+  // Les séances en retard sont signalées dans l'encart du jour et s'enchaînent avec le bouton (plus d'encart « À rattraper »).
+  // Lecteur audio : tous les audios non écoutés jusqu'à aujourd'hui, à la suite (sinon, la fiche du jour à réécouter)
+  let audio = '';
+  if (TTS && t) {
+    const q = recapQueue(), ids = q.length ? q : recapIdsOf(t);
+    if (ids.length) {
+      const lateIds = q.filter((x) => !recapIdsOf(t).includes(x)).length;
+      const title = q.length ? `🎧 À écouter : ${q.length} audio${q.length > 1 ? 's' : ''}${lateIds ? ` dont ${lateIds} en retard` : ''}, à la suite` : '🎧 Réécouter l\'audio du jour';
+      audio = wavePlayer('pl:' + ids.join('|'), title);
+    }
+  }
+  $view.innerHTML = `${audio}<div class="today-grid"><div class="today-main">${h}</div><aside class="today-side">${info}</aside></div>${promoCard('wide')}`;
+  updateWaves();
 }
 
 function viewSession(key) {
@@ -400,12 +415,14 @@ function viewSession(key) {
     if (s.type === 'quiz') { el.innerHTML = `<h1>❓ Quiz</h1><p class="muted">${esc(s.l.title)}</p><div class="card" id="q"></div>`; quizRunner(document.getElementById('q'), itemsOf(s.l), { onFinish: enable }); }
     if (s.type === 'reflect') { el.innerHTML = `<h1>💡 Et toi ?</h1><div class="card">${reflection(s.l.id, s.l.reflection || "Qu'est-ce que tu retiens de cette leçon ?")}</div>`; bindJournal(el); }
     if (s.type === 'done') {
-      const nxt = PLAN.find((d) => d.date > day.date);
+      const nxt = PLAN.find((d) => d.date > today()), pendAll = pendingDays(), pendNext = pendAll[0];
       el.innerHTML = `<div class="center session-done"><div class="sd-emoji">🎉</div><h1>Séance terminée !</h1>
         <div class="row sd-stats"><div><div class="big-num">${streak()}</div><div class="muted small">🔥 jour(s) d'affilée</div></div>
         <div><div class="big-num">${S.completed.length}/${C.lessons.length}</div><div class="muted small">📚 leçons</div></div>
         <div><div class="big-num">${mastered()}</div><div class="muted small">🧠 questions maîtrisées</div></div></div>
-        ${nxt ? `<p class="muted">Prochaine séance : ${esc(dayTitle(nxt))}</p>` : ''}<a class="btn big" href="#/today">Retour à l'accueil</a></div><div class="sd-promo">${promoCard(true)}</div>`;
+        ${pendNext ? `<p class="muted">Encore ${pendAll.length} séance${pendAll.length > 1 ? 's' : ''} pour être à jour : ${esc(dayTitle(pendNext))}</p>
+          <div class="row" style="justify-content:center"><a class="btn big" href="#/${pendNext.kind}/${pendNext.key}">Séance suivante →</a><a class="btn big secondary" href="#/today">Retour à l'accueil</a></div>`
+          : `${nxt ? `<p class="muted">Tu es à jour ✓ · Prochaine séance : ${esc(dayTitle(nxt))}</p>` : ''}<a class="btn big" href="#/today">Retour à l'accueil</a>`}</div><div class="sd-promo">${promoCard(true)}</div>`;
     }
     const back = document.getElementById('back'), next = document.getElementById('next');
     if (back) back.onclick = () => { i--; draw(); };
@@ -423,7 +440,8 @@ function viewWeekly(key) {
     ${box('Ce que tu as vu cette semaine', '🗂️', day.lessons.map((l) => `<details><summary>${esc(l.title)}</summary><ul>${l.keyPoints.map((k) => `<li>${md(k)}</li>`).join('')}</ul></details>`).join('') || '<p class="muted">Aucune leçon cette semaine.</p>')}
     <div class="card"><div class="box-title">✅ Quiz de la semaine</div><div id="q"></div></div>
     <div class="card"><div class="box-title">💡 Réflexion de la semaine</div>${reflection(wk, "Qu'as-tu appris cette semaine qui t'a surpris ? Ton opinion a-t-elle bougé sur un sujet ?")}</div>
-    <button class="btn big ${sessionDone(day) ? 'green' : ''}" id="val">${sessionDone(day) ? '✓ Bilan terminé' : 'Valider mon bilan'}</button>`;
+    <div class="row wrap"><button class="btn big ${sessionDone(day) ? 'green' : ''}" id="val">${sessionDone(day) ? '✓ Bilan terminé' : 'Valider mon bilan'}</button>
+    ${sessionDone(day) && pendingDays()[0] ? `<a class="btn big" href="#/${pendingDays()[0].kind}/${pendingDays()[0].key}">Séance suivante →</a><span class="muted small">Encore ${pendingDays().length} pour être à jour</span>` : ''}</div>`;
   quizRunner(document.getElementById('q'), shuffle(day.lessons.flatMap(itemsOf)).slice(0, 10), { showSource: true });
   bindJournal($view);
   document.getElementById('val').onclick = () => { completeSession(day); viewWeekly(key); };
@@ -619,6 +637,7 @@ function spoken(s) {
 }
 /** Texte d'un récap : numéro et titre, puis le texte de la fiche (sans répétition). */
 function recapParagraphs(id) {
+  if (id.startsWith('pl:')) return id.slice(3).split('|').filter(Boolean).flatMap((x) => recapParagraphs(x));
   if (id.startsWith('week-')) {
     const n = Number(id.slice(5)), w = weekByNum[n];
     return [`Bilan de la semaine ${n}. ${w ? w.title : ''}.`, w ? spoken(w.goal) : ''].concat(C.lessons.filter((l) => l.week === n).map((l) => `${l.title}. ${spoken(l.keyPoints[0])}`)).filter(Boolean);
@@ -643,9 +662,11 @@ function speakNext() {
   if (!TTS || !player.queue.length) return;
   if (player.p >= player.parts.length) {
     const id = player.queue[player.i];
-    if (id && !S.listened.includes(id)) { S.listened.push(id); save(); }
+    (id && id.startsWith('pl:') ? id.slice(3).split('|') : [id]).forEach((x) => { if (x && !S.listened.includes(x)) S.listened.push(x); }); save();
     if (player.i + 1 < player.queue.length) { player.i++; loadItem(); } else { player.playing = false; player.queue = []; updatePlayer(); return; }
   }
+  const cid = player.queue[player.i];
+  if (cid && cid.startsWith('pl:')) { let acc = 0; cid.slice(3).split('|').forEach((x) => { acc += recapParagraphs(x).flatMap(chunks).length; if (acc <= player.p && !S.listened.includes(x)) { S.listened.push(x); save(); } }); }
   const base = player.off || 0, u = new SpeechSynthesisUtterance(player.parts[player.p].slice(base));
   const v = pickVoice(); if (v) u.voice = v; u.lang = v ? v.lang : 'fr-FR'; u.rate = S.audioRate || 0.95;
   const tok = player.tok = (player.tok || 0) + 1;
@@ -710,10 +731,10 @@ function waveData(id) {
 }
 /** Temps au dixième de seconde : 1:07,4 */
 const mmss = (sec) => { sec = Math.max(0, Math.round(sec * 10) / 10); const m = Math.floor(sec / 60), r = sec - m * 60; return `${m}:${r < 10 ? '0' : ''}${r.toFixed(1).replace('.', ',')}`; };
-function wavePlayer(id) {
+function wavePlayer(id, title = '🎧 Écouter cette fiche') {
   const d = waveData(id);
-  return `<div class="wave-player" data-wp="${esc(id)}"><button class="wp-play" aria-label="Écouter cette fiche">▶</button>
-    <div class="wp-main"><div class="wp-head"><span class="wp-title">🎧 Écouter cette fiche</span><span class="wp-time">0:00,0 / ${mmss(d.total / wordsPerSec())}</span></div>
+  return `<div class="wave-player" data-wp="${esc(id)}"><button class="wp-play" aria-label="Écouter">▶</button>
+    <div class="wp-main"><div class="wp-head"><span class="wp-title">${title}</span><span class="wp-time">0:00,0 / ${mmss(d.total / wordsPerSec())}</span></div>
     <div class="wp-wave" tabindex="0" role="slider" aria-label="Position de lecture" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       ${d.bars.map((h) => `<i style="height:${h}%"></i>`).join('')}<span class="wp-cursor"></span><span class="wp-tip"></span></div></div></div>`;
 }
@@ -735,7 +756,7 @@ function updateWaves() {
     const mine = player.queue.length > 0 && player.queue[player.i] === id;
     el.classList.toggle('playing', mine && player.playing);
     el.querySelector('.wp-play').textContent = mine && player.playing ? '❚❚' : '▶';
-    el.querySelector('.wp-play').setAttribute('aria-label', mine && player.playing ? 'Pause' : 'Écouter cette fiche');
+    el.querySelector('.wp-play').setAttribute('aria-label', mine && player.playing ? 'Pause' : 'Écouter');
     el.querySelectorAll('.wp-wave i').forEach((b, k) => b.classList.toggle('on', k < on));
     const w = el.querySelector('.wp-wave'); w.setAttribute('aria-valuenow', String(Math.round(f * 100)));
     if (!w.classList.contains('drag')) el.querySelector('.wp-time').textContent = `${mmss(f * d.total / wordsPerSec())} / ${mmss(d.total / wordsPerSec())}`;
