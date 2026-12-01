@@ -143,6 +143,8 @@ function ankiOrder(pool) {
 /** Sélection de n questions selon Anki, présentées dans un ordre aléatoire. */
 const pickItems = (pool, n) => shuffle(ankiOrder(pool).slice(0, n));
 const doneCount = () => { const ids = new Set(C.lessons.map((l) => l.id)); return S.completed.filter((id) => ids.has(id)).length; };
+/* Le parcours est « commencé » quand on a cliqué sur Démarrer, ou fait au moins une fiche ou une séance. */
+const started = () => !!(S.started || S.completed.length || S.sessions.length);
 const mastered = () => Object.values(S.memory).filter((m) => m.box >= 3).length;
 const successRate = () => { const v = Object.values(S.answers); return v.length ? Math.round(100 * v.filter(Boolean).length / v.length) : null; };
 
@@ -525,15 +527,20 @@ function viewToday() {
       : (t.lessons.length ? t.lessons.map((l) => l.teaser).join(' ') : 'Pas de nouvelle fiche : on consolide ce que tu as appris.');
     const mins = (nAud ? pend : [t]).reduce((m, d) => m + dayMinutes(d), 0);
     // Deux cadres : d'abord « Reprendre mon apprentissage » (bandeau avec le bouton Continuer), puis « Mon parcours » (frise et résultats).
-    h += `<div class="day-wrap"><div class="card accent day-card day-go day-go-mini">
+    h += started() ? `<div class="day-wrap"><div class="card accent day-card day-go day-go-mini">
       <div class="dgm-text"><span class="day-label">Reprendre mon apprentissage</span>
       <p class="dgm-next">${nAud ? 'Prochaine séance' : 'Séance du jour'} : <strong>${esc(nAud ? dayTitle(first) : title)}</strong></p>
       <div class="day-status">${late
         ? `<span class="st-late">⏳ ${late} séance${late > 1 ? 's' : ''} en retard</span><span class="muted small">${late > 1 ? 'Elles s\'enchaînent' : 'Elle passe'} d'abord, puis ${done ? 'tu seras à jour' : 'celle du jour'} · ≈ ${mins} min</span>`
         : `<span class="st-ok">✓ ${done ? 'À jour : séance du jour faite' : 'À jour'}</span><span class="muted small">${done ? 'Tu peux la refaire si tu veux' : `≈ ${mins} min`}</span>`}</div></div>
       <a class="go-btn" href="#/${first.kind}/${first.key}">Continuer<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-      </div></div>
-      <div class="card accent parcours-card">
+      </div></div>`
+      : `<div class="day-wrap"><div class="card accent day-card day-go day-go-mini">
+      <div class="dgm-text"><span class="day-label">Commencer mon apprentissage</span>
+      <p class="dgm-next">${C.weeks.length} semaines, une fiche par jour (≈ 10 min) et un bilan chaque semaine, jusqu'au vote. Ton parcours démarre aujourd'hui.</p></div>
+      <button class="go-btn" id="start-btn">Démarrer<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div></div>`;
+    h += `      <div class="card accent parcours-card">
       ${parcoursGauge(nDone, total, `<span class="pc-title"><span class="day-label">Mon parcours</span><span class="muted small">Jour ${dayNum}${w ? ` · Semaine ${w.number}` : ''}</span></span>`)}
       ${parcoursStats()}</div>`;
   } else if (daysLeft() <= 0) {
@@ -544,6 +551,11 @@ function viewToday() {
   const m = missed();
   // Les séances en retard sont signalées dans l'encart du jour et s'enchaînent avec le bouton (plus d'encart « À rattraper »).
   $view.innerHTML = `<div class="today-grid"><div class="today-main">${h}</div><aside class="today-side">${info}</aside></div>${promoCard('wide')}<div id="news-band"></div>`;
+  // Démarrer : le parcours commence aujourd'hui (calendrier recalculé), puis on ouvre la première séance.
+  document.getElementById('start-btn')?.addEventListener('click', () => {
+    S.started = true; S.startDate = keyOf(today()); buildPlan(); save();
+    const d = PLAN.find((x) => x.kind === 'session' && x.lessons.length); location.hash = d ? `#/session/${d.key}` : '#/program';
+  });
   renderNews();
   updateWaves();
 }
@@ -622,11 +634,9 @@ function viewWeekly(key) {
 
 function viewLesson(id) {
   const l = lessonById[id]; if (!l) return notFound();
-  $view.innerHTML = lessonContent(l) + `<div class="card"><div class="box-title">❓ Quizz</div><div id="q"></div></div>
-    ${l.reflection ? `<div class="card"><div class="box-title">💡 Et toi ?</div>${reflection(l.id, l.reflection)}</div>` : ''}
+  // Fiche lue depuis « Apprendre » : la fiche seule (le quizz et « Et toi ? » sont dans les séances du parcours et la révision).
+  $view.innerHTML = lessonContent(l) + `
     <button class="btn big ${isDone(l) ? 'green' : ''}" id="done">${isDone(l) ? '✓ Leçon terminée' : 'Marquer comme lue'}</button>${promoCard(true)}`;
-  quizRunner(document.getElementById('q'), itemsOf(l));
-  bindJournal($view);
   document.getElementById('done').onclick = () => { if (isDone(l)) S.completed = S.completed.filter((x) => x !== l.id); else S.completed.push(l.id); save(); viewLesson(id); };
 }
 
@@ -1326,6 +1336,7 @@ function mergeStates(a, b) {
   ['answers', 'matchAnswers', 'weights', 'scores'].forEach((k) => { m[k] = Object.assign({}, b[k], a[k]); });
   ['journal', 'notes'].forEach((k) => { m[k] = Object.assign({}, b[k]); Object.entries(a[k] || {}).forEach(([i, t]) => { if (t && String(t).length >= String(m[k][i] || '').length) m[k][i] = t; }); });
   m.bestChrono = Math.max(a.bestChrono || 0, b.bestChrono || 0);
+  m.started = !!(a.started || b.started);
   if (a.startDate && b.startDate) m.startDate = a.startDate < b.startDate ? a.startDate : b.startDate;
   return m;
 }

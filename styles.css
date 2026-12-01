@@ -2003,3 +2003,20 @@ body.landing { background: linear-gradient(180deg, #6fb0ea 0%, #a9d2f4 55%, #e3f
 }
 @media (min-width: 1051px) and (max-height: 700px) { .today-side .info-poll > span:first-child { font-size: 12.5px; } .poll-row { font-size: 12px; } }
 @media (min-width: 1051px) and (max-width: 1250px) { .pc-stat strong { font-size: 15px; white-space: nowrap; } }
+
+/* Aujourd'hui : bandeau « Reprendre / Commencer » en bleu plein pour qu'il ressorte ; bouton blanc */
+.today-main .day-card.day-go-mini { background: linear-gradient(120deg, #0b2a5b 0%, #0055a4 60%, #1a6fd1 100%) !important; border-color: transparent !important; color: #fff; box-shadow: 0 10px 26px rgba(0, 63, 125, .28); }
+.day-go-mini .day-label { color: #fff !important; }
+.day-go-mini .dgm-next, .day-go-mini .dgm-next strong { color: #fff; }
+.day-go-mini .muted { color: rgba(255,255,255,.8) !important; }
+.day-go-mini .st-ok { background: rgba(255,255,255,.16); color: #fff; }
+.day-go-mini .st-late { background: #f6d77a; color: #5a3b00; }
+.day-go-mini .go-btn { background: #fff; color: #0b2a5b !important; box-shadow: 0 6px 16px rgba(0,0,0,.2); border: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: 17px; }
+.day-go-mini .go-btn:hover { background: #f6e7b8; }
+/* Tout tenir sur un écran moins haut (barre de favoris comprise) : blocs plus compacts */
+.pc-stat strong { font-size: 24px; }
+.pc-stat { padding: 11px 13px 10px; }
+.pcs-ic { font-size: 19px; }
+@media (min-height: 861px), (max-width: 1050px) { .pc-track { height: 30px; margin: 22px 34px 36px; } .pc-ms i { width: 62px; height: 62px; font-size: 30px; } .pc-ms small { top: 66px; } }
+@media (min-width: 1051px) and (max-height: 1000px) { .pc-stat strong { font-size: 20px; } .pc-stat { padding: 8px 11px; gap: 2px; } .pcs-ic { font-size: 16px; } .today-main .day-card.day-go-mini { padding-top: 10px; padding-bottom: 10px; } .promo.wide { padding-top: 8px !important; padding-bottom: 8px !important; } }
+@media (min-width: 1051px) and (max-width: 1250px) and (max-height: 760px) { .pcs-ic { display: none; } .pc-stat { padding: 5px 8px; } .pc-stat small { font-size: 10px; } .today-main { gap: 8px; } }
