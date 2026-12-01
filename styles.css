@@ -1941,3 +1941,5 @@ body.landing { background: linear-gradient(180deg, #6fb0ea 0%, #a9d2f4 55%, #e3f
 @media (min-width: 1051px) and (max-height: 860px) { .go-circle { width: 64px; height: 64px; } .go-circle svg { width: 28px; height: 28px; } .go-txt strong { font-size: 15px; } }
 @media (min-width: 1051px) and (max-height: 700px) { .go-circle { width: 56px; height: 56px; box-shadow: 0 4px 12px color-mix(in srgb, var(--accent) 28%, transparent); } .go-circle svg { width: 26px; height: 26px; } }
 @media (max-width: 600px) { .go-circle { width: 60px; height: 60px; } .go-circle svg { width: 28px; height: 28px; } }
+/* Candidats : photo et nom calés en haut de chaque ligne, pour que les noms d'une même ligne commencent au même niveau */
+@media (min-width: 761px) { .fam-col .cand-mini { align-items: flex-start; } .fam-col .cand-mini > span:last-child { padding-top: 2px; } }
