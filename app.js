@@ -1889,7 +1889,7 @@ function renderSide() {
   const st = document.getElementById('side-stats');
   if (st) st.innerHTML = `📚 ${doneCount()}/${C.lessons.length} leçons<br>🔥 ${streak()} jour(s) d'affilée<br>🧠 ${mastered()} questions maîtrisées`;
   updateAccountUI(); mobileBookBar();
-  const sp = document.getElementById('side-support'); if (sp && SUPPORT_URL) sp.innerHTML = `<a class="side-promo" href="soutenir.html"><img src="img/livre.png?v=2" alt=""><span><strong>Élection Présidentielle 2027</strong><small class="nowrap">Livre PDF · dès 8 €</small></span></a>` + supportBtn('side');
+  const sp = document.getElementById('side-support'); if (sp && SUPPORT_URL) sp.innerHTML = `<a class="side-promo" href="soutenir.html"><img src="img/livre.png?v=2" alt=""><span><strong>Livre « Élection Présidentielle 2027 »</strong></span></a>` + supportBtn('side');
 }
 function route() {
   const [, name, ...rest] = (location.hash || '#/').split('/'); const arg = rest.join('/') || undefined;
