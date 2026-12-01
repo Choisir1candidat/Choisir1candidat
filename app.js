@@ -1444,7 +1444,17 @@ function startHero(hero) {
     if (an && an.ready) an.ready.then(() => { if (hero.isConnected) stampFx(ctx, (an.startTime ?? performance.now()) + 760); }).catch(() => {});
     else stampFx(ctx, performance.now() + 760);
   };
-  getHeroSvg().then((svg) => { if (!hero.isConnected) return; art.innerHTML = svg; art.classList.add('inline'); go(); }).catch(go);
+  getHeroSvg().then((svg) => { if (!hero.isConnected) return; art.innerHTML = svg; art.querySelector('svg')?.insertAdjacentHTML('beforeend', heroBirds()); art.classList.add('inline'); go(); }).catch(go);
+}
+/* Oiseaux posés en haut des arbres du décor (coordonnées du SVG) ; au choc, ils s'envolent et quittent l'écran.
+   [x, y du sommet de l'arbre, dx, dy du trajet, retard de réaction en s] — les oiseaux de gauche partent à gauche, ceux de droite à droite. */
+const BIRDS = [ // grands arbres visibles (gauche / droite du palais), puis orangers en pot devant le palais (visibles aussi sur iPhone)
+  [-341, 478, -820, -470, .06], [-57, 487, -700, -520, .13], [80, 478, -600, -560, .02], [216, 467, -480, -600, .09],
+  [1415, 480, 480, -600, .04], [1568, 484, 600, -560, .11], [1709, 474, 720, -520, .07], [1997, 491, 840, -470, .15],
+  [420, 700, -520, -820, .03], [620, 700, -300, -860, .10], [980, 700, 300, -860, .05], [1180, 700, 520, -820, .12]];
+function heroBirds() {
+  return `<g class="birds" aria-hidden="true">${BIRDS.map(([x, y, dx, dy, d], i) => `<g transform="translate(${x} ${y + 6})"><g class="bird" style="--dx:${dx}px;--dy:${dy}px;--d:${(0.76 + d).toFixed(2)}s;--f:${(0.15 + (i % 3) * 0.02).toFixed(2)}s">
+    <path class="bw" d="M-24 0 Q-12 -13 0 0 Q12 -13 24 0" /><ellipse cx="0" cy="2" rx="5.5" ry="4" /></g></g>`).join('')}</g>`;
 }
 function audioCtx() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
@@ -1496,6 +1506,18 @@ function playStamp(ctx, t0) {
   hp.type = 'highpass'; hp.frequency.value = 1800; bp.type = 'bandpass'; bp.frequency.value = 4200; bp.Q.value = 0.6;
   env(rg, t0, [[0.1, 0.15], [0.2, 0.08], [0.36, 0.12], [0.5, 0.05], [0.68, 0.08], [0.85, 0.03], [1.02, 0.045], [1.2, 0.018], [1.5, 0.01], [L, 0.0001]]);
   r.connect(hp).connect(bp).connect(rg).connect(out); r.start(t0); r.stop(t0 + L);
+  // 2 bis. Les oiseaux qui s'envolent : froissement d'ailes qui palpite (≈ 13 battements/s) et s'éloigne, plus deux petits cris.
+  const wl = 1.1, w = noise(wl), wf = ctx.createBiquadFilter(), wg = ctx.createGain(), am = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+  wf.type = 'bandpass'; wf.frequency.value = 1100; wf.Q.value = 0.9;
+  lfo.frequency.value = 13; lg.gain.value = 0.5; am.gain.value = 0.5; lfo.connect(lg).connect(am.gain);
+  env(wg, t0 + 0.06, [[0.08, 0.16], [0.35, 0.09], [0.7, 0.03], [wl, 0.0001]]);
+  w.connect(wf).connect(am).connect(wg).connect(out); w.start(t0 + 0.06); w.stop(t0 + 0.06 + wl); lfo.start(t0 + 0.06); lfo.stop(t0 + 0.06 + wl);
+  [[0.14, 3200, 4300], [0.31, 3600, 4700]].forEach(([dt, f1, f2]) => {
+    const p = ctx.createOscillator(), pg = ctx.createGain(), t = t0 + dt;
+    p.type = 'sine'; p.frequency.setValueAtTime(f1, t); p.frequency.exponentialRampToValueAtTime(f2, t + 0.07);
+    pg.gain.setValueAtTime(0.0001, t); pg.gain.exponentialRampToValueAtTime(0.05, t + 0.01); pg.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+    p.connect(pg).connect(out); p.start(t); p.stop(t + 0.09);
+  });
   // 3. Les drapeaux : un claquement de tissu à chaque battement (hWave : 10/28/48/70 % de 1,8 s).
   [[0.18, 0.28], [0.5, 0.18], [0.86, 0.1], [1.26, 0.05]].forEach(([dt, v]) => {
     const f = noise(0.12), ff = ctx.createBiquadFilter(), fg = ctx.createGain(), t = t0 + dt;

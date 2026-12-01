@@ -1588,3 +1588,21 @@ a.in-node li:last-child { padding-left: 0; }
 @keyframes hSway { 0% { transform: rotate(0); } 12% { transform: rotate(-3deg); } 30% { transform: rotate(2.2deg); } 50% { transform: rotate(-1.3deg); } 70% { transform: rotate(.6deg); } 100% { transform: rotate(0); } }
 @keyframes hWave { 0% { transform: none; } 10% { transform: skewY(-6deg) scaleX(.94); } 28% { transform: skewY(5deg) scaleX(1.02); } 48% { transform: skewY(-3deg); } 70% { transform: skewY(1.5deg); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .landing-hero.go .hero-art .tree, .landing-hero.go .hero-art .sway, .landing-hero.go .hero-art .mflag, .landing-hero.go .hero-art .bflag { animation: none; } .landing-hero:not(.go) .stamp .stamp-in { opacity: .92; } }
+/* Accueil : oiseaux posés sur les arbres qui s'envolent au coup de tampon (heroBirds dans app.js) */
+.hero-art .bird { fill: #2b3a55; stroke: #2b3a55; transform-box: fill-box; transform-origin: 50% 50%; }
+.hero-art .bird .bw { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; transform-box: fill-box; transform-origin: 50% 100%; transform: scaleY(.45); }
+.landing-hero.go .hero-art .bird { animation: birdFly 2.6s var(--d) cubic-bezier(.35, .1, .6, 1) both; }
+.landing-hero.go .hero-art .bird .bw { animation: birdFlap var(--f) var(--d) ease-in-out 16 alternate both; }
+@keyframes birdFly {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  8% { transform: translate(calc(var(--dx) * .03), calc(var(--dy) * .12)) scale(1.05); }
+  80% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(.55); opacity: 0; }
+}
+@keyframes birdFlap { from { transform: scaleY(1.15); } to { transform: scaleY(-.7); } }
+@media (prefers-reduced-motion: reduce) { .hero-art .birds { display: none; } }
+/* Les oiseaux sortent du dessin et filent dans le ciel, derrière le titre */
+.landing-hero .hero-art.inline { overflow-x: clip; overflow-y: visible; }
+.hero-art.inline > svg { overflow: visible; }
+.landing-hero .hero-text { position: relative; z-index: 2; }
+.hero-art .bird .bw { stroke-width: 4.5; }
