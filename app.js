@@ -461,22 +461,22 @@ function parcoursGauge(n, total, head = '') { // head : titre du cadre, mis sur 
   const pct = total ? Math.min(100, (n / total) * 100) : 0;
   const ms = PALIERS.map(([f, ic, lb]) => ({ need: Math.max(1, Math.round(f * total)), ic, lb, p: f * 100 }));
   const next = ms.find((m) => n < m.need);
-  const meta = `<div class="pc-meta"><span><strong>${n}/${total}</strong> fiches étudiées · ${Math.round(pct)} %</span>
-      <span class="pc-next">${next ? `Prochain palier : ${next.ic} <strong>${next.lb}</strong> dans ${next.need - n} fiche${next.need - n > 1 ? 's' : ''}` : '🏆 Parcours terminé, bravo !'}</span></div>`;
+  const nextTxt = `<span class="pc-next">${next ? `Prochain palier : ${next.ic} <strong>${next.lb}</strong> dans ${next.need - n} fiche${next.need - n > 1 ? 's' : ''}` : '🏆 Parcours terminé, bravo !'}</span>`;
+  const meta = `<div class="pc-meta"><span><strong>${n}/${total}</strong> fiches étudiées · ${Math.round(pct)} %</span>${nextTxt}</div>`;
   return `<div class="parcours" role="progressbar" aria-label="Fiches étudiées" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${n}">
-    ${head ? `<div class="pc-head">${head}${meta}</div>` : ''}
+    ${head ? `<div class="pc-head">${head}<div class="pc-meta">${nextTxt}</div></div>` : ''}
     <div class="pc-track"><div class="pc-fill" style="width:${pct}%"></div>
       ${ms.map((m) => `<span class="pc-ms${n >= m.need ? ' on' : ''}${m === next ? ' next' : ''}" style="left:${m.p}%" title="${m.lb} : ${m.need} fiches"><i>${m.ic}</i><small>${m.lb}</small></span>`).join('')}</div>
     ${head ? '' : meta}</div>`;
 }
 /* Tuiles de résultats dans « Mon parcours » : ce que tu as déjà accompli (fiches, temps, quizz, révision, régularité, défi). */
 function parcoursStats() {
-  const lessonIds = new Set(C.lessons.map((l) => l.id)), total = C.lessons.length;
+  const lessonIds = new Set(C.lessons.map((l) => l.id)), total = C.lessons.length, nDone = S.completed.filter((id) => lessonIds.has(id)).length;
   const mins = S.sessions.map(planDay).filter(Boolean).reduce((m, d) => m + dayMinutes(d), 0);
   const time = mins < 60 ? `${mins} min` : `${Math.floor(mins / 60)} h${mins % 60 ? ' ' + String(mins % 60).padStart(2, '0') : ''}`;
   const rate = successRate(), nMatch = Object.keys(S.matchAnswers || {}).length;
   const tiles = [
-    ['📖', `${S.completed.filter((id) => lessonIds.has(id)).length}/${total}`, 'fiches étudiées', '#/program'],
+    ['📖', `${nDone}/${total}`, `fiches étudiées · ${total ? Math.round(100 * nDone / total) : 0} %`, '#/program'],
     ['⏱️', time, "d'apprentissage", '#/program'],
     ['✅', rate === null ? '—' : `${rate} %`, 'de bonnes réponses', '#/review'],
     ['🧠', `${mastered()}`, 'questions maîtrisées', '#/review'],
@@ -511,18 +511,18 @@ function viewToday() {
     const summary = t.kind === 'weekly' ? `On récapitule les ${t.lessons.length} fiches de la semaine avec un quizz de 10 questions.`
       : (t.lessons.length ? t.lessons.map((l) => l.teaser).join(' ') : 'Pas de nouvelle fiche : on consolide ce que tu as appris.');
     const mins = (nAud ? pend : [t]).reduce((m, d) => m + dayMinutes(d), 0);
-    // Deux cadres séparés : « Mon parcours » (la frise) puis « Reprendre mon apprentissage » (le cours du jour et le bouton Continuer).
-    h += `<div class="card accent parcours-card">
-      ${parcoursGauge(nDone, total, `<span class="pc-title"><span class="day-label">Mon parcours</span><span class="muted small">Jour ${dayNum}${w ? ` · Semaine ${w.number}` : ''}</span></span>`)}
-      ${parcoursStats()}</div>
-      <div class="day-wrap"><div class="card accent day-card day-go day-go-mini">
+    // Deux cadres : d'abord « Reprendre mon apprentissage » (bandeau avec le bouton Continuer), puis « Mon parcours » (frise et résultats).
+    h += `<div class="day-wrap"><div class="card accent day-card day-go day-go-mini">
       <div class="dgm-text"><span class="day-label">Reprendre mon apprentissage</span>
       <p class="dgm-next">${nAud ? 'Prochaine séance' : 'Séance du jour'} : <strong>${esc(nAud ? dayTitle(first) : title)}</strong></p>
       <div class="day-status">${late
         ? `<span class="st-late">⏳ ${late} séance${late > 1 ? 's' : ''} en retard</span><span class="muted small">${late > 1 ? 'Elles s\'enchaînent' : 'Elle passe'} d'abord, puis ${done ? 'tu seras à jour' : 'celle du jour'} · ≈ ${mins} min</span>`
         : `<span class="st-ok">✓ ${done ? 'À jour : séance du jour faite' : 'À jour'}</span><span class="muted small">${done ? 'Tu peux la refaire si tu veux' : `≈ ${mins} min`}</span>`}</div></div>
       <a class="go-btn" href="#/${first.kind}/${first.key}">Continuer<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-      </div></div>`;
+      </div></div>
+      <div class="card accent parcours-card">
+      ${parcoursGauge(nDone, total, `<span class="pc-title"><span class="day-label">Mon parcours</span><span class="muted small">Jour ${dayNum}${w ? ` · Semaine ${w.number}` : ''}</span></span>`)}
+      ${parcoursStats()}</div>`;
   } else if (daysLeft() <= 0) {
     h += box('Jour de vote', '🗳️', "<p>Tu as fait le parcours. Va voter avec ta pièce d'identité (la carte électorale n'est pas obligatoire). Bureaux ouverts de 8 h à 19 h, jusqu'à 20 h dans certaines grandes villes.</p>");
   } else {
