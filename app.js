@@ -49,7 +49,7 @@ const xmasPrice = '<span class="xm-price"><s>10 €</s><b>5 €</b></span>';
 function xmasCard(compact) {
   const wide = compact === 'wide';
   return `<a class="promo promo-link xmas${wide ? ' wide' : ''}${compact && !wide ? ' compact' : ''}" href="soutenir.html">
-    <span class="xm-visual" aria-hidden="true"><span class="xm-fiche"><i></i>Fiche<br>récap</span><img src="img/livre.png?v=2" alt="" class="promo-book"><span class="xm-bow">🎀</span></span>
+    <span class="xm-visual" aria-hidden="true"><span class="xm-fiche"><i></i>Fiche<br>récap</span><img src="img/livre.png?v=2" alt="" class="promo-book"><span class="xm-santa">🎅<i>🎁</i><b>🎁</b></span></span>
     <div class="promo-text"><span class="promo-badge xm-badge">🎄 OFFRE SPÉCIALE NOËL · −50 %</span>
       <h2>Le livre PDF + la fiche récapitulative</h2>
       <p>Tout pour comprendre la présidentielle, à s'offrir ou à offrir. <strong>Jusqu'au 31 décembre à minuit</strong> · ${xmasLeft()}</p>

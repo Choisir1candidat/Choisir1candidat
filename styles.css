@@ -1792,3 +1792,15 @@ body.landing { background: linear-gradient(180deg, #6fb0ea 0%, #a9d2f4 55%, #e3f
 @keyframes hpFlipOut { to { transform: rotateY(90deg) scale(.96); } }
 @keyframes hpFlipIn { from { transform: rotateY(-90deg) scale(.96); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .hero-promo.ring, .hero-promo.ring .hp-bell { animation: none; } }
+
+/* Offre de Noël : rouge bordeaux doux (ni bleu, ni rouge vif), petit Père Noël et cadeaux à la place du nœud */
+.promo.xmas { background: linear-gradient(125deg, #4e1119 0%, #6e1a25 50%, #87232f 100%); border-color: rgba(246,198,74,.5); box-shadow: 0 10px 26px rgba(78,17,25,.25); }
+.promo.xmas .promo-cta { color: #6e1a25 !important; }
+.xm-santa { position: absolute; z-index: 2; right: -22px; bottom: -8px; font-size: 26px; line-height: 1; filter: drop-shadow(0 3px 4px rgba(0,0,0,.35)); }
+.xm-santa i, .xm-santa b { position: absolute; font-style: normal; font-weight: normal; font-size: 15px; bottom: -2px; }
+.xm-santa i { left: -14px; } .xm-santa b { right: -12px; font-size: 13px; }
+.promo.xmas.wide .xm-santa { font-size: 24px; right: -24px; }
+.landing-hero .hero-promo.xmas { background: linear-gradient(135deg, #4e1119, #7a1f2a); }
+.landing-hero .hero-promo.xmas::before { color: #6e1a25; }
+.book-bar.xmas { background: linear-gradient(135deg, #4e1119, #7a1f2a) !important; }
+.book-bar.xmas .bb-cta { color: #6e1a25; }
