@@ -1397,3 +1397,9 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
 .li-link:hover .grow > :first-child, .li-link:hover strong { color: var(--accent); }
 button.check { padding: 0; background: transparent; font: inherit; font-size: 12px; color: inherit; line-height: 1; }
 button.check.done { background: var(--green); border-color: var(--green); color: #fff; }
+/* Connexion par lien e-mail */
+.mail-sent { font-size: 15px; margin: 4px 0 8px; }
+.mail-steps { margin: 0 0 10px; padding-left: 20px; line-height: 1.7; font-size: 14px; }
+.code-alt { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 8px; }
+.code-alt summary { font-size: 13px; font-weight: 600; color: var(--muted); }
+.code-alt .code-input { margin: 8px 0; }

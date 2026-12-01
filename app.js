@@ -1275,16 +1275,20 @@ function viewAccount() {
     return;
   }
   $view.innerHTML = `<h1>👤 Se connecter</h1>
-    <p class="lead">Crée un compte gratuit avec ton e-mail pour <strong>sauvegarder ta progression</strong> et la retrouver sur tous tes appareils. Pas de mot de passe : tu reçois un code par e-mail.</p>
+    <p class="lead">Crée un compte gratuit avec ton e-mail pour <strong>sauvegarder ta progression</strong> et la retrouver sur tous tes appareils. Pas de mot de passe : tu reçois un <strong>lien de connexion</strong> par e-mail.</p>
     <div class="account-grid">
       <section class="qcol"><div class="qcol-icon">✉️</div><h2 id="step-title">1. Ton adresse e-mail</h2>
         <form id="f-email"><input type="email" id="email" required placeholder="prenom@exemple.fr" autocomplete="email" class="search" style="margin:4px 0 10px">
           <label class="small row" style="align-items:flex-start;gap:8px"><input type="checkbox" id="consent" required style="margin-top:3px"><span>J'accepte que mon adresse e-mail et ma progression soient enregistrées pour la sauvegarde de mon compte (voir <a href="confidentialite.html" target="_blank">Confidentialité</a>).</span></label>
-          <button class="btn big" style="margin-top:12px" id="send">Recevoir mon code</button></form>
-        <form id="f-code" hidden><p>Un e-mail vient de t'être envoyé à <strong id="email-sent"></strong>. Tape le <strong>code à 6 chiffres</strong> (ou clique sur le lien de l'e-mail depuis ce navigateur).</p>
-          <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" class="search code-input">
-          <div class="row wrap" style="gap:8px;margin-top:10px"><button class="btn big" id="verify">Se connecter</button><button type="button" class="btn secondary" id="back-email">Changer d'adresse</button></div>
-          <p class="muted small">Rien reçu ? Regarde dans les courriers indésirables, puis réessaie dans une minute.</p></form>
+          <button class="btn big" style="margin-top:12px" id="send">Recevoir mon lien de connexion</button></form>
+        <form id="f-code" hidden>
+          <p class="mail-sent">📬 Un e-mail vient d'être envoyé à <strong id="email-sent"></strong>.</p>
+          <ol class="mail-steps"><li>Ouvre cet e-mail (regarde aussi dans les courriers indésirables).</li><li>Clique sur le lien de connexion qu'il contient.</li><li>Tu es connecté automatiquement, et ta progression est sauvegardée.</li></ol>
+          <p class="muted small">Le lien doit s'ouvrir dans <strong>ce navigateur</strong>. S'il s'ouvre dans un autre (par exemple Safari au lieu de Brave), copie l'adresse du lien et colle-la ici, dans la barre d'adresse.</p>
+          <div class="row wrap" style="gap:8px;margin-top:10px"><button type="button" class="btn secondary" id="resend">Renvoyer l'e-mail</button><button type="button" class="btn secondary" id="back-email">Changer d'adresse</button></div>
+          <details class="code-alt"><summary>Tu as reçu un code à 6 chiffres plutôt qu'un lien ?</summary>
+            <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" class="search code-input">
+            <button class="btn" id="verify">Valider le code</button></details></form>
         <p id="acc-msg" class="small"></p></section>
       <section class="qcol"><div class="qcol-icon">🔒</div><h2>Ce que ça change</h2>
         <ul class="s-list-small"><li>Ta progression est sauvegardée automatiquement</li><li>Tu la retrouves sur ordinateur, téléphone et tablette</li><li>Aucun mot de passe à retenir</li><li>Tes données sont hébergées dans l'Union européenne</li><li>Tu peux supprimer ton compte à tout moment</li></ul>
@@ -1296,11 +1300,16 @@ function viewAccount() {
     e.preventDefault(); email = document.getElementById('email').value.trim();
     const b = document.getElementById('send'); b.disabled = true; b.textContent = 'Envoi…';
     const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
-    b.disabled = false; b.textContent = 'Recevoir mon code';
+    b.disabled = false; b.textContent = 'Recevoir mon lien de connexion';
     if (error) { msg(/rate|limit|seconds/i.test(error.message) ? "Trop de demandes : patiente une minute avant de réessayer." : /fetch|network|Failed/i.test(error.message) ? "Connexion au service impossible : vérifie ta connexion internet (ou désactive un bloqueur de publicité pour ce site) puis réessaie." : "L'envoi a échoué : vérifie l'adresse et réessaie.", false); return; }
     document.getElementById('f-email').hidden = true; document.getElementById('f-code').hidden = false;
-    document.getElementById('email-sent').textContent = email; document.getElementById('step-title').textContent = '2. Ton code'; msg('', true);
-    document.getElementById('code').focus();
+    document.getElementById('email-sent').textContent = email; document.getElementById('step-title').textContent = '2. Clique sur le lien reçu'; msg('', true);
+  };
+  document.getElementById('resend').onclick = async () => {
+    const b = document.getElementById('resend'); b.disabled = true; b.textContent = 'Envoi…';
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
+    b.disabled = false; b.textContent = 'Renvoyer l\'e-mail';
+    msg(error ? (/rate|limit|seconds/i.test(error.message) ? 'Trop de demandes : patiente une minute avant de réessayer.' : 'L\'envoi n\'a pas abouti. Réessaie dans un instant.') : 'Nouvel e-mail envoyé.', !error);
   };
   document.getElementById('back-email').onclick = () => { document.getElementById('f-email').hidden = false; document.getElementById('f-code').hidden = true; document.getElementById('step-title').textContent = '1. Ton adresse e-mail'; };
   document.getElementById('f-code').onsubmit = async (e) => {
