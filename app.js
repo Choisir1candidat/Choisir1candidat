@@ -358,6 +358,23 @@ const URNE = `<svg class="urne" viewBox="0 22 104 82" aria-hidden="true">
   </g></g>
   <polygon points="40,33.5 46,29 64,29 58,33.5" fill="none" stroke="#0d1522" stroke-width=".6"/>
 </svg>`;
+/* ---------- Fil d'actualités de la semaine (fichier de mise à jour quotidienne, sources de presse) ----------
+   Neutralité : on n'affiche pas les sondages ; chaque titre renvoie vers l'article d'origine. */
+function renderNews() {
+  const el = document.getElementById('news-band'); if (!el) return;
+  const all = ((UPD.update && UPD.update.news) || []).filter((n) => n && n.title && /^https:\/\//.test(n.url || '') && !/sondage/i.test(`${n.title} ${n.source || ''}`))
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const week = keyOf(addDays(today(), -7)), recent = all.filter((n) => String(n.date) >= week);
+  const items = (recent.length >= 3 ? recent : all).slice(0, 12);
+  if (!items.length) { el.innerHTML = ''; return; }
+  const fmt = (d) => { try { return parseKey(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); } catch (_) { return ''; } };
+  const one = (n) => `<a class="nb-item" href="${esc(n.url)}" target="_blank" rel="noopener" title="${esc(n.summary || n.title)}"><span class="nb-date">${esc(fmt(n.date))}</span>${esc(n.title)}<span class="nb-src">${esc(String(n.source || '').split(/[,;]/)[0])}</span></a>`;
+  const list = items.map(one).join('<span class="nb-sep" aria-hidden="true">•</span>');
+  el.innerHTML = `<section class="news-band" aria-label="Actualités de la semaine"><span class="nb-label">📰 Actualités${recent.length >= 3 ? ' de la semaine' : ''}</span>
+    <div class="nb-viewport"><div class="nb-track" style="--nb-dur:${Math.max(30, items.length * 9)}s">${list}<span class="nb-sep" aria-hidden="true">•</span><span class="nb-copy" aria-hidden="true">${list}<span class="nb-sep">•</span></span></div></div></section>`;
+  el.querySelectorAll('.nb-copy a').forEach((a) => a.setAttribute('tabindex', '-1'));
+}
+
 function viewToday() {
   const t = planDay(keyOf(today()));
   const total = C.lessons.length, rate = successRate(), left = Math.max(0, daysLeft());
@@ -404,7 +421,8 @@ function viewToday() {
   }
   const m = missed();
   // Les séances en retard sont signalées dans l'encart du jour et s'enchaînent avec le bouton (plus d'encart « À rattraper »).
-  $view.innerHTML = `<div class="today-grid"><div class="today-main">${h}</div><aside class="today-side">${info}</aside></div>${promoCard('wide')}`;
+  $view.innerHTML = `<div class="today-grid"><div class="today-main">${h}</div><aside class="today-side">${info}</aside></div>${promoCard('wide')}<div id="news-band"></div>`;
+  renderNews();
   updateWaves();
 }
 
@@ -1098,7 +1116,7 @@ async function runUpdates() {
   try {
     const r = await fetch('update.json?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) return;
-    const u = await r.json(); UPD = { at: new Date().toISOString(), update: u }; applyUpdate(u);
+    const u = await r.json(); UPD = { at: new Date().toISOString(), update: u }; applyUpdate(u); renderNews();
     const name = (location.hash || '#/today').split('/')[1];
     if (['candidates', 'candidate', 'quiz', 'lesson', 'settings', 'decision'].includes(name)) { const y = main.scrollTop; route(); main.scrollTop = y; }
   } catch (_) {}
