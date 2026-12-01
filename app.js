@@ -585,7 +585,7 @@ function viewProgram() {
   let h = `<h1>📚 Apprendre</h1><p class="muted">${C.lessons.length} leçons en ${C.weeks.length} semaines · ${C.lessons.reduce((s, l) => s + l.quizzes.length, 0)} questions · du lundi au samedi une séance, le dimanche un bilan.</p>
     <div class="search-wrap"><input type="text" class="search" id="search" placeholder="🔎 Rechercher une notion (ex. 49.3, dette, laïcité…)" value="${esc(programQuery)}">
       <button type="button" class="search-clear" id="search-clear" aria-label="Effacer la recherche" title="Effacer"${programQuery ? '' : ' hidden'}>×</button></div>
-    <div class="mode-cards two">${seg('calendar', '🗓️', 'Mon programme', 'Semaine par semaine, jour par jour')}${seg('themes', '🗂️', 'Par thème', 'Institutions, économie, écologie, Europe…')}</div><div id="plist"></div>`;
+    <div class="mode-cards two">${seg('calendar', '🗓️', 'Mon parcours', 'Semaine par semaine, jour par jour')}${seg('themes', '🗂️', 'Par thème', 'Institutions, économie, écologie, Europe…')}</div><div id="plist"></div>`;
   $view.innerHTML = h;
   const list = document.getElementById('plist');
   const draw = () => {
@@ -673,7 +673,7 @@ function viewCandidates(sel, pos) {
   if (typeof sel === 'string') sel = null;
   const tab = (id, label) => `<button data-mode="${id}" class="tab ${candMode === id ? 'on' : ''}">${label}</button>`;
   let h = `<h1>🗳️ Candidats et programmes</h1><details class="disclaimer"><summary class="muted small">ⓘ Positions estimées d'après les déclarations publiques · mises à jour chaque jour · données au ${esc(new Date(K.updatedAt).toLocaleDateString('fr-FR'))}</summary><p class="muted small">${esc(K.disclaimer)}</p></details>
-    <div class="tabs">${tab('list', '👤 Fiches des candidats')}${tab('compare', '📋 Programmes')}</div>`;
+    <div class="tabs">${tab('list', `👤 Fiches des candidats (${K.officialCount || K.candidates.length + (K.others || []).length})`)}${tab('compare', '📋 Programmes')}</div>`;
   if (pos) {
     h += `<div class="cand-panel">${positionDetail(pos.c, pos.th)}</div>`;
   } else if (sel) {
@@ -1404,6 +1404,8 @@ function mobileBookBar() {
 function viewHome() {
   document.body.classList.add('landing');
   setTimeout(updateAccountUI, 0);
+  // Déjà affiché (ex. : synchronisation du compte qui relance le routeur) : on ne redessine pas, sinon le tampon retombe une 2e fois.
+  if ($view.querySelector('.landing-hero')) return;
   $view.innerHTML = `<section class="landing-hero stamped">
     <div class="hero-text">
       <div class="flag"></div>
@@ -1418,7 +1420,114 @@ function viewHome() {
     <div class="hero-art" role="img" aria-label="Illustration du palais de l'Élysée"></div>
     <div class="hero-foot">© 2026 Choisir 1 candidat · <a href="mentions-legales.html">Mentions légales</a></div>
   </section>`;
+  stampFx();
 }
+/* Coup de tampon : son de frappe, vibration (Android ; l'iPhone ne la permet pas aux sites), puis bruissement des feuilles.
+   Sons fabriqués par le navigateur (Web Audio), aucun fichier à télécharger. Le navigateur n'autorise le son
+   qu'après un clic sur le site : à l'ouverture directe de la page, l'animation reste muette. */
+let fxCtx = null;
+function stampFx() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || S.homeSound === false) return;
+  const IMPACT = 0.76; // le tampon touche la page à 0,76 s (styles.css › stampSlam : délai .4 s + 30 % de 1,2 s)
+  setTimeout(() => { if (document.querySelector('.landing-hero') && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) try { navigator.vibrate([28, 40, 14]); } catch (e) {} }, IMPACT * 1000);
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC || (navigator.userActivation && !navigator.userActivation.hasBeenActive)) return;
+  try { fxCtx = fxCtx || new AC(); } catch (e) { return; }
+  const ctx = fxCtx; if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+  const t0 = ctx.currentTime + IMPACT, out = ctx.createGain(); out.gain.value = 0.9; out.connect(ctx.destination);
+  const noise = (dur) => { const n = Math.ceil(ctx.sampleRate * dur), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; const src = ctx.createBufferSource(); src.buffer = b; return src; };
+  // 1. Frappe : coup sourd (grave qui chute) + claquement bref du caoutchouc sur le papier.
+  const o = ctx.createOscillator(), og = ctx.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(150, t0); o.frequency.exponentialRampToValueAtTime(45, t0 + 0.18);
+  og.gain.setValueAtTime(0.0001, t0); og.gain.exponentialRampToValueAtTime(0.9, t0 + 0.005); og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.25);
+  o.connect(og).connect(out); o.start(t0); o.stop(t0 + 0.3);
+  const c = noise(0.12), cf = ctx.createBiquadFilter(), cg = ctx.createGain();
+  cf.type = 'bandpass'; cf.frequency.value = 1400; cf.Q.value = 0.8;
+  cg.gain.setValueAtTime(0.0001, t0); cg.gain.exponentialRampToValueAtTime(0.55, t0 + 0.003); cg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.09);
+  c.connect(cf).connect(cg).connect(out); c.start(t0); c.stop(t0 + 0.12);
+  // 2. Feuilles : souffle aigu filtré, par vagues, qui suit l'oscillation des arbres (≈ 1,7 s).
+  const L = 1.9, r = noise(L), hp = ctx.createBiquadFilter(), bp = ctx.createBiquadFilter(), rg = ctx.createGain();
+  hp.type = 'highpass'; hp.frequency.value = 2200; bp.type = 'bandpass'; bp.frequency.value = 5200; bp.Q.value = 0.6;
+  const ts = t0 + 0.05; rg.gain.setValueAtTime(0.0001, ts);
+  [[0.15, 0.16], [0.35, 0.07], [0.55, 0.13], [0.8, 0.05], [1.05, 0.09], [1.3, 0.035], [1.55, 0.05]].forEach(([dt, v]) => rg.gain.linearRampToValueAtTime(v, ts + dt));
+  rg.gain.exponentialRampToValueAtTime(0.0001, ts + L);
+  r.connect(hp).connect(bp).connect(rg).connect(out); r.start(ts); r.stop(ts + L);
+}
+// Clic sur la bannière : on revient à l'accueil sans recharger tout le site (évite un double chargement).
+document.querySelector('.site-banner')?.addEventListener('click', (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  e.preventDefault(); if (location.hash && location.hash !== '#/') location.hash = '#/'; else { $view.innerHTML = ''; route(); }
+});
+/* ---------- Institutions : schéma « Qui fait quoi ? » de la Ve République ----------
+   Schéma en HTML/CSS (pas d'image) : lisible sur iPhone, suit le mode sombre. Chiffres : Constitution de 1958, sites officiels. */
+function viewInstitutions() {
+  const node = (cls, ic, title, sub, items, href) => `<${href ? `a href="${href}"` : 'div'} class="in-node ${cls}"><div class="in-head"><span class="in-ic">${ic}</span><span><strong>${title}</strong><small>${sub}</small></span></div>${items ? `<ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}</${href ? 'a' : 'div'}>`;
+  const link = (dir, txt, cls = '') => `<div class="in-link ${cls}"><span class="in-arrow" aria-hidden="true">${dir}</span><span>${txt}</span></div>`;
+  const down = (txt) => `<div class="in-down" aria-hidden="false"><span aria-hidden="true">↓</span>${txt}</div>`;
+  $view.innerHTML = `<h1>🏛️ Qui fait quoi en France ?</h1>
+    <p class="lead in-lead">Les institutions de la V<sup>e</sup> République en un coup d'œil : qui élit qui, qui fait les lois, qui les applique et qui les contrôle.</p>
+    <div class="in-legend"><span class="lg lg-exe">Exécutif · gouverne</span><span class="lg lg-leg">Législatif · vote les lois</span><span class="lg lg-jus">Contrôle et justice</span><span class="lg lg-loc">Territoires</span><span class="lg lg-eu">Europe</span></div>
+
+    <section class="in-people">
+      <div class="in-head"><span class="in-ic">🗳️</span><span><strong>Les citoyens</strong><small>Le peuple est souverain : il choisit ses représentants par le vote (≈ 49 millions d'inscrits)</small></span></div>
+      <div class="in-votes"><span>élisent le <b>Président</b> · 5 ans</span><span>élisent les <b>577 députés</b> · 5 ans</span><span>élisent leurs <b>élus locaux</b> · 6 ans</span><span>élisent <b>81 députés européens</b> · 5 ans</span><span>peuvent voter par <b>référendum</b></span></div>
+    </section>
+    ${down('suffrage universel direct')}
+
+    <div class="in-grid">
+      <section class="in-col in-exe"><h2>Pouvoir exécutif<small>applique les lois et dirige le pays</small></h2>
+        ${node('', '🇫🇷', 'Président de la République', "Chef de l'État · élu pour 5 ans, 2 mandats de suite au plus", ['nomme le Premier ministre', 'chef des armées', "peut dissoudre l'Assemblée nationale", 'peut organiser un référendum', 'promulgue les lois'])}
+        ${down('nomme')}
+        ${node('', '🏢', 'Premier ministre', 'Chef du Gouvernement, à Matignon', ["dirige l'action du Gouvernement", 'propose les ministres au Président'])}
+        ${down('propose')}
+        ${node('', '👥', 'Les ministres', 'Le Gouvernement · un domaine chacun : économie, santé, école…', ['préparent les projets de loi et le budget', 'appliquent les lois (décrets)', "dirigent l'administration"])}
+      </section>
+
+      <div class="in-links">
+        ${link('→', 'Le Gouvernement <b>dépose des projets de loi</b> et le budget')}
+        ${link('←', 'Le Parlement <b>vote les lois</b> et <b>contrôle</b> le Gouvernement (questions, commissions)')}
+        ${link('←', "L'Assemblée peut <b>renverser le Gouvernement</b> (motion de censure)", 'warn')}
+        ${link('→', "Le Président peut <b>dissoudre l'Assemblée</b> : nouvelles élections", 'warn')}
+      </div>
+
+      <section class="in-col in-leg"><h2>Pouvoir législatif<small>le Parlement vote les lois et le budget</small></h2>
+        ${node('', '🏛️', 'Assemblée nationale', '577 députés élus pour 5 ans · Palais Bourbon', ['élus directement par les citoyens', 'a le dernier mot en cas de désaccord avec le Sénat', 'peut renverser le Gouvernement'])}
+        <div class="in-down in-swap"><span aria-hidden="true">⇅</span>la « navette » : chaque texte passe d'une chambre à l'autre</div>
+        ${node('', '🏰', 'Sénat', '348 sénateurs élus pour 6 ans · Palais du Luxembourg', ['élus par ≈ 162 000 grands électeurs (surtout des élus locaux)', 'représente les territoires', 'renouvelé par moitié tous les 3 ans'])}
+        ${node('in-mini', '⚖️', 'Le Congrès', 'Députés et sénateurs réunis à Versailles', ['peut modifier la Constitution (3/5 des voix)'])}
+      </section>
+
+      <div class="in-links">
+        ${link('→', '60 députés ou 60 sénateurs peuvent <b>saisir le Conseil constitutionnel</b>')}
+        ${link('←', 'Le Conseil <b>annule une loi</b> contraire à la Constitution', 'warn')}
+      </div>
+
+      <section class="in-col in-jus"><h2>Contrôle et justice<small>indépendants du pouvoir politique</small></h2>
+        ${node('', '📜', 'Conseil constitutionnel', '9 membres nommés pour 9 ans', ['3 nommés par le Président, 3 par le président de l\'Assemblée, 3 par celui du Sénat', 'vérifie que les lois respectent la Constitution', 'arrête la liste des candidats à la présidentielle et proclame les résultats'])}
+        ${node('', '⚖️', 'Les tribunaux', 'Deux ordres de justice', ['<b>judiciaire</b> (Cour de cassation) : conflits entre personnes, délits et crimes', "<b>administrative</b> (Conseil d'État) : conflits avec l'administration ; conseille aussi le Gouvernement"])}
+        ${node('in-mini', '💶', 'Cour des comptes', "Contrôle l'usage de l'argent public", null)}
+      </section>
+    </div>
+
+    <div class="in-bottom">
+      ${node('in-par', '🎗️', 'Partis politiques', "Ils présentent des candidats et forment des groupes au Parlement : la majorité soutient le Gouvernement, l'opposition le critique", ['Voir les candidats et leurs programmes →'], '#/candidates')}
+      ${node('in-loc', '🗺️', 'Collectivités territoriales', 'Élues pour 6 ans, elles gèrent la vie locale', ['<b>≈ 35 000 communes</b> : maire et conseil municipal (écoles, état civil…)', '<b>101 départements</b> : aides sociales, collèges, routes', '<b>18 régions</b> : lycées, trains régionaux, économie', "<b>Préfets</b> : représentent l'État dans chaque département"])}
+      ${node('in-eu', '🇪🇺', 'Union européenne', "La France y participe ; les règles européennes s'appliquent en France", ['<b>Parlement européen</b> : 720 députés, dont 81 Français', "<b>Conseil européen</b> : chefs d'État et de gouvernement, dont le Président français", '<b>Commission européenne</b> : propose les lois européennes'])}
+    </div>
+
+    <section class="in-law"><h2>📄 Comment naît une loi ?</h2>
+      <ol>
+        <li><b>1</b><span><strong>Idée</strong>Projet du Gouvernement ou proposition d'un député ou d'un sénateur</span></li>
+        <li><b>2</b><span><strong>Assemblée</strong>Examen en commission, débat, vote</span></li>
+        <li><b>3</b><span><strong>Sénat</strong>Même examen ; la navette continue jusqu'à un accord</span></li>
+        <li><b>4</b><span><strong>Contrôle</strong>Le Conseil constitutionnel peut être saisi</span></li>
+        <li><b>5</b><span><strong>Promulgation</strong>Le Président signe la loi (sous 15 jours)</span></li>
+        <li><b>6</b><span><strong>Journal officiel</strong>Publiée, elle s'applique à tous</span></li>
+      </ol>
+    </section>
+    <p class="muted tiny">Sources : Constitution du 4 octobre 1958 (Légifrance), vie-publique.fr, assemblee-nationale.fr, senat.fr, conseil-constitutionnel.fr.</p>`;
+}
+
 function applyTheme() { document.documentElement.dataset.theme = S.theme || 'light'; }
 applyTheme();
 
@@ -1438,7 +1547,7 @@ function route() {
     document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === name || (name === 'candidate' && a.dataset.nav === 'candidates')));
   const views = { today: viewToday, session: viewSession, weekly: viewWeekly, lesson: viewLesson, review: viewReview, program: viewProgram,
     candidates: viewCandidates, candidate: viewCandidate, position: viewPosition, decision: viewQuiz, journal: viewToday, settings: viewSettings,
-    listen: viewToday, night: viewToday, account: viewAccount, chrono: viewChrono, quiz: viewQuiz, match: viewMatch, sources: viewSources, contact: viewContact };
+    listen: viewToday, night: viewToday, account: viewAccount, chrono: viewChrono, quiz: viewQuiz, match: viewMatch, sources: viewSources, contact: viewContact, institutions: viewInstitutions };
   (views[name] || viewToday)(arg && decodeURIComponent(arg));
   const back = document.getElementById('back-btn');
   if (back) back.hidden = !PARENT[name];
