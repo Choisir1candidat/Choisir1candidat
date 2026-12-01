@@ -595,7 +595,7 @@ function viewSession(key) {
     const el = document.getElementById('step');
     const enable = () => { const n = document.getElementById('next'); if (n) n.disabled = false; const hn = document.querySelector('.step-hint'); if (hn) hn.textContent = ''; };
     if (s.type === 'recall') { el.innerHTML = `<h1>🔁 ${s.label === 'Rappel' ? 'Rappel du jour' : 'Révision'}</h1><p class="muted">Quelques questions des séances précédentes, au bon moment pour ne pas oublier.</p><div class="card" id="q"></div>`; quizRunner(document.getElementById('q'), s.items, { showSource: true, onFinish: enable }); }
-    if (s.type === 'lesson') el.innerHTML = lessonContent(s.l, false);
+    if (s.type === 'lesson') { el.innerHTML = lessonContent(s.l, false); glossLink(el); }
     if (s.type === 'vocab') { el.innerHTML = `<h1>📖 Vocabulaire</h1><p class="muted">${esc(s.l.title)}</p><div id="fc"></div>`; flashcards(document.getElementById('fc'), s.l.terms); }
     if (s.type === 'quiz') { el.innerHTML = `<h1>❓ Quizz</h1><p class="muted">${esc(s.l.title)}</p><div class="card" id="q"></div>`; quizRunner(document.getElementById('q'), itemsOf(s.l), { onFinish: enable }); }
     if (s.type === 'reflect') { el.innerHTML = `<h1>💡 Et toi ?</h1><div class="card">${reflection(s.l.id, s.l.reflection || "Qu'est-ce que tu retiens de cette leçon ?")}</div>`; bindJournal(el); }
@@ -632,11 +632,77 @@ function viewWeekly(key) {
   document.getElementById('val').onclick = () => { completeSession(day); viewWeekly(key); };
 }
 
+/* ---------- Glossaire ----------
+   Les mots viennent du vocabulaire des fiches (data.js) ; glossary.js ajoute des citations sourcées et des schémas.
+   Dans les fiches et les séances, la première occurrence de chaque mot renvoie vers sa définition. */
+const glossSlug = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const GLOSS = (() => {
+  const m = new Map();
+  C.lessons.forEach((l) => (l.terms || []).forEach((t) => {
+    const k = t.term.trim().toLowerCase();
+    if (!m.has(k)) m.set(k, { term: t.term.trim(), def: t.definition, slug: glossSlug(t.term), lessons: [] });
+    if (!m.get(k).lessons.includes(l)) m.get(k).lessons.push(l);
+  }));
+  return [...m.entries()].map(([k, v]) => ({ key: k, ...v })).sort((a, b) => a.term.localeCompare(b.term, 'fr', { sensitivity: 'base' }));
+})();
+const glossBySlug = Object.fromEntries(GLOSS.map((g) => [g.slug, g]));
+// Formes recherchées dans le texte : « Salaire brut / net » → « salaire brut », « net » est trop vague et ignoré ; les parenthèses sont retirées.
+const glossForms = (g) => g.term.replace(/\s*\(.*?\)\s*/g, ' ').split(/\s*\/\s*/).map((x) => x.trim()).filter((x) => x.length >= 3);
+const GLOSS_RX = GLOSS.map((g) => ({ g, rx: new RegExp(`(?<![\\p{L}\\p{N}])(${glossForms(g).map((f) => f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}\\p{N}])`, 'iu') }))
+  .filter((x) => glossForms(x.g).length).sort((a, b) => b.g.term.length - a.g.term.length);
+function glossLink(root) {
+  if (!root) return;
+  const done = new Set();
+  const nodes = [];
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement.closest('a, h1, h2, h3, .box-title, figure, button, .tag, .src-list, textarea, .gl-link, .promo, .row, .muted') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach((node) => {
+    let n = node;
+    for (const { g, rx } of GLOSS_RX) {
+      if (done.has(g.slug) || !n || !n.parentNode) continue;
+      const m = rx.exec(n.nodeValue); if (!m) continue;
+      done.add(g.slug);
+      const after = n.splitText(m.index); const rest = after.splitText(m[0].length);
+      const a = document.createElement('a'); a.className = 'gl-link'; a.href = `#/glossaire/${g.slug}`; a.title = g.def; a.textContent = after.nodeValue;
+      after.replaceWith(a); n = rest; // on continue la recherche dans la suite du texte
+    }
+  });
+}
+function viewGlossary(slug) {
+  const X = window.GLOSS_EXTRA || { quotes: {}, diagrams: {} };
+  const letters = [...new Set(GLOSS.map((g) => g.term[0].toUpperCase().normalize('NFD')[0]))];
+  const entry = (g) => {
+    const qt = X.quotes[g.key], dg = X.diagrams[g.key], D = window.DIAGRAMS && window.DIAGRAMS.all;
+    return `<article class="card gl-entry" id="gl-${g.slug}" data-text="${esc((g.term + ' ' + g.def).toLowerCase())}">
+      <h2>${esc(g.term)}</h2><p class="gl-def">${esc(g.def)}</p>
+      ${qt ? `<blockquote class="gl-quote">« ${esc(qt.text)} »<footer>${esc(qt.author)} · <a href="${esc(qt.source.url)}" target="_blank" rel="noopener">${esc(qt.source.name)}</a></footer></blockquote>` : ''}
+      ${dg && D && D[dg] ? `<details class="gl-diagram"><summary>📊 Voir le schéma</summary>${D[dg]()}</details>` : ''}
+      <p class="gl-seen muted small">Vu dans : ${g.lessons.map((l) => `<a href="#/lesson/${l.id}">${esc(l.title)}</a>`).join(' · ')}</p></article>`;
+  };
+  $view.innerHTML = `<h1>📖 Glossaire</h1>
+    <p class="lead">Les ${GLOSS.length} mots de la politique rencontrés dans les fiches, avec leur définition, des citations des textes officiels et des schémas. Dans les fiches, ces mots sont soulignés : clique dessus pour arriver ici.</p>
+    <input type="search" id="gl-search" class="gl-search" placeholder="Chercher un mot (ex. 49.3, laïcité, dette…)">
+    <nav class="gl-letters">${letters.map((L) => `<a href="#gl-letter-${L}" data-letter="${L}">${L}</a>`).join('')}</nav>
+    <div class="gl-list">${letters.map((L) => `<h3 class="gl-letter" id="gl-letter-${L}">${L}</h3>${GLOSS.filter((g) => g.term[0].toUpperCase().normalize('NFD')[0] === L).map(entry).join('')}`).join('')}</div>
+    <p class="gl-empty muted" hidden>Aucun mot ne correspond.</p>`;
+  const search = document.getElementById('gl-search');
+  search.addEventListener('input', () => {
+    const v = search.value.trim().toLowerCase(); let any = false;
+    $view.querySelectorAll('.gl-entry').forEach((e) => { const ok = !v || e.dataset.text.includes(v); e.hidden = !ok; any = any || ok; });
+    $view.querySelectorAll('.gl-letter').forEach((h) => { let n = h.nextElementSibling, vis = false; while (n && !n.classList.contains('gl-letter')) { if (!n.hidden) vis = true; n = n.nextElementSibling; } h.hidden = !vis; });
+    $view.querySelector('.gl-empty').hidden = any;
+  });
+  $view.querySelectorAll('.gl-letters a').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); document.getElementById(`gl-letter-${a.dataset.letter}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+  // Arrivée depuis un lien d'une fiche : on va au mot et on le met en évidence.
+  if (slug && glossBySlug[slug]) setTimeout(() => { const el = document.getElementById(`gl-${slug}`); if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('gl-hit'); } }, 30);
+}
+
 function viewLesson(id) {
   const l = lessonById[id]; if (!l) return notFound();
   // Fiche lue depuis « Apprendre » : la fiche seule (le quizz et « Et toi ? » sont dans les séances du parcours et la révision).
   $view.innerHTML = lessonContent(l) + `
     <button class="btn big ${isDone(l) ? 'green' : ''}" id="done">${isDone(l) ? '✓ Leçon terminée' : 'Marquer comme lue'}</button>${promoCard(true)}`;
+  glossLink($view);
   document.getElementById('done').onclick = () => { if (isDone(l)) S.completed = S.completed.filter((x) => x !== l.id); else S.completed.push(l.id); save(); viewLesson(id); };
 }
 
@@ -1949,7 +2015,7 @@ function route() {
     document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === name || (name === 'candidate' && a.dataset.nav === 'candidates')));
   const views = { today: viewToday, session: viewSession, weekly: viewWeekly, lesson: viewLesson, review: viewReview, program: viewProgram,
     candidates: viewCandidates, candidate: viewCandidate, position: viewPosition, decision: viewQuiz, journal: viewToday, settings: viewSettings,
-    listen: viewToday, night: viewToday, account: viewAccount, chrono: viewChrono, quiz: viewQuiz, match: viewMatch, sources: viewSources, contact: viewContact, institutions: viewInstitutions };
+    listen: viewToday, night: viewToday, account: viewAccount, chrono: viewChrono, quiz: viewQuiz, match: viewMatch, sources: viewSources, contact: viewContact, institutions: viewInstitutions, glossaire: viewGlossary };
   (views[name] || viewToday)(arg && decodeURIComponent(arg));
   const back = document.getElementById('back-btn');
   // Bouton du haut : « ← Retour » sur les pages d'apprentissage (séances, bilans), « Quitter » dans les questionnaires.
