@@ -192,11 +192,13 @@ function avatar(c, size = 44) {
   if (!im) return ph;
   return `<span class="avatar-wrap" style="width:${size}px;height:${size}px">${ph}<img class="avatar" style="width:${size}px;height:${size}px" src="${esc(im.file)}" alt="${esc(c.name)}" loading="lazy" data-fallback="remove"></span>`;
 }
+/** Tampon vert « Validée », même style que celui de la bannière, à droite du contenu. */
+const validStamp = (what) => `<span class="valid-stamp" role="img" aria-label="${what} validée"><span class="vs-in"><span class="vs-top">★ ${what} ★</span><span class="vs-main">✓ Validée</span></span></span>`;
 function lessonContent(l, withTerms = true) {
   const im = IMG.lessons[l.id];
   let h = im ? `<figure class="hero${im.small ? ' small' : ''}"><img src="${esc(im.file)}" alt="" loading="lazy" data-fallback="parent"><figcaption>${credit(im)}</figcaption></figure>` : '';
   h += `<div class="row wrap"><span class="tag">${esc(l.discipline)}</span><span class="muted small">Semaine ${l.week} · ${esc(moduleById[l.module].title)} · ~${l.minutes} min</span></div>
-    ${l.updatedAt ? `<div class="tag" style="background:rgba(30,142,62,.12);color:var(--green)">🆕 Mis à jour le ${esc(new Date(l.updatedAt).toLocaleDateString('fr-FR'))}</div>` : ''}${isDone(l) ? '<span class="tag-valid">Validée</span>' : ''}<h1>${esc(l.title)}</h1><p class="lead">${esc(l.teaser)}</p>${window.speechSynthesis ? wavePlayer(l.id) : ''}`;
+    ${l.updatedAt ? `<div class="tag" style="background:rgba(30,142,62,.12);color:var(--green)">🆕 Mis à jour le ${esc(new Date(l.updatedAt).toLocaleDateString('fr-FR'))}</div>` : ''}${isDone(l) ? validStamp('Fiche') : ''}<h1>${esc(l.title)}</h1><p class="lead">${esc(l.teaser)}</p>${window.speechSynthesis ? wavePlayer(l.id) : ''}`;
   h += l.body.map((p) => `<p>${md(p)}</p>`).join('');
   if (window.DIAGRAMS) h += window.DIAGRAMS.forLesson(l.id);
   h += box('À retenir', '📌', `<ul>${l.keyPoints.map((k) => `<li>${md(k)}</li>`).join('')}</ul>`);
@@ -336,12 +338,21 @@ function toggleDone(what) {
     syncDays();
   }
   save();
-  // Réaffiche la page en gardant ouvertes les sections dépliées et la position de défilement
-  const open = [...$view.querySelectorAll('details')].map((x) => x.open), y = main.scrollTop;
-  route();
-  $view.querySelectorAll('details').forEach((x, k) => { if (open[k]) x.open = true; });
-  main.scrollTop = y;
-  const again = $view.querySelector(`.check[data-toggle="${what}"]`); if (again && document.activeElement === document.body) again.focus({ preventScroll: true });
+  // Page « Aujourd'hui » : on la réaffiche (état « à jour / en retard » à recalculer).
+  if (/^#\/today/.test(location.hash || '#/today')) { const y = main.scrollTop; route(); main.scrollTop = y; return; }
+  // Ailleurs : mise à jour sur place, sans redessiner la page (rien ne bouge, un seul clic suffit).
+  $view.querySelectorAll('.check[data-toggle]').forEach((b) => {
+    const [k, i] = b.dataset.toggle.split(':'), d = k === 'lesson' ? null : planDay(i);
+    const on = k === 'lesson' ? S.completed.includes(i) : !!(d && sessionDone(d));
+    const lbl = k === 'lesson' ? (on ? 'Marquer comme non lue' : 'Marquer comme lue') : (on ? 'Marquer comme non faite' : 'Marquer comme faite');
+    b.classList.toggle('done', on); b.setAttribute('aria-checked', on); b.title = lbl; b.setAttribute('aria-label', lbl);
+    b.textContent = on ? '' : (b.dataset.mark || '');
+  });
+  $view.querySelectorAll('[data-lessons]').forEach((n) => {
+    const ids = n.dataset.lessons.split(',');
+    n.textContent = `${ids.filter((x) => S.completed.includes(x)).length}/${ids.length} fiches`;
+  });
+  renderSide();
 }
 document.addEventListener('click', (e) => {
   const c = e.target.closest('.check[data-toggle]'); if (!c) return;
@@ -350,7 +361,7 @@ document.addEventListener('click', (e) => {
 
 /* Ligne de liste : le rond (bouton) coche / décoche sans ouvrir ; le reste de la ligne ouvre la fiche ou la séance. */
 function checkBtn(what, done, mark, labelOn, labelOff) {
-  return `<button type="button" class="check ${done ? 'done' : ''}" data-toggle="${what}" role="checkbox" aria-checked="${done}" title="${done ? labelOff : labelOn}" aria-label="${done ? labelOff : labelOn}">${done ? '✓' : mark}</button>`;
+  return `<button type="button" class="check ${done ? 'done' : ''}" data-toggle="${what}" data-mark="${mark}" role="checkbox" aria-checked="${done}" title="${done ? labelOff : labelOn}" aria-label="${done ? labelOff : labelOn}">${done ? '' : mark}</button>`;
 }
 function dayRow(d) {
   const done = sessionDone(d);
@@ -406,13 +417,12 @@ function renderNews() {
   const el = document.getElementById('news-band'); if (!el) return;
   const all = ((UPD.update && UPD.update.news) || []).filter((n) => n && n.title && /^https:\/\//.test(n.url || '') && !/sondage/i.test(`${n.title} ${n.source || ''}`))
     .sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  const week = keyOf(addDays(today(), -7)), recent = all.filter((n) => String(n.date) >= week);
-  const items = (recent.length >= 3 ? recent : all).slice(0, 12);
+  const items = all.slice(0, 20); // les 20 dernières actualités, de la plus récente à la plus ancienne
   if (!items.length) { el.innerHTML = ''; return; }
   const fmt = (d) => { try { return parseKey(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); } catch (_) { return ''; } };
   const one = (n) => `<a class="nb-item" href="${esc(n.url)}" target="_blank" rel="noopener" title="${esc(n.summary || n.title)}"><span class="nb-date">${esc(fmt(n.date))}</span>${esc(n.title)}<span class="nb-src">${esc(String(n.source || '').split(/[,;]/)[0])}</span></a>`;
   const list = items.map(one).join('<span class="nb-sep" aria-hidden="true">•</span>');
-  el.innerHTML = `<section class="news-band" aria-label="Actualités de la semaine"><span class="nb-label">📰 Actualités${recent.length >= 3 ? ' de la semaine' : ''}</span>
+  el.innerHTML = `<section class="news-band" aria-label="Dernières actualités"><span class="nb-label">📰 Dernières actualités</span>
     <div class="nb-viewport"><div class="nb-track" style="--nb-dur:${Math.max(30, items.length * 9)}s">${list}<span class="nb-sep" aria-hidden="true">•</span><span class="nb-copy" aria-hidden="true">${list}<span class="nb-sep">•</span></span></div></div></section>`;
   el.querySelectorAll('.nb-copy a').forEach((a) => a.setAttribute('tabindex', '-1'));
 }
@@ -491,8 +501,8 @@ function viewSession(key) {
   let i = 0;
   const draw = () => {
     const s = steps[i], needs = s.type === 'recall' || s.type === 'quiz';
-    let h = `${sessionDone(day) ? '<span class="tag-valid">Validée</span>' : ''}<div class="steps"><div class="row between small muted"><span><strong>${cap(fmtLong(day.date))}</strong></span><span>Étape ${i + 1}/${steps.length} · ${s.label}</span></div>
-      <div class="progress" style="margin-top:6px"><div style="width:${100 * i / Math.max(steps.length - 1, 1)}%"></div></div></div><div id="step"></div>`;
+    let h = `<div class="steps"><div class="row between small muted"><span><strong>${cap(fmtLong(day.date))}</strong></span><span>Étape ${i + 1}/${steps.length} · ${s.label}</span></div>
+      <div class="progress" style="margin-top:6px"><div style="width:${100 * i / Math.max(steps.length - 1, 1)}%"></div></div></div>${sessionDone(day) && s.type !== 'lesson' ? validStamp('Séance') : ''}<div id="step"></div>`;
     if (s.type !== 'done') h += `<div class="footer-bar"><button class="btn secondary" id="back" ${i === 0 ? 'style="visibility:hidden"' : ''}>‹ Retour</button>
       <button class="btn big" id="next" ${needs ? 'disabled' : ''}>${s.type === 'reflect' && i === steps.length - 2 ? 'Terminer la séance ✓' : 'Continuer ›'}</button></div>`;
     $view.innerHTML = h; main.scrollTop = 0;
@@ -524,7 +534,7 @@ function viewWeekly(key) {
   const day = planDay(key); if (!day) return notFound();
   const w = weekByNum[day.week];
   const wk = `week-${day.week || 0}`;
-  $view.innerHTML = `${sessionDone(day) ? '<span class="tag-valid">Validée</span>' : ''}<div class="muted small"><strong>BILAN · ${w ? 'SEMAINE ' + w.number : ''}</strong></div><h1>${esc(w ? w.title : 'Bilan de la semaine')}</h1>
+  $view.innerHTML = `${sessionDone(day) ? validStamp('Bilan') : ''}<div class="muted small"><strong>BILAN · ${w ? 'SEMAINE ' + w.number : ''}</strong></div><h1>${esc(w ? w.title : 'Bilan de la semaine')}</h1>
     ${w ? `<p class="lead">${esc(w.goal)}</p>` : ''}
     ${box('Ce que tu as vu cette semaine', '🗂️', day.lessons.map((l) => `<details><summary>${esc(l.title)}</summary><ul>${l.keyPoints.map((k) => `<li>${md(k)}</li>`).join('')}</ul></details>`).join('') || '<p class="muted">Aucune leçon cette semaine.</p>')}
     <div class="card"><div class="box-title">✅ Quizz de la semaine</div><div id="q"></div></div>
@@ -583,7 +593,7 @@ function viewProgram() {
       list.innerHTML = `<p class="plist-hint">${C.modules.length} thèmes · ouvre un thème pour voir ses fiches</p>` + C.modules.map((m) => {
         const ls = C.lessons.filter((l) => l.module === m.id);
         return `<details class="card chapter"><summary><span class="grow"><strong>${esc(m.title)}</strong><br><span class="muted small">${esc(m.subtitle)}</span></span>
-          <span class="muted small nowrap">${ls.filter(isDone).length}/${ls.length} fiches</span></summary>${ls.map(lessonRow).join('')}</details>`;
+          <span class="muted small nowrap" data-lessons="${ls.map((l) => l.id).join(',')}">${ls.filter(isDone).length}/${ls.length} fiches</span></summary>${ls.map(lessonRow).join('')}</details>`;
       }).join('');
       return;
     }
@@ -602,7 +612,7 @@ function viewProgram() {
       const cur = g.days.some((d) => d.key === t);
       const first = g.days[0].date, last = g.days[g.days.length - 1].date;
       return `<details class="card chapter week-block${cur ? ' current' : ''}"><summary><span class="grow"><strong>Semaine ${w.number}${w.title ? ' · ' + esc(w.title) : ''}</strong>${cur ? ' <span class="tag">En cours</span>' : ''}<br>
-        <span class="muted small">${fmtShort(first)} → ${fmtShort(last)}${w.goal ? ' · ' + esc(w.goal) : ''}</span></span><span class="muted small nowrap">${ls.filter(isDone).length}/${ls.length} fiches</span></summary>
+        <span class="muted small">${fmtShort(first)} → ${fmtShort(last)}${w.goal ? ' · ' + esc(w.goal) : ''}</span></span><span class="muted small nowrap" data-lessons="${ls.map((l) => l.id).join(',')}">${ls.filter(isDone).length}/${ls.length} fiches</span></summary>
         ${g.days.map((d) => d.key === t ? dayRow(d).replace('class="list-item"', 'class="list-item highlight"') : dayRow(d)).join('')}</details>`;
     }).join('');
   };
