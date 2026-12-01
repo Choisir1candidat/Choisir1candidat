@@ -61,6 +61,7 @@ const markDone = (ls) => { ls.forEach((l) => { if (!S.completed.includes(l.id)) 
 const sessionDone = (day) => S.sessions.includes(day.key);
 function completeSession(day) {
   if (!S.sessions.includes(day.key)) S.sessions.push(day.key);
+  recapIdsOf(day).forEach((x) => { if (!S.listened.includes(x)) S.listened.push(x); });
   if (day.kind === 'session') markDone(day.lessons); else save();
 }
 
@@ -160,6 +161,14 @@ function scheduleNotifications() {}
 /* ---------- Récaps audio ---------- */
 /** Séances à faire jusqu'à aujourd'hui inclus (les plus anciennes d'abord) : on les enchaîne jusqu'à être à jour. */
 const pendingDays = () => { const t = today(); return PLAN.filter((d) => d.date <= t && d.lessons.length && !sessionDone(d)); };
+/** Écouter tous les audios d'une journée valide aussi sa séance (et inversement, voir completeSession). */
+function markListened(x) {
+  if (!x || S.listened.includes(x)) return;
+  S.listened.push(x);
+  const t = today();
+  PLAN.filter((d) => d.date <= t && d.lessons.length && !sessionDone(d) && recapIdsOf(d).length && recapIdsOf(d).every((y) => S.listened.includes(y))).forEach(completeSession);
+  save();
+}
 const recapIdsOf = (d) => (d.kind === 'weekly' ? (d.week ? ['week-' + d.week] : []) : d.lessons.map((l) => l.id));
 const lessonNum = Object.fromEntries(C.lessons.map((l, i) => [l.id, i + 1]));
 const recapTitle = (id) => id.startsWith('week-') ? `Bilan de la semaine ${id.slice(5)} · ${weekByNum[id.slice(5)]?.title || ''}` : `Fiche n° ${lessonNum[id]} · ${lessonById[id]?.title || id}`;
@@ -391,8 +400,8 @@ function viewToday() {
     const q = recapQueue(), ids = q.length ? q : recapIdsOf(t);
     if (ids.length) {
       const lateIds = q.filter((x) => !recapIdsOf(t).includes(x)).length;
-      const title = q.length ? (q.length > 1 ? `🎧 À écouter : ${q.length} audios${lateIds ? ` dont ${lateIds} en retard` : ''}, à la suite` : '🎧 Écouter l\'audio du jour') : '🎧 Réécouter l\'audio du jour';
-      audio = wavePlayer('pl:' + ids.join('|'), title);
+      const title = q.length > 1 ? `🎧 À écouter : ${q.length} audios à la suite` : (q.length ? '🎧 Audio du jour' : '🎧 Réécouter l\'audio du jour');
+      audio = wavePlayer('pl:' + ids.join('|'), title, lateIds ? ` <span class="wp-late">⏳ ${lateIds} en retard</span>` : '');
     }
   }
   $view.innerHTML = `<div class="today-grid"><div class="today-main">${h}</div><aside class="today-side">${info}</aside></div>${audio}${promoCard('wide')}`;
@@ -499,7 +508,7 @@ function viewProgram() {
   const seg = (id, icon, label, sub) => `<button data-mode="${id}" class="mode-card ${programMode === id ? 'on' : ''}"><span class="mc-icon">${icon}</span><span><strong>${label}</strong><small>${sub}</small></span></button>`;
   let h = `<h1>📚 Apprendre</h1><p class="muted">${C.lessons.length} leçons en ${C.weeks.length} semaines · ${C.lessons.reduce((s, l) => s + l.quizzes.length, 0)} questions · du lundi au samedi une séance, le dimanche un bilan.</p>
     <input type="text" class="search" id="search" placeholder="🔎 Rechercher une notion (ex. 49.3, dette, laïcité…)" value="${esc(programQuery)}">
-    <div class="mode-cards two">${seg('calendar', '🗓️', 'Calendrier', 'Le programme semaine par semaine, jour par jour')}${seg('themes', '🗂️', 'Par thème', 'Institutions, économie, écologie, Europe…')}</div><div id="plist"></div>`;
+    <div class="mode-cards two">${seg('calendar', '🗓️', 'Mon programme', 'Semaine par semaine, jour par jour')}${seg('themes', '🗂️', 'Par thème', 'Institutions, économie, écologie, Europe…')}</div><div id="plist"></div>`;
   $view.innerHTML = h;
   const list = document.getElementById('plist');
   const draw = () => {
@@ -682,11 +691,11 @@ function speakNext() {
   if (!TTS || !player.queue.length) return;
   if (player.p >= player.parts.length) {
     const id = player.queue[player.i];
-    (id && id.startsWith('pl:') ? id.slice(3).split('|') : [id]).forEach((x) => { if (x && !S.listened.includes(x)) S.listened.push(x); }); save();
+    (id && id.startsWith('pl:') ? id.slice(3).split('|') : [id]).forEach(markListened);
     if (player.i + 1 < player.queue.length) { player.i++; loadItem(); } else { player.playing = false; player.queue = []; updatePlayer(); return; }
   }
   const cid = player.queue[player.i];
-  if (cid && cid.startsWith('pl:')) { let acc = 0; cid.slice(3).split('|').forEach((x) => { acc += recapParagraphs(x).flatMap(chunks).length; if (acc <= player.p && !S.listened.includes(x)) { S.listened.push(x); save(); } }); }
+  if (cid && cid.startsWith('pl:')) { let acc = 0; cid.slice(3).split('|').forEach((x) => { acc += recapParagraphs(x).flatMap(chunks).length; if (acc <= player.p) markListened(x); }); }
   const base = player.off || 0, u = new SpeechSynthesisUtterance(player.parts[player.p].slice(base));
   const v = pickVoice(); if (v) u.voice = v; u.lang = v ? v.lang : 'fr-FR'; u.rate = S.audioRate || 0.95;
   const tok = player.tok = (player.tok || 0) + 1;
@@ -747,16 +756,18 @@ function waveData(id) {
     const seed = (ws.join('') + b).split('').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7) / 997;
     return Math.round(Math.max(12, Math.min(100, 20 + len * 7 + seed * 26 - (stop ? 16 : 0))));
   });
-  return (waveCache[id] = { parts, starts, cum, total, bars });
+  // Liste de lecture : position (en mots) du début de chaque fiche, pour afficher le chapitre en cours
+  const subs = []; if (id.startsWith('pl:')) { let w = 0; id.slice(3).split('|').forEach((x) => { subs.push({ id: x, w }); w += recapParagraphs(x).flatMap(chunks).join(' ').split(/\s+/).filter(Boolean).length; }); }
+  return (waveCache[id] = { parts, starts, cum, total, bars, subs });
 }
 /** Temps au dixième de seconde : 1:07,4 */
 const mmss = (sec) => { sec = Math.max(0, Math.round(sec * 10) / 10); const m = Math.floor(sec / 60), r = sec - m * 60; return `${m}:${r < 10 ? '0' : ''}${r.toFixed(1).replace('.', ',')}`; };
-function wavePlayer(id, title = '🎧 Écouter cette fiche') {
+function wavePlayer(id, title = '🎧 Écouter cette fiche', extra = '') {
   const d = waveData(id);
   return `<div class="wave-player" data-wp="${esc(id)}"><button class="wp-play" aria-label="Écouter">▶</button>
-    <div class="wp-main"><div class="wp-head"><span class="wp-title">${title}</span><span class="wp-time">0:00,0 / ${mmss(d.total / wordsPerSec())}</span></div>
+    <div class="wp-main"><div class="wp-head"><span class="wp-title">${title}${extra}</span><span class="wp-time">0:00,0 / ${mmss(d.total / wordsPerSec())}</span></div>
     <div class="wp-wave" tabindex="0" role="slider" aria-label="Position de lecture" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-      ${d.bars.map((h) => `<i style="height:${h}%"></i>`).join('')}<span class="wp-cursor"></span><span class="wp-tip"></span></div></div></div>`;
+      ${d.bars.map((h) => `<i style="height:${h}%"></i>`).join('')}<span class="wp-cursor"></span><span class="wp-tip"></span></div>${id.startsWith('pl:') ? '<div class="wp-now"></div>' : ''}</div></div>`;
 }
 /** Position de lecture de la fiche « id », en nombre de mots (fractionnaire) depuis le début. */
 function wavePos(id) {
@@ -779,6 +790,10 @@ function updateWaves() {
     el.querySelector('.wp-play').setAttribute('aria-label', mine && player.playing ? 'Pause' : 'Écouter');
     el.querySelectorAll('.wp-wave i').forEach((b, k) => b.classList.toggle('on', k < on));
     const w = el.querySelector('.wp-wave'); w.setAttribute('aria-valuenow', String(Math.round(f * 100)));
+    const now = el.querySelector('.wp-now');
+    if (now && d.subs.length) { const pos = f * d.total; let k = 0; while (k + 1 < d.subs.length && d.subs[k + 1].w <= pos + 0.01) k++;
+      const label = `${mine && (player.playing || f > 0) ? (player.playing ? '▶ En lecture' : '❚❚ En pause') : 'Pour commencer'} : <strong>${esc(recapTitle(d.subs[k].id))}</strong>${d.subs.length > 1 ? ` <span class="muted">(${k + 1}/${d.subs.length})</span>` : ''}`;
+      if (now.dataset.l !== label) { now.innerHTML = label; now.dataset.l = label; } }
     if (!w.classList.contains('drag')) el.querySelector('.wp-time').textContent = `${mmss(f * d.total / wordsPerSec())} / ${mmss(d.total / wordsPerSec())}`;
   });
 }
