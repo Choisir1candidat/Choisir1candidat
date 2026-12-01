@@ -43,6 +43,7 @@ Design : suivre le skill `apple-design` ; couleurs uniformes : tous les encarts 
 - Rédiger le livre PDF ; HTTPS (« Enforce HTTPS » dans Settings › Pages ; DNS OVH : 4 A vers 185.199.108-111.153, CNAME www → choisir1candidat.fr) ; e-mails de connexion via Brevo avant le lancement public ; publicité (AdSense + bandeau cookies) plus tard.
 
 ## Méthode de travail
+- Avant chaque mise en ligne, vérifier la syntaxe de app.js (node absent) : `osascript -l JavaScript -e 'ObjC.import("Foundation"); const s=$.NSString.stringWithContentsOfFileEncodingError("app.js",4,null).js; try{ new Function(s); "OK" }catch(e){ "ERREUR: "+e }'` (le 02/12/2026, une apostrophe dans une chaîne entre ' ' a cassé tout le site ; dans les chaînes JS entre apostrophes, écrire ’).
 - Mise en ligne : toujours demander l'accord de l'utilisateur avant chaque `git push` (les protections de Claude Code bloquent sinon). Test local : `python3 -m http.server 8766 --bind 127.0.0.1` en arrière-plan puis navigateur sur http://127.0.0.1:8766 (preview_start ne lit pas le dossier Documents).
 - Branche de travail `claude/eloquent-davinci-lj5m4m`, puis `git push origin <branche>:main` (faire `git fetch origin main && git merge origin/main` avant : la tâche quotidienne publie sur main).
 - Vérifier avec Playwright à plusieurs tailles (1920×1040 = écran de l'utilisateur, 1440×780, 1366×650, 1280×620, 1100×700, iPhone 390 px) : « Aujourd'hui », fin de séance, Contact doivent tenir sans défiler.
