@@ -447,6 +447,18 @@ function renderNews() {
   el.querySelectorAll('.nb-copy a').forEach((a) => a.setAttribute('tabindex', '-1'));
 }
 
+/* « Mon parcours » : grande jauge des fiches étudiées, avec des paliers à atteindre (ils s'allument une fois franchis). */
+const PALIERS = [[0.1, '🌱', 'Premiers pas'], [0.25, '📜', 'Les bases'], [0.5, '⚖️', 'Mi-parcours'], [0.75, '🗳️', 'Presque prêt'], [1, '🏆', 'Prêt à voter']];
+function parcoursGauge(n, total) {
+  const pct = total ? Math.min(100, (n / total) * 100) : 0;
+  const ms = PALIERS.map(([f, ic, lb]) => ({ need: Math.max(1, Math.round(f * total)), ic, lb, p: f * 100 }));
+  const next = ms.find((m) => n < m.need);
+  return `<div class="parcours" role="progressbar" aria-label="Fiches étudiées" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${n}">
+    <div class="pc-track"><div class="pc-fill" style="width:${pct}%"></div>
+      ${ms.map((m) => `<span class="pc-ms${n >= m.need ? ' on' : ''}${m === next ? ' next' : ''}" style="left:${m.p}%" title="${m.lb} : ${m.need} fiches"><i>${m.ic}</i><small>${m.lb}</small></span>`).join('')}</div>
+    <div class="pc-meta"><span><strong>${n}/${total}</strong> fiches étudiées · ${Math.round(pct)} %</span>
+      <span class="pc-next">${next ? `Prochain palier : ${next.ic} <strong>${next.lb}</strong> dans ${next.need - n} fiche${next.need - n > 1 ? 's' : ''}` : '🏆 Parcours terminé, bravo !'}</span></div></div>`;
+}
 function viewToday() {
   const t = planDay(keyOf(today()));
   const total = C.lessons.length, rate = successRate(), left = Math.max(0, daysLeft());
@@ -476,15 +488,13 @@ function viewToday() {
       : (t.lessons.length ? t.lessons.map((l) => l.teaser).join(' ') : 'Pas de nouvelle fiche : on consolide ce que tu as appris.');
     h += `<div class="day-wrap"><div class="card accent day-card">
       <div class="row between"><span class="day-label">Mon parcours</span><span class="muted small">Jour ${dayNum}${w ? ` · Semaine ${w.number}` : ''}</span></div>
-      <div class="parcours" role="progressbar" aria-label="Fiches étudiées" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${nDone}">
-        <div class="pc-bar"><span style="width:${pct}%"></span></div><span class="pc-meta"><strong>${nDone}/${total}</strong> fiches étudiées · ${pct} %</span>
-      </div>
-      <h1>${esc(title)}</h1><p class="lead" style="margin-bottom:14px">${esc(summary)}</p>
+      ${parcoursGauge(nDone, total)}
+      <div class="day-mid"><h1>${esc(title)}</h1><p class="lead" style="margin-bottom:14px">${esc(summary)}</p>
       <div class="day-program"><span class="dp-label">Au programme de la séance (≈ ${dayMinutes(t)} min) :</span>
         <span class="dp-list">${(t.kind === 'weekly' ? ['🗂️ Récapitulatif', '✅ Quizz de 10 questions', '💡 Réflexion'] : ['🔁 Rappel', '📖 Leçon', '🔤 Vocabulaire', '❓ Quizz', '💡 Réflexion']).join('<i>›</i>')}</span></div>
       <div class="day-status">${late
         ? `<span class="st-late">⏳ ${late} séance${late > 1 ? 's' : ''} en retard</span><span class="muted small">${late > 1 ? 'Elles s\'enchaînent' : 'Elle passe'} d'abord, puis ${done ? 'tu seras à jour' : 'celle du jour'} — en lisant ou en écoutant, au choix.</span>`
-        : `<span class="st-ok">✓ ${done ? 'À jour : séance du jour faite' : 'À jour'}</span><span class="muted small">${done ? 'Tu peux la refaire ou la réécouter.' : 'Lis la séance ou écoute-la : l\'une ou l\'autre valide la journée.'}</span>`}</div>
+        : `<span class="st-ok">✓ ${done ? 'À jour : séance du jour faite' : 'À jour'}</span><span class="muted small">${done ? 'Tu peux la refaire ou la réécouter.' : 'Lis la séance ou écoute-la : l\'une ou l\'autre valide la journée.'}</span>`}</div></div>
       <div class="day-choices">
         <a class="choice-tile ct-read" href="#/${first.kind}/${first.key}"><span class="ct-ic">${ICON.book}</span>
           <span class="ct-txt"><strong>${nAud > 1 ? `Lire les ${nAud} séances` : (nAud ? 'Lire la séance' : 'Relire la séance')}</strong><small>Leçon, quizz, réflexion · ≈ ${(nAud ? pend : [t]).reduce((m, d) => m + dayMinutes(d), 0)} min</small></span>
@@ -1795,7 +1805,7 @@ function renderSide() {
   const st = document.getElementById('side-stats');
   if (st) st.innerHTML = `📚 ${doneCount()}/${C.lessons.length} leçons<br>🔥 ${streak()} jour(s) d'affilée<br>🧠 ${mastered()} questions maîtrisées`;
   updateAccountUI(); mobileBookBar();
-  const sp = document.getElementById('side-support'); if (sp && SUPPORT_URL) sp.innerHTML = (xmasOn() ? `<a class="side-promo xmas" href="soutenir.html"><img src="img/livre.png?v=2" alt=""><span><em>🎄 Offre Noël</em><strong>Livre + fiche récap</strong><small class="nowrap"><s>10 €</s> <b>5 €</b> · jusqu'au 31/12</small></span></a>` : `<a class="side-promo" href="soutenir.html"><img src="img/livre.png?v=2" alt=""><span><strong>Élection Présidentielle 2027</strong><small class="nowrap">Livre PDF · 8 €</small></span></a>`) + supportBtn('side');
+  const sp = document.getElementById('side-support'); if (sp && SUPPORT_URL) sp.innerHTML = `<a class="side-promo" href="soutenir.html"><img src="img/livre.png?v=2" alt=""><span><strong>Élection Présidentielle 2027</strong><small class="nowrap">Livre PDF · 8 €</small></span></a>` + supportBtn('side');
 }
 function route() {
   const [, name, ...rest] = (location.hash || '#/').split('/'); const arg = rest.join('/') || undefined;

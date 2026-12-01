@@ -1706,3 +1706,75 @@ body.landing { background: linear-gradient(180deg, #6fb0ea 0%, #a9d2f4 55%, #e3f
 .book-bar.xmas s { opacity: .75; } .book-bar.xmas b { color: #ffe9a0; }
 .book-bar.xmas .bb-cta { color: #c4101f; }
 @media (prefers-reduced-motion: reduce) { .promo.xmas::before, .promo.xmas .xm-badge { animation: none; } }
+
+/* ---------- Mon parcours : grande jauge à paliers, texte centré dans le cadre ---------- */
+.today-main .day-card { display: flex; flex-direction: column; }
+.today-main .day-mid { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 8px 0; }
+.today-main .day-mid h1 { margin-top: 0 !important; }
+.parcours { display: block; margin: 12px 0 6px; }
+.pc-track { position: relative; height: 16px; border-radius: 99px; background: var(--accent-soft); margin: 18px 16px 34px; box-shadow: inset 0 1px 2px rgba(0,0,0,.08); }
+.pc-fill { position: absolute; inset: 0 auto 0 0; min-width: 16px; border-radius: inherit; overflow: hidden;
+  background: linear-gradient(90deg, #0055a4, #2f7fd6 60%, #1e8e3e); transition: width .8s cubic-bezier(.2,.8,.2,1); }
+.pc-fill::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.45) 50%, transparent 80%); background-size: 200% 100%; animation: pcShine 2.8s ease-in-out infinite; }
+@keyframes pcShine { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+.pc-ms { position: absolute; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; }
+.pc-ms i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-style: normal; font-size: 17px; background: var(--panel); border: 2.5px solid var(--line); filter: grayscale(1); opacity: .75; transition: .3s; }
+.pc-ms small { position: absolute; top: 38px; white-space: nowrap; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.pc-ms.on i { filter: none; opacity: 1; border-color: var(--green); background: #fff; box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 20%, transparent); }
+.pc-ms.on small { color: var(--green); }
+.pc-ms.next i { filter: none; opacity: 1; border-color: var(--accent); animation: pcNext 2s ease-in-out infinite; }
+.pc-ms.next small { color: var(--accent); }
+@keyframes pcNext { 50% { transform: scale(1.12); box-shadow: 0 0 0 6px var(--accent-soft); } }
+.pc-ms:last-child small { right: -6px; }
+.pc-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 14px; font-size: 13.5px; white-space: normal; }
+.pc-next { color: var(--muted); }
+.pc-next strong { color: var(--accent); }
+@media (min-width: 1051px) and (max-height: 760px) { .pc-track { height: 12px; margin: 14px 14px 24px; } .pc-ms i { width: 28px; height: 28px; font-size: 14px; } .pc-ms small { display: none; } .parcours { margin: 6px 0 2px; } .pc-meta { font-size: 12.5px; } }
+@media (max-width: 600px) { .pc-ms small { display: none; } .pc-track { margin-bottom: 22px; } .pc-ms i { width: 28px; height: 28px; font-size: 14px; } }
+@media (prefers-reduced-motion: reduce) { .pc-fill::after, .pc-ms.next i { animation: none; } }
+/* Jauge compacte sur les écrans peu hauts (la page Aujourd'hui doit tenir sans défiler) */
+@media (min-width: 1051px) and (max-height: 860px) {
+  .parcours { margin: 6px 0 0; }
+  .pc-track { height: 10px; margin: 12px 12px 14px; }
+  .pc-ms i { width: 26px; height: 26px; font-size: 13px; border-width: 2px; }
+  .pc-ms small { display: none; }
+  .pc-meta { font-size: 12.5px; }
+  .today-main .day-mid { padding: 2px 0; }
+}
+@media (min-width: 1051px) and (max-height: 700px) {
+  .pc-track { height: 8px; margin: 10px 10px 10px; }
+  .pc-ms i { width: 22px; height: 22px; font-size: 11px; }
+  .pc-next { display: none; }
+}
+/* Bandeau de Noël compact sur les écrans peu hauts */
+@media (min-width: 1051px) and (max-height: 860px) {
+  .promo.xmas.wide { padding: 10px 22px; gap: 18px; margin-top: 12px; }
+  .promo.xmas.wide .xm-buy { flex-direction: row; gap: 14px; }
+  .promo.xmas.wide .xm-price b { font-size: 32px; }
+  .promo.xmas.wide h2 { font-size: 19px; margin: 4px 0 2px; }
+  .promo.xmas.wide p { font-size: 13px; }
+  .promo.xmas.wide .xm-visual .promo-book { width: 58px; }
+}
+@media (min-width: 1051px) and (max-height: 700px) {
+  .promo.xmas.wide { padding: 8px 18px; margin-top: 8px; }
+  .promo.xmas.wide .xm-badge { display: none; }
+  .promo.xmas.wide .xm-visual .promo-book { width: 46px; }
+}
+
+/* Offre de Noël, version plus douce : bleu nuit du site, or en simple accent, pas de rouge vif ni d'animation insistante */
+.promo.xmas { border: 1px solid rgba(246,198,74,.55); background: linear-gradient(125deg, #0b2a5b 0%, #123c78 55%, #1d4f91 100%); box-shadow: 0 10px 26px rgba(11,42,91,.22); }
+.promo.xmas::before { opacity: .22; animation-duration: 16s; }
+.promo.xmas .xm-badge { background: rgba(246,198,74,.16); color: #f6d77a; border: 1px solid rgba(246,198,74,.45); animation: none; }
+.promo.xmas p strong { color: #f6d77a; }
+.xm-price s { color: rgba(255,255,255,.6); text-decoration-color: rgba(255,255,255,.7); }
+.xm-price b { color: #f6d77a; text-shadow: none; }
+.promo.xmas .promo-cta { background: #fff; color: #0b2a5b !important; }
+.promo.xmas:hover .promo-cta { background: #f6e7b8; }
+.xm-bow { font-size: 20px; opacity: .9; }
+.landing-hero .hero-promo.xmas { background: linear-gradient(135deg, #0b2a5b, #1d4f91); border: 1px solid rgba(246,198,74,.55); }
+.landing-hero .hero-promo.xmas::before { content: '🎄 Offre de Noël'; background: #f6d77a; color: #0b2a5b; }
+.book-bar.xmas { background: linear-gradient(135deg, #0b2a5b, #1d4f91) !important; border: 1px solid rgba(246,198,74,.55); }
+.book-bar.xmas b { color: #f6d77a; }
+.book-bar.xmas .bb-cta { color: #0b2a5b; }
+/* Petits écrans peu hauts : quelques pixels de plus */
+@media (min-width: 1051px) and (max-height: 640px) { .pc-meta { font-size: 12px; } .parcours { margin-top: 2px; } .pc-track { margin: 8px 10px; } .promo.xmas.wide { padding: 6px 16px; } .promo.xmas.wide h2 { font-size: 17px; } }
