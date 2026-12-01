@@ -1568,3 +1568,23 @@ a.in-node li:last-child { padding-left: 0; }
   .in-law ol { grid-template-columns: minmax(0,1fr); }
   .in-law li::after { display: none; }
 }
+
+/* ---------- Accueil : animation rejouée à chaque affichage et synchronisée ----------
+   Le décor (img/elysee-accueil.svg) est inséré dans la page (plus en image de fond, que le navigateur ne rejoue pas).
+   Tant que le décor n'est pas prêt (.go absent), le tampon attend ; au moment du choc, JS ajoute .hit :
+   arbres, drapeaux, son et vibration partent ensemble (stampFx dans app.js). */
+.landing-hero:not(.go) .stamp .stamp-in { animation: none; opacity: 0; }
+.landing-hero:not(.go) .stamp::before, .landing-hero:not(.go) .stamp::after { animation: none; }
+.landing-hero.stamped:not(.go) { animation: none; }
+.landing-hero .hero-art.inline { position: relative; overflow: hidden; background: none; }
+.hero-art.inline > svg { position: absolute; left: 50%; bottom: 0; height: 100%; width: auto; transform: translateX(-50%); }
+.hero-art .tree, .hero-art .sway, .hero-art .bflag { transform-box: fill-box; transform-origin: 50% 100%; }
+.hero-art .mflag { transform-box: fill-box; transform-origin: 0% 50%; }
+.hero-art.hit .tree, .hero-art.hit .sway { animation: hSway 1.6s ease-out both; }
+.hero-art.hit .tree:nth-of-type(3n) { animation-duration: 1.8s; }
+.hero-art.hit .tree:nth-of-type(3n+1) { animation-delay: .03s; }
+.hero-art.hit .mflag { animation: hWave 1.8s ease-out both; }
+.hero-art.hit .bflag { animation: hSway 1.4s .02s ease-out both; }
+@keyframes hSway { 0% { transform: rotate(0); } 12% { transform: rotate(-3deg); } 30% { transform: rotate(2.2deg); } 50% { transform: rotate(-1.3deg); } 70% { transform: rotate(.6deg); } 100% { transform: rotate(0); } }
+@keyframes hWave { 0% { transform: none; } 10% { transform: skewY(-6deg) scaleX(.94); } 28% { transform: skewY(5deg) scaleX(1.02); } 48% { transform: skewY(-3deg); } 70% { transform: skewY(1.5deg); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hero-art.hit .tree, .hero-art.hit .sway, .hero-art.hit .mflag, .hero-art.hit .bflag { animation: none; } .landing-hero:not(.go) .stamp .stamp-in { opacity: .92; } }

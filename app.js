@@ -1420,23 +1420,41 @@ function viewHome() {
     <div class="hero-art" role="img" aria-label="Illustration du palais de l'Élysée"></div>
     <div class="hero-foot">© 2026 Choisir 1 candidat · <a href="mentions-legales.html">Mentions légales</a></div>
   </section>`;
-  stampFx();
+  startHero($view.querySelector('.landing-hero'));
 }
-/* Coup de tampon : son de frappe, vibration (Android ; l'iPhone ne la permet pas aux sites), puis bruissement des feuilles.
-   Sons fabriqués par le navigateur (Web Audio), aucun fichier à télécharger. Le navigateur n'autorise le son
-   qu'après un clic sur le site : à l'ouverture directe de la page, l'animation reste muette. */
-let fxCtx = null;
+/* ---------- Accueil : tampon, décor, son et vibration synchronisés ----------
+   1. Le décor est inséré dans la page (une image de fond ne rejoue pas ses animations une fois en cache).
+   2. Le tampon ne part qu'une fois le décor prêt (classe .go), pour que tout parte ensemble.
+   3. Au choc (délai 0,4 s + 30 % de 1,2 s = 0,76 s après .go), on ajoute .hit : arbres et drapeaux bougent,
+      le son et la vibration partent au même instant. Durées calées sur styles.css (hSway 1,6-1,8 s, hWave 1,8 s).
+   Le son n'est permis par les navigateurs qu'après un clic sur le site ; la vibration n'existe que sur Android. */
+let heroSvg = null, fxCtx = null;
+const getHeroSvg = () => heroSvg || (heroSvg = fetch('img/elysee-accueil.svg?v=3').then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
+  .then((t) => t.replace(/<style[\s\S]*?<\/style>/, '').replace(/<\?xml[^>]*>/, '')).catch((e) => { heroSvg = null; throw e; }));
+function startHero(hero) {
+  if (!hero) return;
+  const art = hero.querySelector('.hero-art');
+  // Une seule horloge : le tampon (CSS, délai 0,4 s) et le choc (0,76 s) partent du même instant.
+  const go = () => {
+    if (!hero.isConnected) return;
+    void hero.offsetWidth; hero.classList.add('go');
+    setTimeout(() => { if (hero.isConnected) { art.classList.add('hit'); stampFx(); } }, 760);
+  };
+  getHeroSvg().then((svg) => { if (!hero.isConnected) return; art.innerHTML = svg; art.classList.add('inline'); go(); }).catch(go);
+}
 function stampFx() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || S.homeSound === false) return;
-  const IMPACT = 0.76; // le tampon touche la page à 0,76 s (styles.css › stampSlam : délai .4 s + 30 % de 1,2 s)
-  setTimeout(() => { if (document.querySelector('.landing-hero') && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) try { navigator.vibrate([28, 40, 14]); } catch (e) {} }, IMPACT * 1000);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const active = !navigator.userActivation || navigator.userActivation.hasBeenActive;
+  // Vibration : le choc, puis de petites secousses au rythme des arbres (0,2 s · 0,5 s · 0,85 s).
+  if (active && navigator.vibrate) try { navigator.vibrate([35, 150, 16, 300, 10, 340, 6]); } catch (e) {}
   const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC || (navigator.userActivation && !navigator.userActivation.hasBeenActive)) return;
+  if (!AC || !active) return;
   try { fxCtx = fxCtx || new AC(); } catch (e) { return; }
   const ctx = fxCtx; if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-  const t0 = ctx.currentTime + IMPACT, out = ctx.createGain(); out.gain.value = 0.9; out.connect(ctx.destination);
-  const noise = (dur) => { const n = Math.ceil(ctx.sampleRate * dur), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; const src = ctx.createBufferSource(); src.buffer = b; return src; };
-  // 1. Frappe : coup sourd (grave qui chute) + claquement bref du caoutchouc sur le papier.
+  const t0 = ctx.currentTime + 0.01, out = ctx.createGain(); out.gain.value = 0.9; out.connect(ctx.destination);
+  const noise = (dur) => { const n = Math.ceil(ctx.sampleRate * dur), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; const s = ctx.createBufferSource(); s.buffer = b; return s; };
+  const env = (g, t, pts) => { g.gain.setValueAtTime(0.0001, t); pts.forEach(([dt, v]) => g.gain.linearRampToValueAtTime(v, t + dt)); };
+  // 1. Le choc : coup sourd (grave qui chute) + claquement du caoutchouc sur le papier.
   const o = ctx.createOscillator(), og = ctx.createGain();
   o.type = 'sine'; o.frequency.setValueAtTime(150, t0); o.frequency.exponentialRampToValueAtTime(45, t0 + 0.18);
   og.gain.setValueAtTime(0.0001, t0); og.gain.exponentialRampToValueAtTime(0.9, t0 + 0.005); og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.25);
@@ -1445,13 +1463,18 @@ function stampFx() {
   cf.type = 'bandpass'; cf.frequency.value = 1400; cf.Q.value = 0.8;
   cg.gain.setValueAtTime(0.0001, t0); cg.gain.exponentialRampToValueAtTime(0.55, t0 + 0.003); cg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.09);
   c.connect(cf).connect(cg).connect(out); c.start(t0); c.stop(t0 + 0.12);
-  // 2. Feuilles : souffle aigu filtré, par vagues, qui suit l'oscillation des arbres (≈ 1,7 s).
-  const L = 1.9, r = noise(L), hp = ctx.createBiquadFilter(), bp = ctx.createBiquadFilter(), rg = ctx.createGain();
+  // 2. Les feuilles : souffle aigu qui suit la vitesse des arbres (hSway : allers-retours à 12 %, 30 %, 50 %, 70 % de 1,7 s).
+  const L = 1.8, r = noise(L), hp = ctx.createBiquadFilter(), bp = ctx.createBiquadFilter(), rg = ctx.createGain();
   hp.type = 'highpass'; hp.frequency.value = 2200; bp.type = 'bandpass'; bp.frequency.value = 5200; bp.Q.value = 0.6;
-  const ts = t0 + 0.05; rg.gain.setValueAtTime(0.0001, ts);
-  [[0.15, 0.16], [0.35, 0.07], [0.55, 0.13], [0.8, 0.05], [1.05, 0.09], [1.3, 0.035], [1.55, 0.05]].forEach(([dt, v]) => rg.gain.linearRampToValueAtTime(v, ts + dt));
-  rg.gain.exponentialRampToValueAtTime(0.0001, ts + L);
-  r.connect(hp).connect(bp).connect(rg).connect(out); r.start(ts); r.stop(ts + L);
+  env(rg, t0, [[0.1, 0.17], [0.2, 0.09], [0.36, 0.14], [0.5, 0.06], [0.68, 0.09], [0.85, 0.035], [1.02, 0.05], [1.2, 0.02], [1.5, 0.012], [L, 0.0001]]);
+  r.connect(hp).connect(bp).connect(rg).connect(out); r.start(t0); r.stop(t0 + L);
+  // 3. Les drapeaux : un claquement de tissu à chaque battement (hWave : 10 %, 28 %, 48 %, 70 % de 1,8 s).
+  [[0.18, 0.3], [0.5, 0.2], [0.86, 0.12], [1.26, 0.06]].forEach(([dt, v]) => {
+    const f = noise(0.12), ff = ctx.createBiquadFilter(), fg = ctx.createGain(), t = t0 + dt;
+    ff.type = 'bandpass'; ff.frequency.value = 650; ff.Q.value = 1.2;
+    fg.gain.setValueAtTime(0.0001, t - 0.04); fg.gain.linearRampToValueAtTime(v, t); fg.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    f.connect(ff).connect(fg).connect(out); f.start(t - 0.04); f.stop(t + 0.12);
+  });
 }
 // Clic sur la bannière : on revient à l'accueil sans recharger tout le site (évite un double chargement).
 document.querySelector('.site-banner')?.addEventListener('click', (e) => {
