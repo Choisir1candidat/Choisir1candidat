@@ -2112,3 +2112,5 @@ span.check { pointer-events: none; }
 @media (max-width: 760px) { .unlock-card { grid-template-columns: 1fr; padding: 18px; gap: 14px; } .uc-count { flex-direction: row; gap: 10px; min-width: 0; padding: 10px 14px; } .uc-num { font-size: 36px; } .uc-text h2 { font-size: 20px; } .uc-text p { font-size: 15px; } }
 .tick { flex: none; width: 24px; height: 24px; color: #1e8e3e; display: inline-grid; place-items: center; }
 .tick svg { width: 24px; height: 24px; }
+.unlock-card .btn.uc-book { background: #f2c94c; color: #0b2a5b; border: 0; font-weight: 800; font-size: 16px; padding: 13px 24px; border-radius: 999px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+.unlock-card .btn.uc-book:hover { background: #f5d76e; transform: translateY(-1px); }

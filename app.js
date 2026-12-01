@@ -816,9 +816,8 @@ function viewProgram() {
     <section class="unlock-card">
       <div class="uc-count"><span class="uc-num">${nOk}<small>/${total}</small></span><span>fiche${nOk > 1 ? 's' : ''} débloquée${nOk > 1 ? 's' : ''}</span></div>
       <div class="uc-text"><h2>🔓 Comment débloquer les fiches ?</h2>
-        <p><strong>Une nouvelle fiche par jour :</strong> le bouton « Continuer » de la page Aujourd’hui te fait faire la fiche du jour. Dès qu’elle est terminée, elle est cochée ici <span class="uc-green">✓ en vert</span> : tu peux la relire et refaire son quizz quand tu veux.</p>
-        <p><strong>Les fiches grises</strong> 🔒 se débloquent au fil de ton parcours. Tu veux tout lire dès maintenant ? Le livre « Élection Présidentielle 2027 » contient toutes les fiches.</p>
-        <div class="uc-actions"><a class="go-btn" href="#/today">Continuer mon parcours${ARROW}</a><a class="btn secondary" href="soutenir.html">📘 Découvrir le livre</a></div></div>
+        <p><strong>Les fiches grises</strong> 🔒 se débloquent au fil de ton parcours. Pour accéder à toutes les fiches dès maintenant, procure-toi le livre « Élection Présidentielle 2027 ».</p>
+        <div class="uc-actions"><a class="go-btn" href="#/today">Continuer mon parcours${ARROW}</a><a class="btn uc-book" href="soutenir.html">📘 Débloquer les fiches</a></div></div>
     </section>
     <div class="search-wrap"><input type="text" class="search" id="search" placeholder="🔎 Rechercher une notion (ex. 49.3, dette, laïcité…)" value="${esc(programQuery)}">
       <button type="button" class="search-clear" id="search-clear" aria-label="Effacer la recherche" title="Effacer"${programQuery ? '' : ' hidden'}>×</button></div>
