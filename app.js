@@ -567,8 +567,7 @@ function viewToday() {
     // À jour : on peut prendre de l'avance (séance suivante du parcours) ou refaire une fiche déjà validée (page Apprendre).
     const nextDay = nAud ? null : PLAN.find((d) => d.kind === 'session' && d.lessons.length && d.date > today() && !sessionDone(d));
     // Deux cadres : d'abord « Continuer mon apprentissage » (bandeau avec le bouton Continuer), puis « Mon parcours » (frise et résultats).
-    h += started() ? `<div class="day-wrap"><div class="card accent day-card day-go day-go-mini">
-      <span class="day-label dgm-title">🚀 Continuer mon apprentissage</span>
+    h += started() ? `<h2 class="today-h">🚀 Continuer mon apprentissage</h2><div class="day-wrap"><div class="card accent day-card day-go day-go-mini">
       <div class="dgm-text">
       <p class="dgm-next">${nAud ? 'Prochaine séance' : 'Séance du jour'} : <strong>${esc(nAud ? dayTitle(first) : title)}</strong></p>
       <div class="day-status">${late
@@ -577,13 +576,13 @@ function viewToday() {
       ${nAud || !nextDay ? `<a class="go-btn" href="#/${first.kind}/${first.key}">Continuer<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`
         : `<div class="go-choice"><a class="go-btn" href="#/session/${nextDay.key}" title="${esc(dayTitle(nextDay))}">Fiche suivante<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="go-btn ghost" href="#/program">Refaire une fiche</a></div>`}
       </div></div>`
-      : `<div class="day-wrap"><div class="card accent day-card day-go day-go-mini">
-      <div class="dgm-text"><span class="day-label">Commencer mon apprentissage</span>
+      : `<h2 class="today-h">🚀 Commencer mon apprentissage</h2><div class="day-wrap"><div class="card accent day-card day-go day-go-mini">
+      <div class="dgm-text">
       <p class="dgm-next">${C.weeks.length} semaines, une fiche par jour (≈ 10 min) et un bilan chaque semaine, jusqu'au vote. Ton parcours démarre aujourd'hui.</p></div>
       <button class="go-btn" id="start-btn">Démarrer<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div></div>`;
-    h += `      <div class="card accent parcours-card">
-      ${parcoursGauge(nDone, total, `<span class="pc-title"><span class="day-label">Mon parcours</span><span class="muted small">Jour ${dayNum}${w ? ` · Semaine ${w.number}` : ''}</span></span>`)}
+    h += `      <h2 class="today-h">📈 Mon parcours <span class="today-h-sub">Jour ${dayNum}${w ? ` · Semaine ${w.number}` : ''}</span></h2><div class="card accent parcours-card">
+      ${parcoursGauge(nDone, total, '<span class="pc-title"></span>')}
       ${parcoursStats()}</div>`;
   } else if (daysLeft() <= 0) {
     h += box('Jour de vote', '🗳️', "<p>Tu as fait le parcours. Va voter avec ta pièce d'identité (la carte électorale n'est pas obligatoire). Bureaux ouverts de 8 h à 19 h, jusqu'à 20 h dans certaines grandes villes.</p>");
@@ -592,7 +591,7 @@ function viewToday() {
   }
   const m = missed();
   // Les séances en retard sont signalées dans l'encart du jour et s'enchaînent avec le bouton (plus d'encart « À rattraper »).
-  $view.innerHTML = `<div class="today-grid"><div class="today-main">${h}</div><aside class="today-side">${info}</aside></div>${promoCard('wide')}<div id="news-band"></div>`;
+  $view.innerHTML = `<div class="today-grid"><div class="today-main">${h}</div><aside class="today-side"><h2 class="today-h">🗳️ Présidentielle 2027</h2>${info}</aside></div>${promoCard('wide')}<div id="news-band"></div>`;
   // Démarrer : le parcours commence aujourd'hui (calendrier recalculé), puis on ouvre la première séance.
   document.getElementById('start-btn')?.addEventListener('click', () => {
     S.started = true; S.startDate = keyOf(today()); buildPlan(); save();
