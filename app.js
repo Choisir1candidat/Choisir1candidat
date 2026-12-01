@@ -1533,7 +1533,7 @@ function playStamp(ctx, t0) {
    en grognant, puis « Hooooop ! » il jaillit, fait un salto, retombe assis sur le toit, sonné (étoiles qui tournent),
    voit que sa hotte est tombée sur l'aile du palais, saute la chercher, la met sur son dos et s'en va en se dandinant.
    Tout est dessiné en SVG dans le décor et animé avec une seule horloge ; les sons sont calés sur la même horloge
-   (Web Audio pour les bruitages, voix de synthèse grave pour les paroles). Coordonnées = celles du SVG du décor. */
+   (Web Audio pour les bruitages, sans voix). Coordonnées = celles du SVG du décor. */
 const isChristmas = () => { const d = new Date(), m = d.getMonth(), j = d.getDate(); return m === 11 || (m === 0 && j <= 6); };
 const SANTA = { capY: 366, roofY: 416, roofEnd: 1236, wingY: 512, wingStart: 1290, wingEnd: 1492, chimneyX: 1180 };
 function santaChimney(svg, art) {
@@ -1643,19 +1643,9 @@ function runSanta(hero) {
   setTimeout(() => { anims.forEach((a) => a.cancel()); sc.remove(); }, D * 1000 + 6000);
   santaSounds(hero, { tEdge, tHop, tWing, tPick, tGo, tEnd, D });
 }
-/* --- Sons du Père Noël : clochettes, grognements, « Hooooop ! », bouchon, chute sourde, oiseaux qui tournent, voix grave --- */
+/* --- Sons du Père Noël : clochettes, bouchon, chute sourde, oiseaux qui tournent (pas de voix) --- */
 function santaSounds(hero, T) {
   const t0p = performance.now();
-  // Paroles (voix de synthèse de l'appareil, grave et lente) — seulement si aucune lecture audio n'est en cours.
-  const say = (t, txt, pitch = 0.35, rate = 0.85) => setTimeout(() => {
-    if (!hero.isConnected || !TTS || (typeof player !== 'undefined' && player.playing) || TTS.speaking) return;
-    const u = new SpeechSynthesisUtterance(txt), vs = frenchVoices();
-    const v = vs.find((x) => /thomas|daniel|henri|paul|nicolas|jacques|male|homme/i.test(x.name)) || vs[0];
-    if (v) u.voice = v; u.lang = v ? v.lang : 'fr-FR'; u.pitch = pitch; u.rate = rate; u.volume = 0.9; u.santa = true;
-    try { TTS.speak(u); } catch (e) {}
-  }, t * 1000);
-  say(0.95, 'Oh là là…'); say(2.05, 'Je suis coincé !', 0.3, 0.9); say(4.75, 'Ouh… ma tête…', 0.3, 0.75);
-  say(T.tEdge - 0.35, 'Oh non… mes cadeaux !', 0.35, 0.95); say(T.tPick + 0.25, 'Ho ho ho !', 0.25, 0.8);
   const ctx = audioCtx(); if (!ctx) return;
   const go = () => {
     const ts = ctx.getOutputTimestamp && ctx.getOutputTimestamp();
@@ -1667,18 +1657,9 @@ function santaSounds(hero, T) {
     const jingle = (t, n = 6, v = 0.07) => { for (let i = 0; i < n; i++) bell(t + i * 0.07 + Math.random() * 0.03, v * (0.6 + Math.random() * 0.4), 2200 + Math.random() * 900); };
     const thud = (t, v = 1, f = 75) => { const tt = at(t), o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(f, tt); o.frequency.exponentialRampToValueAtTime(f * 0.45, tt + 0.2); g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(0.9 * v, tt + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.3); o.connect(g).connect(out); o.start(tt); o.stop(tt + 0.32);
       const s = noise(0.18), lp = ctx.createBiquadFilter(), sg = ctx.createGain(); lp.type = 'lowpass'; lp.frequency.value = 240; sg.gain.setValueAtTime(0.0001, tt); sg.gain.exponentialRampToValueAtTime(0.7 * v, tt + 0.004); sg.gain.exponentialRampToValueAtTime(0.0001, tt + 0.15); s.connect(lp).connect(sg).connect(out); s.start(tt); s.stop(tt + 0.18); };
-    // Voix « bouche fermée » : grognements d'effort et « Hooooop » (scie filtrée sur des formants de voyelle).
-    const grunt = (t, dur, f1, f2, v = 0.22, formant = 520) => { const tt = at(t), o = ctx.createOscillator(), vib = ctx.createOscillator(), vg = ctx.createGain(), bp = ctx.createBiquadFilter(), bp2 = ctx.createBiquadFilter(), g = ctx.createGain();
-      o.type = 'sawtooth'; o.frequency.setValueAtTime(f1, tt); o.frequency.linearRampToValueAtTime(f2, tt + dur); vib.frequency.value = 6.5; vg.gain.value = 4; vib.connect(vg).connect(o.frequency);
-      bp.type = 'bandpass'; bp.frequency.value = formant; bp.Q.value = 2.5; bp2.type = 'lowpass'; bp2.frequency.value = 1400;
-      g.gain.setValueAtTime(0.0001, tt); g.gain.linearRampToValueAtTime(v, tt + 0.06); g.gain.setValueAtTime(v, tt + dur - 0.08); g.gain.exponentialRampToValueAtTime(0.0001, tt + dur);
-      o.connect(bp).connect(bp2).connect(g).connect(out); o.start(tt); o.stop(tt + dur + 0.02); vib.start(tt); vib.stop(tt + dur + 0.02); };
     // 1. Le bonnet sort : clochettes.
     jingle(0.05, 7, 0.06);
-    // 2. Coincé : grognements.
-    grunt(1.8, 0.32, 118, 96, 0.22, 480); grunt(2.35, 0.38, 125, 100, 0.24, 520); grunt(2.65, 0.25, 140, 120, 0.2, 560); grunt(2.95, 0.36, 120, 92, 0.26, 470);
-    // 3. « Hoooo-op ! » puis bouchon qui saute et sifflement du vol.
-    grunt(3.02, 0.3, 150, 165, 0.26, 430); grunt(3.32, 0.16, 190, 330, 0.3, 700);
+    // 2-3. Il se débat puis jaillit : bouchon qui saute et sifflement du vol (aucune voix).
     { const tt = at(3.4), o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(380, tt); o.frequency.exponentialRampToValueAtTime(1300, tt + 0.05); g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(0.35, tt + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.08); o.connect(g).connect(out); o.start(tt); o.stop(tt + 0.1);
       const w = noise(0.75), bp = ctx.createBiquadFilter(), wg = ctx.createGain(); bp.type = 'bandpass'; bp.Q.value = 3; bp.frequency.setValueAtTime(600, tt); bp.frequency.exponentialRampToValueAtTime(2400, tt + 0.4); bp.frequency.exponentialRampToValueAtTime(700, tt + 0.75);
       wg.gain.setValueAtTime(0.0001, tt); wg.gain.linearRampToValueAtTime(0.12, tt + 0.2); wg.gain.exponentialRampToValueAtTime(0.0001, tt + 0.75); w.connect(bp).connect(wg).connect(out); w.start(tt); w.stop(tt + 0.75); }
@@ -1695,7 +1676,6 @@ function santaSounds(hero, T) {
   };
   if (ctx.state === 'running') go(); else ctx.resume().then(go).catch(() => {});
 }
-window.addEventListener('hashchange', () => { if (TTS && TTS.speaking && !(typeof player !== 'undefined' && player.playing)) TTS.cancel(); });
 // Clic sur la bannière : on revient à l'accueil sans recharger tout le site (évite un double chargement).
 document.querySelector('.site-banner')?.addEventListener('click', (e) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
