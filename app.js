@@ -1164,7 +1164,9 @@ async function runUpdates() {
 
 /* ---------- Compte : connexion par e-mail et sauvegarde en ligne (Supabase, UE) ---------- */
 const SUPA = { url: 'https://vlemqipgcpdqvjkdtrpl.supabase.co', key: 'sb_publishable_9nInwoCxjK4QDbvin5dEmg_SgKCTiyV' };
-let sb = null, user = null, syncTimer = null, lastSync = null, pulled = false;
+let sb = null, user = null, syncTimer = null, lastSync = null, pulled = false, authKnown = false;
+// Au rechargement : la session enregistrée dans ce navigateur est lue immédiatement ; Supabase la confirme (ou la renouvelle) juste après.
+try { const j = JSON.parse(localStorage.getItem('c1c-auth') || 'null'); if (j && j.user && j.refresh_token) user = j.user; } catch (_) {}
 try { if (window.supabase && SUPA.key) sb = window.supabase.createClient(SUPA.url, SUPA.key, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true, storageKey: 'c1c-auth' } }); } catch (_) { sb = null; }
 const uniq = (x, y) => [...new Set([...(x || []), ...(y || [])])];
 /** Fusionne la progression de cet appareil (a) et celle du compte (b) sans rien perdre. */
@@ -1195,12 +1197,18 @@ async function pullAndMerge() {
 const syncLabel = () => lastSync ? `✅ Progression sauvegardée à ${lastSync.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : 'Synchronisation…';
 if (sb) {
   sb.auth.onAuthStateChange((event, session) => {
-    const was = user; user = session ? session.user : null;
+    const was = user; user = session ? session.user : null; authKnown = true;
     if (user && !pulled) setTimeout(async () => { await pullAndMerge(); if (location.search.includes('code=')) { history.replaceState(null, '', location.pathname + '#/account'); route(); } else { const h = location.hash || ''; if (h.startsWith('#/account') || h.startsWith('#/today') || h === '' || h === '#/') route(); else renderSide(); } }, 0);
     if (!user) { pulled = false; lastSync = null; }
     renderSide();
   });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && user && pulled) { clearTimeout(syncTimer); pushProgress(); } });
+}
+async function logout() {
+  if (!sb) return;
+  clearTimeout(syncTimer); try { await pushProgress(); } catch (_) {}
+  await sb.auth.signOut(); user = null; pulled = false; updateAccountUI(); toast('Déconnecté');
+  if ((location.hash || '').startsWith('#/account')) viewAccount();
 }
 /** Pastille de compte (en haut à droite, sur toutes les pages) : verte « Connecté » ou grise « Se connecter ». */
 window.addEventListener('resize', () => updateAccountUI());
@@ -1210,8 +1218,14 @@ function updateAccountUI() {
   if (pill) { pill.classList.toggle('on', on); pill.title = on ? `Connecté : ${user.email}` : 'Se connecter pour sauvegarder ta progression';
     pill.setAttribute('aria-label', on ? 'Mon compte (connecté)' : 'Se connecter ou créer un compte');
     pill.innerHTML = `<span class="ap-icon" aria-hidden="true">👤<span class="ap-dot"></span></span><span class="ap-text">${on ? 'Connecté' : 'Se connecter / Créer un compte'}</span>`;
-    // À l'arrivée sur le site : le bouton s'affiche en entier un instant, puis se replie (il se redéplie au survol).
-    if (!pill.dataset.intro) { pill.dataset.intro = '1'; pill.classList.add('peek'); setTimeout(() => pill.classList.remove('peek'), 1800); } }
+    pill.title = on ? `Connecté : ${user.email || ''} · cliquer pour se déconnecter` : 'Se connecter pour sauvegarder ta progression';
+    pill.setAttribute('aria-label', on ? 'Se déconnecter' : 'Se connecter ou créer un compte');
+    pill.setAttribute('href', on ? '#' : '#/account');
+    pill.querySelector('.ap-text').innerHTML = on ? '<span class="ap-on">Connecté</span><span class="ap-off">Se déconnecter</span>' : 'Se connecter';
+    // Le bouton ne sert qu'à se connecter ou se déconnecter (la page « Mon compte » est dans le menu).
+    pill.onclick = on ? async (e) => { e.preventDefault(); if (!confirm('Se déconnecter ? Ta progression reste enregistrée dans ton compte.')) return; await logout(); } : null;
+    // À l'arrivée : le bouton s'affiche en entier un instant (une fois l'état de connexion connu), puis se replie.
+    if (!pill.dataset.intro && (authKnown || !sb)) { pill.dataset.intro = '1'; pill.classList.add('peek'); setTimeout(() => pill.classList.remove('peek'), 1800); } }
   const hl = document.getElementById('hero-login');
   if (hl) hl.innerHTML = on ? `<span class="hero-logged">✅ Connecté : ta progression est sauvegardée</span>`
     : `<a class="btn hero-login-btn" href="#/account">👤 Se connecter / créer un compte</a><span class="hero-login-sub">Gratuit, sans mot de passe : pour retrouver ta progression sur tous tes appareils</span>`;
@@ -1249,7 +1263,7 @@ function viewAccount() {
       </div>`;
     bindCalendar(viewAccount);
     document.getElementById('sync-now').onclick = async () => { await pullAndMerge(); toast('Progression synchronisée'); viewAccount(); };
-    document.getElementById('logout').onclick = async () => { clearTimeout(syncTimer); await pushProgress(); await sb.auth.signOut(); toast('Déconnecté'); viewAccount(); };
+    document.getElementById('logout').onclick = async () => { await logout(); };
     document.getElementById('delete').onclick = async () => {
       if (!confirm('Supprimer définitivement ton compte et ta progression sauvegardée en ligne ?')) return;
       const { error } = await sb.rpc('delete_my_account');
