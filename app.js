@@ -1542,10 +1542,11 @@ function startHero(hero) {
     if (an && an.ready) an.ready.then(() => { if (hero.isConnected) stampFx(ctx, (an.startTime ?? performance.now()) + 760); }).catch(() => {});
     else stampFx(ctx, performance.now() + 760);
     // Période de Noël : après 5 s sur l'accueil, le Père Noël sort de la cheminée.
-    if (isChristmas()) setTimeout(() => { if (hero.isConnected && !document.hidden) runSanta(hero); }, 3000);
-    // Offre de Noël : la carte du livre se retourne pendant le parcours du Père Noël (il est sonné sur le toit, vers 7 s),
+    // Le Père Noël part au coup de tampon (0,76 s), en même temps que les oiseaux et les drapeaux.
+    if (isChristmas()) setTimeout(() => { if (hero.isConnected && !document.hidden) runSanta(hero); }, 760);
+    // Offre de Noël : la carte du livre se retourne pendant le parcours du Père Noël (il est sonné sur le toit, vers 5 s),
     // puis il vient s'asseoir dessus (voir runSanta).
-    setTimeout(() => { if (hero.isConnected) heroMorph(hero); }, 7200);
+    setTimeout(() => { if (hero.isConnected) heroMorph(hero); }, 760 + 4200);
   };
   getHeroSvg().then((svg) => { if (!hero.isConnected) return; art.innerHTML = svg; art.querySelector('svg')?.insertAdjacentHTML('beforeend', heroBirds()); art.classList.add('inline'); go(); }).catch(() => { art.classList.add('fallback'); go(); });
 }
