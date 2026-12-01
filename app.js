@@ -1462,7 +1462,7 @@ function viewHome() {
       <p class="tagline">Mieux comprendre pour mieux choisir.</p>
       <a class="btn" href="#/today">Commencer →</a>
       <p class="sub">Présidentielle 2027 · une fiche par jour, neutre et sourcée · gratuit</p>
-      ${SUPPORT_URL ? `<a class="hero-promo" href="soutenir.html">${heroBookInner()}</a>` : ''}
+      ${SUPPORT_URL ? `<a class="hero-promo${xmasOn() ? ' hp3d' : ''}" href="soutenir.html">${heroBookInner()}</a>` : ''}
     </div>
     <div class="hero-art" role="img" aria-label="Illustration du palais de l'Élysée"></div>
     <div class="hero-foot">© 2026 Choisir 1 candidat · <a href="mentions-legales.html">Mentions légales</a></div>
@@ -1471,11 +1471,15 @@ function viewHome() {
 }
 /* Carte du livre sur l'accueil. Pendant l'offre de Noël : à 3 s les clochettes sonnent (cloche qui s'agite sur la carte),
    à 5 s, quand le Père Noël sort de la cheminée, la carte se retourne et devient l'offre de Noël. */
-const heroBookInner = () => `<img src="img/livre.png?v=2" alt=""><span><strong>📕 Le livre PDF « Élection Présidentielle 2027 »</strong><br>Soutiens le site et reçois le livre · dès 8 €</span><i class="hp-bell" aria-hidden="true">🔔</i>`;
+/* Pendant l'offre, la carte a deux faces déjà en place (recto : le livre, verso : l'offre de Noël), empilées dans la même case :
+   sa taille ne change jamais et le retournement est un seul mouvement 3D, sans rien recharger. */
+const heroFront = () => `<img src="img/livre.png?v=2" alt=""><span><strong>📕 Le livre PDF « Élection Présidentielle 2027 »</strong><br>Soutiens le site et reçois le livre · dès 8 €</span>`;
 const heroXmasInner = () => `<img src="img/livre.png?v=2" alt=""><span><strong>Le livre officiel Choisir 1 candidat + le Récapitulatif hebdomadaire</strong><br>${xmasPrice} · jusqu'au 31 décembre</span>`;
+const heroBookInner = () => !xmasOn() ? heroFront()
+  : `<span class="hp-inner"><span class="hp-face hp-front">${heroFront()}</span><span class="hp-face hp-back" aria-hidden="true"><em class="hp-tag">🎄 Offre de Noël</em>${heroXmasInner()}</span></span><i class="hp-bell" aria-hidden="true">🔔</i>`;
 function heroBells(hero) {
   const card = hero.querySelector('.hero-promo'); if (!card || !xmasOn()) return;
-  card.classList.add('ring'); setTimeout(() => card.classList.remove('ring'), 1600);
+  card.classList.add('hp-ring'); setTimeout(() => card.classList.remove('hp-ring'), 1600);
   const ctx = audioCtx(); if (!ctx) return;
   const play = () => {
     const out = ctx.createGain(); out.gain.value = 0.8; out.connect(ctx.destination);
@@ -1488,11 +1492,33 @@ function heroBells(hero) {
   if (ctx.state === 'running') play(); else ctx.resume().then(play).catch(() => {});
 }
 function heroMorph(hero) {
-  const card = hero.querySelector('.hero-promo'); if (!card || !xmasOn()) return;
-  const swap = () => { card.innerHTML = heroXmasInner(); card.classList.add('xmas'); };
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return swap();
-  card.classList.add('flip-out');
-  setTimeout(() => { swap(); card.classList.remove('flip-out'); card.classList.add('flip-in'); setTimeout(() => card.classList.remove('flip-in'), 450); }, 330);
+  const card = hero.querySelector('.hero-promo.hp3d'); if (!card || !xmasOn()) return;
+  card.classList.add('flipped'); // la transition CSS fait tourner la carte d'un seul mouvement (0,9 s)
+  card.querySelector('.hp-front')?.setAttribute('aria-hidden', 'true');
+  card.querySelector('.hp-back')?.removeAttribute('aria-hidden');
+  xmasChime();
+}
+/* Carillon de Noël au retournement : quatre cloches qui descendent (ding, ding, ding, dong) sur un fond de grelots.
+   Cloches synthétisées (partiels d'une vraie cloche : bourdon, tierce mineure, quinte, octave), rien à télécharger.
+   Comme tous les sons du site, il ne joue qu'après un premier clic sur le site (règle des navigateurs). */
+function xmasChime() {
+  const ctx = audioCtx(); if (!ctx) return;
+  const play = () => {
+    const t0 = ctx.currentTime + 0.03, out = ctx.createGain(); out.gain.value = 0.55; out.connect(ctx.destination);
+    [[1568, 0], [1319, 0.18], [1175, 0.36], [784, 0.6]].forEach(([f, dt], n) => {
+      const t = t0 + dt, len = n === 3 ? 2.4 : 1.5;
+      [[0.5, 0.25], [1, 1], [1.19, 0.35], [1.5, 0.25], [2, 0.3], [2.74, 0.12]].forEach(([m, a]) => {
+        const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f * m;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09 * a, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + len / (m > 1 ? m * 0.8 : 1));
+        o.connect(g).connect(out); o.start(t); o.stop(t + len + 0.05);
+      });
+    });
+    for (let k = 0; k < 10; k++) { // grelots légers pendant que la carte tourne
+      const t = t0 + k * 0.09 + Math.random() * 0.02, f = 2600 + Math.random() * 800;
+      [1, 2.76].forEach((m, j) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = f * m; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.03 / (j + 1), t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25); o.connect(g).connect(out); o.start(t); o.stop(t + 0.3); });
+    }
+  };
+  if (ctx.state === 'running') play(); else ctx.resume().then(play).catch(() => {});
 }
 /* ---------- Accueil : tampon, décor, son et vibration synchronisés ----------
    1. Le décor est inséré dans la page (une image de fond ne rejoue pas ses animations une fois en cache).

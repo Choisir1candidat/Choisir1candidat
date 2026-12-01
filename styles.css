@@ -1783,15 +1783,11 @@ body.landing { background: linear-gradient(180deg, #6fb0ea 0%, #a9d2f4 55%, #e3f
 .landing-hero .hero-promo:not(.xmas)::before { display: none; }
 .landing-hero .hero-promo { perspective: 800px; }
 .hero-promo .hp-bell { position: absolute; top: -16px; right: 14px; font-size: 26px; font-style: normal; opacity: 0; transform-origin: 50% 10%; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0,0,0,.3)); }
-.hero-promo.ring .hp-bell { animation: hpBell 1.5s ease-in-out both; }
+.hero-promo.hp-ring .hp-bell { animation: hpBell 1.5s ease-in-out both; }
 @keyframes hpBell { 0% { opacity: 0; transform: translateY(6px) rotate(0); } 10% { opacity: 1; transform: none; } 18% { transform: rotate(22deg); } 28% { transform: rotate(-20deg); } 38% { transform: rotate(16deg); } 48% { transform: rotate(-12deg); } 58% { transform: rotate(8deg); } 68% { transform: rotate(-4deg); } 85% { opacity: 1; transform: rotate(0); } 100% { opacity: 0; } }
-.hero-promo.ring { animation: hpShake .5s ease-in-out 2; }
+.hero-promo.hp-ring .hp-inner { animation: hpShake .5s ease-in-out 2; }
 @keyframes hpShake { 25% { transform: rotate(-1.2deg); } 75% { transform: rotate(1.2deg); } }
-.hero-promo.flip-out { animation: hpFlipOut .33s ease-in forwards !important; }
-.hero-promo.flip-in { animation: hpFlipIn .45s cubic-bezier(.2,.8,.3,1.2) both !important; }
-@keyframes hpFlipOut { to { transform: rotateY(90deg) scale(.96); } }
-@keyframes hpFlipIn { from { transform: rotateY(-90deg) scale(.96); } to { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .hero-promo.ring, .hero-promo.ring .hp-bell { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .hero-promo.hp-ring .hp-inner, .hero-promo.hp-ring .hp-bell { animation: none; } .hp-inner { transition: none !important; } }
 
 /* Offre de Noël : rouge bordeaux doux (ni bleu, ni rouge vif), petit Père Noël et cadeaux à la place du nœud */
 .promo.xmas { background: linear-gradient(125deg, #4e1119 0%, #6e1a25 50%, #87232f 100%); border-color: rgba(246,198,74,.5); box-shadow: 0 10px 26px rgba(78,17,25,.25); }
@@ -1833,3 +1829,19 @@ body.landing { background: linear-gradient(180deg, #6fb0ea 0%, #a9d2f4 55%, #e3f
   .promo.xmas.wide .xm-buy { grid-column: auto; flex-direction: row; justify-content: center; gap: 14px; }
   .promo.xmas.wide h2 { font-size: 20px; }
 }
+
+/* Accueil, offre de Noël : carte à deux faces (recto livre, verso offre) qui se retourne d'un seul mouvement.
+   Les deux faces sont empilées dans la même case de grille : la carte garde la même taille avant et après. */
+.landing-hero .hero-promo.hp3d, .landing-hero .hero-promo.hp3d:hover { display: block; padding: 0; background: none; border: 0; box-shadow: none; perspective: 900px; }
+.landing-hero .hero-promo.hp3d { width: min(360px, calc(100vw - 48px)); max-width: none; } /* largeur fixe : la carte ne change jamais de taille */
+.hp-face > span { flex: 1; min-width: 0; }
+.hp-inner { display: grid; transform-style: preserve-3d; transition: transform .9s cubic-bezier(.45,.05,.25,1); }
+.hero-promo.flipped .hp-inner { transform: rotateY(180deg); }
+.hp-face { grid-area: 1 / 1; position: relative; display: flex; gap: 14px; align-items: center; padding: 14px 18px 14px 14px; border-radius: 18px;
+  color: #fff; background: linear-gradient(135deg, #0b2a5b, #0055a4); border: 2px solid #f2c14e; box-shadow: 0 12px 32px rgba(11,42,91,.35);
+  -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.hero-promo.hp3d:hover .hp-front { background: linear-gradient(135deg, #0055a4, #2f7fd6); }
+.hp-back { transform: rotateY(180deg); background: linear-gradient(135deg, #4e1119, #7a1f2a); border-color: #f6c64a; box-shadow: 0 12px 32px rgba(78,17,25,.35); }
+.hp-tag { position: absolute; top: -12px; left: 16px; font-style: normal; background: linear-gradient(180deg, #ffe9a0, #f6c64a); color: #6e1a25; font-size: 11px; font-weight: 800; letter-spacing: .08em; padding: 3px 10px; border-radius: 999px; }
+.hp-back .xm-price b { font-size: 24px; } .hp-back .xm-price s { font-size: 14px; }
+@media (max-width: 760px) { .hp-face { padding: 10px 14px 10px 10px; } .landing-hero .hero-promo.hp3d { width: auto; } }
