@@ -573,7 +573,7 @@ function viewToday() {
       <p class="dgm-next">${nAud ? 'Prochaine séance' : 'Séance du jour'} : <strong>${esc(nAud ? dayTitle(first) : title)}</strong></p>
       <div class="day-status">${late
         ? `<span class="st-late">⏳ ${late} séance${late > 1 ? 's' : ''} en retard</span><span class="muted small">${late > 1 ? 'Elles s\'enchaînent' : 'Elle passe'} d'abord, puis ${done ? 'tu seras à jour' : 'celle du jour'} · ≈ ${mins} min</span>`
-        : `<span class="st-ok">✓ ${done ? 'À jour : séance du jour faite' : 'À jour'}</span><span class="muted small">${done ? (nextDay ? 'Avance ou révise, au choix' : 'Tu peux refaire une fiche validée') : `≈ ${mins} min`}</span>`}</div></div>
+        : `<span class="st-ok">✓ ${done ? 'À jour : séance du jour faite' : 'À jour'}</span><span class="muted small">${done ? (nextDay ? '' : 'Tu peux refaire une fiche validée') : `≈ ${mins} min`}</span>`}</div></div>
       ${nAud || !nextDay ? `<a class="go-btn" href="#/${first.kind}/${first.key}">Continuer<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`
         : `<div class="go-choice"><a class="go-btn" href="#/session/${nextDay.key}" title="${esc(dayTitle(nextDay))}">Fiche suivante<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="go-btn ghost" href="#/program">Refaire une fiche</a></div>`}
       </div></div>`

@@ -2150,3 +2150,7 @@ span.check { pointer-events: none; }
 .today-main .day-go-mini .st-late { background: #d93025 !important; color: #fff !important; border-color: #d93025 !important; }
 @media (max-width: 760px) { .go-choice { flex-wrap: wrap; } }
 @media (min-width: 761px) and (max-width: 1250px) { .today-main .day-go-mini > .dgm-text { flex: 1 1 100%; } }
+/* Boutons du bandeau l'un au-dessus de l'autre, à droite (02/12/2026) */
+.go-choice, .today-main .day-go-mini .go-choice { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 8px; }
+.today-main .day-go-mini .go-choice .go-btn { width: 100%; min-width: 190px; height: 42px; padding: 0 18px; font-size: 15px; }
+@media (min-width: 761px) { .today-main .day-go-mini > .dgm-text { flex: 1 1 0 !important; } }
