@@ -40,10 +40,27 @@ const DEFAULT_UPDATE_URL = window.UPDATE_URL || '';
 // Page de dons Tipeee : le bouton « Soutenir le site » reste caché tant que l'adresse est vide.
 const SUPPORT_URL = 'https://fr.tipeee.com/choisir1candidat';
 /** Grand encart visuel : le livre PDF + soutien sur Tipeee. */
+/* ---------- Offre spéciale Noël : livre PDF + fiche récapitulative à 5 € au lieu de 10 €, jusqu'au 31 décembre 2026 minuit (Paris) ----------
+   Tous les encarts passent en version Noël pendant l'offre, puis reviennent seuls à la version normale. */
+const XMAS_END = new Date('2027-01-01T00:00:00+01:00');
+const xmasOn = () => Date.now() < XMAS_END.getTime();
+const xmasLeft = () => { const d = Math.ceil((XMAS_END - Date.now()) / 86400000); return d <= 1 ? 'dernier jour !' : `plus que ${d} jours`; };
+const xmasPrice = '<span class="xm-price"><s>10 €</s><b>5 €</b></span>';
+function xmasCard(compact) {
+  const wide = compact === 'wide';
+  return `<a class="promo promo-link xmas${wide ? ' wide' : ''}${compact && !wide ? ' compact' : ''}" href="soutenir.html">
+    <span class="xm-visual" aria-hidden="true"><span class="xm-fiche"><i></i>Fiche<br>récap</span><img src="img/livre.png?v=2" alt="" class="promo-book"><span class="xm-bow">🎀</span></span>
+    <div class="promo-text"><span class="promo-badge xm-badge">🎄 OFFRE SPÉCIALE NOËL · −50 %</span>
+      <h2>Le livre PDF + la fiche récapitulative</h2>
+      <p>Tout pour comprendre la présidentielle, à s'offrir ou à offrir. <strong>Jusqu'au 31 décembre à minuit</strong> · ${xmasLeft()}</p>
+      ${wide ? '' : `<span class="xm-buy">${xmasPrice}<span class="promo-cta">J'en profite <i aria-hidden="true">→</i></span></span>`}</div>
+    ${wide ? `<span class="xm-buy">${xmasPrice}<span class="promo-cta">J'en profite <i aria-hidden="true">→</i></span></span>` : ''}</a>`;
+}
 function promoCard(compact) {
   if (!SUPPORT_URL) return '';
+  if (xmasOn()) return xmasCard(compact);
   // Tout le bandeau est un seul lien vers la page du livre ; « Je veux le livre » reste en mention, sans bouton.
-  const cta = '<span class="promo-cta">Je veux le livre · dès 3 € <i aria-hidden="true">→</i></span>';
+  const cta = '<span class="promo-cta">Je veux le livre · 8 € <i aria-hidden="true">→</i></span>';
   if (compact === 'wide') return `<a class="promo wide promo-link" href="soutenir.html"><img src="img/livre.png?v=2" alt="Couverture du livre Élection Présidentielle 2027" class="promo-book">
     <div class="promo-text"><span class="promo-badge">📕 LIVRE PDF</span><h2>Le livre « Élection Présidentielle 2027 »</h2>
       <p>Toutes les fiches, les schémas, les quizz et les candidats thème par thème, réunis dans un livre à garder et à relire avant de voter.</p></div>
@@ -1408,7 +1425,10 @@ function mobileBookBar() {
   if (closed || !SUPPORT_URL || landing) { if (bar) bar.remove(); return; }
   if (bar) return;
   bar = document.createElement('div'); bar.id = 'book-bar'; bar.className = 'book-bar';
-  bar.innerHTML = `<a href="soutenir.html" class="bb-link"><img src="img/livre.png?v=2" alt=""><span><strong>Livre « Élection Présidentielle 2027 »</strong><small>Le guide PDF · dès 3 €</small></span><span class="bb-cta">Je le veux</span></a>
+  bar.innerHTML = xmasOn() ? `<a href="soutenir.html" class="bb-link"><img src="img/livre.png?v=2" alt=""><span><strong>🎄 Offre Noël : <b>5 €</b> <s>10 €</s></strong><small>Livre PDF + fiche · jusqu'au 31/12</small></span><span class="bb-cta">J'en profite</span></a>`
+    : `<a href="soutenir.html" class="bb-link"><img src="img/livre.png?v=2" alt=""><span><strong>Livre « Élection Présidentielle 2027 »</strong><small>Le guide PDF · 8 €</small></span><span class="bb-cta">Je le veux</span></a>`;
+  bar.classList.toggle('xmas', xmasOn());
+  bar.innerHTML += `
     <button class="bb-close" aria-label="Fermer">✕</button>`;
   bar.querySelector('.bb-close').onclick = () => { try { sessionStorage.setItem('c1c-book-closed', '1'); } catch (_) {} bar.remove(); };
   document.body.appendChild(bar);
@@ -1429,7 +1449,7 @@ function viewHome() {
       <p class="tagline">Mieux comprendre pour mieux choisir.</p>
       <a class="btn" href="#/today">Commencer →</a>
       <p class="sub">Présidentielle 2027 · une fiche par jour, neutre et sourcée · gratuit</p>
-      ${SUPPORT_URL ? `<a class="hero-promo" href="soutenir.html"><img src="img/livre.png?v=2" alt=""><span><strong>📕 Le livre PDF « Élection Présidentielle 2027 »</strong><br>Soutiens le site et reçois le livre · dès 3 €</span></a>` : ''}
+      ${SUPPORT_URL ? (xmasOn() ? `<a class="hero-promo xmas" href="soutenir.html"><img src="img/livre.png?v=2" alt=""><span><strong>Le livre PDF + la fiche récapitulative</strong><br>${xmasPrice} · jusqu'au 31 décembre</span></a>` : `<a class="hero-promo" href="soutenir.html"><img src="img/livre.png?v=2" alt=""><span><strong>📕 Le livre PDF « Élection Présidentielle 2027 »</strong><br>Soutiens le site et reçois le livre · 8 €</span></a>`) : ''}
     </div>
     <div class="hero-art" role="img" aria-label="Illustration du palais de l'Élysée"></div>
     <div class="hero-foot">© 2026 Choisir 1 candidat · <a href="mentions-legales.html">Mentions légales</a></div>
@@ -1775,7 +1795,7 @@ function renderSide() {
   const st = document.getElementById('side-stats');
   if (st) st.innerHTML = `📚 ${doneCount()}/${C.lessons.length} leçons<br>🔥 ${streak()} jour(s) d'affilée<br>🧠 ${mastered()} questions maîtrisées`;
   updateAccountUI(); mobileBookBar();
-  const sp = document.getElementById('side-support'); if (sp && SUPPORT_URL) sp.innerHTML = `<a class="side-promo" href="soutenir.html"><img src="img/livre.png?v=2" alt=""><span><strong>Élection Présidentielle 2027</strong><small class=\"nowrap\">Livre PDF · dès 3 €</small></span></a>${supportBtn('side')}`;
+  const sp = document.getElementById('side-support'); if (sp && SUPPORT_URL) sp.innerHTML = (xmasOn() ? `<a class="side-promo xmas" href="soutenir.html"><img src="img/livre.png?v=2" alt=""><span><em>🎄 Offre Noël</em><strong>Livre + fiche récap</strong><small class="nowrap"><s>10 €</s> <b>5 €</b> · jusqu'au 31/12</small></span></a>` : `<a class="side-promo" href="soutenir.html"><img src="img/livre.png?v=2" alt=""><span><strong>Élection Présidentielle 2027</strong><small class="nowrap">Livre PDF · 8 €</small></span></a>`) + supportBtn('side');
 }
 function route() {
   const [, name, ...rest] = (location.hash || '#/').split('/'); const arg = rest.join('/') || undefined;

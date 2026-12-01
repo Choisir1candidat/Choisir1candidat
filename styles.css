@@ -1662,3 +1662,47 @@ body.landing { background: linear-gradient(180deg, #6fb0ea 0%, #a9d2f4 55%, #e3f
 .today-main .day-choices .choice-tile { padding-left: 18px !important; padding-right: 18px !important; }
 .today-main .ct-listen .wp-now { display: none !important; }
 .today-main .ct-listen .wp-head { margin-bottom: 4px; }
+
+/* ---------- Offre spéciale Noël (jusqu'au 31/12 minuit, voir xmasOn dans app.js) ---------- */
+.promo.xmas { position: relative; isolation: isolate; border: 2px solid #f6c64a; color: #fff;
+  background: linear-gradient(125deg, #7a0b14 0%, #c4101f 42%, #8f0a17 62%, #0d2a5a 100%); box-shadow: 0 14px 34px rgba(122,11,20,.35); }
+.promo.xmas::before { content: ''; position: absolute; inset: -40px 0 0; z-index: -1; pointer-events: none; opacity: .55;
+  background-image: radial-gradient(circle, #fff 0 1.6px, transparent 2.2px), radial-gradient(circle, #fff 0 1px, transparent 1.6px);
+  background-size: 46px 46px, 29px 29px; background-position: 0 0, 13px 17px; animation: xmSnow 9s linear infinite; }
+@keyframes xmSnow { to { transform: translateY(40px); } }
+.promo.xmas .xm-badge { background: linear-gradient(180deg, #ffe9a0, #f6c64a 55%, #d99a1c); color: #7a0b14; font-size: 12.5px; animation: xmPulse 2.4s ease-in-out infinite; }
+@keyframes xmPulse { 50% { transform: scale(1.05); box-shadow: 0 0 0 6px rgba(246,198,74,.25); } }
+.promo.xmas h2 { color: #fff; }
+.promo.xmas p strong { color: #ffe9a0; }
+.xm-visual { position: relative; flex: none; display: grid; place-items: center; }
+.xm-visual .promo-book { position: relative; z-index: 1; transform: rotate(5deg); }
+.xm-fiche { position: absolute; left: -24%; top: 10%; width: 72%; aspect-ratio: 3 / 4; z-index: 0; transform: rotate(-12deg); border-radius: 6px;
+  background: #fdfbf5; color: #0b2a5b; font-size: 9px; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; line-height: 1.15; padding: 10px 6px 0;
+  box-shadow: 0 8px 16px rgba(0,0,0,.35); }
+.xm-fiche i { display: block; height: 4px; margin: -10px -6px 8px; background: #0055a4; border-radius: 6px 6px 0 0; }
+.xm-bow { position: absolute; z-index: 2; right: -12px; bottom: -6px; font-size: 26px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.35)); }
+.xm-buy { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.promo:not(.wide) .xm-buy { flex-direction: row; justify-content: flex-start; gap: 16px; margin-top: 6px; flex-wrap: wrap; }
+.xm-price { display: inline-flex; align-items: baseline; gap: 10px; white-space: nowrap; }
+.xm-price s { color: rgba(255,255,255,.7); font-size: 18px; font-weight: 700; text-decoration-color: #ffe9a0; text-decoration-thickness: 2px; }
+.xm-price b { color: #ffe9a0; font-size: 40px; font-weight: 900; line-height: 1; text-shadow: 0 2px 10px rgba(0,0,0,.25); }
+.promo.xmas .promo-cta { background: #fff; color: #c4101f !important; border-radius: 999px; padding: 10px 18px; font-weight: 800; border: 0; white-space: nowrap; }
+.promo.xmas .promo-cta::after { display: none; }
+.promo.xmas:hover .promo-cta { background: #ffe9a0; }
+.promo.xmas.wide { grid-template-columns: auto minmax(0, 1fr) auto; }
+.promo.xmas.wide .xm-visual .promo-book { width: 78px; }
+@media (max-width: 1050px) { .promo.xmas.wide .xm-buy { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 18px; } }
+@media (max-width: 760px) { .promo.xmas.wide .xm-visual { margin: 0 auto; } }
+/* Barre latérale */
+.side-promo.xmas { background: linear-gradient(135deg, #8f0a17, #c4101f); border: 1.5px solid #f6c64a; }
+.side-promo.xmas em { display: block; font-style: normal; font-size: 10.5px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: #ffe9a0; }
+.side-promo.xmas s { opacity: .75; } .side-promo.xmas b { color: #ffe9a0; font-size: 14px; }
+/* Accueil */
+.landing-hero .hero-promo.xmas { background: linear-gradient(135deg, #8f0a17, #c4101f 60%, #0d2a5a); border: 2px solid #f6c64a; }
+.landing-hero .hero-promo.xmas::before { content: '🎄 OFFRE NOËL · −50 %'; background: linear-gradient(180deg, #ffe9a0, #f6c64a); color: #7a0b14; }
+.landing-hero .hero-promo.xmas .xm-price b { font-size: 24px; } .landing-hero .hero-promo.xmas .xm-price s { font-size: 14px; }
+/* Barre iPhone */
+.book-bar.xmas { background: linear-gradient(135deg, #8f0a17, #c4101f) !important; border: 1.5px solid #f6c64a; }
+.book-bar.xmas s { opacity: .75; } .book-bar.xmas b { color: #ffe9a0; }
+.book-bar.xmas .bb-cta { color: #c4101f; }
+@media (prefers-reduced-motion: reduce) { .promo.xmas::before, .promo.xmas .xm-badge { animation: none; } }
