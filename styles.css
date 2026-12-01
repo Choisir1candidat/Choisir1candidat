@@ -1106,3 +1106,15 @@ details.set-hint { border: 0; padding: 0; } details.set-hint summary { font-weig
 /* Bannière des pages : empreinte permanente, jamais animée */
 .site-banner .sb-stamp, .site-banner .sb-stamp .stamp-in { animation: none !important; }
 .site-banner .sb-stamp { opacity: .92; }
+/* Questionnaires au clavier : lettre de chaque réponse et aide */
+.choice { align-items: center; }
+.choice .key-hint { flex: none; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--card-line); background: var(--panel);
+  font-size: 12px; font-weight: 700; color: var(--accent); }
+.choice.right .key-hint, .choice.wrong .key-hint { opacity: .6; }
+.kbd-help { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
+kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; background: var(--panel); font: 600 11.5px/1.5 system-ui, sans-serif; text-align: center; color: var(--text); }
+@media (hover: none) { .kbd-help { display: none; } }
+/* Aujourd'hui : lecteur sous les deux blocs, au-dessus du bandeau du livre */
+.view > .wave-player { margin: 14px 0 0; }
+.view > .wave-player + .promo.wide { margin-top: 12px; }
+@media (min-width: 1051px) and (max-height: 860px) { .view > .wave-player { margin: 10px 0 0; } .view > .wave-player + .promo.wide { margin-top: 10px; } }

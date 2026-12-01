@@ -225,10 +225,22 @@ function quizRunner(el, items, { showSource = false, onFinish = () => {}, untilA
     const { it, retry } = queue[i], q = it.quiz, perm = shuffle(q.choices.map((_, k) => k));
     el.innerHTML = `${scorebar()}<div class="muted small" style="margin-top:10px">${retry ? '<span class="tag">↻ À revoir</span> ' : ''}${showSource ? `${catPills(it)}<span class="qsrc">Fiche : ${esc(it.lesson.title)}</span>` : ''}</div>
       <p><strong>${esc(q.question)}</strong></p>
-      ${perm.map((j) => `<button class="choice" data-j="${j}"><span>${esc(q.choices[j])}</span><span class="mark"></span></button>`).join('')}
-      <div class="feedback"></div>`;
-    el.querySelectorAll('.choice').forEach((b) => b.addEventListener('click', () => {
-      const j = Number(b.dataset.j), ok = j === q.answer;
+      ${perm.map((j, n) => `<button class="choice" data-j="${j}"><span class="key-hint">${QKEYS[n] || ''}</span><span class="grow">${esc(q.choices[j])}</span><span class="mark"></span></button>`).join('')}
+      <div class="feedback"></div><p class="kbd-help">Clavier : ${perm.map((_, n) => `<kbd>${QKEYS[n]}</kbd>`).join(' ')} pour répondre · <kbd>Espace</kbd> pour voir la réponse, puis pour passer à la suite</p>`;
+    let shown = false;
+    // Clavier : A / Z / E choisissent une réponse ; Espace affiche la réponse, puis passe à la question suivante.
+    QUIZ_KEYS.fn = (e) => {
+      if (!el.isConnected) return false;
+      const k = e.key.toLowerCase();
+      if (e.key === ' ' || e.key === 'Enter') { if (!shown) choose(-1); else { const n = el.querySelector('.next'); if (n) n.click(); } return true; }
+      const n = QKEYS.indexOf(k.toUpperCase());
+      if (!shown && n >= 0 && n < perm.length) { choose(perm[n]); return true; }
+      return false;
+    };
+    el.querySelectorAll('.choice').forEach((b) => b.addEventListener('click', () => choose(Number(b.dataset.j))));
+    function choose(j) {
+      if (shown) return; shown = true;
+      const ok = j === q.answer, reveal = j < 0;
       el.querySelectorAll('.choice').forEach((x) => {
         x.disabled = true; const k = Number(x.dataset.j);
         if (k === q.answer) { x.classList.add('right'); x.querySelector('.mark').textContent = '✓'; }
@@ -240,14 +252,22 @@ function quizRunner(el, items, { showSource = false, onFinish = () => {}, untilA
       else if (untilAll) queue.splice(Math.min(queue.length, i + 5), 0, { it, retry: true });
       else if (!retry) queue.push({ it, retry: true });
       el.querySelector('.scorebar').outerHTML = scorebar();
-      el.querySelector('.feedback').innerHTML = `<div class="fb ${ok ? 'fb-ok' : 'fb-ko'}"><strong>${ok ? '✅ Bonne réponse !' : '❌ Mauvaise réponse.'}</strong>
+      el.querySelector('.feedback').innerHTML = `<div class="fb ${ok ? 'fb-ok' : 'fb-ko'}"><strong>${ok ? '✅ Bonne réponse !' : (reveal ? '👀 Réponse affichée (comptée à revoir).' : '❌ Mauvaise réponse.')}</strong>
         ${ok ? '' : `<br>La bonne réponse était : <strong>« ${esc(q.choices[q.answer])} »</strong>.`}<div class="fb-expl">${md(q.explanation)}</div>${q.source && /^https:\/\//.test(q.source) ? `<div class="fb-expl small">Source : <a href="${esc(q.source)}" target="_blank" rel="noopener">${esc(q.sourceName || q.source.replace(/^https:\/\/(www\.)?/, '').split('/')[0])}</a></div>` : ''}</div>
         <button class="btn next">${i + 1 < queue.length ? 'Question suivante' : (untilAll ? 'Voir le bilan' : 'Voir mon score')}</button>`;
       el.querySelector('.next').addEventListener('click', () => { i++; draw(); });
-    }));
+    }
   };
   draw();
 }
+/* Raccourcis clavier des questionnaires (disposition AZERTY : A, Z, E). */
+const QKEYS = ['A', 'Z', 'E', 'R'];
+const QUIZ_KEYS = { fn: null };
+document.addEventListener('keydown', (e) => {
+  if (!QUIZ_KEYS.fn || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input, textarea, select, [contenteditable]')) return;
+  if (e.target.closest('button, a') && (e.key === ' ' || e.key === 'Enter') && !e.target.closest('.choice, .next')) return;
+  if (QUIZ_KEYS.fn(e)) e.preventDefault();
+});
 
 function flashcards(el, terms) {
   let i = 0, flipped = false;
@@ -371,11 +391,11 @@ function viewToday() {
     const q = recapQueue(), ids = q.length ? q : recapIdsOf(t);
     if (ids.length) {
       const lateIds = q.filter((x) => !recapIdsOf(t).includes(x)).length;
-      const title = q.length ? `🎧 À écouter : ${q.length} audio${q.length > 1 ? 's' : ''}${lateIds ? ` dont ${lateIds} en retard` : ''}, à la suite` : '🎧 Réécouter l\'audio du jour';
+      const title = q.length ? (q.length > 1 ? `🎧 À écouter : ${q.length} audios${lateIds ? ` dont ${lateIds} en retard` : ''}, à la suite` : '🎧 Écouter l\'audio du jour') : '🎧 Réécouter l\'audio du jour';
       audio = wavePlayer('pl:' + ids.join('|'), title);
     }
   }
-  $view.innerHTML = `${audio}<div class="today-grid"><div class="today-main">${h}</div><aside class="today-side">${info}</aside></div>${promoCard('wide')}`;
+  $view.innerHTML = `<div class="today-grid"><div class="today-main">${h}</div><aside class="today-side">${info}</aside></div>${audio}${promoCard('wide')}`;
   updateWaves();
 }
 
