@@ -105,20 +105,6 @@
     "programUrl": "https://www.pcf.fr"
    },
    {
-    "id": "ruffin",
-    "name": "François Ruffin",
-    "party": "Debout ! (indépendant)",
-    "family": "Gauche",
-    "status": "Retiré (21 nov. 2026)",
-    "bio": "Né en 1975. Journaliste, réalisateur (Merci patron !), député de la Somme depuis 2017, ex-LFI.",
-    "positions": {
-     "travail": "Revalorisation des métiers du lien (aides à domicile, AESH…), protection contre la concurrence déloyale, retour sur la réforme des retraites.",
-     "economie": "Protectionnisme écologique et social aux frontières de l'UE, justice fiscale.",
-     "services": "Défense des services publics de proximité dans les petites villes et campagnes."
-    },
-    "programUrl": null
-   },
-   {
     "id": "tondelier",
     "name": "Marine Tondelier",
     "party": "Les Écologistes",
@@ -152,18 +138,26 @@
     "programUrl": "https://place-publique.eu"
    },
    {
-    "id": "cazeneuve",
-    "name": "Bernard Cazeneuve",
-    "party": "La Convention",
+    "name": "Delphine Batho",
+    "party": "Génération écologie",
     "family": "Gauche",
-    "status": "Déclaré (presse)",
-    "bio": "Né en 1963. Ministre de l'Intérieur (2014-2016) puis Premier ministre (2016-2017) sous François Hollande.",
+    "status": "Déclarée (presse)",
+    "bio": "Députée des Deux-Sèvres, présidente de Génération écologie, ancienne ministre de l'Écologie (2012-2013).",
+    "programUrl": "",
+    "id": "batho",
     "positions": {
-     "securite": "Gauche républicaine attachée à l'autorité de l'État et à la laïcité.",
-     "europe": "Pro-européen.",
-     "economie": "Sérieux budgétaire et justice sociale."
-    },
-    "programUrl": null
+    }
+   },
+   {
+    "name": "Karim Bouamrane",
+    "party": "Parti socialiste",
+    "family": "Gauche",
+    "status": "Déclaré (juin 2026)",
+    "bio": "Maire de Saint-Ouen-sur-Seine depuis 2020 ; a annoncé sa candidature en juin 2026.",
+    "programUrl": "",
+    "id": "bouamrane",
+    "positions": {
+    }
    },
    {
     "id": "attal",
@@ -243,6 +237,17 @@
     "programUrl": null
    },
    {
+    "name": "Nicolas Dupont-Aignan",
+    "party": "Debout la France",
+    "family": "Droite",
+    "status": "Déclaré (presse)",
+    "bio": "Président de Debout la France, mouvement gaulliste et souverainiste ; candidat en 2012, 2017 et 2022.",
+    "programUrl": "",
+    "id": "dupontaignan",
+    "positions": {
+    }
+   },
+   {
     "id": "lepen",
     "name": "Marine Le Pen",
     "party": "Rassemblement national",
@@ -281,10 +286,32 @@
     "id": "riner",
     "name": "Teddy Riner",
     "party": "Sans étiquette",
-    "family": "Sans étiquette",
+    "family": "Divers",
     "status": "Déclaré le 9 nov. 2026 (presse)",
     "bio": "Judoka, champion olympique et multiple champion du monde. Première candidature à une élection ; testé dans les sondages depuis novembre 2026.",
     "programUrl": "",
+    "positions": {
+    }
+   },
+   {
+    "name": "François Asselineau",
+    "party": "Union populaire républicaine",
+    "family": "Divers",
+    "status": "Déclaré (presse)",
+    "bio": "Président de l'Union populaire républicaine (UPR), favorable à la sortie de l'Union européenne ; candidat en 2017.",
+    "programUrl": "",
+    "id": "asselineau",
+    "positions": {
+    }
+   },
+   {
+    "name": "Natacha Polony",
+    "party": "Sans étiquette",
+    "family": "Divers",
+    "status": "Déclarée le 14 oct. 2026 (presse)",
+    "bio": "Journaliste et essayiste, directrice de la rédaction de Marianne de 2018 à 2024.",
+    "programUrl": "",
+    "id": "polony",
     "positions": {
     }
    }
@@ -890,25 +917,171 @@
   "statementsNote": "Positions estimées d'après les déclarations publiques et programmes connus au 29 novembre 2026, non validées par les candidats ; mises à jour au fil des publications. Une case vide signifie que la position n'est pas connue avec assez de certitude.",
   "others": [
    {
-    "name": "Nicolas Dupont-Aignan",
-    "party": "Debout la France",
+    "name": "Augustin Billetdoux",
+    "party": "Sans étiquette",
+    "note": "Déclaré (sept. 2025)",
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
+   },
+   {
+    "name": "Olivier Becht",
+    "party": "Centre (député apparenté Renaissance)",
+    "note": "Déclaré (sept. 2026)",
+    "url": "https://lcp.fr/actualites/presidentielle-2027-la-liste-des-candidats-deja-en-lice-et-des-pretendants-436373"
+   },
+   {
+    "name": "Juan Branco",
+    "party": "Les Ruches",
+    "note": "Déclaré (déc. 2025)",
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
+   },
+   {
+    "name": "Joël Chevé",
+    "party": "La France adulte",
     "note": "Déclaré (presse)",
-    "url": "https://www.touteleurope.eu/vie-politique-des-etats-membres/presidentielle-2027-qui-sont-les-candidats-deja-declares/"
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
+   },
+   {
+    "name": "Christian Collovati",
+    "party": "Sans étiquette",
+    "note": "Déclaré (presse)",
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
+   },
+   {
+    "name": "Sylvain Durif",
+    "party": "Sans étiquette",
+    "note": "Déclaré (fin août 2026)",
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
+   },
+   {
+    "name": "Clara Egger",
+    "party": "Solution démocratique",
+    "note": "Déclarée (2026)",
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
+   },
+   {
+    "name": "Anasse Kazib",
+    "party": "Révolution permanente",
+    "note": "Déclaré (presse)",
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
+   },
+   {
+    "name": "Selma Labib",
+    "party": "NPA-Révolutionnaires",
+    "note": "Déclarée (presse)",
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
    },
    {
     "name": "Francis Lalanne",
     "party": "Sans étiquette",
     "note": "Déclaré (presse)",
-    "url": "https://www.touteleurope.eu/vie-politique-des-etats-membres/presidentielle-2027-qui-sont-les-candidats-deja-declares/"
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
+   },
+   {
+    "name": "Jean Lassalle",
+    "party": "Résistons",
+    "note": "Déclaré (presse)",
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
+   },
+   {
+    "name": "Jean-François Legendre",
+    "party": "A nous maintenant",
+    "note": "Déclaré (presse)",
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
+   },
+   {
+    "name": "Mira Markovic",
+    "party": "Parti animaliste",
+    "note": "Déclarée (presse)",
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
    },
    {
     "name": "Benoît Mathieu",
     "party": "Sans étiquette",
     "note": "Déclaré (presse)",
-    "url": "https://www.touteleurope.eu/vie-politique-des-etats-membres/presidentielle-2027-qui-sont-les-candidats-deja-declares/"
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
+   },
+   {
+    "name": "Antoine Mikolajczak",
+    "party": "Equinoxe",
+    "note": "Déclaré (presse)",
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
+   },
+   {
+    "name": "Manolo Mlekuz",
+    "party": "Trajectoire",
+    "note": "Déclaré (presse)",
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
+   },
+   {
+    "name": "Florian Philippot",
+    "party": "Les Patriotes",
+    "note": "Déclaré (presse)",
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
+   },
+   {
+    "name": "Gilles Platret",
+    "party": "Divers droite",
+    "note": "Déclaré (8 oct. 2026)",
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
+   },
+   {
+    "name": "Erwan Rohou",
+    "party": "Mouvement écologiste indépendant",
+    "note": "Déclaré (presse)",
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
+   },
+   {
+    "name": "Serge Tinland",
+    "party": "Sans étiquette",
+    "note": "Déclaré (presse)",
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
    }
   ],
-  "othersNote": "Une fiche complète pour les candidats d'un parti représenté au Parlement ou testés dans les sondages ; les autres candidats déclarés sont simplement listés ici. La liste officielle sera arrêtée par le Conseil constitutionnel en mars 2027."
+  "othersNote": "Une fiche complète pour les candidats d'un parti représenté au Parlement ou testés dans les sondages ; les autres candidats déclarés sont simplement listés ici. Liste recoupée avec franceinfo (38 candidats déclarés au 25/11/2026) ; la liste officielle sera arrêtée par le Conseil constitutionnel en mars 2027.",
+  "withdrawn": [
+   {
+    "name": "François Ruffin",
+    "party": "Debout !",
+    "note": "retiré le 21 nov. 2026",
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
+   },
+   {
+    "name": "Clémentine Autain",
+    "party": "L'Après",
+    "note": "retirée en juillet 2026",
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
+   },
+   {
+    "name": "Olivier Faure",
+    "party": "Parti socialiste",
+    "note": "retiré",
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
+   },
+   {
+    "name": "Jérôme Guedj",
+    "party": "Parti socialiste",
+    "note": "retiré",
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
+   },
+   {
+    "name": "Lydie Massard",
+    "party": "Union démocratique bretonne",
+    "note": "retirée en septembre 2026",
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
+   },
+   {
+    "name": "Emmanuel Maurel",
+    "party": "Gauche républicaine et socialiste",
+    "note": "retiré",
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
+   },
+   {
+    "name": "Ségolène Royal",
+    "party": "Parti socialiste",
+    "note": "retirée",
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
+   }
+  ]
  },
  "lessonPatches": {
   "m10-09": {

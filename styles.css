@@ -1453,3 +1453,4 @@ a.promo-link:focus-visible { outline: 3px solid #f2c14e; outline-offset: 3px; }
 .promo-cta i { font-style: normal; transition: transform .15s; }
 a.promo-link:hover .promo-cta i { transform: translateX(4px); }
 .promo:not(.wide) .promo-cta { margin-top: 2px; }
+.others-out { margin: 10px 0 0 !important; }

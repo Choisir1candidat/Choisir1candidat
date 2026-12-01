@@ -432,12 +432,12 @@ function viewToday() {
   const t = planDay(keyOf(today()));
   const total = C.lessons.length, rate = successRate(), left = Math.max(0, daysLeft());
   const dayNum = t ? PLAN.indexOf(t) + 1 : null;
-  const nCand = K.candidates.length, official = K.officialCount;
+  const nCand = K.candidates.length + (K.others || []).length, official = K.officialCount;
   // 1. Les infos importantes (colonne de droite)
   const info = `<div class="card info-card"><div class="countdown">${URNE}<div class="big-num">J-${left}</div>
       <div class="muted">avant le 1er tour<br><strong style="color:var(--text)">${cap(fmtLong(FIRST_ROUND))} 2027</strong></div></div>
     <div class="info-grid">
-      <a class="info" href="#/candidates"><span class="info-num">${official || nCand}</span><span>${official ? 'candidats officiels' : 'candidats déclarés ou pressentis'}</span><small>${official ? 'Liste du Conseil constitutionnel' : 'Liste officielle : début mars 2027'}</small></a>
+      <a class="info" href="#/candidates"><span class="info-num">${official || nCand}</span><span>${official ? 'candidats officiels' : 'candidats déclarés'}</span><small>${official ? 'Liste du Conseil constitutionnel' : 'Liste officielle : début mars 2027'}</small></a>
       <div class="info"><span class="info-num">${fmtShort(parseKey(C.secondRound))}</span><span>2nd tour</span><small>Entre les deux premiers du 1er tour</small></div>
       <div class="info"><span class="info-num">≈ 10-12 mars</span><span>Fin des inscriptions</span><small>Sur les listes électorales · service-public.fr</small></div>
       <a class="info" href="#/program"><span class="info-num">${S.completed.length}/${total}</span><span>fiches lues</span><small>${rate !== null ? `${rate} % de bonnes réponses` : 'Ta progression'}${streak() ? ` · 🔥 ${streak()} j d'affilée` : ''}</small></a>
@@ -681,7 +681,7 @@ function viewCandidates(sel, pos) {
     // Règle 2 : les autres candidats déclarés (ni parti au Parlement, ni testés dans les sondages) sont simplement listés.
     const others = (K.others || []).filter((o) => o && o.name);
     if (others.length) h += `<section class="others"><h3>Autres candidats déclarés</h3>${K.othersNote ? `<p class="muted small">${esc(K.othersNote)}</p>` : ''}
-      <ul>${others.map((o) => `<li><strong>${esc(o.name)}</strong>${o.party ? ` · <span class="muted">${esc(o.party)}</span>` : ''}${o.note ? ` <span class="muted small">(${esc(o.note)}${/^https:\/\//.test(o.url || '') ? ` · <a href="${esc(o.url)}" target="_blank" rel="noopener">source</a>` : ''})</span>` : ''}</li>`).join('')}</ul></section>`;
+      <ul>${others.map((o) => `<li><strong>${esc(o.name)}</strong>${o.party ? ` · <span class="muted">${esc(o.party)}</span>` : ''}${o.note ? ` <span class="muted small">(${esc(o.note)}${/^https:\/\//.test(o.url || '') ? ` · <a href="${esc(o.url)}" target="_blank" rel="noopener">source</a>` : ''})</span>` : ''}</li>`).join('')}</ul>${(K.withdrawn || []).length ? `<p class="muted small others-out"><strong>Candidatures retirées :</strong> ${K.withdrawn.map((o) => `${esc(o.name)}${o.note ? ` (${esc(o.note)})` : ''}`).join(' · ')}.</p>` : ''}</section>`;
   } else {
     const th = K.themes.find((t) => t.id === candTheme) || K.themes[0];
     h += `<p class="muted small" style="margin:14px 0 6px">1. Choisis un thème <span class="swipe-hint">(fais glisser →)</span> :</p>
