@@ -106,7 +106,7 @@ const allItemsOf = (l) => itemsOf(l).concat(termItems(l));
 const DISC_COLORS = { 'Idées politiques': '#7b3fbf', Institutions: '#0055a4', 'Méthode': '#5f6b7a', Histoire: '#a0522d', Droit: '#2f4f7f', 'Économie': '#1e8e3e',
   'Société': '#d9730d', 'Écologie': '#2a9d8f', International: '#c2185b', Candidats: '#8a6d00' };
 const catPills = (it) => `<span class="qpills"><span class="qpill" style="--pc:${DISC_COLORS[it.lesson.discipline] || '#5f6b7a'}">${esc(it.lesson.discipline)}</span>`
-  + `<span class="qpill soft">${esc((moduleById[it.lesson.module] || {}).title || '')}</span>${it.kind === 'term' ? '<span class="qpill" style="--pc:#6d4c41">Vocabulaire</span>' : ''}</span>`;
+  + `${it.kind === 'term' ? '<span class="qpill" style="--pc:#6d4c41">Vocabulaire</span>' : ''}</span>`;
 function dueItems(lessons, limit = 3) {
   const t = keyOf(today());
   return lessons.flatMap(itemsOf).filter((it) => S.memory[it.id] && S.memory[it.id].due <= t)
@@ -223,7 +223,7 @@ function quizRunner(el, items, { showSource = false, onFinish = () => {}, untilA
       onFinish(firstGood); return;
     }
     const { it, retry } = queue[i], q = it.quiz, perm = shuffle(q.choices.map((_, k) => k));
-    el.innerHTML = `${scorebar()}<div class="muted small" style="margin-top:10px">${retry ? '<span class="tag">↻ À revoir</span> ' : ''}${showSource ? `${catPills(it)}<span class="qsrc">Fiche : ${esc(it.lesson.title)}</span>` : ''}</div>
+    el.innerHTML = `${scorebar()}<div class="qmeta"><span>${retry ? '<span class="tag">↻ À revoir</span> ' : ''}${showSource ? catPills(it) : ''}</span>${showSource ? `<span class="qsrc">Fiche : ${esc(it.lesson.title)}</span>` : ''}</div>
       <p><strong>${esc(q.question)}</strong></p>
       ${perm.map((j, n) => `<button class="choice" data-j="${j}"><span class="key-hint">${QKEYS[n] || ''}</span><span class="grow">${esc(q.choices[j])}</span><span class="mark"></span></button>`).join('')}
       <div class="feedback"></div><p class="kbd-help">Clavier : ${perm.map((_, n) => `<kbd>${QKEYS[n]}</kbd>`).join(' ')} pour répondre · <kbd>Espace</kbd> pour voir la réponse, puis pour passer à la suite</p>`;
