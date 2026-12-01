@@ -26,7 +26,7 @@ const moduleById = Object.fromEntries(C.modules.map((m) => [m.id, m]));
 const weekByNum = Object.fromEntries(C.weeks.map((w) => [w.number, w]));
 const FIRST_ROUND = parseKey(C.firstRound);
 
-/* ---------- État persistant (stockage local) ---------- */
+/* ---------- État : progression (onglet + compte) et réglages (appareil) ---------- */
 const STORE = 'civis-state-v2';
 const S_DEFAULTS = () => ({
   startDate: keyOf(today()), completed: [], sessions: [], memory: {}, answers: {}, journal: {},
@@ -35,21 +35,35 @@ const S_DEFAULTS = () => ({
 });
 // Réglages de l'appareil, gardés à la déconnexion (tout le reste est la progression liée au compte).
 const S_PREFS = ['sideWidth', 'audioRate', 'voiceName', 'theme', 'notifEnabled', 'notifTime'];
-const S = Object.assign(S_DEFAULTS(), (() => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (_) { return {}; } })());
-// Sans session enregistrée : la progression d'un compte n'est pas affichée. Une ancienne progression sans compte (d'avant S.owner)
-// est mise de côté une seule fois (civis-state-untagged) ; elle est fusionnée dans le compte à la prochaine connexion.
+// Progression : gardée seulement le temps de l'onglet (sessionStorage), effacée quand on ferme le site ;
+// avec un compte connecté, elle est enregistrée dans le compte (Supabase) et revient à la connexion.
+// Réglages d'affichage (S_PREFS) : gardés sur l'appareil (localStorage, clé c1c-prefs).
+const PREFS_KEY = 'c1c-prefs';
+const readJSON = (st, k) => { try { return JSON.parse(st.getItem(k) || 'null'); } catch (_) { return null; } };
+const S = Object.assign(S_DEFAULTS(), readJSON(localStorage, PREFS_KEY) || {}, readJSON(sessionStorage, STORE) || {});
+const persist = () => {
+  try { sessionStorage.setItem(STORE, JSON.stringify(S)); } catch (_) {}
+  const p = {}; S_PREFS.forEach((k) => { if (k in S) p[k] = S[k]; });
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify(p)); } catch (_) {}
+};
+// Ancienne version : la progression était gardée dans le navigateur (localStorage). On récupère les réglages,
+// et la progression est mise de côté (civis-state-untagged) pour être fusionnée dans le compte à la prochaine connexion.
 (() => {
-  let auth = null; try { auth = JSON.parse(localStorage.getItem('c1c-auth') || 'null'); } catch (_) {}
+  const old = readJSON(localStorage, STORE); if (!old) return;
+  S_PREFS.forEach((k) => { if (k in old && !readJSON(localStorage, PREFS_KEY)) S[k] = old[k]; });
+  const has = (old.completed || []).length || (old.sessions || []).length || Object.keys(old.memory || {}).length || old.started;
+  try { if (has && !localStorage.getItem('civis-state-untagged')) localStorage.setItem('civis-state-untagged', JSON.stringify(old)); localStorage.removeItem(STORE); } catch (_) {}
+})();
+// Progression d'un compte dans l'onglet alors qu'aucune session n'est enregistrée : on ne l'affiche pas.
+(() => {
+  const auth = readJSON(localStorage, 'c1c-auth');
   if (auth && auth.refresh_token) return;
-  let migrated = false; try { migrated = !!localStorage.getItem('c1c-owner-migr'); localStorage.setItem('c1c-owner-migr', '1'); } catch (_) {}
-  const has = (S.completed || []).length || (S.sessions || []).length || Object.keys(S.memory || {}).length || S.started;
-  if (!S.owner && !(has && !migrated)) return;
-  try { if (!S.owner) localStorage.setItem('civis-state-untagged', JSON.stringify(S)); } catch (_) {}
+  if (!S.owner) return;
   const keep = {}; S_PREFS.forEach((k) => { if (k in S) keep[k] = S[k]; });
   Object.keys(S).forEach((k) => delete S[k]); Object.assign(S, S_DEFAULTS(), keep);
-  try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (_) {}
 })();
-const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (_) {} scheduleNotifications(); renderSide(); if (window.queueSync) window.queueSync(); };
+persist();
+const save = () => { persist(); scheduleNotifications(); renderSide(); if (window.queueSync) window.queueSync(); };
 const IMG = window.IMAGE_CREDITS || { candidates: {}, lessons: {} };
 // Adresse du fichier de mise à jour publié chaque jour (modifiable dans Réglages).
 const DEFAULT_UPDATE_URL = window.UPDATE_URL || '';
@@ -187,7 +201,7 @@ function buildPlan() {
   }
 }
 buildPlan();
-try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (_) {}
+persist();
 const planDay = (k) => PLAN.find((d) => d.key === k);
 const unlocked = () => { const t = today(); return PLAN.filter((d) => d.date <= t && d.kind === 'session').flatMap((d) => d.lessons); };
 const missed = () => { const t = today(); return PLAN.filter((d) => d.date < t && d.lessons.length && !sessionDone(d)); };
@@ -341,7 +355,7 @@ function flashcards(el, terms) {
 
 function reflection(key, prompt) {
   return `<p><strong>${esc(prompt)}</strong></p><textarea data-journal="${esc(key)}" placeholder="Écris librement…">${esc(S.journal[key] || '')}</textarea>
-    <p class="muted small">Facultatif — ta réponse est enregistrée sur cet appareil (et dans ton compte si tu es connecté).</p>`;
+    <p class="muted small">Facultatif — ta réponse est gardée jusqu'à la fermeture du site, et enregistrée dans ton compte si tu es connecté.</p>`;
 }
 function bindJournal(root) {
   root.querySelectorAll('textarea[data-journal]').forEach((t) => t.addEventListener('input', () => {
@@ -1470,14 +1484,14 @@ async function pullAndMerge() {
   if (S.owner && S.owner !== user.id) clearLocalProgress();
   try { const old = JSON.parse(localStorage.getItem('civis-state-untagged') || 'null'); if (old) { Object.assign(S, mergeStates(S, old)); localStorage.removeItem('civis-state-untagged'); } } catch (_) {}
   if (data && data.data) { const keep = S.sideWidth; Object.assign(S, mergeStates(S, data.data)); S.sideWidth = keep; }
-  S.owner = user.id; buildPlan(); try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (_) {} applyTheme();
+  S.owner = user.id; buildPlan(); persist(); applyTheme();
   pulled = true; await pushProgress(); renderSide();
 }
 const syncLabel = () => lastSync ? `✅ Progression sauvegardée à ${lastSync.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : 'Synchronisation…';
 if (sb) {
   sb.auth.onAuthStateChange((event, session) => {
     const was = user; user = session ? session.user : null; authKnown = true;
-    if (user && !pulled) setTimeout(async () => { await pullAndMerge(); if (location.search.includes('code=')) { history.replaceState(null, '', location.pathname + '#/account'); route(); } else { const h = location.hash || ''; if (h.startsWith('#/account') || h.startsWith('#/today') || h === '' || h === '#/') route(); else renderSide(); } }, 0);
+    if (user && !pulled) setTimeout(async () => { await pullAndMerge(); if (location.search.includes('code=')) { history.replaceState(null, '', location.pathname + '#/account'); route(); } else { const h = location.hash || ''; if (/^#\/(session|weekly|quiz|chrono|match|review)/.test(h)) renderSide(); else route(); } }, 0);
     // Sans connexion, la progression d'un compte (S.owner) ne reste pas affichée : elle revient à la reconnexion.
     if (!user) { pulled = false; lastSync = null; if (S.owner || (event === 'SIGNED_OUT' && was)) { clearLocalProgress(); route(); } }
     renderSide();
@@ -1489,8 +1503,7 @@ function clearLocalProgress() {
   const keep = {}; S_PREFS.forEach((k) => { if (k in S) keep[k] = S[k]; });
   Object.keys(S).forEach((k) => delete S[k]);
   Object.assign(S, S_DEFAULTS(), keep);
-  try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (_) {}
-  buildPlan(); renderSide();
+  persist(); buildPlan(); renderSide();
 }
 async function logout() {
   if (!sb) return;
@@ -1536,7 +1549,7 @@ function bindCalendar(rerender) {
   if (el) el.onchange = (e) => { if (e.target.value) { S.startDate = e.target.value; buildPlan(); save(); toast('Calendrier recalculé'); rerender(); } };
 }
 function viewAccount() {
-  if (!sb) { $view.innerHTML = '<h1>👤 Mon compte</h1><p class="muted">La connexion est momentanément indisponible. Ta progression reste enregistrée dans ce navigateur.</p>'; return; }
+  if (!sb) { $view.innerHTML = '<h1>👤 Mon compte</h1><p class="muted">La connexion est momentanément indisponible. Ta progression est gardée jusqu'à la fermeture du site.</p>'; return; }
   if (user) {
     $view.innerHTML = `<h1>👤 Mon compte</h1>
       <div class="account-grid">
@@ -1546,7 +1559,7 @@ function viewAccount() {
           <div class="row wrap qcol-actions" style="gap:8px"><button class="btn" id="sync-now">🔄 Synchroniser maintenant</button><button class="btn secondary" id="logout">Se déconnecter</button></div></section>
         ${calendarCard()}
         <section class="qcol"><div class="qcol-icon">🗑️</div><h2>Supprimer mon compte</h2>
-          <p>Ton adresse e-mail et la progression sauvegardée en ligne seront <strong>définitivement effacées</strong>. La progression reste dans ce navigateur, sauf si tu la réinitialises dans Réglages.</p>
+          <p>Ton adresse e-mail et la progression sauvegardée en ligne seront <strong>définitivement effacées</strong>. La progression affichée sera effacée à la fermeture du site.</p>
           <div class="qcol-actions"><button class="btn danger" id="delete">Supprimer mon compte et mes données</button></div></section>
       </div>`;
     bindCalendar(viewAccount);
@@ -1578,7 +1591,7 @@ function viewAccount() {
         <p id="acc-msg" class="small"></p></section>
       <section class="qcol"><div class="qcol-icon">🔒</div><h2>Ce que ça change</h2>
         <ul class="s-list-small"><li>Ta progression est sauvegardée automatiquement</li><li>Tu la retrouves sur ordinateur, téléphone et tablette</li><li>Aucun mot de passe à retenir</li><li>Tes données sont hébergées dans l'Union européenne</li><li>Tu peux supprimer ton compte à tout moment</li></ul>
-        <p class="muted small">Le compte est facultatif : sans compte, ta progression reste enregistrée dans ce navigateur.</p></section>
+        <p class="muted small">Le compte est facultatif, mais sans compte ta progression est effacée quand tu fermes le site.</p></section>
     </div>`;
   const msg = (t, ok) => { const m = document.getElementById('acc-msg'); m.textContent = t; m.className = 'small ' + (ok ? 'ok' : 'ko'); };
   let email = '';
