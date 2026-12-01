@@ -1220,3 +1220,21 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px soli
   .day-actions .wp-play { width: 36px; height: 36px; }
   .day-actions .wp-wave { height: 24px; }
 }
+
+/* Bouton de compte replié : icône + voyant ; il se déplie au survol (et un instant à l'arrivée) */
+.account-pill { gap: 0; padding: 7px; border-radius: 999px; transition: gap .35s cubic-bezier(.2,.8,.2,1), padding .35s cubic-bezier(.2,.8,.2,1), transform .12s, box-shadow .15s; }
+.account-pill .ap-icon { position: relative; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.95); font-size: 17px; line-height: 1; }
+.account-pill .ap-dot { position: absolute; right: -2px; bottom: -2px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; }
+.account-pill:not(.on) .ap-dot { background: #ffd54a; }
+.account-pill.on .ap-dot { background: #1e8e3e; box-shadow: none; }
+.account-pill.on .ap-icon { background: #e8f5ec; }
+.account-pill .ap-text { display: inline-block; max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; vertical-align: middle;
+  transition: max-width .4s cubic-bezier(.2,.8,.2,1), opacity .25s ease, margin .4s cubic-bezier(.2,.8,.2,1); }
+.account-pill:hover, .account-pill:focus-visible, .account-pill.peek { gap: 10px; padding: 7px 16px 7px 7px; }
+.account-pill:hover .ap-text, .account-pill:focus-visible .ap-text, .account-pill.peek .ap-text { max-width: 280px; opacity: 1; }
+@media (max-width: 760px) {
+  .account-pill, .account-pill.peek { padding: 4px; gap: 0; }
+  .account-pill .ap-icon { display: grid; width: 28px; height: 28px; font-size: 15px; }
+  .account-pill .ap-text, .account-pill.peek .ap-text { max-width: 0; opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .account-pill, .account-pill .ap-text { transition: none; } }
