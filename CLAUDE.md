@@ -25,4 +25,14 @@ Tâche planifiée Claude chaque jour à 5 h 41 (Paris), session `session_0146dBi
 Design : suivre le skill `apple-design` ; couleurs uniformes : tous les encarts en fond bleuté (--card, --card-line en fin de styles.css), écrire « quizz » (choix de l'utilisateur, même si les dictionnaires écrivent « quiz ») (`.claude/skills/`, couche « Finitions Apple » en fin de `styles.css`). Pleine largeur ; encarts côte à côte de même hauteur ; tout visible sans trop défiler ; bouton Retour seulement dans les sous-pages ; rien qui déborde ou se chevauche (vérifier iPhone 390 px) ; pas de ludification ; neutralité politique.
 
 ## À faire / idées en attente
-Rédiger le livre PDF ; HTTPS ; e-mails de connexion via Brevo avant le lancement public ; publicité (AdSense + bandeau cookies) plus tard.
+- **Liste des candidats** : choisir une règle (1 = tous les déclarés ; 2 = recommandé : fiches complètes pour partis au Parlement ou candidats testés dans les sondages + liste « Autres candidats déclarés » ; 3 = attendre la liste officielle de mars). Manquent notamment Teddy Riner (déclaré le 09/11/2026), Francis Lalanne (19/08/2026), Sylvain Durif (23/08/2026). Puis adapter la consigne de la tâche quotidienne.
+- **Consigne de la tâche quotidienne** : l'utilisateur doit coller dans sa conversation l'ajout `quizAdds` / `quizFixes` (Claude ne peut pas la modifier depuis une autre session) et lui rappeler : aucun sondage dans `news`.
+- **E-mail** : créer une redirection gratuite OVH `contact@choisir1candidat.fr` → Gmail, puis remplacer l'adresse perso dans mentions-legales.html, confidentialite.html et app.js (lien « Signale-la »).
+- **Notification des messages Contact** : `supabase/contact_notification.sql` (Brevo) fourni, pas encore confirmé par l'utilisateur.
+- **Connexion** : vérifier en réel que le lien magique connecte bien et que la session survit au rechargement (sinon : http/https, boucliers Brave).
+- Rédiger le livre PDF ; HTTPS (« Enforce HTTPS » dans Settings › Pages ; DNS OVH : 4 A vers 185.199.108-111.153, CNAME www → choisir1candidat.fr) ; e-mails de connexion via Brevo avant le lancement public ; publicité (AdSense + bandeau cookies) plus tard.
+
+## Méthode de travail
+- Branche de travail `claude/eloquent-davinci-lj5m4m`, puis `git push origin <branche>:main` (faire `git fetch origin main && git merge origin/main` avant : la tâche quotidienne publie sur main).
+- Vérifier avec Playwright à plusieurs tailles (1920×1040 = écran de l'utilisateur, 1440×780, 1366×650, 1280×620, 1100×700, iPhone 390 px) : « Aujourd'hui », fin de séance, Contact doivent tenir sans défiler.
+- L'utilisateur voit souvent une ancienne version : lui rappeler Cmd + Maj + R.
