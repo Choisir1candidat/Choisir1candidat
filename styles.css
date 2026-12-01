@@ -1948,3 +1948,6 @@ body.landing { background: linear-gradient(180deg, #6fb0ea 0%, #a9d2f4 55%, #e3f
   .dg-ic { font-size: 16px; } .dg-steps strong { font-size: 13.5px; }
 }
 @media (max-width: 760px) { .dg-steps li::after { display: none; } .dg-foot { flex-wrap: wrap; } }
+
+/* Quizz : le bouton de la dernière question (« Voir mon score ») est un vrai bouton principal, bien visible */
+.btn.q-last { margin-top: 12px; }

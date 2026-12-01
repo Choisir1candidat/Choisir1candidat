@@ -181,5 +181,182 @@ window.AUDIO = {
     "Son mandat est aussi marqué par le terrorisme : Charlie Hebdo en janvier deux mille quinze, le treize novembre deux mille quinze à Paris, puis Nice le quatorze juillet deux mille seize. L'état d'urgence durera deux ans. Très impopulaire, Hollande annonce en décembre deux mille seize qu'il ne se représente pas. C'est une première pour un président en fin de premier mandat.",
     "Beaucoup de Français ont alors l'impression que la droite et la gauche au pouvoir se ressemblent, et que le chômage ne baisse pas. Ce sentiment ouvre la voie à Emmanuel Macron, et à la montée des partis qui contestent le système.",
     "Pour résumer. Sous Sarkozy, la crise de deux mille huit et une grande réforme de la Constitution qui crée la QPC. Sous Hollande, le mariage pour tous, les attentats, et un président qui renonce à se représenter. Et au bout du compte, une défiance croissante envers les partis de gouvernement.",
+  ],
+
+  'm2-10': [
+    "Aujourd'hui, on entre dans l'histoire très récente : les cinq premières années d'Emmanuel Macron, de deux mille dix-sept à deux mille vingt-deux.",
+    "En deux mille dix-sept, Emmanuel Macron a trente-neuf ans. Il a été ministre de l'Économie de François Hollande, mais il n'a jamais été élu. Il crée son propre mouvement, En Marche, et se présente comme étant à la fois de droite et de gauche.",
+    "Le premier tour est un choc : pour la première fois, ni le Parti socialiste ni la droite des Républicains ne sont au second tour. Macron arrive en tête, devant Marine Le Pen, François Fillon et Jean-Luc Mélenchon. Au second tour, il l'emporte largement, avec environ deux tiers des voix.",
+    "Avec une large majorité à l'Assemblée, il réforme vite. Le Code du travail est modifié par ordonnances. L'impôt sur la fortune est remplacé par un impôt sur la seule fortune immobilière. Les revenus du capital sont taxés à un taux unique de trente pour cent. Et la taxe d'habitation est peu à peu supprimée.",
+    "Puis arrivent deux crises. Fin deux mille dix-huit, les Gilets jaunes se soulèvent, au départ contre une hausse des taxes sur les carburants. C'est la colère d'une France des petites villes et des campagnes. Ensuite, en deux mille vingt, le Covid : confinements, et un soutien massif à l'économie, le fameux quoi qu'il en coûte.",
+    "En deux mille vingt-deux, Macron est réélu face à Marine Le Pen. Mais aux législatives, il n'a plus qu'une majorité relative. Le Rassemblement national fait entrer quatre-vingt-neuf députés. Désormais, la vie politique se joue entre trois blocs : la gauche, le centre et la droite modérée, et l'extrême droite.",
+    "Pour résumer. En deux mille dix-sept, Macron gagne sans grand parti traditionnel. Il réforme vite, puis affronte les Gilets jaunes et le Covid. En deux mille vingt-deux, il est réélu, mais sans majorité absolue, dans un paysage en trois blocs.",
+  ],
+
+  'm2-11': [
+    "Aujourd'hui, une période agitée, que tu as peut-être suivie dans l'actualité : de deux mille vingt-deux à deux mille vingt-six.",
+    "Sans majorité absolue, les gouvernements d'Élisabeth Borne puis de Gabriel Attal doivent négocier chaque texte, ou utiliser le quarante-neuf trois. C'est ainsi qu'en deux mille vingt-trois, la réforme des retraites, qui repousse l'âge légal de soixante-deux à soixante-quatre ans, est adoptée, malgré des mois de manifestations.",
+    "Le neuf juin deux mille vingt-quatre, le Rassemblement national arrive très largement en tête des élections européennes. Le soir même, Emmanuel Macron dissout l'Assemblée nationale. Surprise générale.",
+    "Les nouvelles élections donnent une Assemblée coupée en trois blocs, sans majorité. La gauche, réunie dans le Nouveau Front populaire, a le plus de sièges. Le Rassemblement national a le plus de voix, mais les désistements au second tour l'ont freiné.",
+    "Commence alors une valse des Premiers ministres. Michel Barnier est renversé par une motion de censure en décembre deux mille vingt-quatre. C'est la première fois depuis mille neuf cent soixante-deux. François Bayrou tombe en septembre deux mille vingt-cinq, sur un vote de confiance qu'il avait lui-même demandé. Puis Sébastien Lecornu fait adopter le budget de la Sécurité sociale en suspendant la réforme des retraites jusqu'après la présidentielle.",
+    "Deux fois de suite, le budget n'est pas prêt au premier janvier. Il faut alors voter une loi spéciale, juste pour continuer à lever les impôts. Cette instabilité inquiète pour les finances publiques et relance le débat sur nos institutions.",
+    "Pour résumer. En deux mille vingt-trois, la retraite à soixante-quatre ans passe par le quarante-neuf trois. En juin deux mille vingt-quatre, la dissolution produit une Assemblée sans majorité. Et depuis, les gouvernements tombent ou vivent sous la menace, avec des budgets votés dans la difficulté.",
+  ],
+
+  'm9-06': [
+    "Aujourd'hui, on fait le point sur les élections de deux mille vingt-quatre à deux mille vingt-six. Elles disent beaucoup des forces en présence avant la présidentielle.",
+    "Commençons par les européennes de juin deux mille vingt-quatre. La liste du Rassemblement national, menée par Jordan Bardella, obtient plus de trente et un pour cent. C'est plus du double de la liste du camp présidentiel. Derrière, on trouve la liste socialiste de Raphaël Glucksmann, puis La France insoumise et les Républicains.",
+    "Ce résultat pousse Emmanuel Macron à dissoudre. Aux législatives qui suivent, les Français votent beaucoup : deux électeurs sur trois au premier tour, du jamais vu depuis la fin des années quatre-vingt-dix.",
+    "Le Rassemblement national et ses alliés arrivent en tête en voix. Mais entre les deux tours, de nombreux candidats se désistent pour lui faire barrage. Résultat : la gauche du Nouveau Front populaire obtient le plus de sièges, devant le camp présidentiel, puis le Rassemblement national. Personne n'approche la majorité absolue.",
+    "Enfin, les municipales de mars deux mille vingt-six. La gauche garde Paris, Marseille et Lyon. Éric Ciotti, allié du Rassemblement national, gagne Nice. Le Rassemblement national progresse dans des villes moyennes, sans conquérir de grande ville. Et la participation est faible.",
+    "Pourquoi c'est important pour deux mille vingt-sept ? Parce que ces votes mesurent les rapports de force. Et parce que les maires sont la grande majorité des élus qui peuvent donner leur parrainage à un candidat à la présidentielle.",
+    "Pour résumer. Aux européennes, le Rassemblement national domine. Aux législatives, il est premier en voix mais troisième en sièges. Et aux municipales, la gauche tient les grandes villes, tandis que le Rassemblement national progresse dans les villes moyennes.",
+  ],
+
+  'm2-14': [
+    "Aujourd'hui, on remonte le fil de toutes les élections présidentielles, de mille neuf cent soixante-cinq à deux mille vingt-deux. Tu vas voir qu'elles réservent souvent des surprises.",
+    "Depuis mille neuf cent soixante-cinq, le président est élu directement par tous les Français, en deux tours. La première fois, de Gaulle lui-même est mis en ballottage par François Mitterrand, avant de gagner au second tour.",
+    "Ensuite, les vainqueurs se succèdent : Pompidou, Giscard d'Estaing, Mitterrand deux fois, Chirac deux fois, Sarkozy, Hollande, puis Macron deux fois.",
+    "La plupart des seconds tours sont serrés. Le plus serré de tous, c'est mille neuf cent soixante-quatorze : Giscard ne devance Mitterrand que d'environ quatre cent vingt-cinq mille voix. Les deux exceptions sont deux mille deux et deux mille dix-sept, quand le vainqueur affrontait l'extrême droite.",
+    "Et les surprises sont nombreuses. En mille neuf cent quatre-vingt-quinze, Édouard Balladur, favori des sondages en hiver, est éliminé au premier tour. En deux mille deux, Lionel Jospin est devancé de justesse par Jean-Marie Le Pen. En deux mille dix-sept, François Fillon, lui aussi favori, s'effondre après une affaire judiciaire, et c'est Emmanuel Macron, presque inconnu trois ans plus tôt, qui gagne.",
+    "On voit aussi trois tendances. Les Français votent un peu moins qu'avant au premier tour. Les candidats des extrêmes progressent. Et le front républicain contre l'extrême droite s'affaiblit : quatre-vingt-deux pour cent en deux mille deux, à peine plus de cinquante-huit pour cent en deux mille vingt-deux.",
+    "Pour résumer. Les présidentielles sont souvent serrées et pleines de surprises. Les favoris de l'hiver ne gagnent pas toujours. Alors méfie-toi des sondages faits plusieurs mois avant le vote.",
+  ],
+
+  'm2-13': [
+    "Aujourd'hui, une grande aventure qui touche ta vie de tous les jours : la construction européenne.",
+    "Tout commence le neuf mai mille neuf cent cinquante. Cinq ans après la guerre, le ministre français Robert Schuman propose de mettre en commun le charbon et l'acier de la France et de l'Allemagne. L'idée : si l'on partage ce qui sert à fabriquer les armes, la guerre devient impossible. Six pays créent ainsi la Communauté européenne du charbon et de l'acier.",
+    "En mille neuf cent cinquante-sept, le traité de Rome va plus loin : il crée un marché commun et une politique agricole commune.",
+    "Ensuite, l'Europe grandit. Le Royaume-Uni entre en mille neuf cent soixante-treize. En deux mille quatre, dix pays rejoignent l'Union d'un coup, surtout d'Europe centrale et de l'Est. Elle s'approfondit aussi : en mille neuf cent quatre-vingt-douze, le traité de Maastricht crée l'Union européenne et prépare l'euro, qui arrive dans nos portefeuilles en deux mille deux.",
+    "Elle traverse aussi des crises. En deux mille cinq, les Français disent non à une Constitution européenne. Puis viennent la crise de la zone euro, la crise migratoire, et le Brexit, en deux mille vingt. La même année, face au Covid, les pays européens empruntent ensemble, pour la première fois à cette échelle, sept cent cinquante milliards d'euros.",
+    "Depuis deux mille vingt-deux et la guerre en Ukraine, l'Union aide Kiev et parle de défense commune. L'Ukraine et la Moldavie sont candidates pour entrer dans l'Union. Mais accueillir de nouveaux pays obligerait à changer les règles, notamment l'unanimité.",
+    "Pour résumer. Neuf mai mille neuf cent cinquante, la déclaration Schuman. Mille neuf cent cinquante-sept, le traité de Rome. Mille neuf cent quatre-vingt-douze, Maastricht. Deux mille deux, l'euro. Et aujourd'hui, un débat sur l'élargissement et la défense.",
+  ],
+
+  'm3-09': [
+    "Aujourd'hui, une question qu'on se pose souvent sans trop savoir y répondre : dans l'Union européenne, qui décide quoi ?",
+    "L'Union compte vingt-sept pays. Retiens cinq institutions. La Commission européenne propose les lois et vérifie qu'on respecte les traités. Le Parlement européen, que tu élis tous les cinq ans, vote les lois et le budget. Le Conseil de l'Union européenne réunit les ministres des pays, et vote lui aussi les lois. Le Conseil européen rassemble les chefs d'État et de gouvernement, qui fixent les grandes orientations. Et la Cour de justice fait respecter le droit européen.",
+    "Comment naît une loi européenne ? La Commission propose. Puis le Parlement et le Conseil doivent se mettre d'accord sur le même texte. Le Conseil vote le plus souvent à une majorité renforcée, mais il faut l'accord de tous les pays sur des sujets sensibles, comme les impôts ou la politique étrangère.",
+    "Certains domaines appartiennent à l'Union : le commerce avec le reste du monde, les règles de concurrence, et la monnaie pour les pays qui ont l'euro. D'autres sont partagés, comme l'agriculture, l'environnement ou l'énergie. Mais l'école, la santé, l'impôt sur le revenu ou la défense restent surtout l'affaire des États.",
+    "Une règle clé : le droit européen passe avant les lois nationales. C'est pour ça que certaines promesses de campagne se heurtent aux traités. Il faut alors négocier une exception, convaincre les autres pays de changer les règles, ou accepter un conflit.",
+    "Pour résumer. La Commission propose, le Parlement et le Conseil décident. Commerce, concurrence et monnaie sont européens ; école, santé et défense restent surtout nationales. Et le droit européen l'emporte sur la loi française.",
+  ],
+
+  'm3-01': [
+    "Aujourd'hui, on s'intéresse au personnage central de la cinquième République : le président. Que peut-il vraiment faire ?",
+    "D'après la Constitution, le président veille au respect de la Constitution et fait en sorte que les institutions fonctionnent. Concrètement, il préside le Conseil des ministres, il promulgue les lois, il est chef des armées et il négocie les traités.",
+    "Certains de ses pouvoirs, il les exerce tout seul. On les appelle des pouvoirs propres. Il nomme le Premier ministre. Il peut dissoudre l'Assemblée nationale. Il peut soumettre certains projets à un référendum, sur proposition du gouvernement. Et en cas de crise très grave, il peut prendre des pouvoirs exceptionnels.",
+    "Mais pour ses autres décisions, il lui faut la signature d'un ministre. Et surtout, c'est le gouvernement qui conduit la politique du pays. Or le gouvernement dépend de l'Assemblée nationale, qui peut le renverser.",
+    "Alors retiens bien ceci. Quand le président a une majorité de députés derrière lui, il dirige vraiment le pays. Sans majorité, il garde la main sur la défense et la diplomatie, mais pour les impôts, les retraites ou l'école, il ne peut presque rien faire seul.",
+    "C'est essentiel pour deux mille vingt-sept : un programme présidentiel ne s'applique qu'avec une majorité à l'Assemblée.",
+    "Pour résumer. Le président nomme le Premier ministre, peut dissoudre et proposer un référendum. Il est chef des armées. Mais sans majorité à l'Assemblée, il ne peut pas appliquer son programme.",
+  ],
+
+  'm3-12': [
+    "Aujourd'hui, on regarde les règles qui encadrent le président lui-même : la durée de son mandat, sa protection, et ce qui se passe s'il doit partir.",
+    "Le président est élu pour cinq ans. Depuis deux mille huit, il ne peut pas faire plus de deux mandats de suite.",
+    "Pendant son mandat, il est protégé. Pour ce qu'il fait en tant que président, il n'a pas de comptes à rendre devant la justice. Et pour le reste, on ne peut pas le poursuivre ni l'obliger à témoigner tant qu'il est en fonction. Les procédures reprennent un mois après la fin de son mandat.",
+    "Peut-on le destituer ? Oui, en théorie. Le Parlement réuni en Haute Cour peut le faire, à la majorité des deux tiers, s'il a gravement manqué à ses devoirs. Cela n'est jamais arrivé. En deux mille vingt-quatre, La France insoumise a tenté une procédure : elle a passé une première étape à l'Assemblée, puis a été rejetée en commission.",
+    "Et si le président démissionne ou meurt ? C'est le président du Sénat qui assure l'intérim. Alain Poher l'a fait deux fois, en mille neuf cent soixante-neuf et en mille neuf cent soixante-quatorze. Une nouvelle élection a lieu dans les vingt à trente-cinq jours.",
+    "Dernier point : l'article seize, qui donne des pouvoirs exceptionnels en cas de crise grave. Il n'a servi qu'une fois, en mille neuf cent soixante et un, pendant le putsch des généraux à Alger.",
+    "Pour résumer. Cinq ans de mandat, deux mandats de suite au maximum. Le président est protégé de la justice pendant son mandat. Il peut être destitué, mais c'est très difficile. Et s'il part, le président du Sénat assure l'intérim.",
+  ],
+
+  'm3-02': [
+    "Aujourd'hui, on s'intéresse à celui qui gouverne au quotidien : le Premier ministre, et son gouvernement.",
+    "La Constitution le dit clairement, à l'article vingt : c'est le gouvernement qui détermine et conduit la politique de la nation. Il dispose de l'administration et de l'armée.",
+    "À sa tête, le Premier ministre. Il propose au président le nom des ministres, il coordonne leur travail, et il prend des décrets, c'est-à-dire des règles qui complètent les lois.",
+    "Le président le nomme librement. Mais attention : le Premier ministre doit pouvoir survivre à l'Assemblée nationale, qui peut renverser le gouvernement par une motion de censure. Donc en pratique, son choix dépend des forces en présence à l'Assemblée.",
+    "Les ministres sont solidaires : ils défendent ensemble les décisions du gouvernement. Ils ne peuvent pas rester députés pendant qu'ils sont ministres. Et ils se réunissent chaque semaine en Conseil des ministres, présidé par le chef de l'État.",
+    "Quand le président a une large majorité, le Premier ministre sert souvent de fusible : on le change pour relancer le mandat. Depuis deux mille vingt-deux, faute de majorité, les Premiers ministres se succèdent très vite. Ils ont plus de marge de manœuvre, mais ils sont aussi beaucoup plus fragiles.",
+    "Pour résumer. Le gouvernement conduit la politique du pays. Le Premier ministre dirige les ministres et prend des décrets. Et il dépend de l'Assemblée nationale, qui peut le renverser.",
+  ],
+
+  'm3-10': [
+    "Aujourd'hui, on regarde ce qui se passe juste après la présidentielle : les élections législatives. Elles sont presque aussi importantes.",
+    "Depuis deux mille deux, on élit les députés quelques semaines après le président. Jusqu'en deux mille dix-sept, les électeurs lui donnaient toujours une majorité absolue. Mais en deux mille vingt-deux, il n'a eu qu'une majorité relative. Et en deux mille vingt-quatre, plus personne n'avait de majorité.",
+    "Comment ça marche ? La France est découpée en cinq cent soixante-dix-sept circonscriptions, dont onze pour les Français de l'étranger. Chacune élit un député, en deux tours.",
+    "Au premier tour, il faut plus de la moitié des voix pour être élu directement. Sinon, il y a un second tour. Les deux premiers y vont, et aussi tous ceux qui ont obtenu au moins douze et demi pour cent des inscrits. Il peut donc y avoir trois candidats au second tour : c'est une triangulaire.",
+    "Pour gouverner tranquillement, il faut deux cent quatre-vingt-neuf députés, la majorité absolue. Un président élu en mai deux mille vingt-sept voudra très probablement dissoudre l'Assemblée pour obtenir cette majorité. Tu revoterais alors en juin.",
+    "Alors, pour chaque candidat, pose-toi cette question : avec qui va-t-il gouverner ? Sa capacité à rassembler une majorité compte autant que son programme.",
+    "Pour résumer. Cinq cent soixante-dix-sept députés, élus en deux tours. Il en faut deux cent quatre-vingt-neuf pour la majorité absolue. Et sans majorité, un président ne peut pas appliquer son programme.",
+  ],
+
+  'm10-18': [
+    "Aujourd'hui, on se projette juste après le second tour de deux mille vingt-sept. Car le soir du deux mai, l'histoire ne s'arrête pas.",
+    "Le nouveau président prendra ses fonctions au plus tard le treize mai deux mille vingt-sept, à la fin du mandat d'Emmanuel Macron. Il nommera un Premier ministre. Et très probablement, il dissoudra l'Assemblée pour chercher une majorité. Il y aurait alors des législatives en juin.",
+    "Quatre scénarios sont possibles. Premier scénario : une majorité absolue. Le président applique son programme, comme entre deux mille deux et deux mille dix-sept.",
+    "Deuxième scénario : une majorité relative. Il doit négocier chaque texte, comme entre deux mille vingt-deux et deux mille vingt-quatre. Troisième scénario : une coalition. Plusieurs partis signent un accord pour gouverner ensemble, comme en Allemagne. C'est encore rare en France.",
+    "Quatrième scénario : la cohabitation. Une majorité opposée au président impose son Premier ministre, comme en quatre-vingt-six, quatre-vingt-treize et quatre-vingt-dix-sept. Le président garde alors surtout la défense et la diplomatie.",
+    "Ce qu'un président peut faire seul et vite, c'est nommer, dissoudre, agir en diplomatie et en défense. Pour le reste, les impôts, les retraites, l'immigration, le budget, il lui faut une majorité. C'est pour ça que ton vote aux législatives comptera autant que ton vote à la présidentielle.",
+    "Pour résumer. Prise de fonction au plus tard le treize mai. Législatives probables en juin. Et quatre scénarios : majorité absolue, majorité relative, coalition ou cohabitation.",
+  ],
+
+  'm3-03': [
+    "Aujourd'hui, on visite le Parlement, là où les lois sont votées. Il a deux maisons : l'Assemblée nationale et le Sénat.",
+    "Le Parlement a trois missions. Il vote les lois. Il contrôle ce que fait le gouvernement. Et il évalue les politiques publiques, pour savoir si elles marchent.",
+    "L'Assemblée nationale compte cinq cent soixante-dix-sept députés, élus directement par les citoyens pour cinq ans. Le Sénat compte trois cent quarante-huit sénateurs. Eux ne sont pas élus directement par toi, mais par environ cent soixante mille grands électeurs, surtout des élus municipaux. Ils sont élus pour six ans, et la moitié du Sénat est renouvelée tous les trois ans.",
+    "Pour qu'une loi soit adoptée, les deux chambres doivent voter exactement le même texte. Le texte fait donc des allers-retours entre elles : c'est la navette. S'ils ne s'entendent pas, sept députés et sept sénateurs se réunissent pour chercher un compromis. Et si ça échoue, le gouvernement peut donner le dernier mot à l'Assemblée.",
+    "Il y a une autre grande différence. Seule l'Assemblée peut renverser le gouvernement. Le Sénat, lui, ne peut pas. Mais il a une arme : pour changer la Constitution, son accord est obligatoire.",
+    "Pour résumer. L'Assemblée, cinq cent soixante-dix-sept députés élus directement, a le dernier mot et peut renverser le gouvernement. Le Sénat, trois cent quarante-huit sénateurs élus par des élus, représente les territoires et peut bloquer une révision de la Constitution.",
+  ],
+
+  'm3-06': [
+    "Aujourd'hui, on suit le parcours d'une loi, de son idée jusqu'à son application. Et on regarde le marathon du budget, chaque automne.",
+    "Une loi peut être proposée par le gouvernement : on parle de projet de loi. Ou par un député ou un sénateur : c'est une proposition de loi. Le texte est d'abord étudié en commission, où l'on vote des modifications, les amendements. Puis il est débattu dans l'hémicycle de chaque chambre.",
+    "Une fois adoptée, la loi est promulguée par le président dans les quinze jours, puis publiée au Journal officiel. C'est à partir de là qu'elle s'applique.",
+    "Attention, la loi ne règle pas tout. La Constitution liste ses domaines : les libertés, les impôts, les crimes et les peines, les grands principes du travail ou de l'école. Le reste est fixé par des décrets du gouvernement.",
+    "Chaque automne, le Parlement vote deux textes énormes : le budget de l'État et le budget de la Sécurité sociale. Il a soixante-dix jours pour le premier. Si le budget n'est pas prêt au premier janvier, on vote en urgence une loi spéciale, juste pour continuer à lever les impôts. C'est arrivé fin deux mille vingt-quatre et fin deux mille vingt-cinq.",
+    "Dernière règle à connaître : les parlementaires n'ont pas le droit de créer une nouvelle dépense ou de baisser un impôt par un amendement. Les grandes promesses qui coûtent cher passent donc forcément par le gouvernement.",
+    "Pour résumer. Une loi vient du gouvernement ou d'un parlementaire, passe en commission puis en séance, et s'applique après sa publication au Journal officiel. Chaque année, deux budgets sont votés. Et si le budget est en retard, une loi spéciale prend le relais.",
+  ],
+
+  'm3-04': [
+    "Aujourd'hui, on parle d'un article de la Constitution dont tout le monde a entendu parler : le quarante-neuf trois. Et de son contrepoids, la motion de censure.",
+    "Le quarante-neuf trois permet au Premier ministre de faire passer un texte sans vote. Il engage la responsabilité de son gouvernement. Les députés ont alors quarante-huit heures pour réagir.",
+    "S'ils ne font rien, le texte est adopté. S'ils veulent l'empêcher, ils doivent déposer une motion de censure et la voter à la majorité absolue, soit deux cent quatre-vingt-neuf voix. Si elle passe, le texte est rejeté, et le gouvernement tombe.",
+    "Depuis deux mille huit, on ne peut l'utiliser que pour un seul texte par session, en plus des budgets. Il a servi plus d'une centaine de fois depuis mille neuf cent cinquante-huit. Michel Rocard l'a utilisé vingt-huit fois, Élisabeth Borne vingt-trois fois.",
+    "Les députés peuvent aussi déposer une motion de censure à tout moment. Sous la cinquième République, seules deux ont réussi : contre Georges Pompidou en mille neuf cent soixante-deux, et contre Michel Barnier en décembre deux mille vingt-quatre.",
+    "Enfin, le gouvernement peut lui-même demander la confiance de l'Assemblée. S'il la perd, il doit partir. C'est ce qui est arrivé à François Bayrou en septembre deux mille vingt-cinq.",
+    "Pour résumer. Le quarante-neuf trois fait passer un texte sans vote, sauf si une motion de censure obtient deux cent quatre-vingt-neuf voix. Il est limité à un texte par session, plus les budgets. Et seules deux censures ont réussi : en soixante-deux et en deux mille vingt-quatre.",
+  ],
+
+  'm3-05': [
+    "Aujourd'hui, on découvre une institution discrète mais très puissante : le Conseil constitutionnel.",
+    "Il compte neuf membres, nommés pour neuf ans. Trois sont choisis par le président de la République, trois par le président de l'Assemblée, trois par le président du Sénat. Depuis mars deux mille vingt-cinq, il est présidé par Richard Ferrand.",
+    "Son rôle principal : vérifier que les lois respectent la Constitution. Il peut le faire avant qu'une loi s'applique, quand soixante députés ou soixante sénateurs le saisissent. C'est très fréquent pour les grandes lois.",
+    "Et depuis deux mille dix, il peut aussi le faire après. N'importe qui, lors d'un procès, peut dire : cette loi porte atteinte à mes droits. C'est la question prioritaire de constitutionnalité. Si le Conseil lui donne raison, la loi disparaît.",
+    "Il a un autre rôle, très important pour toi en deux mille vingt-sept : il est le juge de l'élection présidentielle. Il vérifie les cinq cents parrainages de chaque candidat, publie la liste officielle, surveille le scrutin et proclame les résultats.",
+    "Tout cela fait partie de ce qu'on appelle l'État de droit : même le pouvoir doit respecter des règles, contrôlées par des juges indépendants. Certains responsables politiques dénoncent pourtant un gouvernement des juges, qui bloquerait la volonté des élus. C'est un vrai débat de la campagne.",
+    "Pour résumer. Neuf membres, nommés pour neuf ans. Ils vérifient que les lois respectent la Constitution, avant ou après leur entrée en vigueur. Et ils sont les juges de l'élection présidentielle.",
+  ],
+
+  'm3-07': [
+    "Aujourd'hui, on parle du référendum : le moment où le peuple vote directement une loi, sans passer par ses représentants.",
+    "La Constitution prévoit deux grandes voies. Avec l'article onze, le président peut soumettre au référendum un projet de loi sur l'organisation des pouvoirs, sur des réformes économiques, sociales ou environnementales, ou sur un traité. Avec l'article quatre-vingt-neuf, on peut changer la Constitution par référendum, après un vote des deux chambres.",
+    "La cinquième République a connu une dizaine de référendums. En mille neuf cent soixante-deux, les Français décident d'élire le président directement. En mille neuf cent soixante-neuf, ils disent non à de Gaulle, qui démissionne. En deux mille, ils adoptent le quinquennat. Et le dernier date de deux mille cinq : non au traité constitutionnel européen.",
+    "Depuis deux mille quinze, il existe aussi un référendum d'initiative partagée. Un cinquième des parlementaires propose un texte, puis il faut le soutien de dix pour cent des électeurs, soit près de cinq millions de personnes. C'est énorme. Il n'a jamais abouti : contre la privatisation des aéroports de Paris, on n'a réuni qu'environ un million de soutiens.",
+    "Plusieurs candidats promettent des référendums, sur l'immigration ou sur les institutions. Mais attention : selon la plupart des juristes, on ne peut pas changer la Constitution par l'article onze sans passer par le Parlement. De Gaulle l'a fait en mille neuf cent soixante-deux, et c'est encore discuté.",
+    "Pour résumer. Deux voies pour le référendum : l'article onze et l'article quatre-vingt-neuf. Le dernier référendum date de deux mille cinq. Et le référendum d'initiative partagée existe, mais n'a jamais abouti.",
+  ],
+
+  'm9-03': [
+    "Aujourd'hui, une question très présente dans la campagne : faut-il changer nos institutions ?",
+    "D'abord, sache que la Constitution de mille neuf cent cinquante-huit a déjà été modifiée plus de vingt fois. Par exemple pour élire le président directement, pour passer au quinquennat, ou en deux mille vingt-quatre pour y inscrire la liberté de recourir à l'interruption volontaire de grossesse.",
+    "Première grande idée en débat : la proportionnelle aux législatives. Chaque parti aurait un nombre de députés proche de son nombre de voix. Ce serait plus juste, disent ses partisans. Mais il deviendrait plus difficile d'avoir une majorité, et il faudrait des coalitions. Elle est défendue notamment par le Rassemblement national, le MoDem, La France insoumise et les écologistes.",
+    "D'autres idées circulent. La France insoumise veut une sixième République, plus parlementaire, écrite par une assemblée élue pour ça, avec un référendum d'initiative citoyenne. D'autres veulent limiter ou supprimer le quarante-neuf trois, revenir à un mandat de sept ans non renouvelable, ou organiser plus de référendums, notamment sur l'immigration.",
+    "Mais comment change-t-on la Constitution ? Il faut d'abord que l'Assemblée et le Sénat votent le même texte. Ensuite, soit on organise un référendum, soit le Parlement se réunit à Versailles en Congrès, et il faut trois cinquièmes des voix. Le Sénat a donc un vrai droit de veto.",
+    "Une nuance importante : le mode de scrutin des législatives n'est pas dans la Constitution. Une simple loi suffit pour passer à la proportionnelle.",
+    "Pour résumer. La Constitution a déjà été changée plus de vingt fois. La proportionnelle, la sixième République ou plus de référendums sont en débat. Et toute révision de la Constitution exige l'accord du Sénat.",
+  ],
+
+  'm10-16': [
+    "Aujourd'hui, une fiche très concrète : comment faire pour voter. Parce que comprendre la politique, c'est bien, mais encore faut-il pouvoir déposer ton bulletin.",
+    "D'abord, il faut être inscrit sur les listes électorales. Si tu as fait ton recensement à seize ans, tu es inscrit automatiquement à dix-huit ans. Sinon, ou si tu as déménagé, tu dois t'inscrire toi-même, sur service-public point fr ou à la mairie. Et tu peux vérifier en ligne, en quelques minutes, que tout est en ordre.",
+    "Attention à la date limite. Pour le premier tour du dix-huit avril deux mille vingt-sept, tu as jusqu'au vendredi douze mars en mairie, et jusqu'au mercredi dix mars en ligne. Après, ce sera trop tard.",
+    "Si tu ne peux pas être là le jour du vote, tu peux donner procuration à quelqu'un d'autre, même s'il vote dans une autre ville. Ça se fait sur le site ma procuration point gouv point fr, puis on valide au commissariat ou à la gendarmerie. Fais-le bien à l'avance.",
+    "Le jour du vote, les bureaux sont ouverts de huit heures à dix-neuf heures, et jusqu'à vingt heures dans certaines grandes villes. Prends une pièce d'identité : elle est obligatoire dans les communes de plus de mille habitants. Ta carte électorale, elle, est conseillée mais pas obligatoire.",
+    "Ensuite, tu prends les bulletins, tu passes par l'isoloir pour choisir en secret, tu glisses ton bulletin dans l'enveloppe, puis dans l'urne. Et tu signes la liste d'émargement. Les premiers résultats tombent à vingt heures.",
+    "Pour résumer. Vérifie ton inscription. Pour deux mille vingt-sept, la date limite est le douze mars en mairie, le dix mars en ligne. Pense à la procuration si tu es absent. Et n'oublie pas ta pièce d'identité.",
   ]
 };

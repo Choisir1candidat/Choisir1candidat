@@ -288,8 +288,10 @@ function quizRunner(el, items, { showSource = false, onFinish = () => {}, untilA
       el.querySelector('.scorebar').outerHTML = scorebar();
       el.querySelector('.feedback').innerHTML = `<div class="fb ${ok ? 'fb-ok' : 'fb-ko'}"><strong>${ok ? '✅ Bonne réponse !' : (reveal ? '👀 Réponse affichée (comptée à revoir).' : '❌ Mauvaise réponse.')}</strong>
         ${ok ? '' : `<br>La bonne réponse était : <strong>« ${esc(q.choices[q.answer])} »</strong>.`}<div class="fb-expl">${md(q.explanation)}</div>${q.source && /^https:\/\//.test(q.source) ? `<div class="fb-expl small">Source : <a href="${esc(q.source)}" target="_blank" rel="noopener">${esc(q.sourceName || q.source.replace(/^https:\/\/(www\.)?/, '').split('/')[0])}</a></div>` : ''}</div>
-        <button class="btn next q-next">${i + 1 < queue.length ? 'Question suivante ↓' : (untilAll ? 'Voir le bilan' : 'Voir mon score')}</button>`;
+        <button class="btn next ${i + 1 < queue.length ? 'q-next' : 'q-last'}">${i + 1 < queue.length ? 'Question suivante ↓' : (untilAll ? 'Voir le bilan' : 'Voir mon score')}</button>`;
       el.querySelector('.next').addEventListener('click', () => { i++; draw(); });
+      // Dernière question répondue : on débloque tout de suite la suite de la séance (avant, il fallait d'abord cliquer « Voir mon score »).
+      if (!untilAll && i + 1 >= queue.length) onFinish(firstGood);
     }
   };
   draw();
