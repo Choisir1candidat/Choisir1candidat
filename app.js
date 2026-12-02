@@ -560,13 +560,13 @@ function viewToday() {
   const nDone = S.completed.filter((id) => lessonIds.has(id)).length, pct = total ? Math.round(nDone / total * 100) : 0;
   const nCand = K.candidates.length + (K.others || []).length, official = K.officialCount;
   // 1. Les infos importantes (colonne de droite)
-  const info = `<div class="card info-card"><div class="countdown">${URNE}<div class="big-num">J-${left}</div>
-      <div class="muted">avant le 1er tour<br><strong style="color:var(--text)">${cap(fmtLong(FIRST_ROUND))} 2027</strong></div></div>
+  const info = `<div class="card info-card"><a class="countdown" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1939" target="_blank" rel="noopener" title="Dates des prochaines élections (service-public.gouv.fr)">${URNE}<div class="big-num">J-${left}</div>
+      <div class="muted">avant le 1er tour<br><strong style="color:var(--text)">${cap(fmtLong(FIRST_ROUND))} 2027</strong></div></a>
     <div class="info-grid">
-      <a class="info" href="#/candidates"><span class="info-num" data-cand-count>${official || nCand}</span><span data-cand-label>${official ? 'candidats officiels' : 'candidats déclarés'}</span><small>${official ? 'Liste du Conseil constitutionnel' : 'Liste officielle : début mars 2027'}</small></a>
-      <div class="info"><span class="info-num">${fmtShort(parseKey(C.secondRound))}</span><span>2nd tour</span><small>Entre les deux premiers du 1er tour</small></div>
-      <div class="info"><span class="info-num">12 mars</span><span>Fin des inscriptions</span><small>10 mars en ligne · service-public.fr</small></div>
-      <div class="info"><span class="info-num">5 avril</span><span>Campagne officielle</span><small>Temps de parole égal, affiches officielles</small></div>
+      <a class="info" href="https://www.conseil-constitutionnel.fr/les-decisions/election-presidentielle" target="_blank" rel="noopener" title="Le Conseil constitutionnel publie la liste officielle des candidats"><span class="info-num" data-cand-count>${official || nCand}</span><span data-cand-label>${official ? 'candidats officiels' : 'candidats déclarés'}</span><small>${official ? 'Liste du Conseil constitutionnel' : 'Liste officielle : début mars 2027'}</small></a>
+      <a class="info" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1939" target="_blank" rel="noopener" title="Dates des prochaines élections (service-public.gouv.fr)"><span class="info-num">${fmtShort(parseKey(C.secondRound))}</span><span>2nd tour</span><small>Entre les deux premiers du 1er tour</small></a>
+      <a class="info" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1367" target="_blank" rel="noopener" title="S’inscrire sur les listes électorales : les démarches (service-public.gouv.fr)"><span class="info-num">12 mars</span><span>Fin des inscriptions</span><small>10 mars en ligne · service-public.fr</small></a>
+      <a class="info" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1940" target="_blank" rel="noopener" title="Élection présidentielle : déroulement et campagne (service-public.gouv.fr)"><span class="info-num">5 avril</span><span>Campagne officielle</span><small>Temps de parole égal, affiches officielles</small></a>
     </div>
       <a class="info info-poll" href="${POLL.url}" target="_blank" rel="noopener"><span>Intentions de vote au 1er tour</span>
         <span class="poll-rows">${POLL.top.map(([n, v]) => `<span class="poll-row"><b>${esc(n)}</b><i>${esc(v)}</i></span>`).join('')}</span>

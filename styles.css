@@ -2255,3 +2255,48 @@ nav a.active { font-weight: 650; }
 /* Aujourd'hui : tuiles de « Ma progression » non cliquables ; urne à droite du décompte (02/12/2026) */
 .pc-stat, .pc-stat:hover { cursor: default; border-color: var(--line); background: var(--panel); }
 .today-side .countdown .urne { order: 3; margin-left: auto; }
+
+/* Chiffres clés : tous cliquables (pages officielles) ; même style de sélection pour le glossaire et les candidats (02/12/2026) */
+.today-side a.countdown { color: inherit; text-decoration: none; border-radius: 14px; padding: 4px 6px; margin: -4px -6px; border: 1.5px solid transparent; transition: border-color .15s, background-color .15s; }
+.today-side a.countdown:hover { border-color: var(--accent); background: var(--accent-soft); }
+.today-side a.info, .today-side a.countdown { cursor: pointer; }
+.gl-cat, .cand-mini { border: 1.5px solid var(--card-line, var(--line)); transition: border-color .15s, background-color .15s, box-shadow .15s; }
+.gl-cat:hover, .gl-cat.on, .cand-mini:hover { border-color: var(--accent); background: var(--accent-soft); transform: none; box-shadow: 0 1px 2px rgba(11,42,91,.06), 0 4px 12px rgba(11,42,91,.07); }
+.gl-cat { border-left-width: 1.5px; border-top: 4px solid var(--pc); }
+.gl-cat.on b { color: var(--pc); } .gl-cat.on span { color: var(--muted); }
+.gl-cat.gl-all { border-top-color: var(--accent); }
+.cand-mini { background: var(--panel); }
+/* Aujourd'hui : la colonne « Chiffres clés » s'adapte à la hauteur et à la largeur de l'écran (pas de vide à gauche, pas de débordement) */
+.today-side .info-poll small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (min-width: 1051px) and (max-height: 1000px) { .today-side .info small { display: none; } .today-side .info { padding-top: 8px; padding-bottom: 8px; } }
+@media (min-width: 1051px) and (max-width: 1700px) {
+  .poll-rows { grid-template-columns: 1fr; gap: 3px; }
+  .poll-row b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+}
+/* Écrans de hauteur moyenne (≤ 1000 px) ou largeur moyenne : tuiles et bandeau de Noël plus compacts */
+@media (min-width: 1051px) and (min-height: 761px) and (max-height: 1000px) {
+  .pc-stats { gap: 8px; margin-top: 8px; }
+  .pc-stat { padding: 7px 6px; gap: 2px; }
+  .pcs-ic { font-size: 22px; }
+  .pc-stat strong { font-size: 18px; }
+  .pc-stat small { font-size: 11.5px; line-height: 1.25; }
+  .today-main .day-card.day-go-mini { padding-top: 10px; padding-bottom: 10px; }
+  .today-h { font-size: 20px; }
+}
+@media (min-width: 1051px) and (max-width: 1700px) and (min-height: 761px), (min-width: 1051px) and (min-height: 761px) and (max-height: 1000px) {
+  .promo.xmas.wide, .promo.wide { padding: 10px 22px; gap: 18px; margin-top: 12px; }
+  .promo.xmas.wide .xm-visual .promo-book, .promo.wide .promo-book { width: 54px; }
+  .promo.xmas.wide .xm-buy { flex-direction: row; gap: 14px; }
+  .promo.wide h2 { font-size: 18px; margin: 4px 0 2px; }
+  .promo.wide p { font-size: 13px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+}
+/* Colonne « Chiffres clés » étroite (écrans de 1051 à 1400 px de large) */
+@media (min-width: 1051px) and (max-width: 1400px) {
+  .today-side .countdown .urne { width: 44px; height: auto; }
+  .today-side .countdown .big-num { font-size: 34px; }
+  .today-side .info-grid { gap: 8px; }
+  .today-side .info { padding: 6px 8px; }
+  .today-side .info-num { font-size: 18px; }
+  .today-side .info > span:not(.info-num) { font-size: 13px; line-height: 1.25; }
+  .promo.wide p { -webkit-line-clamp: 1; }
+}
