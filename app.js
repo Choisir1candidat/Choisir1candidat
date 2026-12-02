@@ -1145,7 +1145,7 @@ const ICON = {
   headphones: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg>'
 };
 function pickVoice() { const vs = frenchVoices(); return vs.find((v) => v.name === S.voiceName) || vs[0] || null; }
-function startPlaylist(ids) { if (!ids.length || !TTS) return; TTS.cancel(); player.queue = ids; player.i = 0; player.from = location.hash || '#/today'; loadItem(); speakNext(); }
+function startPlaylist(ids) { if (!ids.length || !TTS || !PREMIUM) return; TTS.cancel(); player.queue = ids; player.i = 0; player.from = location.hash || '#/today'; loadItem(); speakNext(); }
 function loadItem() { const id = player.queue[player.i]; player.parts = recapParagraphs(id).flatMap(chunks); player.p = 0; player.off = 0; }
 function speakNext() {
   if (!TTS || !player.queue.length) return;
@@ -1258,6 +1258,8 @@ function waveData(id) {
 /** Temps au dixième de seconde : 1:07,4 */
 const mmss = (sec) => { sec = Math.max(0, Math.round(sec * 10) / 10); const m = Math.floor(sec / 60), r = sec - m * 60; return `${m}:${r < 10 ? '0' : ''}${r.toFixed(1).replace('.', ',')}`; };
 function wavePlayer(id, title = '🎧 Écouter cette fiche', extra = '') {
+  // Écoute audio réservée aux membres premium (demande du 03/12/2026) : verrou compact commun à la place du lecteur.
+  if (!PREMIUM) return premiumLock('🎧 Écoute audio de la fiche', true);
   const d = waveData(id);
   return `<div class="wave-player" data-wp="${esc(id)}"><div class="wp-btns"><button class="wp-play" aria-label="Écouter">${ICON.play}</button><button class="wp-stop" aria-label="Arrêter et revenir au début">${ICON.stop}</button></div>
     <div class="wp-main"><div class="wp-head"><span class="wp-title">${title}${extra}</span><span class="wp-time">0:00,0 / ${mmss(d.total / wordsPerSec())}</span></div>

@@ -59,7 +59,7 @@ session (outil add_repo) et lire son CLAUDE.md avant tout travail important.
   (nextLesson) tant que le quota n'est pas atteint (5 fiches nouvelles par semaine, lundi-dimanche, S.doneAt, quotaReached).
   Bouton « J'ai lu cette fiche : la valider » sur une fiche ouverte non validée.
 - Premium : PREMIUM (refreshPremium lit la table premium_accounts ; compte de l'éditeur reconnu par OWNER_HASHES = empreinte SHA-256
-  de son adresse, calcul sha256Hex en JS pur). Verrou unique premiumLock(titre) / premiumLock(titre, true) (compact).
+  de son adresse, calcul sha256Hex en JS pur). Verrou unique premiumLock(titre) / premiumLock(titre, true) (compact). Écoute audio (wavePlayer, startPlaylist) réservée au premium.
   **Pour l'instant les verrous sont côté navigateur** : le vrai verrou (contenu servi par Supabase) est l'« étape 2 » (voir supabase/PREMIUM.md).
 
 ## Compte et données
