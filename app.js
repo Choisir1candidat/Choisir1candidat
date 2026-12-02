@@ -1614,6 +1614,7 @@ const SUPA = { url: 'https://vlemqipgcpdqvjkdtrpl.supabase.co', key: 'sb_publish
 let sb = null, user = null, syncTimer = null, lastSync = null, pulled = false, authKnown = false;
 // Au rechargement : la session enregistrée dans ce navigateur est lue immédiatement ; Supabase la confirme (ou la renouvelle) juste après.
 try { const j = JSON.parse(localStorage.getItem('c1c-auth') || 'null'); if (j && j.user && j.refresh_token) user = j.user; } catch (_) {}
+if (user) setTimeout(refreshPremium, 0); // compte de l'éditeur reconnu dès l'ouverture
 try { if (window.supabase && SUPA.key) sb = window.supabase.createClient(SUPA.url, SUPA.key, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true, storageKey: 'c1c-auth' } }); } catch (_) { sb = null; }
 const uniq = (x, y) => [...new Set([...(x || []), ...(y || [])])];
 /** Fusionne la progression de cet appareil (a) et celle du compte (b) sans rien perdre. */
@@ -1710,14 +1711,33 @@ function bindCalendar(rerender) {
 /** Statut premium du compte connecté (table protégée : chacun ne lit que sa propre ligne). */
 // Compte de l'éditeur : tout débloqué pour vérifier le site. Seule l'empreinte SHA-256 de l'adresse e-mail est stockée, jamais l'adresse.
 const OWNER_HASHES = ['bd6f2cf818aa155418fbe63ebe8cf196d51827005f2534db613545c98e69b77f'];
+/** SHA-256 en JavaScript pur : crypto.subtle n'existe que sur une page HTTPS (le site peut encore s'ouvrir en http://). */
+function sha256Hex(str) {
+  const b = new TextEncoder().encode(str), K = [], H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+  for (let n = 2, c = 0; c < 64; n++) { let p = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) { p = false; break; } if (p) K[c++] = (Math.cbrt(n) % 1) * 2 ** 32 | 0; }
+  const len = ((b.length + 9 + 63) >> 6) << 6, m = new Uint8Array(len); m.set(b); m[b.length] = 0x80;
+  const dv = new DataView(m.buffer); dv.setUint32(len - 4, b.length * 8); dv.setUint32(len - 8, Math.floor(b.length / 2 ** 29));
+  const r = (x, n) => (x >>> n) | (x << (32 - n)), w = new Int32Array(64);
+  for (let o = 0; o < len; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getInt32(o + i * 4);
+    for (let i = 16; i < 64; i++) { const a = w[i - 15], c = w[i - 2]; w[i] = (w[i - 16] + (r(a, 7) ^ r(a, 18) ^ (a >>> 3)) + w[i - 7] + (r(c, 17) ^ r(c, 19) ^ (c >>> 10))) | 0; }
+    let [A, B, Cc, D, E, F, G, Hh] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (Hh + (r(E, 6) ^ r(E, 11) ^ r(E, 25)) + ((E & F) ^ (~E & G)) + K[i] + w[i]) | 0, t2 = ((r(A, 2) ^ r(A, 13) ^ r(A, 22)) + ((A & B) ^ (A & Cc) ^ (B & Cc))) | 0;
+      Hh = G; G = F; F = E; E = (D + t1) | 0; D = Cc; Cc = B; B = A; A = (t1 + t2) | 0;
+    }
+    [A, B, Cc, D, E, F, G, Hh].forEach((v, i) => { H[i] = (H[i] + v) | 0; });
+  }
+  return H.map((v) => (v >>> 0).toString(16).padStart(8, '0')).join('');
+}
 async function isOwner() {
-  try { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(user && user.email || '').trim().toLowerCase()));
-    return OWNER_HASHES.includes([...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('')); } catch (_) { return false; }
+  try { return OWNER_HASHES.includes(sha256Hex(String(user && user.email || '').trim().toLowerCase())); } catch (_) { return false; }
 }
 async function refreshPremium() {
   const was = PREMIUM;
-  if (!sb || !user) PREMIUM = false;
+  if (!user) PREMIUM = false;
   else if (await isOwner()) PREMIUM = true;
+  else if (!sb) PREMIUM = false;
   else { try { const { data, error } = await sb.from('premium_accounts').select('user_id').eq('user_id', user.id).maybeSingle(); PREMIUM = !error && !!data; } catch (_) { PREMIUM = false; } }
   if (was !== PREMIUM) route();
 }
