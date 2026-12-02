@@ -1,38 +1,24 @@
-# Accès premium (Stripe, 5 €) : mise en place
-
-Le premium repose sur 4 éléments de ce dossier :
+# Accès premium (soutien Tipeee de 5 € + code d'activation) : mise en place
 
 | Fichier | Rôle |
 |---|---|
-| `premium.sql` | Crée 3 tables protégées : comptes premium, contenus réservés, fiches ouvertes par les non-premium (quota de 5 par semaine). |
-| `functions/create-checkout` | Crée la page de paiement Stripe pour le compte connecté. |
-| `functions/stripe-webhook` | Reçoit la confirmation signée de Stripe et active le premium. |
-| `functions/content` | Donne le contenu réservé seulement à ceux qui y ont droit. |
+| `premium.sql` | Tables protégées : comptes premium, codes d'activation, contenus réservés, fiches ouvertes par les non-premium (5 par semaine). Fonction `new_codes(n)` pour créer des codes. |
+| `functions/redeem-code` | Un compte connecté saisit son code : vérifié par le serveur, utilisable une seule fois, 10 essais par heure au plus. |
+| `functions/content` | Donne le contenu réservé seulement à ceux qui y ont droit (premium = tout ; sinon 5 fiches nouvelles par semaine). |
 
 Le contenu réservé n'est plus dans les fichiers publics du site : il est dans Supabase, illisible sans passer par la fonction `content`.
 
-## 1. Ce que tu fais toi-même (comptes et clés secrètes)
+## Mise en place (une fois)
+1. Supabase › SQL Editor › coller `premium.sql` › Run.
+2. Déployer les 2 fonctions (Claude peut le faire avec un jeton Supabase : Supabase › Account › Access Tokens, saisi dans le formulaire sécurisé que Claude présente, jamais dans la conversation).
+3. Supabase › Edge Functions › Secrets : `IP_SALT` = une longue phrase au hasard ; `SITE_URL` = `https://choisir1candidat.fr`.
+4. Tipeee : créer la contrepartie « Accès premium au site » à 5 €.
 
-1. **Statut et mentions** : vendre en ligne demande un statut (micro-entreprise : numéro SIRET), des mentions légales à jour et des conditions générales de vente. Stripe demandera ces informations pour activer les paiements.
-2. **Compte Stripe** sur stripe.com, puis activer les paiements (identité, SIRET, IBAN).
-3. **Clé secrète Stripe** : Stripe › Développeurs › Clés API › « Clé secrète » (commence par `sk_live_`, ou `sk_test_` pour tester).
-4. **Webhook Stripe** : Stripe › Développeurs › Webhooks › Ajouter un endpoint
-   - URL : `https://vlemqipgcpdqvjkdtrpl.supabase.co/functions/v1/stripe-webhook`
-   - Événements : `checkout.session.completed` et `checkout.session.async_payment_succeeded`
-   - Copier le « secret de signature » (commence par `whsec_`).
-5. **Secrets dans Supabase** : Supabase › Edge Functions › Secrets, ajouter :
-   - `STRIPE_SECRET_KEY` = la clé secrète Stripe
-   - `STRIPE_WEBHOOK_SECRET` = le secret `whsec_…`
-   - `IP_SALT` = une longue phrase au hasard (sert à chiffrer les adresses IP des visiteurs sans compte)
-   - `SITE_URL` = `https://choisir1candidat.fr`
+## À chaque nouveau contributeur
+1. Supabase › SQL Editor : `select * from public.new_codes(10);` (crée 10 codes d'avance, à garder de côté).
+2. Envoyer un code au contributeur par la messagerie Tipeee, avec ce message par exemple :
+   « Merci pour ton soutien ! Ton code premium : XXXX-XXXX-XXXX. Crée ton compte sur choisir1candidat.fr (Mon compte), puis saisis le code. »
+3. Facultatif : Table Editor › premium_codes › colonne `note` = son pseudo Tipeee, pour t'y retrouver.
 
-Ne colle jamais ces clés dans une conversation : elles ne doivent aller que dans Stripe et Supabase.
-
-## 2. Ce que Claude peut faire pour toi (avec un jeton Supabase)
-
-Créer les tables (`premium.sql`), déployer les 3 fonctions, téléverser les contenus réservés, puis brancher le site.
-Il lui faut un **jeton d'accès Supabase** (Supabase › Account › Access Tokens), saisi dans le formulaire sécurisé que Claude te présentera (jamais dans la conversation).
-
-## 3. Tester avant d'ouvrir
-
-Stripe a un mode test : carte `4242 4242 4242 4242`, date future, n'importe quel code. On teste d'abord avec les clés `sk_test_…`, puis on passe aux clés `sk_live_…`.
+## Impôts
+D'après l'aide Tipeee, les sommes reçues se déclarent en BNC sur la déclaration de revenus (2042) quand les contreparties ne sont pas une activité commerciale habituelle. À confirmer auprès de ton service des impôts (messagerie de ton espace particulier sur impots.gouv.fr).
