@@ -1709,7 +1709,7 @@ function bindCalendar(rerender) {
 }
 /** Statut premium du compte connecté (table protégée : chacun ne lit que sa propre ligne). */
 // Compte de l'éditeur : tout débloqué pour vérifier le site. Seule l'empreinte SHA-256 de l'adresse e-mail est stockée, jamais l'adresse.
-const OWNER_HASHES = ['9aedbcc74f2fcaf0e5464ee904cbd3fb8aa46614bc8617005ae4e4bd0de01d23', 'bd6f2cf818aa155418fbe63ebe8cf196d51827005f2534db613545c98e69b77f'];
+const OWNER_HASHES = ['bd6f2cf818aa155418fbe63ebe8cf196d51827005f2534db613545c98e69b77f'];
 async function isOwner() {
   try { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(user && user.email || '').trim().toLowerCase()));
     return OWNER_HASHES.includes([...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('')); } catch (_) { return false; }
