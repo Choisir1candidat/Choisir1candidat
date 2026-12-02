@@ -1,0 +1,92 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<!-- Gabarit des images d'offres (Tipeee + site). Rendu en 1040×1040 par Brave sans écran :
+     offres.html#noel, #premium, #livre. Le centre (bande de 444 px de haut) est ce que Tipeee montre sur ses cartes. -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1040px;height:1040px;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;position:relative}
+.v{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:64px 70px 60px}
+.v.on{display:flex}
+.pill{display:inline-flex;align-items:center;gap:12px;font-weight:800;font-size:30px;letter-spacing:.06em;padding:14px 34px;border-radius:999px}
+h1{font-size:52px;line-height:1.12;font-weight:800;letter-spacing:-.01em;margin-top:30px}
+h1 em{font-style:normal}
+.stage{position:relative;height:430px;width:100%;margin-top:26px;display:flex;align-items:center;justify-content:center;gap:34px}
+.book{height:400px;filter:drop-shadow(0 22px 30px rgba(0,0,0,.35))}
+.pcard{width:300px;height:370px;border-radius:26px;background:linear-gradient(160deg,#fff 0%,#eef4ff 100%);box-shadow:0 22px 40px rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;padding:34px 26px;transform:rotate(-6deg);position:relative;overflow:hidden}
+.pcard:before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:linear-gradient(90deg,#1d4ed8 33%,#fff 33% 66%,#dc2626 66%)}
+.pcard .star{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe58a,#f5b400 70%);display:grid;place-items:center;font-size:66px;box-shadow:0 8px 20px rgba(245,180,0,.45);margin-top:10px}
+.pcard b{display:block;font-size:40px;color:#0f2a5c;margin-top:22px;letter-spacing:-.01em}
+.pcard small{display:block;font-size:22px;color:#41557a;margin-top:8px;font-weight:600}
+.pcard .lock{margin-top:22px;font-size:20px;font-weight:700;color:#166534;background:#dcfce7;padding:8px 16px;border-radius:999px}
+.price{display:flex;align-items:center;gap:30px;background:#fff;border-radius:26px;padding:16px 46px;margin-top:22px;box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.price strong{font-size:104px;font-weight:900;line-height:1}
+.price span{font-size:28px;font-weight:700;text-align:left;line-height:1.3}
+.sub{font-size:26px;margin-top:20px;font-weight:600}
+.foot{margin-top:auto;font-weight:800;font-size:30px;padding:14px 34px;border-radius:999px}
+
+/* Noël : bordeaux doux + or discret (charte du site) */
+#noel{background:radial-gradient(ellipse at 50% 35%,#87232f 0%,#4e1119 75%);color:#fff}
+#noel .pill,#noel .foot{background:linear-gradient(180deg,#ffd76a,#f0b72f);color:#4e1119}
+#noel h1 em{color:#ffd76a}
+#noel .price strong{color:#87232f} #noel .price span{color:#4e1119}
+#noel .sub{color:#f6dfe2}
+.ribbon{position:absolute;left:0;right:0;top:52%;height:44px;background:linear-gradient(180deg,#ffe08a,#e9b23a);box-shadow:0 4px 10px rgba(0,0,0,.25);z-index:3}
+.bow{position:absolute;left:50%;top:2%;transform:translate(-50%,0);font-size:90px;z-index:4;filter:drop-shadow(0 6px 8px rgba(0,0,0,.3))}
+.lights{position:absolute;left:0;right:0;top:0;height:70px;display:flex;justify-content:space-around;padding:0 20px}
+.lights i{width:18px;height:26px;border-radius:50% 50% 45% 45%;margin-top:22px;box-shadow:0 0 18px currentColor}
+.snow{position:absolute;inset:0;background-image:radial-gradient(#fff 1.4px,transparent 1.6px),radial-gradient(rgba(255,255,255,.6) 1px,transparent 1.2px);background-size:90px 90px,53px 53px;background-position:10px 20px,30px 7px;opacity:.35;pointer-events:none}
+.gifts{position:absolute;right:120px;bottom:6px;font-size:46px;z-index:5}
+
+/* Premium : bleu du site */
+#premium{background:linear-gradient(180deg,#dbeafe 0%,#eff6ff 60%,#fff 100%);color:#0f2a5c}
+#premium .pill{background:#0f2a5c;color:#fff}
+#premium h1 em{color:#1d4ed8}
+#premium .price{background:#0f2a5c} #premium .price strong{color:#fff} #premium .price span{color:#dbeafe}
+#premium .sub{color:#41557a}
+.list{display:flex;flex-direction:column;gap:16px;text-align:left}
+.list li{list-style:none;font-size:27px;font-weight:700;color:#0f2a5c;background:#fff;border-radius:18px;padding:14px 22px;box-shadow:0 6px 16px rgba(15,42,92,.1);display:flex;gap:14px;align-items:center;white-space:nowrap}
+#premium .pcard{transform:rotate(-4deg)}
+
+/* Livre seul */
+#livre{background:linear-gradient(180deg,#cfe3fb 0%,#eef5fd 65%,#fff 100%);color:#0f2a5c}
+#livre .pill{background:#dc2626;color:#fff}
+#livre h1 em{color:#dc2626}
+#livre .price{background:#0f2a5c} #livre .price strong{color:#fff} #livre .price span{color:#dbeafe}
+#livre .sub{color:#41557a}
+</style></head><body>
+
+<section class="v" id="noel"><div class="snow"></div>
+  <div class="lights"><i style="color:#ef4444;background:#ef4444"></i><i style="color:#facc15;background:#facc15"></i><i style="color:#22c55e;background:#22c55e"></i><i style="color:#3b82f6;background:#3b82f6"></i><i style="color:#a855f7;background:#a855f7"></i><i style="color:#ef4444;background:#ef4444"></i><i style="color:#facc15;background:#facc15"></i><i style="color:#22c55e;background:#22c55e"></i><i style="color:#3b82f6;background:#3b82f6"></i><i style="color:#a855f7;background:#a855f7"></i><i style="color:#ef4444;background:#ef4444"></i><i style="color:#facc15;background:#facc15"></i></div>
+  <span class="pill" style="margin-top:22px">🎄 OFFRE SPÉCIALE NOËL</span>
+  <h1>Tout le site débloqué<br><em>+ le livre officiel</em></h1>
+  <div class="stage">
+    <div class="pcard"><span class="star">⭐</span><b>Accès premium</b><small>choisir1candidat.fr</small><span class="lock">✓ Tout le site</span></div>
+    <img class="book" src="../img/livre.png" alt="">
+    <div class="bow">🎀</div><div class="gifts">🎁🎅🎁</div>
+  </div>
+  <div class="price"><strong>5 €</strong><span>les deux<br>séparément : 7 € + 5 €</span></div>
+  <span class="foot" style="margin-top:22px">⏳ Jusqu'au 31 décembre à minuit</span>
+</section>
+
+<section class="v" id="premium">
+  <span class="pill">⭐ ACCÈS PREMIUM</span>
+  <h1>Débloque <em>tout le site</em>,<br>sans limite</h1>
+  <div class="stage">
+    <div class="pcard"><span class="star">⭐</span><b>Premium</b><small>choisir1candidat.fr</small><span class="lock">✓ Tout débloqué</span></div>
+    <ul class="list"><li>📚 Toutes les fiches, tout de suite</li><li>🏛️ Institutions et glossaire complet</li><li>🧭 Questionnaire candidat</li><li>📊 Intentions de vote</li><li>🎧 Écoute audio des fiches</li></ul>
+  </div>
+  <div class="price"><strong>7 €</strong><span>une seule fois<br>ton code arrive sur Tipeee</span></div>
+</section>
+
+<section class="v" id="livre">
+  <span class="pill">📕 LIVRE PDF</span>
+  <h1>Le guide complet<br><em>Présidentielle 2027</em></h1>
+  <div class="stage">
+    <img class="book" src="../img/livre.png" alt="">
+    <ul class="list"><li>✅ Toutes les fiches</li><li>✅ Schémas et quizz</li><li>✅ Les candidats thème par thème</li></ul>
+  </div>
+  <div class="price"><strong>5 €</strong><span>en PDF<br>à lire partout</span></div>
+</section>
+
+<script>document.getElementById((location.hash || '#noel').slice(1)).classList.add('on');</script>
+</body></html>
