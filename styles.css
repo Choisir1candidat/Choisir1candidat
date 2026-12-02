@@ -2312,3 +2312,11 @@ nav a.active { font-weight: 650; }
 @media (min-width: 761px) { .fam-col { row-gap: 10px; } }
 @container vue (min-width: 1500px) { .fam-cols { grid-template-columns: repeat(var(--nfam, 5), minmax(0, 1fr)); } }
 @container vue (min-width: 700px) and (max-width: 1499px) { .fam-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Aujourd'hui (02/12/2026) : les tuiles de « Ma progression » remplissent toujours le cadre, quelle que soit la taille d'écran.
+   Rangées « auto » étirées (align-content: stretch) plutôt que « 1fr » : Safari ne sait pas répartir des 1fr
+   dans un cadre dont la hauteur vient de l'étirement de la colonne, et les tuiles restaient petites. */
+@media (min-width: 1051px) {
+  .today-main > .parcours-card .pc-stats { flex: 1 1 auto; grid-auto-rows: auto; align-content: stretch; align-items: stretch; }
+  .today-main > .parcours-card .pc-stat { height: auto; min-height: 0; }
+}
