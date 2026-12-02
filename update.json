@@ -1,7 +1,7 @@
 {
- "version": 3,
- "updatedAt": "2026-12-01T04:43:54+00:00",
- "notice": "Accord Écologistes–LFI autour de Jean-Luc Mélenchon (vote des adhérents écologistes du 10 au 13 décembre) ; retrait de François Ruffin pris en compte ; 16 questions de révision désormais sourcées.",
+ "version": 4,
+ "updatedAt": "2026-12-02T04:42:53+00:00",
+ "notice": "Pas de changement majeur aujourd'hui ; sources ajoutées à de nouvelles questions de révision.",
  "candidates": {
   "updatedAt": "2026-12-01",
   "disclaimer": "Situation au 1er décembre 2026, d'après la presse. Les positions résument des prises de parole et programmes antérieurs, en attendant les programmes officiels de 2027 : vérifie-les sur les sites des candidats et mets ce fichier à jour (Réglages → Mise à jour). La liste officielle sera arrêtée par le Conseil constitutionnel après la collecte des 500 parrainages.",
@@ -145,8 +145,7 @@
     "bio": "Députée des Deux-Sèvres, présidente de Génération écologie, ancienne ministre de l'Écologie (2012-2013).",
     "programUrl": "",
     "id": "batho",
-    "positions": {
-    }
+    "positions": {}
    },
    {
     "name": "Karim Bouamrane",
@@ -156,8 +155,7 @@
     "bio": "Maire de Saint-Ouen-sur-Seine depuis 2020 ; a annoncé sa candidature en juin 2026.",
     "programUrl": "",
     "id": "bouamrane",
-    "positions": {
-    }
+    "positions": {}
    },
    {
     "id": "attal",
@@ -244,8 +242,7 @@
     "bio": "Président de Debout la France, mouvement gaulliste et souverainiste ; candidat en 2012, 2017 et 2022.",
     "programUrl": "",
     "id": "dupontaignan",
-    "positions": {
-    }
+    "positions": {}
    },
    {
     "id": "lepen",
@@ -290,8 +287,7 @@
     "status": "Déclaré le 9 nov. 2026 (presse)",
     "bio": "Judoka, champion olympique et multiple champion du monde. Première candidature à une élection ; testé dans les sondages depuis novembre 2026.",
     "programUrl": "",
-    "positions": {
-    }
+    "positions": {}
    },
    {
     "name": "François Asselineau",
@@ -301,8 +297,7 @@
     "bio": "Président de l'Union populaire républicaine (UPR), favorable à la sortie de l'Union européenne ; candidat en 2017.",
     "programUrl": "",
     "id": "asselineau",
-    "positions": {
-    }
+    "positions": {}
    },
    {
     "name": "Natacha Polony",
@@ -312,8 +307,7 @@
     "bio": "Journaliste et essayiste, directrice de la rédaction de Marianne de 2018 à 2024.",
     "programUrl": "",
     "id": "polony",
-    "positions": {
-    }
+    "positions": {}
    }
   ],
   "statements": [
@@ -1100,8 +1094,7 @@
    "updatedAt": "2026-12-01"
   }
  },
- "quizAdds": {
- },
+ "quizAdds": {},
  "quizFixes": {
   "m1-02": {
    "0": {
@@ -1112,7 +1105,7 @@
      "L'impôt sur le revenu"
     ],
     "answer": 1,
-    "explanation": "Les députés favorables à un veto royal se placent à droite, les opposants à gauche.",
+    "explanation": "Les députés favorables à un veto royal fort se placent à droite, les opposants à gauche.",
     "source": "https://www.vie-publique.fr/parole-dexpert/268500-lopposition-gauche-droite-dans-la-vie-politique-francaise",
     "sourceName": "Vie publique"
    },
@@ -1139,20 +1132,6 @@
     "explanation": "La droite insiste davantage sur la liberté économique, l'ordre et la continuité.",
     "source": "https://www.vie-publique.fr/parole-dexpert/268500-lopposition-gauche-droite-dans-la-vie-politique-francaise",
     "sourceName": "Vie publique"
-   }
-  },
-  "m1-03": {
-   "1": {
-    "question": "Quel axe oppose intégration européenne et souveraineté nationale ?",
-    "choices": [
-     "L'axe économique",
-     "L'axe européen et mondial",
-     "L'axe culturel"
-    ],
-    "answer": 1,
-    "explanation": "C'est le clivage révélé par le référendum de 2005.",
-    "source": "https://www.publicsenat.fr/actualites/politique/20-ans-apres-la-plaie-encore-vive-du-referendum-sur-la-constitution-europeenne",
-    "sourceName": "Public Sénat"
    }
   },
   "m1-07": {
@@ -1191,6 +1170,18 @@
     "explanation": "Montesquieu et Locke en sont les grandes références politiques.",
     "source": "https://www.larousse.fr/encyclopedie/philosophie/lib%C3%A9ralisme/191820",
     "sourceName": "Larousse"
+   },
+   "3": {
+    "question": "Comment s'appelle le courant réformiste du socialisme, qui accepte l'économie de marché ?",
+    "choices": [
+     "Le communisme",
+     "La social-démocratie",
+     "Le libéralisme"
+    ],
+    "answer": 1,
+    "explanation": "Il régule le marché et redistribue, sans chercher à abolir le capitalisme.",
+    "source": "https://www.universalis.fr/encyclopedie/socialisme-social-democratie/",
+    "sourceName": "Encyclopædia Universalis"
    }
   },
   "m1-08": {
@@ -1210,11 +1201,11 @@
     "question": "Un citoyen européen résidant en France peut voter…",
     "choices": [
      "à la présidentielle",
-     "aux municipales et européennes",
+     "aux municipales et aux européennes",
      "à aucune élection"
     ],
     "answer": 1,
-    "explanation": "Depuis le traité de Maastricht.",
+    "explanation": "Depuis le traité de Maastricht (1992).",
     "source": "https://www.service-public.gouv.fr/particuliers/vosdroits/F34852/0_4",
     "sourceName": "Service-public.fr"
    },
@@ -1229,58 +1220,18 @@
     "explanation": "En 1748 : « il faut que, par la disposition des choses, le pouvoir arrête le pouvoir ».",
     "source": "https://www.universalis.fr/encyclopedie/separation-des-pouvoirs/",
     "sourceName": "Encyclopædia Universalis"
-   }
-  },
-  "m1-04": {
-   "0": {
-    "question": "Un milliard d'euros représente environ quelle part du PIB français (environ 3 000 Md€) ?",
+   },
+   "3": {
+    "question": "Quelle est la devise de la République, fixée par l'article 2 de la Constitution ?",
     "choices": [
-     "3 %",
-     "0,3 %",
-     "0,03 %"
-    ],
-    "answer": 2,
-    "explanation": "1 / 3 000 ≈ 0,03 %. Retenir l'ordre de grandeur du PIB aide à relativiser les annonces.",
-    "source": "https://www.insee.fr/fr/statistiques/8988797",
-    "sourceName": "INSEE"
-   }
-  },
-  "m1-05": {
-   "0": {
-    "question": "Un candidat A est à 21 %, B à 19 % dans un sondage de 1 000 personnes. Que peut-on conclure ?",
-    "choices": [
-     "A est sûr d'être devant",
-     "Ils sont statistiquement au coude-à-coude",
-     "B va perdre"
+     "Travail, Famille, Patrie",
+     "Liberté, Égalité, Fraternité",
+     "Unité, Progrès, Justice"
     ],
     "answer": 1,
-    "explanation": "L'écart (2 points) est inférieur aux marges d'erreur cumulées.",
-    "source": "https://www.publicsenat.fr/article/politique/sondages-comment-fonctionne-la-marge-d-erreur-201683",
-    "sourceName": "Public Sénat"
-   },
-   "1": {
-    "question": "Quand la publication de sondages est-elle interdite ?",
-    "choices": [
-     "La semaine précédant le vote",
-     "La veille et le jour du scrutin",
-     "Jamais"
-    ],
-    "answer": 1,
-    "explanation": "Jusqu'à la fermeture des derniers bureaux.",
-    "source": "https://www.vie-publique.fr/eclairage/23927-presidentielle-quelles-regles-pour-les-sondages-dopinion",
-    "sourceName": "Vie publique"
-   },
-   "2": {
-    "question": "Qu'est-ce que le « redressement » d'un sondage ?",
-    "choices": [
-     "Corriger les résultats bruts selon les votes passés et la structure de la population",
-     "Inventer des chiffres",
-     "Supprimer les indécis"
-    ],
-    "answer": 0,
-    "explanation": "Chaque institut a sa propre méthode.",
-    "source": "https://www.vie-publique.fr/questions-reponses/269387-les-sondages-dopinion-foire-aux-questions-faq",
-    "sourceName": "Vie publique"
+    "explanation": "« Travail, Famille, Patrie » était la devise du régime de Vichy.",
+    "source": "https://www.elysee.fr/la-presidence/liberte-egalite-fraternite",
+    "sourceName": "Élysée"
    }
   },
   "m1-06": {
@@ -1292,7 +1243,7 @@
      "Trois"
     ],
     "answer": 0,
-    "explanation": "Même de Gaulle, en 1965, a été mis en ballottage par Mitterrand.",
+    "explanation": "Même de Gaulle, en 1965, a été mis en ballottage par François Mitterrand.",
     "source": "https://www.vie-publique.fr/eclairage/24174-election-presidentielle-1965-ses-specificites",
     "sourceName": "Vie publique"
    },
@@ -1300,13 +1251,175 @@
     "question": "Les noms des parrains sont-ils publics ?",
     "choices": [
      "Non, ils sont secrets",
-     "Oui, depuis 2016 intégralement",
+     "Oui, en totalité depuis 2016",
      "Seulement pour les maires"
     ],
     "answer": 1,
     "explanation": "Ce qui rend certains maires réticents à parrainer.",
     "source": "https://www.vie-publique.fr/loi/20963-modernisation-des-regles-applicables-lelection-presidentielle-temps",
     "sourceName": "Vie publique"
+   },
+   "2": {
+    "question": "Quel est le rôle de l'Arcom pendant la campagne ?",
+    "choices": [
+     "Compter les votes",
+     "Veiller au pluralisme et aux temps de parole",
+     "Financer les campagnes"
+    ],
+    "answer": 1,
+    "explanation": "Équité d'abord, égalité stricte pendant la campagne officielle.",
+    "source": "https://www.vie-publique.fr/en-bref/305421-presidentielle-2027-recommandations-arcom-sur-le-temps-de-par",
+    "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Quel seuil de voix multiplie par dix le remboursement des frais de campagne ?",
+    "choices": [
+     "1 %",
+     "5 %",
+     "15 %"
+    ],
+    "answer": 1,
+    "explanation": "Au-delà de 5 % des exprimés : jusqu'à 47,5 % du plafond, contre 4,75 % en dessous.",
+    "source": "https://www.vie-publique.fr/fiches/19431-election-presidentielle-comment-est-financee-la-campagne-electorale",
+    "sourceName": "Vie publique"
+   }
+  },
+  "m1-09": {
+   "0": {
+    "question": "Combien y a-t-il de sénateurs ?",
+    "choices": [
+     "348",
+     "577",
+     "925"
+    ],
+    "answer": 0,
+    "explanation": "577, c'est le nombre de députés ; 925, le total des deux chambres.",
+    "source": "https://www.vie-publique.fr/fiches/19584-quest-ce-que-le-senat",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Pour être élu député dès le 1er tour, il faut…",
+    "choices": [
+     "arriver en tête",
+     "la majorité absolue des exprimés et au moins 25 % des inscrits",
+     "12,5 % des inscrits"
+    ],
+    "answer": 1,
+    "explanation": "12,5 % des inscrits, c'est le seuil pour se maintenir au second tour.",
+    "source": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1943?lang=fr",
+    "sourceName": "Service-public.fr"
+   },
+   "2": {
+    "question": "Quel seuil faut-il atteindre aux européennes pour avoir des élus ?",
+    "choices": [
+     "3 %",
+     "5 %",
+     "10 %"
+    ],
+    "answer": 1,
+    "explanation": "La France vote dans une circonscription nationale unique, à la proportionnelle.",
+    "source": "https://www.vie-publique.fr/fiches/20338-comment-les-deputes-europeens-sont-ils-elus",
+    "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Aux élections départementales, chaque canton élit…",
+    "choices": [
+     "un binôme femme-homme",
+     "un seul conseiller",
+     "une liste à la proportionnelle"
+    ],
+    "answer": 0,
+    "explanation": "Ce système, en place depuis 2015, garantit la parité dans les conseils départementaux.",
+    "source": "https://www.vie-publique.fr/fiches/20176-quel-est-le-mode-de-scrutin-des-elections-departementales",
+    "sourceName": "Vie publique"
+   }
+  },
+  "m10-16": {
+   "0": {
+    "question": "La carte électorale est-elle obligatoire pour voter ?",
+    "choices": [
+     "Oui",
+     "Non, mais une pièce d'identité l'est (communes de plus de 1 000 habitants)",
+     "Ni l'une ni l'autre"
+    ],
+    "answer": 1,
+    "explanation": "La carte facilite le vote mais n'est pas exigée.",
+    "source": "https://www.service-public.gouv.fr/particuliers/vosdroits/f1361",
+    "sourceName": "Service-public.fr"
+   },
+   "1": {
+    "question": "Sur quel site faire une procuration ?",
+    "choices": [
+     "maprocuration.gouv.fr",
+     "impots.gouv.fr",
+     "ameli.fr"
+    ],
+    "answer": 0,
+    "explanation": "Puis validation auprès de la police, de la gendarmerie ou d'un consulat.",
+    "source": "https://www.service-public.gouv.fr/particuliers/vosdroits/F34852/2_0",
+    "sourceName": "Service-public.fr"
+   },
+   "2": {
+    "question": "Jusqu'à quelle heure votent la plupart des bureaux ?",
+    "choices": [
+     "17 h",
+     "19 h",
+     "22 h"
+    ],
+    "answer": 1,
+    "explanation": "20 h dans certaines grandes villes.",
+    "source": "https://www.service-public.gouv.fr/particuliers/vosdroits/F16828?lang=fr",
+    "sourceName": "Service-public.fr"
+   }
+  },
+  "m2-01": {
+   "0": {
+    "question": "Quel texte de 1789 a encore aujourd'hui valeur constitutionnelle ?",
+    "choices": [
+     "Le Code civil",
+     "La Déclaration des droits de l'homme et du citoyen",
+     "La Constitution de l'an I"
+    ],
+    "answer": 1,
+    "explanation": "Le Préambule de la Constitution de 1958 y renvoie expressément.",
+    "source": "https://www.vie-publique.fr/fiches/275483-quest-ce-que-le-bloc-de-constitutionnalite",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "En quelle année la Déclaration des droits de l'homme et du citoyen est-elle adoptée ?",
+    "choices": [
+     "1789",
+     "1793",
+     "1848"
+    ],
+    "answer": 0,
+    "explanation": "Le 26 août 1789.",
+    "source": "https://www.elysee.fr/la-presidence/la-declaration-des-droits-de-l-homme-et-du-citoyen",
+    "sourceName": "Élysée"
+   },
+   "2": {
+    "question": "Que crée la Révolution en 1790 pour organiser le territoire ?",
+    "choices": [
+     "Les régions",
+     "Les départements",
+     "Les intercommunalités"
+    ],
+    "answer": 1,
+    "explanation": "83 départements à l'origine.",
+    "source": "https://www.vie-publique.fr/fiches/19606-organisation-territoriale-les-apports-de-la-revolution-francaise",
+    "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Que proclament les députés du tiers état en juin 1789 ?",
+    "choices": [
+     "Qu'ils forment l'Assemblée nationale",
+     "La République",
+     "L'abolition de l'esclavage"
+    ],
+    "answer": 0,
+    "explanation": "La souveraineté passe du roi à la nation. La République ne sera proclamée qu'en 1792.",
+    "source": "https://www2.assemblee-nationale.fr/decouvrir-l-assemblee/histoire/les-grands-discours-parlementaires/revolution-francaise/sieyes-mirabeau-et-bergasse-15-17-juin-1789",
+    "sourceName": "Assemblée nationale"
    }
   }
  },
