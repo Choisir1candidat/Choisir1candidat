@@ -680,7 +680,7 @@ function viewToday() {
       </div></div>`
       : `<h2 class="today-h">🚀 Mon parcours</h2><div class="day-wrap"><div class="card accent day-card day-go day-go-mini">
       <div class="dgm-text">
-      <p class="dgm-next">${C.weeks.length} semaines, une fiche par jour (≈ 10 min) et un bilan chaque semaine, jusqu'au vote. Ton parcours démarre aujourd'hui.</p></div>
+      <p class="dgm-next"><strong>Comprends enfin la politique, simplement, et sache pour qui voter en 2027.</strong><br><span class="muted small">10 minutes par jour suffisent : une fiche claire, un quizz, et tu avances jusqu’au vote.</span></p></div>
       <button class="go-btn" id="start-btn">Commencer<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div></div>`;
     h += `      <h2 class="today-h">📈 Ma progression <span class="today-h-sub">Jour ${dayNum}${w ? ` · Semaine ${w.number}` : ''}</span></h2><div class="card accent parcours-card">
