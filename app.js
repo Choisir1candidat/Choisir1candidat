@@ -548,9 +548,9 @@ function parcoursStats() {
 /* Dernier sondage affiché dans « Aujourd'hui » (demande du 01/12/2026). Un seul sondage, identifié, avec la fourchette publiée
    par l'institut et la mention obligatoire de la marge d'erreur. À mettre à jour à la main (ou par la tâche quotidienne). */
 const POLL = {
-  url: 'https://tolunacorporate.com/fr/intentions-de-vote-a-lelection-presidentielle-2027-vague-10/',
-  top: [['Marine Le Pen', '30-31 %'], ['Jean-Luc Mélenchon', '18-19 %'], ['David Lisnard', '11-12 %'], ['Raphaël Glucksmann', '11-12 %']],
-  label: 'Toluna Harris Interactive pour M6, RTL et L\'Express · 18-19 nov. 2026 · 2 088 inscrits · marge d\'erreur de 1,4 à 3 points · fourchettes selon les candidats testés',
+  url: 'https://www.ipsos.com/fr-fr/presidentielle-2027-melenchon-progresse-le-pen-reste-en-tete',
+  top: [['Marine Le Pen', '32-33,5 %'], ['Jean-Luc Mélenchon', '17 %'], ['Raphaël Glucksmann', '13-15,5 %'], ['Édouard Philippe', '13-15 %']],
+  label: 'Institut Ipsos bva, pour Le Parisien · 21-22 oct. 2026 · 1 500 inscrits · marge d\'erreur d\'environ 1 à 2,5 points · fourchettes selon les 4 hypothèses testées',
 };
 function viewToday() {
   const t = planDay(keyOf(today()));
@@ -560,8 +560,8 @@ function viewToday() {
   const nDone = S.completed.filter((id) => lessonIds.has(id)).length, pct = total ? Math.round(nDone / total * 100) : 0;
   const nCand = K.candidates.length + (K.others || []).length, official = K.officialCount;
   // 1. Les infos importantes (colonne de droite)
-  const info = `<div class="card info-card"><a class="countdown" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1939" target="_blank" rel="noopener" title="Dates des prochaines élections (service-public.gouv.fr)">${URNE}<div class="big-num">J-${left}</div>
-      <div class="muted">avant le 1er tour<br><strong style="color:var(--text)">${cap(fmtLong(FIRST_ROUND))} 2027</strong></div></a>
+  const info = `<div class="card info-card"><div class="countdown">${URNE}<div class="big-num">J-${left}</div>
+      <div class="muted">avant le 1er tour<br><strong style="color:var(--text)">${cap(fmtLong(FIRST_ROUND))} 2027</strong></div></div>
     <div class="info-grid">
       <a class="info" href="https://www.conseil-constitutionnel.fr/les-decisions/election-presidentielle" target="_blank" rel="noopener" title="Le Conseil constitutionnel publie la liste officielle des candidats"><span class="info-num" data-cand-count>${official || nCand}</span><span data-cand-label>${official ? 'candidats officiels' : 'candidats déclarés'}</span><small>${official ? 'Liste du Conseil constitutionnel' : 'Liste officielle : début mars 2027'}</small></a>
       <a class="info" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1939" target="_blank" rel="noopener" title="Dates des prochaines élections (service-public.gouv.fr)"><span class="info-num">${fmtShort(parseKey(C.secondRound))}</span><span>2nd tour</span><small>Entre les deux premiers du 1er tour</small></a>
