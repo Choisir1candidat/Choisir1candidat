@@ -2252,3 +2252,6 @@ nav a.active { font-weight: 650; }
   .today-side .big-num { font-size: 34px; }
   .poll-row { line-height: 1.25; }
 }
+/* Aujourd'hui : tuiles de « Ma progression » non cliquables ; urne à droite du décompte (02/12/2026) */
+.pc-stat, .pc-stat:hover { cursor: default; border-color: var(--line); background: var(--panel); }
+.today-side .countdown .urne { order: 3; margin-left: auto; }

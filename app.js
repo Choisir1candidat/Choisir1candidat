@@ -525,7 +525,7 @@ function parcoursStats() {
     ['⚡', `${S.bestChrono || 0}`, 'record au défi chrono', '#/chrono'],
     ['🧭', nMatch ? `${nMatch}` : '—', nMatch ? 'réponses au questionnaire' : 'questionnaire à faire', '#/quiz'],
   ];
-  return `<div class="pc-stats">${tiles.map(([ic, v, lb, href]) => `<a class="pc-stat" href="${href}"><span class="pcs-ic" aria-hidden="true">${ic}</span><strong>${v}</strong><small>${lb}</small></a>`).join('')}</div>`;
+  return `<div class="pc-stats">${tiles.map(([ic, v, lb]) => `<div class="pc-stat"><span class="pcs-ic" aria-hidden="true">${ic}</span><strong>${v}</strong><small>${lb}</small></div>`).join('')}</div>`;
 }
 /* Dernier sondage affiché dans « Aujourd'hui » (demande du 01/12/2026). Un seul sondage, identifié, avec la fourchette publiée
    par l'institut et la mention obligatoire de la marge d'erreur. À mettre à jour à la main (ou par la tâche quotidienne). */
