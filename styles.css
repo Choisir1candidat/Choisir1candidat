@@ -2382,3 +2382,18 @@ nav a.active { font-weight: 650; }
 .qcol-list.is-locked { opacity: .45; filter: grayscale(1); pointer-events: none; user-select: none; }
 .gl-entry.gl-locked .gl-head h2 { color: var(--muted); }
 .gl-lockline { margin: 4px 0 0; }
+
+/* Verrou premium unifié (02/12/2026) : grand ou compact, même style partout (remplace le flou du sondage) */
+.prem-lock { border-style: solid; border-color: var(--card-line, var(--line)); border-left: 4px solid var(--accent); }
+.prem-lock.small { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 10px 14px; margin: 8px 0; border-radius: 12px; font-size: var(--fs-sec, 14px); }
+.prem-lock.small .pl-ic { width: auto; height: auto; background: none; font-size: 16px; border-radius: 0; }
+.prem-lock.small .pl-txt { flex: 1 1 200px; display: block; color: var(--muted); }
+.prem-lock.small .pl-txt strong { color: var(--text); font-size: inherit; }
+.prem-lock.small .pl-links { display: flex; gap: 14px; font-weight: 600; white-space: nowrap; }
+.info-poll.is-locked { cursor: default; }
+.info-poll.is-locked .prem-lock.small { margin: 6px 0 0; text-align: left; }
+.gl-entry.gl-locked .prem-lock.small { margin: 6px 0 2px; }
+/* Glossaire : image (format paysage) à côté de la définition d'un mot */
+.gl-entry:not(.gl-pers) .gl-person { grid-template-columns: 220px 1fr; }
+.gl-entry:not(.gl-pers) .gl-photo img { width: 220px; height: 146px; object-position: 50% 50%; }
+@media (max-width: 560px) { .gl-entry:not(.gl-pers) .gl-person { grid-template-columns: 1fr; } .gl-entry:not(.gl-pers) .gl-photo img { width: 100%; height: 180px; } }

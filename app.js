@@ -109,9 +109,12 @@ const isDone = (l) => S.completed.includes(l.id);
    PREMIUM vient du compte (table premium_accounts, lisible seulement par son propriétaire). Les contenus réservés sont
    visibles mais verrouillés ; le vrai verrou (contenu servi par le serveur) arrive avec l'étape Supabase. */
 let PREMIUM = false;
-const GL_LOCKED = new Set(['Personnalités', 'Institutions', 'Économie']);
+const GL_LOCKED = new Set(['Institutions', 'Économie']);
 const glLocked = (g) => !PREMIUM && GL_LOCKED.has(g.disc);
-const premiumLock = (what, small) => `<div class="prem-lock${small ? ' small' : ''}"><div class="pl-ic" aria-hidden="true">🔒</div>
+// Verrou unique du site : grand (page entière) ou compact (une ligne dans un cadre). Même icône, même texte, mêmes liens partout.
+const premiumLock = (what, small) => small
+  ? `<div class="prem-lock small"><span class="pl-ic" aria-hidden="true">🔒</span><span class="pl-txt"><strong>${what}</strong> · réservé aux membres premium</span><span class="pl-links"><a href="soutenir.html">Devenir premium</a><a href="#/account">J’ai un code</a></span></div>`
+  : `<div class="prem-lock"><div class="pl-ic" aria-hidden="true">🔒</div>
   <div class="pl-txt"><strong>${what}</strong><span>Réservé aux membres premium : un soutien de 5 € sur Tipeee débloque tout le site, sans limite.</span></div>
   <div class="pl-btns"><a class="btn" href="soutenir.html">Devenir premium</a><a class="btn secondary" href="#/account">J’ai un code</a></div></div>`;
 // Fiche en accès libre pour tous (sans compte ni parcours) : la première du programme (02/12/2026).
@@ -456,7 +459,7 @@ function checkBtn(what, done, mark, labelOn, labelOff) {
   return `<button type="button" class="check ${done ? 'done' : ''}" data-toggle="${what}" data-mark="${mark}" role="checkbox" aria-checked="${done}" title="${done ? labelOff : labelOn}" aria-label="${done ? labelOff : labelOn}">${done ? '' : mark}</button>`;
 }
 /* Fiches bloquées : seules les fiches validées dans le parcours (ou cochées) sont consultables dans Apprendre. */
-const LOCK_MSG = 'Cette fiche n’est pas encore débloquée. Elle s’ouvrira quand tu la feras dans ton parcours (bouton « Continuer » de la page Aujourd’hui). Pour tout lire dès maintenant : le livre « Élection Présidentielle 2027 » contient toutes les fiches.';
+const LOCK_MSG = 'Cette fiche n’est pas encore débloquée. Elle s’ouvre quand tu la fais dans ton parcours (5 fiches par semaine), ou tout de suite avec l’accès premium (soutien de 5 € sur Tipeee).';
 const lessonDay = (l) => PLAN.find((d) => d.kind === 'session' && d.lessons.includes(l));
 const doneMark = (on) => on ? '<span class="tick" aria-label="Fiche validée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : '<span class="check lock" aria-hidden="true">🔒</span>';
 const lockedRow = (title, sub) => `<div class="list-item locked" data-locked role="button" tabindex="0" title="Fiche bloquée">${doneMark(false)}<span class="li-link"><span class="grow">${esc(title)}<br><span class="muted small">${sub}</span></span><span class="muted small nowrap">Bloquée</span></span></div>`;
@@ -597,10 +600,10 @@ function viewToday() {
       <a class="info" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1367" target="_blank" rel="noopener" title="S’inscrire sur les listes électorales : les démarches (service-public.gouv.fr)"><span class="info-num">12 mars</span><span>Fin des inscriptions</span><small>10 mars en ligne · service-public.fr</small></a>
       <a class="info" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1940" target="_blank" rel="noopener" title="Élection présidentielle : déroulement et campagne (service-public.gouv.fr)"><span class="info-num">5 avril</span><span>Campagne officielle</span><small>Temps de parole égal, affiches officielles</small></a>
     </div>
-      <a class="info info-poll" href="${PREMIUM ? POLL.url : 'soutenir.html'}"${PREMIUM ? ' target="_blank" rel="noopener"' : ''}><span>Intentions de vote au 1er tour</span>
-        <span class="poll-rows${PREMIUM ? '' : ' poll-locked'}">${PREMIUM ? POLL.top.map(([n, v]) => `<span class="poll-row"><b>${esc(n)}</b><i>${esc(v)}</i></span>`).join('')
-          : [1, 2, 3, 4].map(() => '<span class="poll-row"><b>●●●●● ●●●●●●</b><i>●● %</i></span>').join('') + '<span class="poll-lock">🔒 Réservé aux membres premium</span>'}</span>
-        <small>${esc(POLL.label)}</small></a>
+      ${PREMIUM ? `<a class="info info-poll" href="${POLL.url}" target="_blank" rel="noopener"><span>Intentions de vote au 1er tour</span>
+        <span class="poll-rows">${POLL.top.map(([n, v]) => `<span class="poll-row"><b>${esc(n)}</b><i>${esc(v)}</i></span>`).join('')}</span>
+        <small>${esc(POLL.label)}</small></a>`
+      : `<div class="info info-poll is-locked"><span>Intentions de vote au 1er tour</span>${premiumLock('Dernier sondage', true)}</div>`}
     </div>`;
   let h = '';
   // 2. Le jour N
@@ -758,7 +761,7 @@ const GLOSS = (() => {
   // Mots ajoutés à la main (glossary.js › terms) : absents des fiches, rattachés aux fiches du même sujet.
   ((window.GLOSS_EXTRA || {}).terms || []).forEach((t) => {
     const k = t.term.trim().toLowerCase();
-    if (!m.has(k)) m.set(k, { term: t.term.trim(), def: t.definition, src: t.source, nolink: !!t.nolink, slug: glossSlug(t.term), disc: glDisc(k, t.discipline), extra: true, lessons: (t.lessons || []).map((id) => C.lessons.find((l) => l.id === id)).filter(Boolean) });
+    if (!m.has(k)) m.set(k, { term: t.term.trim(), def: t.definition, src: t.source, img: t.img, credit: t.credit, nolink: !!t.nolink, slug: glossSlug(t.term), disc: glDisc(k, t.discipline), extra: true, lessons: (t.lessons || []).map((id) => C.lessons.find((l) => l.id === id)).filter(Boolean) });
   });
   // Personnalités (personnalites.js) : fiche biographique, triée par nom de famille.
   (window.PERSONNES || []).forEach((p) => {
@@ -803,21 +806,21 @@ function viewGlossary(slug) {
         return `${p.born ? `Né${e} ${esc(d(p.born))}` : ''}${p.died ? ` · mort${e} ${esc(d(p.died))}` : ''}`; })()}</p>
       <p class="gl-def"><b>${esc(p.role)}</b></p><p>${esc(p.bio)}</p>
       <h3 class="gl-facts-t">Faits importants</h3><ul class="gl-facts">${p.faits.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
-      <p class="gl-seen muted small">${p.src ? `Source : <a href="${esc(p.src.url)}" target="_blank" rel="noopener">${esc(p.src.name)}</a>` : `Pour en savoir plus : <a href="${esc(p.wiki)}" target="_blank" rel="noopener">Wikipédia</a>`}</p></div></div>`;
+      ${p.wiki ? `<p class="gl-seen muted small">Pour en savoir plus : <a href="${esc(p.wiki)}" target="_blank" rel="noopener">Wikipédia</a></p>` : ''}</div></div>`;
   const entry = (g) => {
     const qt = X.quotes[g.key], dg = X.diagrams[g.key], D = window.DIAGRAMS && window.DIAGRAMS.all, p = g.person;
     if (glLocked(g)) return `<article class="card gl-entry gl-locked" id="gl-${g.slug}" data-cat="${esc(g.disc)}" data-text="${esc(g.term.toLowerCase())}" style="--pc:${GL_COLOR(g.disc)}" hidden>
-      <div class="gl-head"><h2>${esc(g.term)}</h2><span class="qpill" style="--pc:${GL_COLOR(g.disc)}">🔒 ${esc(g.disc)}</span></div><p class="gl-lockline muted small">🔒 ${p ? 'Fiche biographique réservée' : 'Définition réservée'} aux membres premium · <a href="soutenir.html">Devenir premium</a> · <a href="#/account">J’ai un code</a></p></article>`;
+      <div class="gl-head"><h2>${esc(g.term)}</h2><span class="qpill" style="--pc:${GL_COLOR(g.disc)}">🔒 ${esc(g.disc)}</span></div>${premiumLock(p ? 'Fiche biographique' : 'Définition', true)}</article>`;
     const text = p ? [p.name, p.role, p.bio, ...p.faits].join(' ') : g.term + ' ' + g.def;
     return `<article class="card gl-entry${p ? ' gl-pers' : ''}" id="gl-${g.slug}" data-cat="${esc(g.disc)}" data-text="${esc(text.toLowerCase())}" style="--pc:${GL_COLOR(g.disc)}" hidden>
       <div class="gl-head"><h2>${esc(g.term)}</h2><span class="qpill" style="--pc:${GL_COLOR(g.disc)}">${esc(g.disc)}</span></div>
-      ${p ? person(p) : `<p class="gl-def">${esc(g.def)}</p>${g.src ? `<p class="gl-src muted small">Source : <a href="${esc(g.src.url)}" target="_blank" rel="noopener">${esc(g.src.name)}</a></p>` : ''}`}
+      ${p ? person(p) : g.img ? `<div class="gl-person"><figure class="gl-photo"><img src="${esc(g.img)}" alt="${esc(g.term)}" loading="lazy"><figcaption>${esc(g.credit.by)}${g.credit.lic ? ` · <a href="${esc(g.credit.url)}" target="_blank" rel="noopener">${esc(g.credit.lic)}</a>` : ''}</figcaption></figure><div class="gl-pbody"><p class="gl-def">${esc(g.def)}</p></div></div>` : `<p class="gl-def">${esc(g.def)}</p>`}
       ${qt ? `<blockquote class="gl-quote">« ${esc(qt.text)} »<footer>${esc(qt.author)} · <a href="${esc(qt.source.url)}" target="_blank" rel="noopener">${esc(qt.source.name)}</a></footer></blockquote>` : ''}
       ${dg && D && D[dg] ? `<details class="gl-diagram"><summary>📊 Voir le schéma</summary>${D[dg]()}</details>` : ''}
       ${g.lessons.length ? `<p class="gl-seen muted small">${g.extra ? 'Pour aller plus loin' : 'Vu dans'} : ${g.lessons.map((l) => `<a href="#/lesson/${l.id}">${esc(l.title)}</a>`).join(' · ')}</p>` : ''}</article>`;
   };
   $view.innerHTML = `<h1>📖 Glossaire</h1>
-    <p class="page-lead">ⓘ ${GLOSS.filter((g) => !g.person).length} mots et ${GLOSS.filter((g) => g.person).length} personnalités pour comprendre la vie politique, avec des définitions tirées de sources officielles et encyclopédiques.</p>
+    <p class="page-lead">ⓘ ${GLOSS.filter((g) => !g.person).length} mots et ${GLOSS.filter((g) => g.person).length} personnalités pour comprendre la vie politique. Définitions établies à partir de sources officielles et encyclopédiques : Encyclopédie et Dictionnaire Larousse, INSEE, service-public.gouv.fr, vie-publique.fr, Conseil constitutionnel, Légifrance ; photos : Wikimedia Commons (auteur et licence sous chaque photo).</p>
     <input type="search" id="gl-search" class="gl-search" placeholder="Chercher un mot ou une personnalité parmi ${GLOSS.length} (ex. 49.3, laïcité, de Gaulle…)" aria-label="Chercher dans le glossaire">
     <div class="gl-cats"><button type="button" class="gl-cat gl-all" data-cat="*" style="--pc:var(--accent)" aria-pressed="false"><b>Toutes catégories</b><span>${plural(GLOSS.length, 'entrée')}</span></button>${cats.map((c) => `<button type="button" class="gl-cat" data-cat="${esc(c.d)}" style="--pc:${GL_COLOR(c.d)}" aria-pressed="false"><b>${!PREMIUM && GL_LOCKED.has(c.d) ? '🔒 ' : ''}${esc(c.d)}</b><span>${plural(c.n, c.d === 'Personnalités' ? 'fiche' : 'mot')}</span></button>`).join('')}</div>
     <p class="gl-count muted small" hidden></p>
@@ -854,8 +857,9 @@ function viewLesson(id) {
   const l = lessonById[id]; if (!l) return notFound();
   // Fiche lue depuis « Apprendre » : la fiche seule (le quizz et « Et toi ? » sont dans les séances du parcours et la révision).
   if (!canRead(l)) {
-    $view.innerHTML = `<div class="card lock-card"><div class="lock-ic">🔒</div><h1>${esc(l.title)}</h1><p class="muted">${esc(l.teaser || '')}</p>
-      <p>${esc(LOCK_MSG)}</p><div class="row wrap" style="justify-content:center;gap:10px"><a class="btn" href="#/today">Aller à mon parcours</a><a class="btn secondary" href="soutenir.html">Obtenir le livre</a></div></div>`;
+    $view.innerHTML = `<h1>${esc(l.title)}</h1><p class="page-lead">ⓘ ${esc(l.teaser || '')}</p>
+      ${premiumLock('Cette fiche n’est pas encore débloquée')}
+      <p class="muted small">Elle s’ouvre aussi gratuitement quand tu la fais dans ton parcours (bouton « Continuer » de la page <a href="#/today">Aujourd’hui</a>, ${FREE_PER_WEEK} fiches par semaine).</p>`;
     return;
   }
   const d = lessonDay(l);
@@ -1335,7 +1339,7 @@ function viewQuiz() {
     <div class="quiz-cols">
       <section class="qcol qcol-match" style="--qc:var(--accent)"><div class="qcol-icon">🧭</div><h2>De quel candidat suis-je proche ?</h2>
         <p>Donne ton avis sur quelques affirmations et découvre ton pourcentage de proximité avec chaque candidat.</p>
-        ${PREMIUM ? '' : premiumLock('Questionnaire réservé aux membres premium', true)}
+        ${PREMIUM ? '' : premiumLock('Questionnaire', true)}
         <div class="qcol-list${PREMIUM ? '' : ' is-locked'}" ${PREMIUM ? '' : 'aria-hidden="true"'}>${themes.map((t) => `<a class="qcol-item" href="#/match/${t.id}"><span>${esc(t.title)}</span><small>${done(t.id) ? '✓ fait' : statementsFor(t.id).length + ' questions'}</small></a>`).join('')}</div>
         ${PREMIUM ? '<a class="btn big qcol-btn" href="#/match/all">Tous les thèmes · résultat global →</a>' : ''}</section>
       <section class="qcol" style="--qc:#1e8e3e"><div class="qcol-icon">🔁</div><h2>Révision</h2><p class="muted small" style="margin-top:-6px">Répétition espacée</p>
