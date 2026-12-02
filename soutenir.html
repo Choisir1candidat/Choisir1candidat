@@ -2,87 +2,79 @@
 <title>Soutenir le site · Choisir 1 candidat</title><meta name="description" content="Débloquer tout le site Choisir 1 candidat avec l'accès premium (7 €) ou recevoir le livre PDF (5 €). Offre de Noël : accès premium + livre pour 5 € jusqu'au 31 décembre.">
 <link rel="canonical" href="https://choisir1candidat.fr/soutenir.html"><link rel="icon" href="img/icon.png"><link rel="stylesheet" href="styles.css?v=202612031420">
 <style>
-/* Page Soutenir, épurée, sur un seul écran : l'offre et son image en haut, le module Tipeee sur toute la largeur en dessous,
-   réduit si besoin pour tenir dans la hauteur (script en bas de page). Sur téléphone, on empile et on défile. */
-html,body{height:100%}
-body{margin:0;overflow:hidden;background:#4e1119;color:#fff}
-.s-page{height:100vh;height:100dvh;box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(10px,2vh,22px);
-  padding:clamp(12px,2.2vh,24px) clamp(18px,4vw,64px);
-  background:radial-gradient(circle at 80% 10%,rgba(246,198,74,.16) 0,transparent 30%),linear-gradient(135deg,#4e1119 0%,#6e1a25 55%,#87232f 100%)}
-html.after-xmas .s-end{color:#0b2a5b;background:rgba(255,255,255,.75);border-color:rgba(11,42,91,.2)}
-html.after-xmas .s-page{background:radial-gradient(circle at 80% 10%,#fff3c4 0,transparent 30%),linear-gradient(160deg,#6fb0ea 0%,#a9d2f4 60%,#e3f0f8 100%);color:#0b2a5b}
-html.after-xmas body{background:#a9d2f4}
-.s-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:clamp(20px,4vw,64px);width:100%}
-.s-back{position:absolute;top:0;left:0;color:#6e1a25;font-weight:600;font-size:14px;background:rgba(255,255,255,.88);padding:7px 14px;border-radius:999px;text-decoration:none}
-html.after-xmas .s-back{color:#0b2a5b}
-.s-offer{flex:1;display:flex;flex-direction:column;gap:clamp(6px,1.2vh,12px);padding-top:clamp(30px,5vh,44px);min-width:0}
-.s-badge{align-self:flex-start;font-weight:800;letter-spacing:.06em;font-size:12.5px;padding:6px 12px;border-radius:8px;background:rgba(246,198,74,.16);color:#f6d77a;border:1px solid rgba(246,198,74,.45)}
-html.after-xmas .s-badge{background:#e1000f;color:#fff;border:0}
-.s-offer h1{margin:0;font-size:clamp(24px,min(3.4vw,5vh),56px);line-height:1.08;letter-spacing:-.025em;font-weight:800;color:inherit}
-.s-price{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin:0;font-size:clamp(15px,2vh,19px)}
-.s-price s{opacity:.65} .s-price strong{background:#fff;color:#6e1a25;padding:2px 12px;border-radius:9px;font-size:1.45em}
-html.after-xmas .s-price strong{color:#e1000f}
-.s-end{display:inline-block;background:rgba(255,255,255,.1);border:1px solid rgba(246,198,74,.45);border-radius:999px;padding:5px 12px;font-weight:600;font-size:13.5px;color:#f6d77a}
-.s-list{list-style:none;padding:0;margin:0;font-size:clamp(13.5px,1.8vh,16px);line-height:1.5;opacity:.95}
-.s-list li::before{content:'✓ ';color:#7ddc8f;font-weight:800}
-html.after-xmas .s-list li::before{color:#1e8e3e}
-.s-img{flex:none;height:clamp(140px,30vh,300px)}
-.s-img img{height:100%;width:auto;display:block;filter:drop-shadow(0 14px 22px rgba(0,0,0,.35));transform:rotate(-3deg);border-radius:14px}
-.s-pay{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
-.s-widget{width:100%;height:715px;background:#fff;border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.28);overflow:hidden;position:relative}
-.s-widget-in{position:absolute;top:0;left:0;transform-origin:0 0}
-.s-widget iframe{display:block;border:0 !important}
-.s-foot{margin:0;text-align:center;font-size:11.5px;opacity:.75;line-height:1.5}
+/* Page Soutenir (03/12/2026) : claire et lisible. 1) les offres en cartes, 2) le module Tipeee à sa taille normale (plus de réduction),
+   la page défile si besoin. L'offre de Noël disparaît seule le 1er janvier (classe after-xmas). */
+html,body{background:#eef4fb}
+body{margin:0;overflow:auto;color:#0b2a5b;font-family:var(--font-text, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif)}
+.s-wrap{max-width:1100px;margin:0 auto;padding:20px 20px 40px}
+.s-back{display:inline-block;color:#0b2a5b;font-weight:600;font-size:14px;background:#fff;padding:7px 14px;border-radius:999px;text-decoration:none;box-shadow:0 1px 4px rgba(11,42,91,.12)}
+.s-head{text-align:center;margin:18px 0 26px}
+.s-head h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.1;letter-spacing:-.02em;font-weight:800}
+.s-head p{margin:10px auto 0;max-width:640px;font-size:17px;line-height:1.5;color:#41557a}
+.s-offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.s-card{background:#fff;border:1px solid #d6e3f3;border-radius:20px;padding:22px 22px 20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 6px 18px rgba(11,42,91,.07)}
+.s-card h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em}
+.s-tag{align-self:flex-start;font-weight:800;font-size:12.5px;letter-spacing:.04em;padding:5px 11px;border-radius:8px;background:#e5eefb;color:#1d4ed8}
+.s-price{font-size:40px;font-weight:900;line-height:1;margin:2px 0 0}
+.s-price small{font-size:15px;font-weight:600;color:#41557a;margin-left:6px}
+.s-card ul{list-style:none;padding:0;margin:0;font-size:15.5px;line-height:1.55}
+.s-card li::before{content:'✓ ';color:#1e8e3e;font-weight:800}
+.s-card.xmas{background:linear-gradient(150deg,#4e1119,#87232f);border-color:#87232f;color:#fff}
+.s-card.xmas .s-tag{background:#f6d77a;color:#4e1119}
+.s-card.xmas .s-price small,.s-card.xmas .s-note{color:#f6dfe2}
+.s-card.xmas li::before{color:#f6d77a}
+.s-note{font-size:13.5px;color:#41557a;margin:auto 0 0}
+.s-howto{text-align:center;margin:30px 0 12px}
+.s-howto h2{margin:0;font-size:22px;font-weight:800}
+.s-howto p{margin:6px 0 0;font-size:15.5px;color:#41557a}
+.s-widget{background:#fff;border-radius:20px;box-shadow:0 6px 18px rgba(11,42,91,.07);border:1px solid #d6e3f3;padding:10px;overflow:hidden}
+.s-widget iframe{display:block;border:0 !important;width:100% !important;max-width:100%}
+.s-code{text-align:center;margin:18px 0 0;font-size:15px}
+.s-code a{color:#1d4ed8;font-weight:700}
+.s-foot{margin:26px 0 0;text-align:center;font-size:12.5px;color:#5b6b85;line-height:1.6}
 .s-foot a{color:inherit}
-.no-xm{display:none} html.after-xmas .xm-only{display:none} html.after-xmas .no-xm{display:revert}
-html.after-xmas .s-offer.no-xm{display:flex}
-@media (max-height:640px){.s-list{display:none}}
-@media (max-width:900px){
-  body{overflow:auto} .s-page{height:auto;min-height:100dvh;grid-template-rows:auto auto auto}
-  .s-top{flex-direction:column;align-items:flex-start} .s-back{position:static;order:-2} .s-img{height:180px;align-self:center;order:-1}
-  .s-offer{padding-top:0} .s-widget{height:auto} .s-widget-in{position:static;transform:none !important;width:auto !important}
-}
+html.after-xmas .xm-only{display:none}
 </style>
 <script>if (Date.now() >= new Date('2027-01-01T00:00:00+01:00').getTime()) document.documentElement.classList.add('after-xmas');</script>
 </head><body>
-<main class="s-page">
-<header class="s-top">
+<main class="s-wrap">
 <a class="s-back" href="index.html#/today">‹ Revenir au site</a>
-<div class="s-offer xm-only">
-<span class="s-badge">🎄 OFFRE SPÉCIALE NOËL</span>
-<h1>Tout le site débloqué<br>+ le livre officiel</h1>
-<p class="s-price"><strong>5 €</strong><span class="s-end">les deux (séparément : 7 € + 5 €) · ⏳ jusqu'au 31 décembre à minuit</span></p>
-<ul class="s-list"><li>⭐ L'accès premium : toutes les fiches, les institutions, le glossaire complet, le questionnaire candidat, les intentions de vote</li><li>📕 Le livre « Élection Présidentielle 2027 » en PDF</li><li>Après ton soutien, tu reçois ton code premium par la messagerie Tipeee</li></ul>
-</div>
-<div class="s-offer no-xm">
-<span class="s-badge">⭐ ACCÈS PREMIUM</span>
-<h1>Débloque tout le site,<br>sans limite.</h1>
-<p class="s-price"><strong>7 €</strong><span class="s-end">📕 Le livre PDF seul : 5 €</span></p>
-<ul class="s-list"><li>Toutes les fiches, sans attendre le parcours</li><li>Les institutions, le glossaire complet et le questionnaire candidat</li><li>Les intentions de vote ; ton code premium arrive par la messagerie Tipeee</li></ul>
-</div>
-<div class="s-img xm-only"><img src="img/offre-noel.png?v=3" alt="Offre spéciale Noël : accès premium et livre PDF pour 5 €, jusqu’au 31 décembre"></div>
-<div class="s-img no-xm"><img src="img/offre-premium.png?v=1" alt="Accès premium : tout le site débloqué pour 7 €"></div>
+
+<header class="s-head">
+<h1>Soutenir Choisir 1 candidat</h1>
+<p>Le site reste gratuit. Pour aller plus loin, tu peux débloquer tout le site ou recevoir le livre en PDF. Le paiement se fait sur Tipeee, plus bas.</p>
 </header>
-<section class="s-pay" id="don" aria-label="Options de soutien sur Tipeee">
-<div class="s-widget"><div class="s-widget-in"><a href="https://fr.tipeee.com/choisir1candidat" class="tipeee-project-cart-iframe" data-orientation="line" data-rewards="1">Soutenez Choisir1candidat sur Tipeee</a></div>
-<script async src="https://plugin.tipeee.com/widget.js" charset="utf-8"></script></div>
+
+<section class="s-offers" aria-label="Les offres">
+<article class="s-card xmas xm-only">
+<span class="s-tag">🎄 OFFRE DE NOËL</span>
+<h2>Accès premium + livre PDF</h2>
+<p class="s-price">5 €<small>séparément : 7 € + 5 €</small></p>
+<ul><li>Tout le site débloqué</li><li>Le livre « Élection présidentielle 2027 » en PDF</li></ul>
+<p class="s-note">⏳ Jusqu’au 31 décembre à minuit</p>
+</article>
+<article class="s-card">
+<span class="s-tag">⭐ ACCÈS PREMIUM</span>
+<h2>Tout le site débloqué</h2>
+<p class="s-price">7 €<small>une seule fois</small></p>
+<ul><li>Toutes les fiches, tout de suite</li><li>Écoute audio des fiches</li><li>Institutions et glossaire complet</li><li>Questionnaire candidat et intentions de vote</li></ul>
+</article>
+<article class="s-card">
+<span class="s-tag">📕 LIVRE PDF</span>
+<h2>Le guide de la présidentielle</h2>
+<p class="s-price">5 €</p>
+<ul><li>Toutes les fiches réunies</li><li>Schémas et quizz</li><li>Les candidats thème par thème</li></ul>
+</article>
 </section>
-<p class="s-foot">Paiement sécurisé par Tipeee (carte bancaire ou PayPal), qui peut déposer ses propres cookies · Le module ne s'affiche pas ? <a href="https://fr.tipeee.com/choisir1candidat" target="_blank" rel="noopener">Ouvre la page Tipeee</a><br>© 2026 Choisir 1 candidat · <a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a></p>
+
+<section class="s-howto" id="don">
+<h2>Choisis ton offre sur Tipeee</h2>
+<p>Paiement sécurisé par carte bancaire ou PayPal.</p>
+</section>
+<div class="s-widget"><a href="https://fr.tipeee.com/choisir1candidat" class="tipeee-project-cart-iframe" data-orientation="line" data-rewards="1">Soutenez Choisir1candidat sur Tipeee</a>
+<script async src="https://plugin.tipeee.com/widget.js" charset="utf-8"></script></div>
+
+<p class="s-code">Tu as déjà un code premium ? <a href="index.html#/account">Saisis-le dans Mon compte</a></p>
+<p class="s-foot">Tipeee peut déposer ses propres cookies · Le module ne s’affiche pas ? <a href="https://fr.tipeee.com/choisir1candidat" target="_blank" rel="noopener">Ouvre la page Tipeee</a><br>© 2026 Choisir 1 candidat · <a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a></p>
 </main>
-<script>
-/* Le module Tipeee a une hauteur fixe (≈ 715 px) : on le réduit pour qu'il tienne dans la place disponible, sans défiler. */
-(function () {
-  var pay = document.querySelector('.s-pay'), box = document.querySelector('.s-widget'), inner = document.querySelector('.s-widget-in');
-  function fit() {
-    if (matchMedia('(max-width: 900px)').matches) { box.style.height = ''; box.style.width = ''; return; }
-    var f = inner.querySelector('iframe'), natH = f ? (parseFloat(f.getAttribute('height')) || f.offsetHeight || 715) : 715;
-    var k = Math.min(1, pay.clientHeight / natH), W = pay.clientWidth;
-    box.style.height = Math.floor(natH * k) + 'px'; box.style.width = W + 'px';
-    inner.style.width = (W / k) + 'px'; inner.style.transform = 'scale(' + k + ')';
-  }
-  addEventListener('resize', fit);
-  new MutationObserver(fit).observe(inner, { childList: true, subtree: true, attributes: true, attributeFilter: ['height', 'style'] });
-  fit();
-})();
-</script>
 </body></html>

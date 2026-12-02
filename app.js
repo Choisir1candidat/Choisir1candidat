@@ -860,6 +860,19 @@ function glossLink(root) {
     }
   });
 }
+/** Texte de recherche : minuscules, sans accents ; « 49-3 », « 49,3 » ou « 49 3 » s'écrivent « 49.3 ». */
+const glNorm = (t) => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’']/g, ' ').replace(/(\d)\s*[-,.\s]\s*(\d)/g, '$1.$2').replace(/\s+/g, ' ');
+/** Pertinence d'une entrée : nom exact > début du nom > mot du nom > nom qui contient > texte qui contient ; 0 = pas trouvé. */
+const glScore = (e, v) => {
+  const t = e.dataset.term, x = e.dataset.text, w = new RegExp(`(^|[^a-z0-9])${v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);
+  if (t === v || t.replace(/\s*\(.*?\)/g, '') === v) return 100;
+  if (t.startsWith(v)) return 80;
+  if (w.test(t)) return 70;
+  if (t.includes(v)) return 50;
+  if (x.includes(v)) return w.test(x) ? 20 : 10;
+  const words = v.split(' ').filter((s) => s.length > 1);
+  return words.length > 1 && words.every((s) => x.includes(s)) ? 5 : 0;
+};
 const GL_CATS = ['Personnalités', 'Histoire', 'Institutions', 'Idées politiques', 'Économie', 'Société', 'Écologie', 'International'];
 const GL_COLOR = (d) => (d === 'Personnalités' ? '#37474f' : DISC_COLORS[d] || '#5f6b7a');
 function viewGlossary(slug) {
@@ -875,10 +888,10 @@ function viewGlossary(slug) {
       ${p.wiki ? `<p class="gl-seen muted small">Pour en savoir plus : <a href="${esc(p.wiki)}" target="_blank" rel="noopener">Wikipédia</a></p>` : ''}</div></div>`;
   const entry = (g) => {
     const qt = X.quotes[g.key], dg = X.diagrams[g.key], D = window.DIAGRAMS && window.DIAGRAMS.all, p = g.person;
-    if (glLocked(g)) return `<article class="card gl-entry gl-locked" id="gl-${g.slug}" data-cat="${esc(g.disc)}" data-text="${esc(g.term.toLowerCase())}" style="--pc:${GL_COLOR(g.disc)}" hidden>
+    if (glLocked(g)) return `<article class="card gl-entry gl-locked" id="gl-${g.slug}" data-cat="${esc(g.disc)}" data-term="${esc(glNorm(g.term))}" data-text="${esc(glNorm(g.term))}" style="--pc:${GL_COLOR(g.disc)}" hidden>
       <div class="gl-head"><h2>${esc(g.term)}</h2><span class="qpill" style="--pc:${GL_COLOR(g.disc)}">🔒 ${esc(g.disc)}</span></div>${premiumLock(p ? 'Fiche biographique' : 'Définition', true)}</article>`;
     const text = p ? [p.name, p.role, p.bio, ...p.faits].join(' ') : g.term + ' ' + g.def;
-    return `<article class="card gl-entry${p ? ' gl-pers' : ''}" id="gl-${g.slug}" data-cat="${esc(g.disc)}" data-text="${esc(text.toLowerCase())}" style="--pc:${GL_COLOR(g.disc)}" hidden>
+    return `<article class="card gl-entry${p ? ' gl-pers' : ''}" id="gl-${g.slug}" data-cat="${esc(g.disc)}" data-term="${esc(glNorm(g.term))}" data-text="${esc(glNorm(text))}" style="--pc:${GL_COLOR(g.disc)}" hidden>
       <div class="gl-head"><h2>${esc(g.term)}</h2><span class="qpill" style="--pc:${GL_COLOR(g.disc)}">${esc(g.disc)}</span></div>
       ${p ? person(p) : g.img ? `<div class="gl-person"><figure class="gl-photo"><img src="${esc(g.img)}" alt="${esc(g.term)}" loading="lazy"><figcaption>${esc(g.credit.by)}${g.credit.lic ? ` · <a href="${esc(g.credit.url)}" target="_blank" rel="noopener">${esc(g.credit.lic)}</a>` : ''}</figcaption></figure><div class="gl-pbody"><p class="gl-def">${esc(g.def)}</p></div></div>` : `<p class="gl-def">${esc(g.def)}</p>`}
       ${qt ? `<blockquote class="gl-quote">« ${esc(qt.text)} »<footer>${esc(qt.author)} · <a href="${esc(qt.source.url)}" target="_blank" rel="noopener">${esc(qt.source.name)}</a></footer></blockquote>` : ''}
@@ -894,13 +907,16 @@ function viewGlossary(slug) {
     <p class="gl-empty muted" hidden>Aucun résultat.</p>`;
   const search = document.getElementById('gl-search');
   const tiles = [...$view.querySelectorAll('.gl-cat')], entries = [...$view.querySelectorAll('.gl-entry')];
-  const count = $view.querySelector('.gl-count'), empty = $view.querySelector('.gl-empty');
+  const count = $view.querySelector('.gl-count'), empty = $view.querySelector('.gl-empty'), list = $view.querySelector('.gl-list');
   let cat = null; // null = rien d'affiché, '*' = toutes catégories
   const show = () => {
-    const v = search.value.trim().toLowerCase();
+    const v = glNorm(search.value.trim());
     tiles.forEach((t) => { const on = t.dataset.cat === cat; t.classList.toggle('on', on); t.setAttribute('aria-pressed', on); });
     let n = 0;
-    entries.forEach((e) => { const inCat = !cat || cat === '*' || e.dataset.cat === cat; const ok = v ? inCat && e.dataset.text.includes(v) : !!cat && inCat; e.hidden = !ok; if (ok) n++; });
+    entries.forEach((e) => { const inCat = !cat || cat === '*' || e.dataset.cat === cat; const ok = v ? inCat && glScore(e, v) > 0 : !!cat && inCat; e.hidden = !ok; if (ok) n++; });
+    // Résultats rangés par pertinence pendant une recherche (le mot ou le nom lui-même d'abord), sinon ordre alphabétique.
+    const order = v ? [...entries].sort((a, b) => glScore(b, v) - glScore(a, v) || entries.indexOf(a) - entries.indexOf(b)) : entries;
+    order.forEach((e) => list.appendChild(e));
     const active = !!(v || cat), label = cat && cat !== '*' ? cat : 'Toutes catégories';
     count.hidden = !active || !n;
     count.textContent = v ? `${plural(n, 'résultat')}${cat && cat !== '*' ? ` dans ${cat}` : ''}` : `${label} · ${plural(n, 'entrée')}`;
