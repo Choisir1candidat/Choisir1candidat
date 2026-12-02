@@ -1708,9 +1708,16 @@ function bindCalendar(rerender) {
   if (el) el.onchange = (e) => { if (e.target.value) { S.startDate = e.target.value; buildPlan(); save(); toast('Calendrier recalculé'); rerender(); } };
 }
 /** Statut premium du compte connecté (table protégée : chacun ne lit que sa propre ligne). */
+// Compte de l'éditeur : tout débloqué pour vérifier le site. Seule l'empreinte SHA-256 de l'adresse e-mail est stockée, jamais l'adresse.
+const OWNER_HASHES = ['9aedbcc74f2fcaf0e5464ee904cbd3fb8aa46614bc8617005ae4e4bd0de01d23'];
+async function isOwner() {
+  try { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(user && user.email || '').trim().toLowerCase()));
+    return OWNER_HASHES.includes([...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('')); } catch (_) { return false; }
+}
 async function refreshPremium() {
   const was = PREMIUM;
   if (!sb || !user) PREMIUM = false;
+  else if (await isOwner()) PREMIUM = true;
   else { try { const { data, error } = await sb.from('premium_accounts').select('user_id').eq('user_id', user.id).maybeSingle(); PREMIUM = !error && !!data; } catch (_) { PREMIUM = false; } }
   if (was !== PREMIUM) route();
 }
