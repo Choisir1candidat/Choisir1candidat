@@ -126,7 +126,9 @@ const FREE_LESSONS = new Set([(C.lessons[0] || {}).id]);
 /** Fiche suivante du programme (la première non validée) : elle se débloque d'elle-même dès que la précédente est validée,
     dans la limite de 5 fiches par semaine sans premium. Premium : aucune fiche verrouillée. */
 const nextLesson = () => C.lessons.find((l) => !isDone(l) && !FREE_LESSONS.has(l.id));
-const canRead = (l) => PREMIUM || isDone(l) || FREE_LESSONS.has(l.id) || (l === nextLesson() && !quotaReached());
+// La fiche suivante ne s'ouvre qu'une fois la précédente du programme validée (au départ : seule la fiche libre est ouverte).
+const prevDone = (l) => { const i = C.lessons.indexOf(l); return i > 0 && isDone(C.lessons[i - 1]); };
+const canRead = (l) => PREMIUM || isDone(l) || FREE_LESSONS.has(l.id) || (l === nextLesson() && prevDone(l) && !quotaReached());
 const markDone = (ls) => { ls.forEach((l) => { if (S.reading === l.id) delete S.reading; if (!S.completed.includes(l.id)) { S.completed.push(l.id); (S.doneAt = S.doneAt || {})[l.id] = keyOf(today()); } }); save(); };
 /** Sans premium : 5 fiches nouvelles au plus par semaine (du lundi au dimanche), la fiche en accès libre non comptée. */
 const FREE_PER_WEEK = 5;

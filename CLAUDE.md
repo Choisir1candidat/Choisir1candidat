@@ -56,7 +56,7 @@ session (outil add_repo) et lire son CLAUDE.md avant tout travail important.
 - 19 semaines de 6 fiches (la 19e en a 7). Calendrier buildPlan depuis S.startDate. Ne **jamais changer l'ordre des questions
   existantes** d'une fiche (la progression y est liée) : corriger ou ajouter à la fin. Semaines 1 à 9 refaites, 10 à 19 à refaire.
 - Fiche libre pour tous : m1-02 (FREE_LESSONS). canRead = premium, ou fiche validée, ou fiche libre, ou fiche suivante du programme
-  (nextLesson) tant que le quota n'est pas atteint (5 fiches nouvelles par semaine, lundi-dimanche, S.doneAt, quotaReached).
+  (nextLesson) une fois la précédente validée (prevDone) et tant que le quota n'est pas atteint (5 fiches nouvelles par semaine, lundi-dimanche, S.doneAt, quotaReached).
   Bouton « J'ai lu cette fiche : la valider » sur une fiche ouverte non validée.
 - Premium : PREMIUM (refreshPremium lit la table premium_accounts ; compte de l'éditeur reconnu par OWNER_HASHES = empreinte SHA-256
   de son adresse, calcul sha256Hex en JS pur). Verrou unique premiumLock(titre) / premiumLock(titre, true) (compact). Écoute audio (wavePlayer, startPlaylist) réservée au premium.
