@@ -85,8 +85,8 @@ function xmasCard(compact) {
   return `<a class="promo promo-link xmas${wide ? ' wide' : ''}${compact && !wide ? ' compact' : ''}" href="soutenir.html">
     <span class="xm-visual" aria-hidden="true"><span class="xm-fiche"><i></i>⭐<br>Premium</span><img src="img/livre.png?v=2" alt="" class="promo-book"><span class="xm-santa">🎅<i>🎁</i><b>🎁</b></span></span>
     <div class="promo-text"><span class="promo-badge xm-badge">🎄 OFFRE SPÉCIALE NOËL</span>
-      <h2>Tout le site débloqué + le livre officiel, pour 5 €</h2>
-      <p>L'accès premium (7 €) et le livre PDF (5 €) réunis, à s'offrir ou à offrir. <strong>Jusqu'au 31 décembre à minuit</strong> · ${xmasLeft()}</p>
+      <h2>Tout le site débloqué + le livre officiel</h2>
+      <p>L'accès premium et le livre PDF réunis, à s'offrir ou à offrir. <strong>Jusqu'au 31 décembre à minuit</strong> · ${xmasLeft()}</p>
       ${wide ? '' : `<span class="xm-buy">${xmasPrice}<span class="promo-cta">J'en profite <i aria-hidden="true">→</i></span></span>`}</div>
     ${wide ? `<span class="xm-buy">${xmasPrice}<span class="promo-cta">J'en profite <i aria-hidden="true">→</i></span></span>` : ''}</a>`;
 }

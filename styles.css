@@ -2419,3 +2419,12 @@ nav a.active { font-weight: 650; }
 @media (min-width: 1051px) and (max-height: 640px) { .today-side .poll-second { display: none; } }
 /* Offres (03/12/2026) : étoile « premium » à la place de la couverture du livre */
 .promo-star { display: grid; place-items: center; font-size: 44px; background: linear-gradient(135deg, #fff3c4, #f6c64a); border-radius: 14px; aspect-ratio: 3 / 4; }
+
+/* Offre de Noël (03/12/2026) : prix doré plus grand, qui « respire » lentement pour attirer l'œil sans clignoter. */
+a.promo.xmas .xm-price b { display: inline-block; font-size: clamp(46px, 4.2vw, 62px); transform-origin: 50% 60%; animation: xmPrice 3.6s ease-in-out infinite; }
+@keyframes xmPrice {
+  0%, 100% { transform: translateY(0) rotate(0) scale(1); text-shadow: 0 0 0 rgba(246,215,122,0); }
+  50% { transform: translateY(-3px) rotate(-2deg) scale(1.06); text-shadow: 0 0 18px rgba(246,215,122,.45); }
+}
+@media (max-width: 700px) { a.promo.xmas .xm-price b { font-size: 40px; } }
+@media (prefers-reduced-motion: reduce) { a.promo.xmas .xm-price b { animation: none; } }
