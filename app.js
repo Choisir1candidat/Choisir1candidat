@@ -715,6 +715,13 @@ function viewSession(key) {
   const day = planDay(key);
   if (!day) return notFound();
   if (day.kind === 'weekly') return viewWeekly(key);
+  const missing = day.lessons.filter((l) => !lessonLoaded(l));
+  if (missing.length && !(missing.some((l) => !isDone(l) && !FREE_LESSONS.has(l.id)) && quotaReached())) {
+    $view.innerHTML = `<h1>📅 ${esc(dayTitle(day))}</h1><p class="page-lead">ⓘ Chargement de la séance…</p>`;
+    Promise.all(missing.map(ensureLesson)).then((whys) => { if (!(location.hash || '').endsWith('/' + key)) return;
+      const why = whys.find(Boolean); if (!why) viewSession(key); else $view.innerHTML = `<h1>📅 ${esc(dayTitle(day))}</h1>${contentErrorHtml(why)}`; });
+    return;
+  }
   if (day.lessons.some((l) => !isDone(l) && !FREE_LESSONS.has(l.id)) && quotaReached()) {
     $view.innerHTML = `<h1>📅 ${esc(dayTitle(day))}</h1><p class="page-lead">ⓘ Sans accès premium, le parcours permet ${FREE_PER_WEEK} fiches nouvelles par semaine. Tu les as faites cette semaine : la suite se débloque lundi.</p>
       ${premiumLock('Tu as atteint tes ' + FREE_PER_WEEK + ' fiches de la semaine')}`;
@@ -912,8 +919,44 @@ function viewGlossary(slug) {
 function notFound() {
   $view.innerHTML = `<div class="card lock-card"><div class="lock-ic">🔎</div><h1>Page introuvable</h1><p class="muted">Cette page n’existe pas ou plus.</p><div class="row wrap" style="justify-content:center;gap:10px"><a class="btn" href="#/today">Aujourd’hui</a><a class="btn secondary" href="#/program">Mes fiches</a></div></div>`;
 }
+/* ---------- Contenu protégé (Supabase, fonction « content ») ----------
+   Le texte des fiches (sauf la fiche libre), leur audio et le schéma des Institutions ne sont plus dans les fichiers publics :
+   le serveur ne les envoie qu'aux comptes premium, ou dans la limite de 5 fiches nouvelles par semaine. */
+const PATCHED = {};
+const CONTENT_URL = 'https://vlemqipgcpdqvjkdtrpl.supabase.co/functions/v1/content';
+const lessonLoaded = (l) => Array.isArray(l.body) && l.body.length > 0;
+async function contentGet(kind, key) {
+  const headers = { 'Content-Type': 'application/json', apikey: SUPA.key };
+  try { const t = sb && (await sb.auth.getSession()).data.session; if (t && t.access_token) headers.Authorization = 'Bearer ' + t.access_token; } catch (_) {}
+  const r = await fetch(CONTENT_URL, { method: 'POST', headers, body: JSON.stringify({ action: 'get', kind, key }) });
+  let j = {}; try { j = await r.json(); } catch (_) {}
+  return { ok: r.ok && !!j.data, data: j.data, locked: j.locked || (r.ok ? '' : 'erreur') };
+}
+/** Charge le texte et l'audio d'une fiche si besoin. Renvoie '' si c'est bon, sinon la raison ('quota', 'premium', 'erreur'). */
+async function ensureLesson(l) {
+  if (lessonLoaded(l)) return '';
+  try {
+    const r = await contentGet('lesson', l.id);
+    if (!r.ok) return r.locked || 'erreur';
+    l.body = r.data.body || []; l.debate = r.data.debate || '';
+    const pt = PATCHED[l.id]; if (pt) { if (pt.body) l.body = pt.body; if (pt.debate) l.debate = pt.debate; }
+    if (r.data.audio) (window.AUDIO = window.AUDIO || {})[l.id] = r.data.audio;
+    delete waveCache[l.id];
+    return '';
+  } catch (_) { return 'erreur'; }
+}
+const contentErrorHtml = (why, title) => why === 'quota'
+  ? premiumLock('Tu as atteint tes ' + FREE_PER_WEEK + ' fiches de la semaine')
+  : why === 'premium' ? premiumLock(title || 'Contenu réservé aux membres premium')
+  : '<div class="card"><p>Le contenu n’a pas pu être chargé. Vérifie ta connexion à Internet, puis recharge la page.</p></div>';
 function viewLesson(id) {
   const l = lessonById[id]; if (!l) return notFound();
+  if (canRead(l) && !lessonLoaded(l)) {
+    $view.innerHTML = `<h1>${esc(l.title)}</h1><p class="page-lead">ⓘ Chargement de la fiche…</p>`;
+    ensureLesson(l).then((why) => { if (!(location.hash || '').startsWith('#/lesson/' + id)) return;
+      if (!why) viewLesson(id); else $view.innerHTML = `<h1>${esc(l.title)}</h1><p class="page-lead">ⓘ ${esc(l.teaser || '')}</p>${contentErrorHtml(why)}`; });
+    return;
+  }
   // Fiche lue depuis « Apprendre » : la fiche seule (le quizz et « Et toi ? » sont dans les séances du parcours et la révision).
   if (!canRead(l)) {
     $view.innerHTML = `<h1>${esc(l.title)}</h1><p class="page-lead">ⓘ ${esc(l.teaser || '')}</p>
@@ -1598,7 +1641,9 @@ function applyUpdate(u) {
   if (!u || typeof u !== 'object') return;
   if (u.candidates && Array.isArray(u.candidates.candidates)) Object.assign(K, u.candidates);
   if (u.details && u.details.cand) { Object.entries(u.details.cand).forEach(([cid, v]) => { const d = DET.cand[cid] = DET.cand[cid] || { general: [], themes: {} }; if (v.general) d.general = v.general; Object.assign(d.themes, v.themes || {}); }); if (u.details.themeLinks) Object.assign(DET.themeLinks, u.details.themeLinks); if (u.details.updatedAt) DET.updatedAt = u.details.updatedAt; }
-  Object.entries(u.lessonPatches || {}).forEach(([id, patch]) => { if (lessonById[id]) { const { quizzes, ...rest } = patch || {}; Object.assign(lessonById[id], rest); } });
+  Object.entries(u.lessonPatches || {}).forEach(([id, patch]) => { if (lessonById[id]) { const { quizzes, body, debate, ...rest } = patch || {}; Object.assign(lessonById[id], rest);
+    // Texte corrigé d'une fiche réservée : appliqué seulement une fois la fiche obtenue du serveur (le texte reste protégé à l'affichage).
+    if (body || debate) PATCHED[id] = { body, debate }; if (FREE_LESSONS.has(id)) { if (body) lessonById[id].body = body; if (debate) lessonById[id].debate = debate; } } });
   // Questions : on ne remplace jamais la liste (la progression est liée à la position de chaque question).
   const okQuiz = (q) => q && typeof q.question === 'string' && Array.isArray(q.choices) && q.choices.length >= 2 && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.choices.length && typeof q.explanation === 'string';
   Object.entries(u.quizFixes || {}).forEach(([id, fixes]) => { const l = lessonById[id]; if (!l) return; Object.entries(fixes || {}).forEach(([k, q]) => { if (l.quizzes[k] && okQuiz(q)) l.quizzes[k] = q; }); });
@@ -2230,79 +2275,22 @@ document.querySelector('.site-banner')?.addEventListener('click', (e) => {
 /* ---------- Institutions : schéma « Qui fait quoi ? » de la Ve République ----------
    Schéma en HTML/CSS (pas d'image) : lisible sur iPhone, suit le mode sombre. Chiffres : Constitution de 1958, sites officiels. */
 function viewInstitutions() {
-  const node = (cls, ic, title, sub, items, href) => `<${href ? `a href="${href}"` : 'div'} class="in-node ${cls}"><div class="in-head"><span class="in-ic">${ic}</span><span><strong>${title}</strong><small>${sub}</small></span></div>${items ? `<ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}</${href ? 'a' : 'div'}>`;
-  const link = (dir, txt, cls = '') => `<div class="in-link ${cls}"><span class="in-arrow" aria-hidden="true">${dir}</span><span>${txt}</span></div>`;
-  const down = (txt) => `<div class="in-down" aria-hidden="false"><span aria-hidden="true">↓</span>${txt}</div>`;
+  const head = `<h1>🏛️ Institutions</h1>
+    <p class="page-lead">ⓘ Qui fait quoi en France ? Les institutions de la V<sup>e</sup> République en un coup d'œil : qui élit qui, qui fait les lois, qui les applique et qui les contrôle.</p>`;
   if (!PREMIUM) {
     $view.innerHTML = `<h1>🏛️ Institutions</h1>
     <p class="page-lead">ⓘ Qui fait quoi en France ? Le schéma complet des institutions de la V<sup>e</sup> République : citoyens, pouvoir exécutif, Parlement, contrôle et justice, territoires, Europe, et comment naît une loi.</p>
     ${premiumLock('Le schéma des institutions est réservé aux membres premium')}`;
     return;
   }
-  $view.innerHTML = `<h1>🏛️ Institutions</h1>
-    <p class="page-lead">ⓘ Qui fait quoi en France ? Les institutions de la V<sup>e</sup> République en un coup d'œil : qui élit qui, qui fait les lois, qui les applique et qui les contrôle.</p>
-    <div class="in-legend"><span class="lg lg-exe">Exécutif · gouverne</span><span class="lg lg-leg">Législatif · vote les lois</span><span class="lg lg-jus">Contrôle et justice</span><span class="lg lg-loc">Territoires</span><span class="lg lg-eu">Europe</span></div>
-
-    <section class="in-people">
-      <div class="in-head"><span class="in-ic">🗳️</span><span><strong>Les citoyens</strong><small>Le peuple est souverain : il choisit ses représentants par le vote (≈ 49 millions d'inscrits)</small></span></div>
-      <div class="in-votes"><span>élisent le <b>Président</b> · 5 ans</span><span>élisent les <b>577 députés</b> · 5 ans</span><span>élisent leurs <b>élus locaux</b> · 6 ans</span><span>élisent <b>81 députés européens</b> · 5 ans</span><span>peuvent voter par <b>référendum</b></span></div>
-    </section>
-    ${down('suffrage universel direct')}
-
-    <div class="in-grid">
-      <section class="in-col in-exe"><h2>Pouvoir exécutif<small>applique les lois et dirige le pays</small></h2>
-        ${node('', '🇫🇷', 'Président de la République', "Chef de l'État · élu pour 5 ans, 2 mandats de suite au plus", ['nomme le Premier ministre', 'chef des armées', "peut dissoudre l'Assemblée nationale", 'peut organiser un référendum', 'promulgue les lois'])}
-        ${down('nomme')}
-        ${node('', '🏢', 'Premier ministre', 'Chef du Gouvernement, à Matignon', ["dirige l'action du Gouvernement", 'propose les ministres au Président'])}
-        ${down('propose')}
-        ${node('', '👥', 'Les ministres', 'Le Gouvernement · un domaine chacun : économie, santé, école…', ['préparent les projets de loi et le budget', 'appliquent les lois (décrets)', "dirigent l'administration"])}
-      </section>
-
-      <div class="in-links">
-        ${link('→', 'Le Gouvernement <b>dépose des projets de loi</b> et le budget')}
-        ${link('←', 'Le Parlement <b>vote les lois</b> et <b>contrôle</b> le Gouvernement (questions, commissions)')}
-        ${link('←', "L'Assemblée peut <b>renverser le Gouvernement</b> (motion de censure)", 'warn')}
-        ${link('→', "Le Président peut <b>dissoudre l'Assemblée</b> : nouvelles élections", 'warn')}
-      </div>
-
-      <section class="in-col in-leg"><h2>Pouvoir législatif<small>le Parlement vote les lois et le budget</small></h2>
-        ${node('', '🏛️', 'Assemblée nationale', '577 députés élus pour 5 ans · Palais Bourbon', ['élus directement par les citoyens', 'a le dernier mot en cas de désaccord avec le Sénat', 'peut renverser le Gouvernement'])}
-        <div class="in-down in-swap"><span aria-hidden="true">⇅</span>la « navette » : chaque texte passe d'une chambre à l'autre</div>
-        ${node('', '🏰', 'Sénat', '348 sénateurs élus pour 6 ans · Palais du Luxembourg', ['élus par ≈ 162 000 grands électeurs (surtout des élus locaux)', 'représente les territoires', 'renouvelé par moitié tous les 3 ans'])}
-        ${node('in-mini', '⚖️', 'Le Congrès', 'Députés et sénateurs réunis à Versailles', ['peut modifier la Constitution (3/5 des voix)'])}
-      </section>
-
-      <div class="in-links">
-        ${link('→', '60 députés ou 60 sénateurs peuvent <b>saisir le Conseil constitutionnel</b>')}
-        ${link('←', 'Le Conseil <b>annule une loi</b> contraire à la Constitution', 'warn')}
-      </div>
-
-      <section class="in-col in-jus"><h2>Contrôle et justice<small>indépendants du pouvoir politique</small></h2>
-        ${node('', '📜', 'Conseil constitutionnel', '9 membres nommés pour 9 ans', ['3 nommés par le Président, 3 par le président de l\'Assemblée, 3 par celui du Sénat', 'vérifie que les lois respectent la Constitution', 'arrête la liste des candidats à la présidentielle et proclame les résultats'])}
-        ${node('', '⚖️', 'Les tribunaux', 'Deux ordres de justice', ['<b>judiciaire</b> (Cour de cassation) : conflits entre personnes, délits et crimes', "<b>administrative</b> (Conseil d'État) : conflits avec l'administration ; conseille aussi le Gouvernement"])}
-        ${node('in-mini', '💶', 'Cour des comptes', "Contrôle l'usage de l'argent public", null)}
-      </section>
-    </div>
-
-    <div class="in-bottom">
-      ${node('in-par', '🎗️', 'Partis politiques', "Ils présentent des candidats et forment des groupes au Parlement : la majorité soutient le Gouvernement, l'opposition le critique", ['Voir les candidats et leurs programmes →'], '#/candidates')}
-      ${node('in-loc', '🗺️', 'Collectivités territoriales', 'Élues pour 6 ans, elles gèrent la vie locale', ['<b>≈ 35 000 communes</b> : maire et conseil municipal (écoles, état civil…)', '<b>101 départements</b> : aides sociales, collèges, routes', '<b>18 régions</b> : lycées, trains régionaux, économie', "<b>Préfets</b> : représentent l'État dans chaque département"])}
-      ${node('in-eu', '🇪🇺', 'Union européenne', "La France y participe ; les règles européennes s'appliquent en France", ['<b>Parlement européen</b> : 720 députés, dont 81 Français', "<b>Conseil européen</b> : chefs d'État et de gouvernement, dont le Président français", '<b>Commission européenne</b> : propose les lois européennes'])}
-    </div>
-
-    <section class="in-law"><h2>📄 Comment naît une loi ?</h2>
-      <ol>
-        <li><b>1</b><span><strong>Idée</strong>Projet du Gouvernement ou proposition d'un député ou d'un sénateur</span></li>
-        <li><b>2</b><span><strong>Assemblée</strong>Examen en commission, débat, vote</span></li>
-        <li><b>3</b><span><strong>Sénat</strong>Même examen ; la navette continue jusqu'à un accord</span></li>
-        <li><b>4</b><span><strong>Contrôle</strong>Le Conseil constitutionnel peut être saisi</span></li>
-        <li><b>5</b><span><strong>Promulgation</strong>Le Président signe la loi (sous 15 jours)</span></li>
-        <li><b>6</b><span><strong>Journal officiel</strong>Publiée, elle s'applique à tous</span></li>
-      </ol>
-    </section>
-    <p class="muted tiny">Sources : Constitution du 4 octobre 1958 (Légifrance), vie-publique.fr, assemblee-nationale.fr, senat.fr, conseil-constitutionnel.fr.</p>`;
+  // Le schéma (HTML) est servi par le serveur aux seuls comptes premium (contenu protégé).
+  if (INST_HTML) { $view.innerHTML = head + INST_HTML; return; }
+  $view.innerHTML = head + '<p class="muted">Chargement du schéma…</p>';
+  contentGet('institutions', 'main').then((r) => { if (!(location.hash || '').startsWith('#/institutions')) return;
+    if (r.ok && r.data && r.data.html) { INST_HTML = r.data.html; $view.innerHTML = head + INST_HTML; }
+    else $view.innerHTML = head + contentErrorHtml(r.locked, 'Le schéma des institutions est réservé aux membres premium'); }).catch(() => { $view.innerHTML = head + contentErrorHtml('erreur'); });
 }
-
+let INST_HTML = '';
 function applyTheme() { document.documentElement.dataset.theme = S.theme || 'light'; }
 applyTheme();
 

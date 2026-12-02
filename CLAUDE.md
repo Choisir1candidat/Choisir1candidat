@@ -60,13 +60,18 @@ session (outil add_repo) et lire son CLAUDE.md avant tout travail important.
   Bouton « J'ai lu cette fiche : la valider » sur une fiche ouverte non validée.
 - Premium : PREMIUM (refreshPremium lit la table premium_accounts ; compte de l'éditeur reconnu par OWNER_HASHES = empreinte SHA-256
   de son adresse, calcul sha256Hex en JS pur). Verrou unique premiumLock(titre) / premiumLock(titre, true) (compact). Écoute audio (wavePlayer, startPlaylist) réservée au premium.
-  **Pour l'instant les verrous sont côté navigateur** : le vrai verrou (contenu servi par Supabase) est l'« étape 2 » (voir supabase/PREMIUM.md).
+  **Vrai verrou en place (03/12/2026)** : le texte (body, debate) des fiches réservées, leur audio et le schéma des Institutions ne sont
+  plus dans data.js / audio.js / app.js mais dans la table Supabase premium_content, servis par la fonction `content` (ensureLesson,
+  contentGet, INST_HTML) aux comptes premium ou dans la limite de 5 fiches nouvelles par semaine. Restent publics : titres, résumés,
+  points clés, vocabulaire, quizz (nécessaires à la Révision), glossaire, intentions de vote, questionnaire candidat. Corrections
+  de texte via update.json › lessonPatches : appliquées seulement après chargement depuis le serveur (PATCHED). Pour modifier le
+  texte d'une fiche réservée : mettre à jour premium_content (API Supabase), plus data.js.
 
 ## Compte et données
 - Supabase (UE), clé publique dans `app.js` (SUPA). Connexion par lien magique ; progression dans sessionStorage
   (`civis-state-v2`, effacée à la fermeture), réglages dans localStorage (`c1c-prefs`), session `c1c-auth`.
   Connecté : progression synchronisée dans la table `progress` (pullAndMerge / pushProgress).
-- `supabase/premium.sql` + fonctions `content` et `redeem-code` : pas encore déployées.
+- `supabase/premium.sql` exécuté et fonctions `content` et `redeem-code` déployées le 03/12/2026 (secrets IP_SALT et SITE_URL en place).
 
 ## Mise à jour quotidienne
 Une tâche planifiée Claude modifie seulement `update.json` chaque matin (candidats, positions sourcées, actualités, `quizAdds` /
