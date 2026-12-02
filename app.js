@@ -2028,6 +2028,7 @@ function heroBirds() {
     <path class="bw" d="M-24 0 Q-12 -13 0 0 Q12 -13 24 0" /><ellipse cx="0" cy="2" rx="5.5" ry="4" /></g></g>`).join('')}</g>`;
 }
 function audioCtx() {
+  if (!document.body.classList.contains('landing')) return null; // sons réservés à l'accueil
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
   if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return null;
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
@@ -2324,6 +2325,8 @@ function renderSide() {
 function route() {
   const [, name, ...rest] = (location.hash || '#/').split('/'); const arg = rest.join('/') || undefined;
   document.body.classList.remove('landing');
+  // En quittant l'accueil (ex. bouton « Commencer »), on coupe net tous ses sons (tampon, oiseaux, Père Noël, carillon).
+  try { if (name && fxCtx) { const c = fxCtx; fxCtx = null; c.close().catch(() => {}); } } catch (_) {}
   if (!name) { viewHome(); document.title = 'Choisir 1 candidat · Mieux comprendre pour mieux choisir'; window.scrollTo(0, 0); main.scrollTop = 0; return; }
     document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === name || (name === 'candidate' && a.dataset.nav === 'candidates')));
   const views = { parcours: goParcours, today: viewToday, session: viewSession, weekly: viewWeekly, lesson: viewLesson, review: viewReview, program: viewProgram,
