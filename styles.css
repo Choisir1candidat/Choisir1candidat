@@ -2361,3 +2361,5 @@ nav a.active { font-weight: 650; }
 .qcol-btn { margin-top: auto; }
 /* Institutions : l'ancienne introduction en gros caractères est remplacée par la ligne d'explication commune */
 .in-lead { display: none; }
+/* Fiche en accès libre (02/12/2026) */
+.check.free { display: inline-grid; place-items: center; font-size: 15px; background: none; border: 0; }

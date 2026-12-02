@@ -105,6 +105,9 @@ function promoCard(compact) {
 const supportBtn = (cls = '') => SUPPORT_URL ? `<a class="btn support ${cls}" href="soutenir.html">❤️ Soutenir le site</a>` : '';
 
 const isDone = (l) => S.completed.includes(l.id);
+// Fiche en accès libre pour tous (sans compte ni parcours) : la première du programme (02/12/2026).
+const FREE_LESSONS = new Set([(C.lessons[0] || {}).id]);
+const canRead = (l) => isDone(l) || FREE_LESSONS.has(l.id);
 const markDone = (ls) => { ls.forEach((l) => { if (!S.completed.includes(l.id)) S.completed.push(l.id); }); save(); };
 const sessionDone = (day) => S.sessions.includes(day.key);
 function completeSession(day) {
@@ -454,10 +457,9 @@ function dayRow(d) {
     <a class="li-link" href="${href}"><span class="grow"><strong>${esc(dayTitle(d))}</strong><br><span class="muted small">${cap(fmtLong(d.date))} · validée</span></span><span class="muted">›</span></a></div>`;
 }
 function lessonRow(l) {
-  const done = isDone(l);
-  if (!done) return lockedRow(l.title, esc(l.discipline));
-  return `<div class="list-item">${doneMark(true)}
-    <a class="li-link" href="#/lesson/${l.id}"><span class="grow">${esc(l.title)}<br><span class="muted small">${esc(l.discipline)}</span></span><span class="muted">›</span></a></div>`;
+  if (!canRead(l)) return lockedRow(l.title, esc(l.discipline));
+  return `<div class="list-item">${isDone(l) ? doneMark(true) : '<span class="check free" aria-label="Fiche en accès libre">📖</span>'}
+    <a class="li-link" href="#/lesson/${l.id}"><span class="grow">${esc(l.title)}<br><span class="muted small">${esc(l.discipline)}${!isDone(l) && FREE_LESSONS.has(l.id) ? ' · en accès libre' : ''}</span></span><span class="muted">›</span></a></div>`;
 }
 
 /* ---------- Écrans ---------- */
@@ -829,7 +831,7 @@ function notFound() {
 function viewLesson(id) {
   const l = lessonById[id]; if (!l) return notFound();
   // Fiche lue depuis « Apprendre » : la fiche seule (le quizz et « Et toi ? » sont dans les séances du parcours et la révision).
-  if (!isDone(l)) {
+  if (!canRead(l)) {
     $view.innerHTML = `<div class="card lock-card"><div class="lock-ic">🔒</div><h1>${esc(l.title)}</h1><p class="muted">${esc(l.teaser || '')}</p>
       <p>${esc(LOCK_MSG)}</p><div class="row wrap" style="justify-content:center;gap:10px"><a class="btn" href="#/today">Aller à mon parcours</a><a class="btn secondary" href="soutenir.html">Obtenir le livre</a></div></div>`;
     return;
@@ -861,7 +863,7 @@ let programQuery = '';
 /* « Mes fiches » (ex-« Ma progression ») : les fiches rangées par thème (chacun démarre le parcours à une date différente).
    Les fiches validées dans le parcours sont en vert et consultables ; les autres sont grisées et bloquées. */
 function viewProgram() {
-  const nOk = C.lessons.filter(isDone).length, total = C.lessons.length;
+  const nOk = C.lessons.filter(canRead).length, total = C.lessons.length;
   const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   $view.innerHTML = `<h1>📚 Mes fiches</h1>
     <p class="page-lead">ⓘ Toutes les fiches, rangées par thème. Celles que tu as validées dans ton parcours sont consultables à tout moment.</p>
