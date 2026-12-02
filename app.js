@@ -80,15 +80,24 @@ const xmasPrice = '<span class="xm-price"><b>5 €</b></span>';
 const PRICE_PREMIUM = '7 €', PRICE_BOOK = '5 €';
 /** Prix de l'accès premium à afficher (offre de Noël comprise). */
 const premiumPriceTxt = () => xmasOn() ? '5 € avec le livre (offre de Noël)' : PRICE_PREMIUM;
+const xmasDeco = `<span class="xm-deco" aria-hidden="true"><svg viewBox="0 0 80 96" width="80" height="96">
+  <path d="M40 4 l3.2 6.6 7.2 1 -5.2 5 1.3 7.2 -6.5-3.4 -6.5 3.4 1.3-7.2 -5.2-5 7.2-1z" fill="#f6d77a"/>
+  <path d="M40 20 L58 46 H49 L66 68 H55 L72 86 H8 L25 68 H14 L31 46 H22 Z" fill="#2f7d4f"/>
+  <path d="M40 20 L58 46 H49 L66 68 H55 L72 86 H40 Z" fill="#256b42"/>
+  <path d="M27 44 Q40 52 53 42 M20 66 Q40 76 60 64" stroke="#f6d77a" stroke-width="1.6" fill="none" opacity=".85"/>
+  <rect x="35" y="86" width="10" height="8" rx="1.5" fill="#7a4a2a"/>
+  <circle cx="33" cy="38" r="3" fill="#e2483d"/><circle cx="48" cy="56" r="3.2" fill="#f6d77a"/><circle cx="30" cy="60" r="3" fill="#ffffff"/>
+  <circle cx="52" cy="76" r="3.4" fill="#e2483d"/><circle cx="24" cy="80" r="3" fill="#f6d77a"/><circle cx="41" cy="70" r="2.6" fill="#ffffff"/>
+</svg></span>`;
 function xmasCard(compact) {
   const wide = compact === 'wide';
   return `<a class="promo promo-link xmas${wide ? ' wide' : ''}${compact && !wide ? ' compact' : ''}" href="soutenir.html">
-    <span class="xm-visual" aria-hidden="true"><span class="xm-fiche"><i></i>⭐<br>Premium</span><img src="img/livre.png?v=2" alt="" class="promo-book"><span class="xm-santa">🎅<i>🎁</i><b>🎁</b></span></span>
+    <span class="xm-visual" aria-hidden="true"><span class="xm-fiche"><i></i>⭐<br>Premium</span><img src="img/livre.png?v=2" alt="" class="promo-book"></span>
     <div class="promo-text"><span class="promo-badge xm-badge">🎄 OFFRE SPÉCIALE NOËL</span>
       <h2>Tout le site débloqué + le livre officiel</h2>
       <p>L'accès premium et le livre PDF réunis, à s'offrir ou à offrir. <strong>Jusqu'au 31 décembre à minuit</strong> · ${xmasLeft()}</p>
-      ${wide ? '' : `<span class="xm-buy">${xmasPrice}<span class="promo-cta">J'en profite <i aria-hidden="true">→</i></span></span>`}</div>
-    ${wide ? `<span class="xm-buy">${xmasPrice}<span class="promo-cta">J'en profite <i aria-hidden="true">→</i></span></span>` : ''}</a>`;
+      ${wide ? '' : `<span class="xm-buy">${xmasDeco}${xmasPrice}<span class="promo-cta">J'en profite <i aria-hidden="true">→</i></span></span>`}</div>
+    ${wide ? `${xmasDeco}<span class="xm-buy">${xmasPrice}<span class="promo-cta">J'en profite <i aria-hidden="true">→</i></span></span>` : ''}</a>`;
 }
 function promoCard(compact) {
   if (!SUPPORT_URL) return '';

@@ -2428,3 +2428,11 @@ a.promo.xmas .xm-price b { display: inline-block; font-size: clamp(46px, 4.2vw, 
 }
 @media (max-width: 700px) { a.promo.xmas .xm-price b { font-size: 40px; } }
 @media (prefers-reduced-motion: reduce) { a.promo.xmas .xm-price b { animation: none; } }
+
+/* Bandeau de Noël (03/12/2026) : plus d'émojis Père Noël / cadeaux sur le texte ; petit sapin dessiné entre le texte et le prix. */
+.promo.xmas.wide { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+.xm-deco { display: inline-flex; align-self: center; line-height: 0; filter: drop-shadow(0 4px 6px rgba(0,0,0,.3)); }
+.xm-deco svg { width: clamp(46px, 4vw, 66px); height: auto; }
+.promo.xmas:not(.wide) .xm-deco svg { width: 40px; }
+@media (max-width: 1050px) { .promo.xmas.wide { grid-template-columns: auto minmax(0, 1fr); } .promo.xmas.wide .xm-deco { display: none; } }
+@media (max-width: 760px) { .promo.xmas.wide { grid-template-columns: minmax(0, 1fr); } }
