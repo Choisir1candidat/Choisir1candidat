@@ -1475,26 +1475,27 @@
   }
  ],
  "poll": {
-  "url": "https://www.ipsos.com/fr-fr/presidentielle-2027-melenchon-progresse-le-pen-reste-en-tete",
+  "url": "https://www.commission-des-sondages.fr/notices/files/notices/2026/decembre/10405-pres-iv-ifop-1er-decembre.pdf",
   "top": [
    [
     "Marine Le Pen",
-    "32-33,5 %"
+    "34 %"
    ],
    [
     "Jean-Luc Mélenchon",
     "17 %"
    ],
    [
-    "Raphaël Glucksmann",
-    "13-15,5 %"
+    "David Lisnard",
+    "15 %"
    ],
    [
-    "Édouard Philippe",
-    "13-15 %"
+    "R. Glucksmann et É. Philippe",
+    "8 % chacun"
    ]
   ],
-  "label": "Institut Ipsos bva, pour Le Parisien · 21-22 oct. 2026 · 1 500 inscrits · marge d'erreur d'environ 1 à 2,5 points · fourchettes selon les 4 hypothèses testées",
+  "second": "2nd tour, duel le plus serré des 6 testés : Marine Le Pen 53 % – David Lisnard 47 %",
+  "label": "Ifop-Fiducial, pour LCI, Le Figaro et Sud Radio · 27-30 nov. 2026 · 1 694 inscrits · hypothèse « offre élargie » (7 hypothèses testées) · marge d'erreur de ± 1,3 à 2,7 points selon les scores (notice officielle)",
   "checkedAt": "2026-12-03"
  }
 }

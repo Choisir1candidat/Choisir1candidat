@@ -638,7 +638,7 @@ function viewToday() {
     </div>
       ${PREMIUM ? `<a class="info info-poll" href="${POLL.url}" target="_blank" rel="noopener"><span>Intentions de vote au 1er tour</span>
         <span class="poll-rows">${POLL.top.map(([n, v]) => `<span class="poll-row"><b>${esc(n)}</b><i>${esc(v)}</i></span>`).join('')}</span>
-        <small>${esc(POLL.label)}</small></a>`
+        ${POLL.second ? `<span class="poll-second">${esc(POLL.second)}</span>` : ''}<small>${esc(POLL.label)}</small></a>`
       : `<div class="info info-poll is-locked"><span>Intentions de vote au 1er tour</span>${premiumLock('Dernier sondage', true)}</div>`}
     </div>`;
   let h = '';
@@ -1595,7 +1595,7 @@ function applyUpdate(u) {
   const okQuiz = (q) => q && typeof q.question === 'string' && Array.isArray(q.choices) && q.choices.length >= 2 && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.choices.length && typeof q.explanation === 'string';
   Object.entries(u.quizFixes || {}).forEach(([id, fixes]) => { const l = lessonById[id]; if (!l) return; Object.entries(fixes || {}).forEach(([k, q]) => { if (l.quizzes[k] && okQuiz(q)) l.quizzes[k] = q; }); });
   // Intentions de vote (poll.json, tâche hebdomadaire) : dernier sondage Ifop ou Ipsos, s'il est complet
-  const pl = u.poll; if (pl && typeof pl.url === 'string' && /^https:\/\/(www\.)?(ifop\.com|ipsos\.com)\//.test(pl.url) && Array.isArray(pl.top) && pl.top.length && typeof pl.label === 'string') Object.assign(POLL, { url: pl.url, top: pl.top.slice(0, 4), label: pl.label });
+  const pl = u.poll; if (pl && typeof pl.url === 'string' && /^https:\/\/(www\.)?(ifop\.com|ifopgroup\.com|ipsos\.com|commission-des-sondages\.fr)\//.test(pl.url) && Array.isArray(pl.top) && pl.top.length && typeof pl.label === 'string') Object.assign(POLL, { url: pl.url, top: pl.top.slice(0, 5), label: pl.label, second: typeof pl.second === 'string' ? pl.second : '' });
   Object.entries(u.quizAdds || {}).forEach(([id, arr]) => { const l = lessonById[id]; if (!l || !Array.isArray(arr)) return; arr.forEach((q) => { if (okQuiz(q) && !l.quizzes.some((x) => x.question === q.question)) l.quizzes.push(q); }); });
 }
 async function runUpdates() {
