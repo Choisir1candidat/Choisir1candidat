@@ -2,79 +2,93 @@
 <title>Soutenir le site · Choisir 1 candidat</title><meta name="description" content="Débloquer tout le site Choisir 1 candidat avec l'accès premium (7 €) ou recevoir le livre PDF (5 €). Offre de Noël : accès premium + livre pour 5 € jusqu'au 31 décembre.">
 <link rel="canonical" href="https://choisir1candidat.fr/soutenir.html"><link rel="icon" href="img/icon.png"><link rel="stylesheet" href="styles.css?v=202612031420">
 <style>
-/* Page Soutenir (03/12/2026) : claire et lisible. 1) les offres en cartes, 2) le module Tipeee à sa taille normale (plus de réduction),
-   la page défile si besoin. L'offre de Noël disparaît seule le 1er janvier (classe after-xmas). */
+/* Page Soutenir (03/12/2026) : tout sur un écran, sans défiler, sur ordinateur.
+   À gauche les offres (cartes compactes), à droite le module Tipeee à sa taille normale, sans son bandeau d'en-tête
+   (rogné : l'iframe est remontée de 150 px). Si l'écran est trop bas, le module est légèrement réduit (jamais sous 80 %).
+   Sur téléphone : empilé, on défile. L'offre de Noël disparaît seule le 1er janvier (classe after-xmas). */
 html,body{background:#eef4fb}
-body{margin:0;overflow:auto;color:#0b2a5b;font-family:var(--font-text, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif)}
-.s-wrap{max-width:1100px;margin:0 auto;padding:20px 20px 40px}
+body{margin:0;color:#0b2a5b;font-family:var(--font-text, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif)}
+.s-wrap{max-width:1280px;margin:0 auto;box-sizing:border-box;padding:16px 24px;display:grid;grid-template-columns:minmax(0,1fr) 640px;gap:28px;align-items:start}
 .s-back{display:inline-block;color:#0b2a5b;font-weight:600;font-size:14px;background:#fff;padding:7px 14px;border-radius:999px;text-decoration:none;box-shadow:0 1px 4px rgba(11,42,91,.12)}
-.s-head{text-align:center;margin:18px 0 26px}
-.s-head h1{margin:0;font-size:clamp(28px,4vw,42px);line-height:1.1;letter-spacing:-.02em;font-weight:800}
-.s-head p{margin:10px auto 0;max-width:640px;font-size:17px;line-height:1.5;color:#41557a}
-.s-offers{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
-.s-card{background:#fff;border:1px solid #d6e3f3;border-radius:20px;padding:22px 22px 20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 6px 18px rgba(11,42,91,.07)}
-.s-card h2{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em}
-.s-tag{align-self:flex-start;font-weight:800;font-size:12.5px;letter-spacing:.04em;padding:5px 11px;border-radius:8px;background:#e5eefb;color:#1d4ed8}
-.s-price{font-size:40px;font-weight:900;line-height:1;margin:2px 0 0}
-.s-price small{font-size:15px;font-weight:600;color:#41557a;margin-left:6px}
-.s-card ul{list-style:none;padding:0;margin:0;font-size:15.5px;line-height:1.55}
-.s-card li::before{content:'✓ ';color:#1e8e3e;font-weight:800}
+.s-left{display:flex;flex-direction:column;gap:14px;min-width:0}
+.s-head h1{margin:6px 0 0;font-size:clamp(26px,3.8vh,42px);line-height:1.1;letter-spacing:-.02em;font-weight:800}
+.s-head p{margin:8px 0 0;font-size:16px;line-height:1.5;color:#41557a}
+.s-offers{display:flex;flex-direction:column;gap:12px}
+.s-card{background:#fff;border:1px solid #d6e3f3;border-radius:18px;padding:clamp(12px,1.8vh,18px) 20px;display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center;box-shadow:0 6px 18px rgba(11,42,91,.07)}
+.s-tag{grid-column:1/-1;justify-self:start;font-weight:800;font-size:12px;letter-spacing:.04em;padding:4px 10px;border-radius:8px;background:#e5eefb;color:#1d4ed8}
+.s-card h2{margin:2px 0 0;font-size:clamp(18px,2.2vh,23px);font-weight:800;letter-spacing:-.01em}
+.s-price{grid-row:2/4;grid-column:2;margin:0;text-align:right;font-size:clamp(30px,4vh,42px);font-weight:900;line-height:1}
+.s-price small{display:block;font-size:13px;font-weight:600;color:#41557a;margin-top:4px}
+.s-card p.s-what{margin:0;font-size:clamp(14px,1.6vh,16.5px);line-height:1.45;color:#41557a}
 .s-card.xmas{background:linear-gradient(150deg,#4e1119,#87232f);border-color:#87232f;color:#fff}
 .s-card.xmas .s-tag{background:#f6d77a;color:#4e1119}
-.s-card.xmas .s-price small,.s-card.xmas .s-note{color:#f6dfe2}
-.s-card.xmas li::before{color:#f6d77a}
-.s-note{font-size:13.5px;color:#41557a;margin:auto 0 0}
-.s-howto{text-align:center;margin:30px 0 12px}
-.s-howto h2{margin:0;font-size:22px;font-weight:800}
-.s-howto p{margin:6px 0 0;font-size:15.5px;color:#41557a}
-.s-widget{background:#fff;border-radius:20px;box-shadow:0 6px 18px rgba(11,42,91,.07);border:1px solid #d6e3f3;padding:10px;overflow:hidden}
-.s-widget iframe{display:block;border:0 !important;width:100% !important;max-width:100%}
-.s-code{text-align:center;margin:18px 0 0;font-size:15px}
+.s-card.xmas .s-price small,.s-card.xmas p.s-what{color:#f6dfe2}
+.s-code{margin:2px 0 0;font-size:15px}
 .s-code a{color:#1d4ed8;font-weight:700}
-.s-foot{margin:26px 0 0;text-align:center;font-size:12.5px;color:#5b6b85;line-height:1.6}
+.s-foot{margin:0;font-size:12px;color:#5b6b85;line-height:1.6}
 .s-foot a{color:inherit}
+.s-right{display:flex;flex-direction:column;gap:8px}
+.s-right h2{margin:0;font-size:20px;font-weight:800;text-align:center}
+.s-right h2 small{display:block;font-size:14px;font-weight:500;color:#41557a;margin-top:2px}
+.s-widget{background:#fff;border-radius:20px;box-shadow:0 6px 18px rgba(11,42,91,.07);border:1px solid #d6e3f3;overflow:hidden;position:relative;height:575px}
+.s-widget-in{position:absolute;left:0;top:0;width:100%;transform-origin:0 0}
+.s-widget iframe{display:block;border:0 !important;width:100% !important;margin-top:-150px}
 html.after-xmas .xm-only{display:none}
+@media (min-width:901px){html,body{height:100%} body{overflow:hidden} .s-wrap{height:100vh;height:100dvh;align-content:safe center}}
+@media (min-width:901px) and (max-height:720px){.s-left{gap:9px} .s-offers{gap:9px} .s-head p{display:none} .s-card{padding:10px 18px} .s-card p.s-what{font-size:13.5px} .s-foot{font-size:11px}}
+@media (max-width:900px){.s-wrap{grid-template-columns:1fr} .s-card{grid-template-columns:1fr} .s-price{grid-row:auto;grid-column:1;text-align:left;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap} .s-price small{display:inline;margin:0} .s-widget{height:auto} .s-widget-in{position:static;transform:none !important} .s-widget iframe{margin-top:0}}
 </style>
 <script>if (Date.now() >= new Date('2027-01-01T00:00:00+01:00').getTime()) document.documentElement.classList.add('after-xmas');</script>
 </head><body>
 <main class="s-wrap">
-<a class="s-back" href="index.html#/today">‹ Revenir au site</a>
-
+<div class="s-left">
+<div><a class="s-back" href="index.html#/today">‹ Revenir au site</a></div>
 <header class="s-head">
 <h1>Soutenir Choisir 1 candidat</h1>
-<p>Le site reste gratuit. Pour aller plus loin, tu peux débloquer tout le site ou recevoir le livre en PDF. Le paiement se fait sur Tipeee, plus bas.</p>
+<p>Le site reste gratuit. Pour aller plus loin, débloque tout le site ou reçois le livre en PDF.</p>
 </header>
-
 <section class="s-offers" aria-label="Les offres">
 <article class="s-card xmas xm-only">
-<span class="s-tag">🎄 OFFRE DE NOËL</span>
+<span class="s-tag">🎄 OFFRE DE NOËL · JUSQU’AU 31 DÉCEMBRE</span>
 <h2>Accès premium + livre PDF</h2>
 <p class="s-price">5 €<small>séparément : 7 € + 5 €</small></p>
-<ul><li>Tout le site débloqué</li><li>Le livre « Élection présidentielle 2027 » en PDF</li></ul>
-<p class="s-note">⏳ Jusqu’au 31 décembre à minuit</p>
+<p class="s-what">Tout le site débloqué et le livre « Élection présidentielle 2027 » en PDF.</p>
 </article>
 <article class="s-card">
 <span class="s-tag">⭐ ACCÈS PREMIUM</span>
 <h2>Tout le site débloqué</h2>
 <p class="s-price">7 €<small>une seule fois</small></p>
-<ul><li>Toutes les fiches, tout de suite</li><li>Écoute audio des fiches</li><li>Institutions et glossaire complet</li><li>Questionnaire candidat et intentions de vote</li></ul>
+<p class="s-what">Toutes les fiches tout de suite, l’écoute audio, les institutions, le glossaire complet, le questionnaire candidat et les intentions de vote.</p>
 </article>
 <article class="s-card">
 <span class="s-tag">📕 LIVRE PDF</span>
 <h2>Le guide de la présidentielle</h2>
 <p class="s-price">5 €</p>
-<ul><li>Toutes les fiches réunies</li><li>Schémas et quizz</li><li>Les candidats thème par thème</li></ul>
+<p class="s-what">Toutes les fiches réunies, des schémas et des quizz, les candidats thème par thème.</p>
 </article>
 </section>
-
-<section class="s-howto" id="don">
-<h2>Choisis ton offre sur Tipeee</h2>
-<p>Paiement sécurisé par carte bancaire ou PayPal.</p>
-</section>
-<div class="s-widget"><a href="https://fr.tipeee.com/choisir1candidat" class="tipeee-project-cart-iframe" data-orientation="line" data-rewards="1">Soutenez Choisir1candidat sur Tipeee</a>
-<script async src="https://plugin.tipeee.com/widget.js" charset="utf-8"></script></div>
-
 <p class="s-code">Tu as déjà un code premium ? <a href="index.html#/account">Saisis-le dans Mon compte</a></p>
 <p class="s-foot">Tipeee peut déposer ses propres cookies · Le module ne s’affiche pas ? <a href="https://fr.tipeee.com/choisir1candidat" target="_blank" rel="noopener">Ouvre la page Tipeee</a><br>© 2026 Choisir 1 candidat · <a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a></p>
+</div>
+
+<section class="s-right" id="don" aria-label="Paiement sur Tipeee">
+<h2>Choisis ton offre sur Tipeee<small>Paiement sécurisé par carte bancaire ou PayPal</small></h2>
+<div class="s-widget"><div class="s-widget-in"><a href="https://fr.tipeee.com/choisir1candidat" class="tipeee-project-cart-iframe" data-orientation="line" data-rewards="1">Soutenez Choisir1candidat sur Tipeee</a>
+<script async src="https://plugin.tipeee.com/widget.js" charset="utf-8"></script></div></div>
+</section>
 </main>
+<script>
+/* Écran trop bas pour le module (575 px) : on le réduit un peu, au plus à 80 %, pour éviter de défiler. */
+(function () {
+  var box = document.querySelector('.s-widget'), inner = document.querySelector('.s-widget-in'), H = 575;
+  function fit() {
+    if (matchMedia('(max-width: 900px)').matches) { box.style.height = ''; inner.style.width = ''; inner.style.transform = ''; return; }
+    var room = innerHeight - box.getBoundingClientRect().top + (scrollY || 0) - 16;
+    var k = Math.max(0.8, Math.min(1, room / H));
+    box.style.height = Math.round(H * k) + 'px'; inner.style.width = (100 / k) + '%'; inner.style.transform = 'scale(' + k + ')';
+    document.body.style.overflow = room < H * 0.8 ? 'auto' : '';
+  }
+  addEventListener('resize', fit); fit();
+})();
+</script>
 </body></html>
