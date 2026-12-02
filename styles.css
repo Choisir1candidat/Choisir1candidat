@@ -2403,3 +2403,8 @@ nav a.active { font-weight: 650; }
 .account-pill:not(.on), .account-pill:not(.on):hover, .account-pill:not(.on):focus-visible, .account-pill:not(.on).peek { border-color: #d93025; }
 /* Aujourd'hui : fiche en cours (bleu, comme le bouton) */
 .day-status .st-cur { background: var(--accent-soft); color: var(--accent); }
+
+/* Lecteurs audio (02/12/2026) : boutons en bleu clair au repos, bleu foncé seulement au survol (ou au clavier) */
+.wave-player .wp-play, .wave-player .wp-stop, .mp-btn, .mp-play, .mp-stop { background: var(--accent-soft) !important; color: var(--accent) !important; box-shadow: none !important; filter: none !important; transition: background-color .15s, color .15s; }
+.wave-player .wp-play:hover, .wave-player .wp-stop:hover, .mp-btn:hover,
+.wave-player .wp-play:focus-visible, .wave-player .wp-stop:focus-visible, .mp-btn:focus-visible { background: var(--accent) !important; color: #fff !important; }
