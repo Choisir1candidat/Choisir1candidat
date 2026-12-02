@@ -2300,3 +2300,15 @@ nav a.active { font-weight: 650; }
   .today-side .info > span:not(.info-num) { font-size: 13px; line-height: 1.25; }
   .promo.wide p { -webkit-line-clamp: 1; }
 }
+/* Candidats : cartes qui ne débordent plus, page plus aérée, nombre de colonnes selon la place réelle (02/12/2026) */
+.view { container-type: inline-size; container-name: vue; }
+.fam-cols { gap: 18px; margin-top: 18px; }
+.fam-col { padding: 14px 12px 12px; }
+.fam-col h3 { margin: 2px 4px 12px; font-size: 16px; }
+.fam-col .cand-mini { min-width: 0; width: 100%; box-sizing: border-box; padding: 10px; gap: 10px; }
+.fam-col .cand-mini > span:last-child { min-width: 0; overflow-wrap: break-word; hyphens: auto; }
+.fam-col .cand-mini strong { font-size: 15px; }
+.fam-col .cand-mini small { font-size: 12.5px; }
+@media (min-width: 761px) { .fam-col { row-gap: 10px; } }
+@container vue (min-width: 1500px) { .fam-cols { grid-template-columns: repeat(var(--nfam, 5), minmax(0, 1fr)); } }
+@container vue (min-width: 700px) and (max-width: 1499px) { .fam-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
