@@ -18,6 +18,7 @@ session (outil add_repo) et lire son CLAUDE.md avant tout travail important.
 
 ## Méthode de travail
 - Vérifier la syntaxe avant chaque mise en ligne : `node -e "new Function(require('fs').readFileSync('app.js','utf8'))"`.
+  Sur le Mac de l'utilisateur (pas de node) : `osascript -l JavaScript -e 'ObjC.import("Foundation"); const s=$.NSString.stringWithContentsOfFileEncodingError("app.js",4,null).js; try{ new Function(s); "OK" }catch(e){ "ERREUR: "+e }'`.
   Dans les chaînes JS entre apostrophes, écrire ’ (une apostrophe droite a déjà cassé tout le site).
 - Test local : `python3 -m http.server 8766 --bind 127.0.0.1` en arrière-plan, puis Playwright à 1920×1040, 1440×780/900,
   1366×650, 1100×700 et iPhone 390 px (rien ne déborde, Aujourd'hui tient sans défiler sur ordinateur).
@@ -81,3 +82,22 @@ Une tâche planifiée Claude modifie seulement `update.json` chaque matin (candi
 Skill `apple-design` ; typographie unifiée (variables --fs-* en fin de styles.css) ; encarts bleutés (--card, --card-line) ;
 sélection = bordure bleue + fond bleuté ; écrire « quizz » ; pleine largeur, rien qui déborde ; pas de ludification (sauf la jauge à
 paliers, demandée) ; pastille du compte : contour vert connecté, rouge déconnecté.
+
+## Ajouts du 02-03/12/2026 (session Mac)
+- **Glossaire** : recherche sans accents et classée par pertinence (glNorm : « 49-3 », « 49,3 » → « 49.3 » ; glScore : nom exact 100,
+  début du nom 80, mot du nom 70, nom qui contient 50, texte 20/10). Entrées `data-term` / `data-text` normalisées, réordonnées dans `.gl-list`.
+  Mot « 49.3 (article 49, alinéa 3) » ajouté dans glossary.js (citation exacte vérifiée sur le site du Conseil constitutionnel, schéma art493).
+- **Accueil** : tous ses sons (fxCtx : tampon, oiseaux, Père Noël, carillon) sont coupés dans route() dès qu'on quitte `#/`
+  (fxCtx.close()) ; audioCtx() renvoie null hors de l'accueil (body.landing).
+- **Bandeau de Noël** (xmasCard) : sans prix unitaires ni émojis Père Noël / cadeaux ; petit sapin SVG `xmasDeco` entre le texte et le prix ;
+  prix doré agrandi et animé doucement (`xmPrice`, coupé si prefers-reduced-motion). Pas de « −58 % » ni de prix barré (règle des 30 jours).
+- **soutenir.html** : un seul écran sur ordinateur. Offres à gauche (cartes `.s-card`), module Tipeee à droite (640 px, iframe remontée de
+  150 px pour masquer son bandeau, réduite au plus à 80 % si l'écran est bas) ; empilé sur téléphone. Pendant Noël : fond bleu nuit,
+  neige légère et guirlande (CSS `html:not(.after-xmas)`). Le module Tipeee ne s'affiche que sur le vrai site (pas en local).
+- **Images des offres** (Tipeee) : `img/offre-premium.png`, `img/offre-noel.png`, `img/offre-livre.png` (1040×1040), générées depuis
+  `tools-img/offres.html` (#noel, #premium, #livre). Brave sans écran ne marche pas ici : capture par un petit programme Swift (WKWebView
+  takeSnapshot) compilé dans le dossier temporaire. Tipeee montre surtout la bande centrale de l'image.
+- **Connexion** : message clair selon la limite atteinte (limitMsg : 60 s par adresse, ou plafond horaire du site). E-mails envoyés par
+  le SMTP de Brevo (smtp-relay.brevo.com:587, expéditeur contact@choisir1candidat.fr), limite Supabase passée à 30 e-mails/heure.
+- **Mentions légales anonymes** : éditeur non professionnel non nommé (LCEN), contact `contact@choisir1candidat.fr` partout,
+  « © 2026 Choisir 1 candidat ». Ne plus jamais écrire le nom de l'éditeur ni d'adresse personnelle dans le site.
