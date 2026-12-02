@@ -70,19 +70,23 @@ const DEFAULT_UPDATE_URL = window.UPDATE_URL || '';
 // Page de dons Tipeee : le bouton « Soutenir le site » reste caché tant que l'adresse est vide.
 const SUPPORT_URL = 'https://fr.tipeee.com/choisir1candidat';
 /** Grand encart visuel : le livre PDF + soutien sur Tipeee. */
-/* ---------- Offre spéciale Noël : livre PDF + Récapitulatif hebdomadaire à 5 € au lieu de 10 €, jusqu'au 31 décembre 2026 minuit (Paris) ----------
+/* ---------- Offres (03/12/2026) : accès premium 7 € (mis en avant), livre PDF seul 5 € ; offre spéciale Noël : accès premium + livre pour 5 €,
+   jusqu'au 31 décembre 2026 minuit (Paris). Le Récapitulatif hebdomadaire a été retiré. ----------
    Tous les encarts passent en version Noël pendant l'offre, puis reviennent seuls à la version normale. */
 const XMAS_END = new Date('2027-01-01T00:00:00+01:00');
 const xmasOn = () => Date.now() < XMAS_END.getTime();
 const xmasLeft = () => { const d = Math.ceil((XMAS_END - Date.now()) / 86400000); return d <= 1 ? 'dernier jour !' : `plus que ${d} jours`; };
-const xmasPrice = '<span class="xm-price"><s>10 €</s><b>5 €</b></span>';
+const xmasPrice = '<span class="xm-price"><b>5 €</b></span>';
+const PRICE_PREMIUM = '7 €', PRICE_BOOK = '5 €';
+/** Prix de l'accès premium à afficher (offre de Noël comprise). */
+const premiumPriceTxt = () => xmasOn() ? '5 € avec le livre (offre de Noël)' : PRICE_PREMIUM;
 function xmasCard(compact) {
   const wide = compact === 'wide';
   return `<a class="promo promo-link xmas${wide ? ' wide' : ''}${compact && !wide ? ' compact' : ''}" href="soutenir.html">
-    <span class="xm-visual" aria-hidden="true"><span class="xm-fiche"><i></i>Récap<br>hebdo</span><img src="img/livre.png?v=2" alt="" class="promo-book"><span class="xm-santa">🎅<i>🎁</i><b>🎁</b></span></span>
-    <div class="promo-text"><span class="promo-badge xm-badge">🎄 OFFRE SPÉCIALE NOËL · −50 %</span>
-      <h2>Le livre officiel Choisir 1 candidat + le Récapitulatif hebdomadaire</h2>
-      <p>Tout pour comprendre la présidentielle, à s'offrir ou à offrir. <strong>Jusqu'au 31 décembre à minuit</strong> · ${xmasLeft()}</p>
+    <span class="xm-visual" aria-hidden="true"><span class="xm-fiche"><i></i>⭐<br>Premium</span><img src="img/livre.png?v=2" alt="" class="promo-book"><span class="xm-santa">🎅<i>🎁</i><b>🎁</b></span></span>
+    <div class="promo-text"><span class="promo-badge xm-badge">🎄 OFFRE SPÉCIALE NOËL</span>
+      <h2>Tout le site débloqué + le livre officiel, pour 5 €</h2>
+      <p>L'accès premium (7 €) et le livre PDF (5 €) réunis, à s'offrir ou à offrir. <strong>Jusqu'au 31 décembre à minuit</strong> · ${xmasLeft()}</p>
       ${wide ? '' : `<span class="xm-buy">${xmasPrice}<span class="promo-cta">J'en profite <i aria-hidden="true">→</i></span></span>`}</div>
     ${wide ? `<span class="xm-buy">${xmasPrice}<span class="promo-cta">J'en profite <i aria-hidden="true">→</i></span></span>` : ''}</a>`;
 }
@@ -90,15 +94,15 @@ function promoCard(compact) {
   if (!SUPPORT_URL) return '';
   if (xmasOn()) return xmasCard(compact);
   // Tout le bandeau est un seul lien vers la page du livre ; « Je veux le livre » reste en mention, sans bouton.
-  const cta = '<span class="promo-cta">Je veux le livre · dès 8 € <i aria-hidden="true">→</i></span>';
-  if (compact === 'wide') return `<a class="promo wide promo-link" href="soutenir.html"><img src="img/livre.png?v=2" alt="Couverture du livre Élection Présidentielle 2027" class="promo-book">
-    <div class="promo-text"><span class="promo-badge">📕 LIVRE PDF</span><h2>Le livre « Élection Présidentielle 2027 »</h2>
-      <p>Toutes les fiches, les schémas, les quizz et les candidats thème par thème, réunis dans un livre à garder et à relire avant de voter.</p></div>
+  const cta = `<span class="promo-cta">Débloquer tout le site · ${PRICE_PREMIUM} <i aria-hidden="true">→</i></span>`;
+  if (compact === 'wide') return `<a class="promo wide promo-link" href="soutenir.html"><span class="promo-book promo-star" aria-hidden="true">⭐</span>
+    <div class="promo-text"><span class="promo-badge">⭐ ACCÈS PREMIUM · ${PRICE_PREMIUM}</span><h2>Débloque tout le site, sans limite</h2>
+      <p>Toutes les fiches tout de suite, les institutions, le glossaire complet, le questionnaire candidat et les intentions de vote. Le livre PDF seul : ${PRICE_BOOK}.</p></div>
     ${cta}</a>`;
-  return `<a class="promo promo-link${compact ? ' compact' : ''}" href="soutenir.html"><img src="img/livre.png?v=2" alt="Couverture du livre Élection Présidentielle 2027" class="promo-book">
-    <div class="promo-text"><span class="promo-badge">📕 LIVRE PDF</span>
-      <h2>Le livre « Élection Présidentielle 2027 »</h2>
-      <p>Toutes les fiches, les schémas, les quizz et les candidats thème par thème, réunis dans un livre à garder et à relire avant de voter.</p>
+  return `<a class="promo promo-link${compact ? ' compact' : ''}" href="soutenir.html"><span class="promo-book promo-star" aria-hidden="true">⭐</span>
+    <div class="promo-text"><span class="promo-badge">⭐ ACCÈS PREMIUM · ${PRICE_PREMIUM}</span>
+      <h2>Débloque tout le site, sans limite</h2>
+      <p>Toutes les fiches tout de suite, les institutions, le glossaire complet, le questionnaire candidat et les intentions de vote. Le livre PDF seul : ${PRICE_BOOK}.</p>
       ${cta}
       <p class="promo-note">Le site reste gratuit. Ton soutien sur Tipeee finance le temps passé à écrire, vérifier et mettre à jour les fiches chaque jour.</p></div></a>`;
 }
@@ -115,7 +119,7 @@ const glLocked = (g) => !PREMIUM && GL_LOCKED.has(g.disc);
 const premiumLock = (what, small) => small
   ? `<div class="prem-lock small"><span class="pl-ic" aria-hidden="true">🔒</span><span class="pl-txt"><strong>${what}</strong> · réservé aux membres premium</span><span class="pl-links"><a href="soutenir.html">Devenir premium</a><a href="#/account">J’ai un code</a></span></div>`
   : `<div class="prem-lock"><div class="pl-ic" aria-hidden="true">🔒</div>
-  <div class="pl-txt"><strong>${what}</strong><span>Réservé aux membres premium : un soutien de 5 € sur Tipeee débloque tout le site, sans limite.</span></div>
+  <div class="pl-txt"><strong>${what}</strong><span>Réservé aux membres premium : l’accès premium (${premiumPriceTxt()}, sur Tipeee) débloque tout le site, sans limite.</span></div>
   <div class="pl-btns"><a class="btn" href="soutenir.html">Devenir premium</a><a class="btn secondary" href="#/account">J’ai un code</a></div></div>`;
 // Fiche en accès libre pour tous (sans compte ni parcours) : la première du programme (02/12/2026).
 const FREE_LESSONS = new Set([(C.lessons[0] || {}).id]);
@@ -495,7 +499,7 @@ function checkBtn(what, done, mark, labelOn, labelOff) {
   return `<button type="button" class="check ${done ? 'done' : ''}" data-toggle="${what}" data-mark="${mark}" role="checkbox" aria-checked="${done}" title="${done ? labelOff : labelOn}" aria-label="${done ? labelOff : labelOn}">${done ? '' : mark}</button>`;
 }
 /* Fiches bloquées : seules les fiches validées dans le parcours (ou cochées) sont consultables dans Apprendre. */
-const LOCK_MSG = 'Cette fiche n’est pas encore débloquée. Elle s’ouvre quand tu la fais dans ton parcours (5 fiches par semaine), ou tout de suite avec l’accès premium (soutien de 5 € sur Tipeee).';
+const LOCK_MSG = 'Cette fiche n’est pas encore débloquée. Elle s’ouvre quand tu la fais dans ton parcours (5 fiches par semaine), ou tout de suite avec l’accès premium (7 € sur Tipeee, 5 € avec le livre pendant l’offre de Noël).';
 const lessonDay = (l) => PLAN.find((d) => d.kind === 'session' && d.lessons.includes(l));
 const doneMark = (on) => on ? '<span class="tick" aria-label="Fiche validée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : '<span class="check lock" aria-hidden="true">🔒</span>';
 const lockedRow = (title, sub) => `<div class="list-item locked" data-locked role="button" tabindex="0" title="Fiche bloquée">${doneMark(false)}<span class="li-link"><span class="grow">${esc(title)}<br><span class="muted small">${sub}</span></span><span class="muted small nowrap">Bloquée</span></span></div>`;
@@ -964,7 +968,7 @@ function viewProgram() {
       <div class="uc-count"><span class="uc-num">${nOk}<small>/${total}</small></span><span>fiche${nOk > 1 ? 's' : ''} débloquée${nOk > 1 ? 's' : ''}</span></div>
       <div class="uc-text"><h2>🔓 Comment débloquer les fiches ?</h2>
         <p><strong>Les fiches grises</strong> 🔒 se débloquent au fil de ton parcours. Pour accéder à toutes les fiches dès maintenant, tu peux cliquer sur le lien ci-dessous.</p>
-        <div class="uc-actions"><a class="go-btn" href="#/parcours">${started() ? 'Continuer mon parcours' : 'Commencer mon parcours'}${ARROW}</a><a class="btn uc-book" href="soutenir.html">📘 Débloquer les fiches</a></div></div>
+        <div class="uc-actions"><a class="go-btn" href="#/parcours">${started() ? 'Continuer mon parcours' : 'Commencer mon parcours'}${ARROW}</a><a class="btn uc-book" href="soutenir.html">⭐ Débloquer tout le site</a></div></div>
     </section>
     <div class="search-wrap"><input type="text" class="search" id="search" placeholder="🔎 Rechercher une notion (ex. 49.3, dette, laïcité…)" value="${esc(programQuery)}">
       <button type="button" class="search-clear" id="search-clear" aria-label="Effacer la recherche" title="Effacer"${programQuery ? '' : ' hidden'}>×</button></div>
@@ -1748,7 +1752,7 @@ async function refreshPremium() {
 }
 const premiumCard = () => `<section class="qcol"><div class="qcol-icon">⭐</div><h2>Accès premium</h2>${PREMIUM
   ? '<p><strong>Actif</strong> : tout le site est débloqué. Merci pour ton soutien !</p>'
-  : `<p>Un soutien de 5 € sur Tipeee débloque tout le site. Tu reçois ensuite un code par la messagerie Tipeee : saisis-le ici.</p>
+  : `<p>L’accès premium (${premiumPriceTxt()}, sur Tipeee) débloque tout le site. Tu reçois ensuite un code par la messagerie Tipeee : saisis-le ici.</p>
      <form id="code-form" class="row wrap" style="gap:8px" autocomplete="off"><input id="code-in" class="gl-search" style="flex:1;min-width:180px;margin:0" placeholder="XXXX-XXXX-XXXX" maxlength="20" aria-label="Code premium" required>
      <button class="btn" type="submit">Activer</button></form><p id="code-msg" class="muted small" aria-live="polite"></p>
      <div class="qcol-actions"><a class="btn secondary" href="soutenir.html">Devenir premium sur Tipeee</a></div>`}</section>`;
@@ -1847,8 +1851,8 @@ function mobileBookBar() {
   if (closed || !SUPPORT_URL || landing) { if (bar) bar.remove(); return; }
   if (bar) return;
   bar = document.createElement('div'); bar.id = 'book-bar'; bar.className = 'book-bar';
-  bar.innerHTML = xmasOn() ? `<a href="soutenir.html" class="bb-link"><img src="img/livre.png?v=2" alt=""><span><strong>🎄 Offre Noël : <b>5 €</b> <s>10 €</s></strong><small>Livre officiel + fiche · jusqu'au 31/12</small></span><span class="bb-cta">J'en profite</span></a>`
-    : `<a href="soutenir.html" class="bb-link"><img src="img/livre.png?v=2" alt=""><span><strong>Livre « Élection Présidentielle 2027 »</strong><small>Le guide PDF · dès 8 €</small></span><span class="bb-cta">Je le veux</span></a>`;
+  bar.innerHTML = xmasOn() ? `<a href="soutenir.html" class="bb-link"><img src="img/livre.png?v=2" alt=""><span><strong>🎄 Offre Noël : <b>5 €</b></strong><small>Tout le site débloqué + le livre · jusqu'au 31/12</small></span><span class="bb-cta">J'en profite</span></a>`
+    : `<a href="soutenir.html" class="bb-link"><img src="img/livre.png?v=2" alt=""><span><strong>⭐ Accès premium · 7 €</strong><small>Tout le site débloqué · livre PDF seul : 5 €</small></span><span class="bb-cta">Je débloque</span></a>`;
   bar.classList.toggle('xmas', xmasOn());
   bar.innerHTML += `
     <button class="bb-close" aria-label="Fermer">✕</button>`;
@@ -1882,8 +1886,8 @@ function viewHome() {
    à 5 s, quand le Père Noël sort de la cheminée, la carte se retourne et devient l'offre de Noël. */
 /* Pendant l'offre, la carte a deux faces déjà en place (recto : le livre, verso : l'offre de Noël), empilées dans la même case :
    sa taille ne change jamais et le retournement est un seul mouvement 3D, sans rien recharger. */
-const heroFront = () => `<img src="img/livre.png?v=2" alt=""><span><strong>📕 Le livre PDF « Élection Présidentielle 2027 »</strong><br>Soutiens le site et reçois le livre · dès 8 €</span>`;
-const heroXmasInner = () => `<img src="img/livre.png?v=2" alt=""><span><strong>Le livre officiel Choisir 1 candidat + le Récapitulatif hebdomadaire</strong><br>${xmasPrice} · jusqu'au 31 décembre</span>`;
+const heroFront = () => `<img src="img/livre.png?v=2" alt=""><span><strong>⭐ Accès premium : tout le site débloqué</strong><br>7 € · le livre PDF seul : 5 €</span>`;
+const heroXmasInner = () => `<img src="img/livre.png?v=2" alt=""><span><strong>Tout le site débloqué + le livre officiel</strong><br>${xmasPrice} · jusqu'au 31 décembre</span>`;
 const heroBookInner = () => !xmasOn() ? heroFront()
   : `<span class="hp-inner"><span class="hp-face hp-front">${heroFront()}</span><span class="hp-face hp-back" aria-hidden="true"><em class="hp-tag">🎄 Offre de Noël</em>${heroXmasInner()}</span></span>`;
 function heroMorph(hero) {
