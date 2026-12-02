@@ -1633,12 +1633,14 @@ function viewAccount() {
     </div>`;
   const msg = (t, ok) => { const m = document.getElementById('acc-msg'); m.textContent = t; m.className = 'small ' + (ok ? 'ok' : 'ko'); };
   let email = '';
+  // Deux limites Supabase : 60 s entre deux e-mails à la même adresse, et un plafond d’e-mails par heure pour tout le site
+  const limitMsg = (err) => /seconds/i.test(err.message) ? 'Un e-mail vient déjà de t’être envoyé : patiente une minute avant d’en redemander un.' : 'Trop de demandes d’e-mails sur le site en ce moment. Réessaie dans une heure, ou écris-nous via la page Contact.';
   document.getElementById('f-email').onsubmit = async (e) => {
     e.preventDefault(); email = document.getElementById('email').value.trim();
     const b = document.getElementById('send'); b.disabled = true; b.textContent = 'Envoi…';
     const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
     b.disabled = false; b.textContent = 'Recevoir mon lien de connexion';
-    if (error) { msg(/rate|limit|seconds/i.test(error.message) ? "Trop de demandes : patiente une minute avant de réessayer." : /fetch|network|Failed/i.test(error.message) ? "Connexion au service impossible : vérifie ta connexion internet (ou désactive un bloqueur de publicité pour ce site) puis réessaie." : "L'envoi a échoué : vérifie l'adresse et réessaie.", false); return; }
+    if (error) { msg(/rate|limit|seconds/i.test(error.message) ? limitMsg(error) : /fetch|network|Failed/i.test(error.message) ? "Connexion au service impossible : vérifie ta connexion internet (ou désactive un bloqueur de publicité pour ce site) puis réessaie." : "L'envoi a échoué : vérifie l'adresse et réessaie.", false); return; }
     document.getElementById('f-email').hidden = true; document.getElementById('f-code').hidden = false;
     document.getElementById('email-sent').textContent = email; document.getElementById('step-title').textContent = '2. Clique sur le lien reçu'; msg('', true);
   };
@@ -1646,7 +1648,7 @@ function viewAccount() {
     const b = document.getElementById('resend'); b.disabled = true; b.textContent = 'Envoi…';
     const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + location.pathname } });
     b.disabled = false; b.textContent = 'Renvoyer l\'e-mail';
-    msg(error ? (/rate|limit|seconds/i.test(error.message) ? 'Trop de demandes : patiente une minute avant de réessayer.' : 'L\'envoi n\'a pas abouti. Réessaie dans un instant.') : 'Nouvel e-mail envoyé.', !error);
+    msg(error ? (/rate|limit|seconds/i.test(error.message) ? limitMsg(error) : 'L\'envoi n\'a pas abouti. Réessaie dans un instant.') : 'Nouvel e-mail envoyé.', !error);
   };
   document.getElementById('back-email').onclick = () => { document.getElementById('f-email').hidden = false; document.getElementById('f-code').hidden = true; document.getElementById('step-title').textContent = '1. Ton adresse e-mail'; };
   document.getElementById('f-code').onsubmit = async (e) => {
