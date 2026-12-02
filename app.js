@@ -119,7 +119,10 @@ const premiumLock = (what, small) => small
   <div class="pl-btns"><a class="btn" href="soutenir.html">Devenir premium</a><a class="btn secondary" href="#/account">J’ai un code</a></div></div>`;
 // Fiche en accès libre pour tous (sans compte ni parcours) : la première du programme (02/12/2026).
 const FREE_LESSONS = new Set([(C.lessons[0] || {}).id]);
-const canRead = (l) => isDone(l) || FREE_LESSONS.has(l.id);
+/** Fiche suivante du programme (la première non validée) : elle se débloque d'elle-même dès que la précédente est validée,
+    dans la limite de 5 fiches par semaine sans premium. Premium : aucune fiche verrouillée. */
+const nextLesson = () => C.lessons.find((l) => !isDone(l) && !FREE_LESSONS.has(l.id));
+const canRead = (l) => PREMIUM || isDone(l) || FREE_LESSONS.has(l.id) || (l === nextLesson() && !quotaReached());
 const markDone = (ls) => { ls.forEach((l) => { if (!S.completed.includes(l.id)) { S.completed.push(l.id); (S.doneAt = S.doneAt || {})[l.id] = keyOf(today()); } }); save(); };
 /** Sans premium : 5 fiches nouvelles au plus par semaine (du lundi au dimanche), la fiche en accès libre non comptée. */
 const FREE_PER_WEEK = 5;
@@ -170,7 +173,40 @@ function termItems(l) {
       quiz: { question: `Que désigne « ${t.term} » ?`, choices: [t.definition].concat(pick.map((o) => o.t.definition)), answer: 0, explanation: `**${t.term}** : ${t.definition}` } };
   });
 }
-const allItemsOf = (l) => itemsOf(l).concat(termItems(l));
+/* Questions « points clés » (rappel et révision) : « Laquelle de ces idées as-tu vue dans la fiche … ? », le bon point « À retenir »
+   et deux points d'autres fiches d'un autre module (pour qu'il n'y ait aucune ambiguïté). Choix fixes (graine stable). */
+let POINTS_ALL = null;
+function pointItems(l) {
+  if (!POINTS_ALL) POINTS_ALL = C.lessons.flatMap((x) => (x.keyPoints || []).map((t) => ({ l: x, t })));
+  return (l.keyPoints || []).map((t, k) => {
+    const src = POINTS_ALL.filter((o) => o.l.module !== l.module);
+    let sd = seedOf(l.id + '#p' + k); const pick = [];
+    while (pick.length < 2 && src.length > pick.length) { sd = (sd * 1103515245 + 12345) >>> 0; const o = src[sd % src.length]; if (!pick.includes(o)) pick.push(o); }
+    return { id: `${l.id}#p${k}`, lesson: l, kind: 'point',
+      quiz: { question: `Laquelle de ces idées as-tu vue dans la fiche « ${l.title} » ?`, choices: [t].concat(pick.map((o) => o.t)), answer: 0, explanation: `Fiche « ${l.title} » : ${t}` } };
+  });
+}
+const allItemsOf = (l) => itemsOf(l).concat(termItems(l), pointItems(l));
+/* Rappel du jour : seulement des fiches DÉJÀ LUES (avant la séance), jamais les questions des quizz déjà faits
+   (vocabulaire et points clés à la place), tirées au hasard en privilégiant : erreurs passées à revoir, fiche lue la veille,
+   puis les plus anciennes ; jamais deux fois la même tant qu'il en reste de nouvelles ; présentées dans l'ordre du parcours. */
+function recallPick(lessons, n) {
+  if (!lessons.length) return [];
+  const order = new Map(C.lessons.map((l, i) => [l.id, i]));
+  const ls = [...lessons].sort((a, b) => order.get(a.id) - order.get(b.id));
+  const pool = ls.flatMap((l) => termItems(l).concat(pointItems(l)));
+  const seen = new Set(S.recallSeen || []), t = keyOf(today()), m = (it) => S.memory[it.id];
+  const pick = [], add = (it) => { if (it && pick.length < n && !pick.includes(it)) pick.push(it); };
+  shuffle(pool.filter((it) => m(it) && m(it).due <= t && m(it).box <= 1)).slice(0, Math.ceil(n / 2)).forEach(add); // erreurs à revoir
+  const fresh = pool.filter((it) => !seen.has(it.id) && !m(it));
+  add(shuffle(fresh.filter((it) => it.lesson === ls[ls.length - 1]))[0]);              // la dernière fiche lue
+  shuffle(fresh).forEach(add);                                                          // puis au hasard parmi tout ce qui a été lu
+  shuffle(pool.filter((it) => !seen.has(it.id))).forEach(add);
+  shuffle(pool).forEach(add);                                                           // tout a déjà été vu : on recommence
+  S.recallSeen = [...new Set((S.recallSeen || []).concat(pick.map((it) => it.id)))];
+  const pos = (it) => order.get(it.lesson.id);
+  return pick.sort((a, b) => pos(a) - pos(b));
+}
 let ITEM_INDEX = null;
 const itemById = (id) => { if (!ITEM_INDEX) ITEM_INDEX = new Map(C.lessons.flatMap(allItemsOf).map((it) => [it.id, it])); return ITEM_INDEX.get(id); };
 /* Séances en cours (S.runs[clé]) : étapes figées, étape courante et état de chaque quizz, pour reprendre exactement au même endroit. */
@@ -180,7 +216,7 @@ const endRun = (key) => { if (S.runs && S.runs[key]) { delete S.runs[key]; save(
 const DISC_COLORS = { 'Idées politiques': '#7b3fbf', Institutions: '#0055a4', 'Méthode': '#5f6b7a', Histoire: '#a0522d', Droit: '#2f4f7f', 'Économie': '#1e8e3e',
   'Société': '#d9730d', 'Écologie': '#2a9d8f', International: '#c2185b', Candidats: '#8a6d00' };
 const catPills = (it) => `<span class="qpills"><span class="qpill" style="--pc:${DISC_COLORS[it.lesson.discipline] || '#5f6b7a'}">${esc(it.lesson.discipline)}</span>`
-  + `${it.kind === 'term' ? '<span class="qpill" style="--pc:#6d4c41">Vocabulaire</span>' : ''}</span>`;
+  + `${it.kind === 'term' ? '<span class="qpill" style="--pc:#6d4c41">Vocabulaire</span>' : it.kind === 'point' ? '<span class="qpill" style="--pc:#455a64">Point clé</span>' : ''}</span>`;
 function dueItems(lessons, limit = 3) {
   const t = keyOf(today());
   return lessons.flatMap(itemsOf).filter((it) => S.memory[it.id] && S.memory[it.id].due <= t)
@@ -476,7 +512,7 @@ function dayRow(d) {
 function lessonRow(l) {
   if (!canRead(l)) return lockedRow(l.title, esc(l.discipline));
   return `<div class="list-item">${isDone(l) ? doneMark(true) : '<span class="check free" aria-label="Fiche en accès libre">📖</span>'}
-    <a class="li-link" href="#/lesson/${l.id}"><span class="grow">${esc(l.title)}<br><span class="muted small">${esc(l.discipline)}${!isDone(l) && FREE_LESSONS.has(l.id) ? ' · en accès libre' : ''}</span></span><span class="muted">›</span></a></div>`;
+    <a class="li-link" href="#/lesson/${l.id}"><span class="grow">${esc(l.title)}<br><span class="muted small">${esc(l.discipline)}${isDone(l) ? '' : FREE_LESSONS.has(l.id) ? ' · en accès libre' : ' · débloquée, à lire'}</span></span><span class="muted">›</span></a></div>`;
 }
 
 /* ---------- Écrans ---------- */
@@ -652,6 +688,12 @@ function viewToday() {
   updateWaves();
 }
 
+/** Reprend le parcours là où on s'est arrêté : séance en retard ou du jour, sinon la suivante ; démarre le parcours si besoin. */
+function goParcours() {
+  if (!started()) { S.started = true; S.startDate = keyOf(today()); buildPlan(); save(); }
+  const d = pendingDays()[0] || PLAN.find((x) => x.kind === 'session' && x.lessons.length && !sessionDone(x)) || PLAN.find((x) => !sessionDone(x));
+  location.replace(d ? `#/${d.kind}/${d.key}` : '#/program');
+}
 function viewSession(key) {
   const day = planDay(key);
   if (!day) return notFound();
@@ -664,9 +706,9 @@ function viewSession(key) {
   // La séance en cours est enregistrée (S.runs) : en revenant, on retrouve les mêmes questions de rappel, l'étape et la question en cours.
   let run = runOf(key);
   if (!run || !Array.isArray(run.spec)) {
-    const previous = unlocked().filter((l) => !day.lessons.includes(l));
+    const previous = C.lessons.filter((l) => isDone(l) && !day.lessons.includes(l));
     const spec = [];
-    const due = dueItems(previous, 3);
+    const due = recallPick(previous, Math.min(5, 2 + Math.floor(previous.length / 3)));
     if (due.length) spec.push({ type: 'recall', label: 'Rappel', ids: due.map((it) => it.id) });
     day.lessons.forEach((l) => {
       spec.push({ type: 'lesson', label: 'Leçon', lid: l.id });
@@ -863,6 +905,19 @@ function viewLesson(id) {
     return;
   }
   const d = lessonDay(l);
+  if (!isDone(l)) {
+    // Fiche ouverte mais pas encore validée : la valider débloque la suivante (dans la limite hebdomadaire sans premium).
+    $view.innerHTML = lessonContent(l) + `
+    <div class="row wrap" style="gap:10px"><button class="btn big" id="validate">✓ J’ai lu cette fiche : la valider</button></div>${promoCard(true)}`;
+    glossLink($view);
+    document.getElementById('validate').onclick = () => {
+      if (d && d.lessons.every((x) => x === l || isDone(x))) completeSession(d); else markDone([l]);
+      const n = nextLesson();
+      toast(n && canRead(n) ? `✓ Fiche validée · « ${n.title} » est débloquée` : n ? `✓ Fiche validée · limite de ${FREE_PER_WEEK} fiches cette semaine atteinte` : '✓ Fiche validée');
+      viewLesson(id);
+    };
+    return;
+  }
   $view.innerHTML = lessonContent(l) + `
     <div class="row wrap" style="gap:10px"><span class="btn big green" aria-disabled="true">✓ Fiche validée</span>${d ? `<a class="btn big secondary" href="#/session/${d.key}">↻ Refaire la séance (fiche + quizz)</a>` : ''}</div>${promoCard(true)}`;
   glossLink($view);
@@ -897,7 +952,7 @@ function viewProgram() {
       <div class="uc-count"><span class="uc-num">${nOk}<small>/${total}</small></span><span>fiche${nOk > 1 ? 's' : ''} débloquée${nOk > 1 ? 's' : ''}</span></div>
       <div class="uc-text"><h2>🔓 Comment débloquer les fiches ?</h2>
         <p><strong>Les fiches grises</strong> 🔒 se débloquent au fil de ton parcours. Pour accéder à toutes les fiches dès maintenant, tu peux cliquer sur le lien ci-dessous.</p>
-        <div class="uc-actions"><a class="go-btn" href="#/today">Continuer mon parcours${ARROW}</a><a class="btn uc-book" href="soutenir.html">📘 Débloquer les fiches</a></div></div>
+        <div class="uc-actions"><a class="go-btn" href="#/parcours">${started() ? 'Continuer mon parcours' : 'Commencer mon parcours'}${ARROW}</a><a class="btn uc-book" href="soutenir.html">📘 Débloquer les fiches</a></div></div>
     </section>
     <div class="search-wrap"><input type="text" class="search" id="search" placeholder="🔎 Rechercher une notion (ex. 49.3, dette, laïcité…)" value="${esc(programQuery)}">
       <button type="button" class="search-clear" id="search-clear" aria-label="Effacer la recherche" title="Effacer"${programQuery ? '' : ' hidden'}>×</button></div>
@@ -1342,8 +1397,8 @@ function viewQuiz() {
         ${PREMIUM ? '' : premiumLock('Questionnaire', true)}
         <div class="qcol-list${PREMIUM ? '' : ' is-locked'}" ${PREMIUM ? '' : 'aria-hidden="true"'}>${themes.map((t) => `<a class="qcol-item" href="#/match/${t.id}"><span>${esc(t.title)}</span><small>${done(t.id) ? '✓ fait' : statementsFor(t.id).length + ' questions'}</small></a>`).join('')}</div>
         ${PREMIUM ? '<a class="btn big qcol-btn" href="#/match/all">Tous les thèmes · résultat global →</a>' : ''}</section>
-      <section class="qcol" style="--qc:#1e8e3e"><div class="qcol-icon">🔁</div><h2>Révision</h2><p class="muted small" style="margin-top:-6px">Répétition espacée</p>
-        <p>Toutes les questions du site (fiches et vocabulaire), celles des fiches déjà vues en premier, jusqu'à les avoir toutes réussies. Tes erreurs reviennent dès le lendemain, les questions bien sues de plus en plus rarement.</p>
+      <section class="qcol" style="--qc:#1e8e3e"><div class="qcol-icon">🔁</div><h2>Révision</h2><p class="muted small" style="margin-top:-6px">La répétition espacée, pour retenir durablement</p>
+        <p>Tes erreurs reviennent dès le lendemain, ce que tu sais revient de plus en plus rarement. Quelques minutes par jour suffisent pour ne rien oublier.</p>
         <div class="qcol-stats"><div><b>${C.lessons.flatMap(allItemsOf).length}</b><span>questions disponibles</span></div><div><b>${due}</b><span>à revoir aujourd'hui</span></div><div><b>${mastered()}</b><span>maîtrisées</span></div></div>
         <a class="btn big qcol-btn" href="#/review">Réviser →</a></section>
       <section class="qcol" style="--qc:#e08600"><div class="qcol-icon">⚡</div><h2>Défi chrono</h2><p class="muted small" style="margin-top:-6px">60 secondes</p>
@@ -2213,7 +2268,7 @@ function route() {
   document.body.classList.remove('landing');
   if (!name) { viewHome(); document.title = 'Choisir 1 candidat · Mieux comprendre pour mieux choisir'; window.scrollTo(0, 0); main.scrollTop = 0; return; }
     document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === name || (name === 'candidate' && a.dataset.nav === 'candidates')));
-  const views = { today: viewToday, session: viewSession, weekly: viewWeekly, lesson: viewLesson, review: viewReview, program: viewProgram,
+  const views = { parcours: goParcours, today: viewToday, session: viewSession, weekly: viewWeekly, lesson: viewLesson, review: viewReview, program: viewProgram,
     candidates: viewCandidates, candidate: viewCandidate, position: viewPosition, decision: viewQuiz, journal: viewToday, settings: viewSettings,
     listen: viewToday, night: viewToday, account: viewAccount, chrono: viewChrono, quiz: viewQuiz, match: viewMatch, sources: viewSources, contact: viewContact, institutions: viewInstitutions, glossaire: viewGlossary };
   (views[name] || viewToday)(arg && decodeURIComponent(arg));
