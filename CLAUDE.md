@@ -21,7 +21,9 @@ session (outil add_repo) et lire son CLAUDE.md avant tout travail important.
   Dans les chaînes JS entre apostrophes, écrire ’ (une apostrophe droite a déjà cassé tout le site).
 - Test local : `python3 -m http.server 8766 --bind 127.0.0.1` en arrière-plan, puis Playwright à 1920×1040, 1440×780/900,
   1366×650, 1100×700 et iPhone 390 px (rien ne déborde, Aujourd'hui tient sans défiler sur ordinateur).
-- **Toujours demander l'accord de l'utilisateur avant chaque `git push`.** Publier : pousser la branche de travail, puis
+- **Publication automatique (souhait de l'utilisateur, 03/12/2026)** : après tests (syntaxe + Playwright), publier sans redemander,
+  puis dire ce qui est en ligne ; demander seulement avant une action risquée ou irréversible. Autorisation : règle `Bash(git push *)`
+  dans `.claude/settings.json` (à ajouter par l'utilisateur ; lue seulement si la session n'a qu'un dépôt). Publier : pousser la branche de travail, puis
   `git fetch origin main && git merge origin/main` (la tâche quotidienne publie sur main), puis `git push origin <branche>:main`.
 - L'utilisateur voit souvent une ancienne version : lui rappeler Cmd + Maj + R.
 - Sources : uniquement des sources fiables et vérifiées (Légifrance, Conseil constitutionnel, vie-publique.fr — lisible seulement
