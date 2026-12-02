@@ -2320,3 +2320,9 @@ nav a.active { font-weight: 650; }
   .today-main > .parcours-card .pc-stats { flex: 1 1 auto; grid-auto-rows: auto; align-content: stretch; align-items: stretch; }
   .today-main > .parcours-card .pc-stat { height: auto; min-height: 0; }
 }
+
+/* Aujourd'hui (02/12/2026) : la barre de progression est alignée sur les tuiles (même bord gauche et droit) ;
+   la coupe du dernier palier est calée sur le bord droit au lieu de déborder de moitié. */
+.today-main .parcours-card .pc-track { margin-left: 0 !important; margin-right: 0 !important; }
+.today-main .parcours-card .pc-ms:last-child { transform: translate(-100%, -50%); }
+.today-main .parcours-card .pc-ms:last-child small { right: 0; }
