@@ -591,7 +591,7 @@ function viewToday() {
   }
   const m = missed();
   // Les séances en retard sont signalées dans l'encart du jour et s'enchaînent avec le bouton (plus d'encart « À rattraper »).
-  $view.innerHTML = `<div class="today-grid"><div class="today-main">${h}</div><aside class="today-side"><h2 class="today-h">🗳️ Présidentielle 2027</h2>${info}</aside></div>${promoCard('wide')}<div id="news-band"></div>`;
+  $view.innerHTML = `<div class="today-grid"><div class="today-main">${h}</div><aside class="today-side"><h2 class="today-h">📊 Chiffres clés</h2>${info}</aside></div>${promoCard('wide')}<div id="news-band"></div>`;
   // Démarrer : le parcours commence aujourd'hui (calendrier recalculé), puis on ouvre la première séance.
   document.getElementById('start-btn')?.addEventListener('click', () => {
     S.started = true; S.startDate = keyOf(today()); buildPlan(); save();
