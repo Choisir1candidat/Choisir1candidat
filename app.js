@@ -123,7 +123,7 @@ const FREE_LESSONS = new Set([(C.lessons[0] || {}).id]);
     dans la limite de 5 fiches par semaine sans premium. Premium : aucune fiche verrouillée. */
 const nextLesson = () => C.lessons.find((l) => !isDone(l) && !FREE_LESSONS.has(l.id));
 const canRead = (l) => PREMIUM || isDone(l) || FREE_LESSONS.has(l.id) || (l === nextLesson() && !quotaReached());
-const markDone = (ls) => { ls.forEach((l) => { if (!S.completed.includes(l.id)) { S.completed.push(l.id); (S.doneAt = S.doneAt || {})[l.id] = keyOf(today()); } }); save(); };
+const markDone = (ls) => { ls.forEach((l) => { if (S.reading === l.id) delete S.reading; if (!S.completed.includes(l.id)) { S.completed.push(l.id); (S.doneAt = S.doneAt || {})[l.id] = keyOf(today()); } }); save(); };
 /** Sans premium : 5 fiches nouvelles au plus par semaine (du lundi au dimanche), la fiche en accès libre non comptée. */
 const FREE_PER_WEEK = 5;
 const weekStartKey = () => { const d = today(); const w = (d.getDay() + 6) % 7; return keyOf(new Date(d.getFullYear(), d.getMonth(), d.getDate() - w)); };
@@ -653,8 +653,19 @@ function viewToday() {
     const mins = (nAud ? pend : [t]).reduce((m, d) => m + dayMinutes(d), 0);
     // À jour : on peut prendre de l'avance (séance suivante du parcours) ou refaire une fiche déjà validée (page Apprendre).
     const nextDay = nAud ? null : PLAN.find((d) => d.kind === 'session' && d.lessons.length && d.date > today() && !sessionDone(d));
+    // Fiche commencée mais pas terminée (séance entamée, ou fiche ouverte depuis « Mes fiches » sans être validée) : on la reprend.
+    const runDay = PLAN.find((d) => d.lessons.length && !sessionDone(d) && S.runs && S.runs[d.key]);
+    const readL = !runDay && S.reading && lessonById[S.reading] && !isDone(lessonById[S.reading]) ? lessonById[S.reading] : null;
+    const cur = !late && (runDay || readL) ? { title: runDay ? dayTitle(runDay) : readL.title, href: runDay ? `#/${runDay.kind}/${runDay.key}` : `#/lesson/${readL.id}` } : null;
+    const GO_ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     // Deux cadres : d'abord « Continuer mon apprentissage » (bandeau avec le bouton Continuer), puis « Mon parcours » (frise et résultats).
-    h += started() ? `<h2 class="today-h">🚀 Mon parcours</h2><div class="day-wrap"><div class="card accent day-card day-go day-go-mini">
+    h += started() && cur ? `<h2 class="today-h">🚀 Mon parcours</h2><div class="day-wrap"><div class="card accent day-card day-go day-go-mini">
+      <div class="dgm-text">
+      <p class="dgm-next">Fiche en cours : <strong>${esc(cur.title)}</strong></p>
+      <div class="day-status"><span class="st-ok st-cur">▶ En cours</span><span class="muted small">Reprends là où tu t’es arrêté</span></div></div>
+      <a class="go-btn" href="${cur.href}">Continuer${GO_ARROW}</a>
+      </div></div>`
+      : started() ? `<h2 class="today-h">🚀 Mon parcours</h2><div class="day-wrap"><div class="card accent day-card day-go day-go-mini">
       <div class="dgm-text">
       <p class="dgm-next">${nAud ? 'Prochaine séance' : 'Séance du jour'} : <strong>${esc(nAud ? dayTitle(first) : title)}</strong></p>
       <div class="day-status">${late
@@ -906,6 +917,7 @@ function viewLesson(id) {
   }
   const d = lessonDay(l);
   if (!isDone(l)) {
+    if (S.reading !== l.id) { S.reading = l.id; save(); }
     // Fiche ouverte mais pas encore validée : la valider débloque la suivante (dans la limite hebdomadaire sans premium).
     $view.innerHTML = lessonContent(l) + `
     <div class="row wrap" style="gap:10px"><button class="btn big" id="validate">✓ J’ai lu cette fiche : la valider</button></div>${promoCard(true)}`;

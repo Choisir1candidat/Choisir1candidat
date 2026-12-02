@@ -2401,3 +2401,5 @@ nav a.active { font-weight: 650; }
 /* Pastille du compte (02/12/2026) : contour vert quand on est connecté, rouge quand on ne l'est pas, au repos comme déplié au survol */
 .account-pill.on, .account-pill.on:hover, .account-pill.on:focus-visible, .account-pill.on.peek { border-color: #1e8e3e; }
 .account-pill:not(.on), .account-pill:not(.on):hover, .account-pill:not(.on):focus-visible, .account-pill:not(.on).peek { border-color: #d93025; }
+/* Aujourd'hui : fiche en cours (bleu, comme le bouton) */
+.day-status .st-cur { background: var(--accent-soft); color: var(--accent); }
