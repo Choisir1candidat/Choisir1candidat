@@ -1,0 +1,12 @@
+# Réglages des fonctions serveur (Supabase Edge Functions).
+# « content » et « stripe-webhook » vérifient elles-mêmes qui appelle (jeton du compte, ou signature de Stripe) :
+# la vérification automatique du jeton est donc désactivée pour elles (un visiteur sans compte doit pouvoir lire ses 5 fiches,
+# et Stripe n'envoie pas de jeton Supabase).
+[functions.content]
+verify_jwt = false
+
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.create-checkout]
+verify_jwt = false
