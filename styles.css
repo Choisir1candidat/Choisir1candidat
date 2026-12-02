@@ -2397,3 +2397,7 @@ nav a.active { font-weight: 650; }
 .gl-entry:not(.gl-pers) .gl-person { grid-template-columns: 220px 1fr; }
 .gl-entry:not(.gl-pers) .gl-photo img { width: 220px; height: 146px; object-position: 50% 50%; }
 @media (max-width: 560px) { .gl-entry:not(.gl-pers) .gl-person { grid-template-columns: 1fr; } .gl-entry:not(.gl-pers) .gl-photo img { width: 100%; height: 180px; } }
+
+/* Pastille du compte (02/12/2026) : contour vert quand on est connecté, rouge quand on ne l'est pas, au repos comme déplié au survol */
+.account-pill.on, .account-pill.on:hover, .account-pill.on:focus-visible, .account-pill.on.peek { border-color: #1e8e3e; }
+.account-pill:not(.on), .account-pill:not(.on):hover, .account-pill:not(.on):focus-visible, .account-pill:not(.on).peek { border-color: #d93025; }
