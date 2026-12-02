@@ -1619,3 +1619,732 @@ window.PERSONNES = [
 }
 }
 ];
+// >>> PENSEURS ET FIGURES HISTORIQUES (02/12/2026, textes : Encyclopédie Larousse ; photos : Wikimedia Commons, licences libres)
+window.PERSONNES = window.PERSONNES.concat([
+{
+"name": "Montesquieu",
+"sort": "Montesquieu",
+"role": "Philosophe et écrivain (Lumières)",
+"bio": "Magistrat bordelais et philosophe des Lumières, il compare les régimes politiques et cherche les conditions de la liberté.",
+"faits": [
+"1721 : Lettres persanes, satire de la société française.",
+"1748 : De l'esprit des lois, où il expose la séparation des pouvoirs.",
+"Sa pensée inspire la Constitution américaine et les révolutionnaires français."
+],
+"born": "1689",
+"died": "1755",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Charles_de_Secondat_baron_de_La_Br%C3%A8de_et_de_Montesquieu/133812"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Montesquieu_1.png/330px-Montesquieu_1.png",
+"credit": {
+"by": "After Jacques-Antoine Dassier",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Montesquieu_1.png"
+},
+"wiki": "https://fr.wikipedia.org/wiki/Montesquieu"
+},
+{
+"name": "Voltaire",
+"sort": "Voltaire",
+"role": "Écrivain et philosophe (Lumières)",
+"bio": "De son vrai nom François Marie Arouet, figure majeure des Lumières, il combat l'intolérance religieuse et l'arbitraire.",
+"faits": [
+"1734 : Lettres philosophiques, éloge des libertés anglaises.",
+"1763 : Traité sur la tolérance, après l'affaire Calas.",
+"Symbole de la liberté d'expression et de la critique du fanatisme."
+],
+"born": "1694",
+"died": "1778",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Fran%C3%A7ois_Marie_Arouet_dit_Voltaire/149270"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Atelier_de_Nicolas_de_Largilli%C3%A8re%2C_portrait_de_Voltaire%2C_d%C3%A9tail_%28mus%C3%A9e_Carnavalet%29_-002.jpg/330px-Atelier_de_Nicolas_de_Largilli%C3%A8re%2C_portrait_de_Voltaire%2C_d%C3%A9tail_%28mus%C3%A9e_Carnavalet%29_-002.jpg",
+"credit": {
+"by": "Nicolas de Largillière",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Atelier_de_Nicolas_de_Largilli%C3%A8re,_portrait_de_Voltaire,_d%C3%A9tail_(mus%C3%A9e_Carnavalet)_-002.jpg"
+},
+"wiki": "https://fr.wikipedia.org/wiki/Voltaire"
+},
+{
+"name": "Jean-Jacques Rousseau",
+"sort": "Rousseau",
+"role": "Philosophe et écrivain (Lumières)",
+"bio": "Philosophe genevois, il pense la démocratie à partir de la souveraineté du peuple et de la volonté générale.",
+"faits": [
+"1755 : Discours sur l'origine de l'inégalité.",
+"1762 : Du contrat social et Émile ou De l'éducation.",
+"Ses idées inspirent les révolutionnaires, notamment les Jacobins."
+],
+"born": "1712",
+"died": "1778",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Jean-Jacques_Rousseau/141649"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Jean-Jacques_Rousseau_%28painted_portrait%29.jpg/330px-Jean-Jacques_Rousseau_%28painted_portrait%29.jpg",
+"credit": {
+"by": "Maurice Quentin de La Tour",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Jean-Jacques_Rousseau_(painted_portrait).jpg"
+},
+"wiki": "https://fr.wikipedia.org/wiki/Jean-Jacques_Rousseau"
+},
+{
+"name": "Condorcet",
+"sort": "Condorcet",
+"role": "Philosophe, mathématicien et révolutionnaire",
+"bio": "Philosophe des Lumières et mathématicien, député à la Législative puis à la Convention, il défend l'instruction publique et les droits des femmes.",
+"faits": [
+"1785 : travaux sur les votes (le « paradoxe de Condorcet »).",
+"1792 : plan d'organisation de l'instruction publique.",
+"Proscrit sous la Terreur, il meurt en prison en 1794."
+],
+"born": "1743",
+"died": "1794",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Marie_Jean_Antoine_Nicolas_de_Caritat_marquis_de_Condorcet/114322"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5b/Nicolas_de_Condorcet.PNG/330px-Nicolas_de_Condorcet.PNG",
+"credit": {
+"by": "Auteur inconnu / Formerly attributed to Jean-Baptiste Greuze",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Nicolas_de_Condorcet.PNG"
+},
+"wiki": "https://fr.wikipedia.org/wiki/Nicolas_de_Condorcet"
+},
+{
+"name": "Emmanuel Joseph Sieyès",
+"sort": "Sieyès",
+"role": "Homme politique de la Révolution",
+"bio": "Prêtre devenu théoricien de la Révolution, il donne au tiers état la conscience d'être la nation.",
+"faits": [
+"1789 : brochure Qu'est-ce que le tiers état ?",
+"Il inspire la transformation des états généraux en Assemblée nationale (juin 1789).",
+"1799 : participe au coup d'État de Bonaparte (18 Brumaire)."
+],
+"born": "1748",
+"died": "1836",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Emmanuel_Joseph_Siey%C3%A8s/144271"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Jacques-Louis_David_-_Portrait_of_Emmanuel-Joseph_Siey%C3%A8s_-_WGA06098.jpg/330px-Jacques-Louis_David_-_Portrait_of_Emmanuel-Joseph_Siey%C3%A8s_-_WGA06098.jpg",
+"credit": {
+"by": "Jacques-Louis David",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Jacques-Louis_David_-_Portrait_of_Emmanuel-Joseph_Siey%C3%A8s_-_WGA06098.jpg"
+},
+"wiki": "https://fr.wikipedia.org/wiki/Emmanuel-Joseph_Siey%C3%A8s"
+},
+{
+"name": "Maximilien de Robespierre",
+"sort": "Robespierre",
+"role": "Révolutionnaire, chef des Jacobins",
+"bio": "Avocat d'Arras, député, chef de la Montagne et du club des Jacobins, il domine le Comité de salut public pendant la Terreur.",
+"faits": [
+"Défenseur du suffrage universel et de l'abolition de la peine de mort en 1791.",
+"1793-1794 : figure principale de la Terreur.",
+"Renversé le 9 thermidor an II (27 juillet 1794) et guillotiné."
+],
+"born": "1758",
+"died": "1794",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Maximilien_de_Robespierre/141190"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Robespierre.jpg/330px-Robespierre.jpg",
+"credit": {
+"by": "Auteur inconnu",
+"lic": "CC0",
+"url": "https://commons.wikimedia.org/wiki/File:Robespierre.jpg"
+},
+"wiki": "https://fr.wikipedia.org/wiki/Maximilien_de_Robespierre"
+},
+{
+"name": "Napoléon III",
+"sort": "Napoléon III",
+"role": "Président de la République (1848-1852) puis empereur (1852-1870)",
+"bio": "Neveu de Napoléon Ier, premier président élu au suffrage universel (1848), il se fait empereur après le coup d'État du 2 décembre 1851.",
+"faits": [
+"Second Empire : industrialisation, chemins de fer, travaux d'Haussmann à Paris.",
+"1864 : reconnaissance du droit de grève.",
+"1870 : défaite de Sedan face à la Prusse et chute du régime."
+],
+"born": "1808",
+"died": "1873",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Napol%C3%A9on_III/134750"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cf/Napol%C3%A9on_III_par_Jean_Hippolyte_Flandrin.jpg/330px-Napol%C3%A9on_III_par_Jean_Hippolyte_Flandrin.jpg",
+"credit": {
+"by": "Hippolyte Flandrin",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Napol%C3%A9on_III_par_Jean_Hippolyte_Flandrin.jpg"
+},
+"wiki": "https://fr.wikipedia.org/wiki/Napol%C3%A9on_III"
+},
+{
+"name": "Alexis de Tocqueville",
+"sort": "Tocqueville",
+"role": "Penseur politique et homme politique",
+"bio": "Magistrat, député puis ministre, il analyse la démocratie moderne et ses risques.",
+"faits": [
+"1835-1840 : De la démocratie en Amérique.",
+"Il met en garde contre la « tyrannie de la majorité ».",
+"1856 : L'Ancien Régime et la Révolution."
+],
+"born": "1805",
+"died": "1859",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Charles_Alexis_Henri_Cl%C3%A9rel_de_Tocqueville/146951"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Alexis_de_Tocqueville_%28Th%C3%A9odore_Chass%C3%A9riau_-_Versailles%29.jpg/330px-Alexis_de_Tocqueville_%28Th%C3%A9odore_Chass%C3%A9riau_-_Versailles%29.jpg",
+"credit": {
+"by": "Théodore Chassériau",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Alexis_de_Tocqueville_(Th%C3%A9odore_Chass%C3%A9riau_-_Versailles).jpg"
+},
+"wiki": "https://fr.wikipedia.org/wiki/Alexis_de_Tocqueville"
+},
+{
+"name": "Adolphe Thiers",
+"sort": "Thiers",
+"role": "Chef du pouvoir exécutif puis président de la République (1871-1873)",
+"bio": "Journaliste, historien et homme politique libéral, plusieurs fois ministre sous Louis-Philippe.",
+"faits": [
+"1871 : chef du pouvoir exécutif, il fait écraser la Commune de Paris.",
+"Premier président de la IIIe République (1871-1873).",
+"Il se rallie à une « République conservatrice »."
+],
+"born": "1797",
+"died": "1877",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Adolphe_Thiers/146617"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Adolphe_Thiers_Nadar_2.JPG/330px-Adolphe_Thiers_Nadar_2.JPG",
+"credit": {
+"by": "Nadar",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Adolphe_Thiers_Nadar_2.JPG"
+},
+"wiki": "https://fr.wikipedia.org/wiki/Adolphe_Thiers"
+},
+{
+"name": "Léon Gambetta",
+"sort": "Gambetta",
+"role": "Homme politique républicain",
+"bio": "Avocat, chef des républicains, il incarne la défense nationale en 1870 et l'enracinement de la République.",
+"faits": [
+"4 septembre 1870 : participe à la proclamation de la République.",
+"Quitte Paris assiégé en ballon pour organiser la résistance.",
+"1881-1882 : président du Conseil."
+],
+"born": "1838",
+"died": "1882",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/L%C3%A9on_Gambetta/120756"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Gambetta_par_%C3%89tienne_Carjat_%28photo_recadr%C3%A9e%29.jpg/330px-Gambetta_par_%C3%89tienne_Carjat_%28photo_recadr%C3%A9e%29.jpg",
+"credit": {
+"by": "Étienne Carjat",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Gambetta_par_%C3%89tienne_Carjat_(photo_recadr%C3%A9e).jpg"
+},
+"wiki": "https://fr.wikipedia.org/wiki/L%C3%A9on_Gambetta"
+},
+{
+"name": "Jules Ferry",
+"sort": "Ferry",
+"role": "Homme politique, ministre de l'Instruction publique",
+"bio": "Avocat et républicain modéré, plusieurs fois ministre et président du Conseil sous la IIIe République.",
+"faits": [
+"1881-1882 : lois rendant l'école primaire gratuite, obligatoire et laïque.",
+"Partisan de l'expansion coloniale (Tunisie, Tonkin).",
+"Président du Conseil (1880-1881 et 1883-1885)."
+],
+"born": "1832",
+"died": "1893",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Jules_Fran%C3%A7ois_Camille_Ferry/119381"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/5/57/Julesferry.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+"credit": {
+"by": "Auteur inconnu",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Julesferry.jpg"
+},
+"wiki": "https://fr.wikipedia.org/wiki/Jules_Ferry"
+},
+{
+"name": "Victor Hugo",
+"sort": "Hugo",
+"role": "Écrivain et homme politique",
+"bio": "Poète, romancier et dramaturge, il devient un grand défenseur de la République et des libertés.",
+"faits": [
+"S'exile pendant tout le Second Empire après le coup d'État de 1851.",
+"Combat la peine de mort et la misère (Les Misérables, 1862).",
+"Sénateur de la IIIe République ; funérailles nationales en 1885."
+],
+"born": "1802",
+"died": "1885",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Victor_Hugo/124393"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Victor_Hugo_001.jpg/330px-Victor_Hugo_001.jpg",
+"credit": {
+"by": "Nadar",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Victor_Hugo_001.jpg"
+},
+"wiki": "https://fr.wikipedia.org/wiki/Victor_Hugo"
+},
+{
+"name": "Émile Zola",
+"sort": "Zola",
+"role": "Écrivain, figure de l'affaire Dreyfus",
+"bio": "Romancier naturaliste (Les Rougon-Macquart), il s'engage pour la vérité dans l'affaire Dreyfus.",
+"faits": [
+"1885 : Germinal, sur la condition des mineurs.",
+"13 janvier 1898 : « J'accuse… ! » dans L'Aurore.",
+"Condamné, il s'exile un temps en Angleterre ; ses cendres sont au Panthéon."
+],
+"born": "1840",
+"died": "1902",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/%C3%89mile_Zola/150676"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Emile_Zola_1902.jpg/330px-Emile_Zola_1902.jpg",
+"credit": {
+"by": "Émile Zola",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Emile_Zola_1902.jpg"
+},
+"wiki": "https://fr.wikipedia.org/wiki/%C3%89mile_Zola"
+},
+{
+"name": "Louise Michel",
+"sort": "Michel",
+"role": "Institutrice, figure de la Commune",
+"bio": "Institutrice et militante révolutionnaire, elle combat pendant la Commune de Paris.",
+"faits": [
+"1871 : participe à la Commune.",
+"Déportée en Nouvelle-Calédonie jusqu'à l'amnistie de 1880.",
+"Figure de l'anarchisme et du féminisme."
+],
+"born": "1830",
+"died": "1905",
+"fem": true,
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Louise_Michel/133081"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Louise_Michel2.jpg/330px-Louise_Michel2.jpg",
+"credit": {
+"by": "J.M. Lopez",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Louise_Michel2.jpg"
+},
+"wiki": "https://fr.wikipedia.org/wiki/Louise_Michel"
+},
+{
+"name": "Olympe de Gouges",
+"sort": "Gouges",
+"role": "Femme de lettres, révolutionnaire",
+"bio": "Femme de lettres et militante, elle réclame l'émancipation des femmes pendant la Révolution.",
+"faits": [
+"1791 : Déclaration des droits de la femme et de la citoyenne.",
+"Dénonce aussi l'esclavage.",
+"Guillotinée en 1793 pour ses écrits contre les Montagnards."
+],
+"born": "1748",
+"died": "1793",
+"fem": true,
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Marie_Gouze_dite_Olympe_de_Gouges/121930"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Olympe_de_Gouges.png/330px-Olympe_de_Gouges.png",
+"credit": {
+"by": "Alexander Kucharsky",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Olympe_de_Gouges.png"
+},
+"wiki": "https://fr.wikipedia.org/wiki/Olympe_de_Gouges"
+},
+{
+"name": "Karl Marx",
+"sort": "Marx",
+"role": "Philosophe, économiste et révolutionnaire allemand",
+"bio": "Théoricien du socialisme, il analyse le capitalisme comme un système d'exploitation des travailleurs.",
+"faits": [
+"1848 : Manifeste du parti communiste, avec Friedrich Engels.",
+"1867 : premier livre du Capital.",
+"Sa pensée a inspiré les partis communistes et socialistes du monde entier."
+],
+"born": "1818",
+"died": "1883",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Karl_Marx/126631"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Karl_Marx_by_John_Jabez_Edwin_Mayall_1875_-_Restored.png/330px-Karl_Marx_by_John_Jabez_Edwin_Mayall_1875_-_Restored.png",
+"credit": {
+"by": "John Jabez Edwin Mayall",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Karl_Marx_by_John_Jabez_Edwin_Mayall_1875_-_Restored.png"
+},
+"wiki": "https://fr.wikipedia.org/wiki/Karl_Marx"
+},
+{
+"name": "Pierre-Joseph Proudhon",
+"sort": "Proudhon",
+"role": "Théoricien socialiste et anarchiste",
+"bio": "Ouvrier imprimeur devenu penseur, il est l'un des fondateurs de l'anarchisme et du mutualisme.",
+"faits": [
+"1840 : Qu'est-ce que la propriété ? (« La propriété, c'est le vol »).",
+"Député en 1848.",
+"Défend un fédéralisme et des associations ouvrières plutôt que l'État."
+],
+"born": "1809",
+"died": "1865",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Pierre_Joseph_Proudhon/139696"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Portrait_Pierre-Joseph_Proudhon_%28cropped%29.jpg/330px-Portrait_Pierre-Joseph_Proudhon_%28cropped%29.jpg",
+"credit": {
+"by": "Nadar",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Portrait_Pierre-Joseph_Proudhon_(cropped).jpg"
+},
+"wiki": "https://fr.wikipedia.org/wiki/Pierre-Joseph_Proudhon"
+},
+{
+"name": "Émile Durkheim",
+"sort": "Durkheim",
+"role": "Sociologue, fondateur de la sociologie française",
+"bio": "Il fait de la sociologie une science, qui étudie les « faits sociaux » comme des choses.",
+"faits": [
+"1893 : De la division du travail social.",
+"1895 : Les Règles de la méthode sociologique.",
+"1897 : Le Suicide, où il développe la notion d'anomie."
+],
+"born": "1858",
+"died": "1917",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/%C3%89mile_Durkheim/117481"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/%C3%89mile_Durkheim.jpg/330px-%C3%89mile_Durkheim.jpg",
+"credit": {
+"by": "Auteur inconnu",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:%C3%89mile_Durkheim.jpg"
+},
+"wiki": "https://fr.wikipedia.org/wiki/%C3%89mile_Durkheim"
+},
+{
+"name": "Max Weber",
+"sort": "Weber",
+"role": "Sociologue, économiste et philosophe allemand",
+"bio": "Un des fondateurs de la sociologie moderne, il étudie le pouvoir, la religion et l'économie.",
+"faits": [
+"1905 : L'Éthique protestante et l'esprit du capitalisme.",
+"Distingue trois formes de domination légitime : traditionnelle, charismatique, légale-rationnelle.",
+"Définit l'État par le « monopole de la violence physique légitime »."
+],
+"born": "1864",
+"died": "1920",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Max_Weber/138958"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Max_Weber_1894.jpg/330px-Max_Weber_1894.jpg",
+"credit": {
+"by": "Auteur inconnu",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Max_Weber_1894.jpg"
+},
+"wiki": "https://fr.wikipedia.org/wiki/Max_Weber"
+},
+{
+"name": "John Maynard Keynes",
+"sort": "Keynes",
+"role": "Économiste britannique",
+"bio": "Il défend l'intervention de l'État dans une économie capitaliste pour lutter contre le chômage.",
+"faits": [
+"1936 : Théorie générale de l'emploi, de l'intérêt et de la monnaie.",
+"1944 : participe à la conférence de Bretton Woods.",
+"Ses idées ont inspiré les politiques de relance des Trente Glorieuses."
+],
+"born": "1883",
+"died": "1946",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/John_Maynard_1_er_baron_Keynes/127345"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/0/04/Keynes_1933.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+"credit": {
+"by": "Auteur inconnu",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Keynes_1933.jpg"
+},
+"wiki": "https://fr.wikipedia.org/wiki/John_Maynard_Keynes"
+},
+{
+"name": "Adam Smith",
+"sort": "Smith",
+"role": "Économiste et philosophe écossais",
+"bio": "Père de l'économie politique classique, il montre les bienfaits de la division du travail et du marché.",
+"faits": [
+"1776 : Recherches sur la nature et les causes de la richesse des nations.",
+"Image de la « main invisible » du marché.",
+"Défenseur du libre-échange."
+],
+"born": "1723",
+"died": "1790",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Adam_Smith/144596"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/AdamSmith.jpg/330px-AdamSmith.jpg",
+"credit": {
+"by": "Etching created by Cadell and Davies (1811), John Horsburgh (1828) or R.C. Bell (1872)",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:AdamSmith.jpg"
+},
+"wiki": "https://fr.wikipedia.org/wiki/Adam_Smith"
+},
+{
+"name": "Simone de Beauvoir",
+"sort": "Beauvoir",
+"role": "Philosophe et femme de lettres",
+"bio": "Philosophe existentialiste, compagne de Sartre, elle devient une figure majeure du féminisme.",
+"faits": [
+"1949 : Le Deuxième Sexe (« On ne naît pas femme : on le devient »).",
+"1954 : prix Goncourt pour Les Mandarins.",
+"1971 : signe le « manifeste des 343 » pour le droit à l'avortement."
+],
+"born": "1908",
+"died": "1986",
+"fem": true,
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Simone_de_Beauvoir/108086"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Simone_de_Beauvoir2.png/330px-Simone_de_Beauvoir2.png",
+"credit": {
+"by": "Moshe Milner",
+"lic": "CC BY-SA 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:Simone_de_Beauvoir2.png"
+},
+"wiki": "https://fr.wikipedia.org/wiki/Simone_de_Beauvoir"
+},
+{
+"name": "Raymond Aron",
+"sort": "Aron",
+"role": "Philosophe et sociologue",
+"bio": "Penseur libéral, éditorialiste, il analyse les sociétés industrielles et critique le communisme.",
+"faits": [
+"1955 : L'Opium des intellectuels.",
+"1967 : Les Étapes de la pensée sociologique.",
+"Longtemps éditorialiste au Figaro puis à L'Express."
+],
+"born": "1905",
+"died": "1983",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Raymond_Aron/106201"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/RaymondAron-StudioHarcourt-1956.png/330px-RaymondAron-StudioHarcourt-1956.png",
+"credit": {
+"by": "Studio Harcourt",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:RaymondAron-StudioHarcourt-1956.png"
+},
+"wiki": "https://fr.wikipedia.org/wiki/Raymond_Aron"
+},
+{
+"name": "Jean-Paul Sartre",
+"sort": "Sartre",
+"role": "Philosophe et écrivain",
+"bio": "Figure de l'existentialisme et de l'intellectuel engagé à gauche après 1945.",
+"faits": [
+"1943 : L'Être et le Néant.",
+"Fonde la revue Les Temps modernes (1945).",
+"1964 : refuse le prix Nobel de littérature."
+],
+"born": "1905",
+"died": "1980",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Jean-Paul_Sartre/143284"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Flickr_-_Government_Press_Office_%28GPO%29_-_Jean_Paul_Sartre_and_Simone_De_Beauvoir_welcomed_by_Avraham_Shlonsky_and_Leah_Goldberg_%28cropped%29.jpg/330px-Flickr_-_Government_Press_Office_%28GPO%29_-_Jean_Paul_Sartre_and_Simone_De_Beauvoir_welcomed_by_Avraham_Shlonsky_and_Leah_Goldberg_%28cropped%29.jpg",
+"credit": {
+"by": "Moshe Milner",
+"lic": "CC BY-SA 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:Flickr_-_Government_Press_Office_(GPO)_-_Jean_Paul_Sartre_and_Simone_De_Beauvoir_welcomed_by_Avraham_Shlonsky_and_Leah_Goldberg_(cropped).jpg"
+},
+"wiki": "https://fr.wikipedia.org/wiki/Jean-Paul_Sartre"
+},
+{
+"name": "Pierre Bourdieu",
+"sort": "Bourdieu",
+"role": "Sociologue",
+"bio": "Il étudie la reproduction des inégalités, le rôle de l'école et de la culture.",
+"faits": [
+"1964 : Les Héritiers (avec Jean-Claude Passeron).",
+"1979 : La Distinction, sur les goûts et les classes sociales.",
+"Notion de « capital culturel »."
+],
+"born": "1930",
+"died": "2002",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Pierre_Bourdieu/109786"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Pierre_Bourdieu_%281%29.jpg/330px-Pierre_Bourdieu_%281%29.jpg",
+"credit": {
+"by": "Bernard Lambert",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:Pierre_Bourdieu_(1).jpg"
+},
+"wiki": "https://fr.wikipedia.org/wiki/Pierre_Bourdieu"
+},
+{
+"name": "Hannah Arendt",
+"sort": "Arendt",
+"role": "Philosophe américaine d'origine allemande",
+"bio": "Réfugiée juive aux États-Unis, elle analyse les régimes totalitaires et la condition politique moderne.",
+"faits": [
+"1951 : Les Origines du totalitarisme.",
+"1963 : Eichmann à Jérusalem (« la banalité du mal »).",
+"Réflexion sur la liberté et l'action politique."
+],
+"born": "1906",
+"died": "1975",
+"fem": true,
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Hannah_Arendt/106045"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Hannah_Arendt_auf_dem_1._Kulturkritikerkongress%2C_Barbara_Niggl_Radloff%2C_FM-2019-1-5-9-16_%28cropped%29.jpg/330px-Hannah_Arendt_auf_dem_1._Kulturkritikerkongress%2C_Barbara_Niggl_Radloff%2C_FM-2019-1-5-9-16_%28cropped%29.jpg",
+"credit": {
+"by": "Barbara Niggl Radloff",
+"lic": "CC BY-SA 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:Hannah_Arendt_auf_dem_1._Kulturkritikerkongress,_Barbara_Niggl_Radloff,_FM-2019-1-5-9-16_(cropped).jpg"
+},
+"wiki": "https://fr.wikipedia.org/wiki/Hannah_Arendt"
+},
+{
+"name": "Gisèle Halimi",
+"sort": "Halimi",
+"role": "Avocate et femme politique",
+"bio": "Avocate engagée, elle défend des militants algériens puis la cause des femmes.",
+"faits": [
+"1972 : procès de Bobigny, qui prépare la légalisation de l'avortement.",
+"Cofondatrice de l'association Choisir la cause des femmes (1971).",
+"Députée de 1981 à 1984."
+],
+"born": "1927",
+"died": "2020",
+"fem": true,
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Gis%C3%A8le_Halimi/149681"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Gisele_Halimi_-_Huma-2008_2.jpg/330px-Gisele_Halimi_-_Huma-2008_2.jpg",
+"credit": {
+"by": "Olivier « toutoune25 » Tétard",
+"lic": "CC BY-SA 3.0",
+"url": "https://commons.wikimedia.org/wiki/File:Gisele_Halimi_-_Huma-2008_2.jpg"
+},
+"wiki": "https://fr.wikipedia.org/wiki/Gis%C3%A8le_Halimi"
+},
+{
+"name": "Charles Maurras",
+"sort": "Maurras",
+"role": "Écrivain et théoricien de l'Action française",
+"bio": "Théoricien du « nationalisme intégral », monarchiste et antisémite, il dirige l'Action française.",
+"faits": [
+"Antidreyfusard, il fonde la doctrine de l'Action française.",
+"Soutient le régime de Vichy.",
+"Condamné en 1945 à la réclusion à perpétuité pour intelligence avec l'ennemi."
+],
+"born": "1868",
+"died": "1952",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Charles_Maurras/132376"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Charles_Maurras%2C_photo_Studio_Harcourt%2C_1937.jpg/330px-Charles_Maurras%2C_photo_Studio_Harcourt%2C_1937.jpg",
+"credit": {
+"by": "Studio Harcourt",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Charles_Maurras,_photo_Studio_Harcourt,_1937.jpg"
+},
+"wiki": "https://fr.wikipedia.org/wiki/Charles_Maurras"
+},
+{
+"name": "Victor Schœlcher",
+"sort": "Schœlcher",
+"role": "Homme politique, artisan de l'abolition de l'esclavage",
+"bio": "Républicain, il fait de l'abolition de l'esclavage le combat de sa vie.",
+"faits": [
+"1848 : sous-secrétaire d'État à la Marine, il prépare le décret d'abolition du 27 avril 1848.",
+"Exilé sous le Second Empire.",
+"Sénateur inamovible sous la IIIe République ; ses cendres sont au Panthéon."
+],
+"born": "1804",
+"died": "1893",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Victor_Schoelcher/143570"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Victor_Sch%C5%93lcher_-_Galerie_contemporaine_-_%C3%89tienne_Carjat_%28cropped%29.jpg/330px-Victor_Sch%C5%93lcher_-_Galerie_contemporaine_-_%C3%89tienne_Carjat_%28cropped%29.jpg",
+"credit": {
+"by": "Étienne Carjat",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Victor_Sch%C5%93lcher_-_Galerie_contemporaine_-_%C3%89tienne_Carjat_(cropped).jpg"
+},
+"wiki": "https://fr.wikipedia.org/wiki/Victor_Sch%C5%93lcher"
+},
+{
+"name": "Jules Guesde",
+"sort": "Guesde",
+"role": "Homme politique socialiste",
+"bio": "Introducteur du marxisme en France, chef du courant socialiste révolutionnaire.",
+"faits": [
+"1880 : rédige avec Marx le programme du Parti ouvrier.",
+"1905 : participe à la fondation de la SFIO avec Jaurès.",
+"1914-1916 : ministre dans le gouvernement d'Union sacrée."
+],
+"born": "1845",
+"died": "1922",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Mathieu_Jules_Basile_dit_Jules_Guesde/122576"
+},
+"img": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Jules_Guesde.jpg/330px-Jules_Guesde.jpg",
+"credit": {
+"by": "Nazal?",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Jules_Guesde.jpg"
+},
+"wiki": "https://fr.wikipedia.org/wiki/Jules_Guesde"
+}
+]);
+// <<< PENSEURS

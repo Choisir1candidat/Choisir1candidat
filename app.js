@@ -70,19 +70,23 @@ const DEFAULT_UPDATE_URL = window.UPDATE_URL || '';
 // Page de dons Tipeee : le bouton « Soutenir le site » reste caché tant que l'adresse est vide.
 const SUPPORT_URL = 'https://fr.tipeee.com/choisir1candidat';
 /** Grand encart visuel : le livre PDF + soutien sur Tipeee. */
-/* ---------- Offre spéciale Noël : livre PDF + Récapitulatif hebdomadaire à 5 € au lieu de 10 €, jusqu'au 31 décembre 2026 minuit (Paris) ----------
+/* ---------- Offres (03/12/2026) : accès premium 7 € (mis en avant), livre PDF seul 5 € ; offre spéciale Noël : accès premium + livre pour 5 €,
+   jusqu'au 31 décembre 2026 minuit (Paris). Le Récapitulatif hebdomadaire a été retiré. ----------
    Tous les encarts passent en version Noël pendant l'offre, puis reviennent seuls à la version normale. */
 const XMAS_END = new Date('2027-01-01T00:00:00+01:00');
 const xmasOn = () => Date.now() < XMAS_END.getTime();
 const xmasLeft = () => { const d = Math.ceil((XMAS_END - Date.now()) / 86400000); return d <= 1 ? 'dernier jour !' : `plus que ${d} jours`; };
-const xmasPrice = '<span class="xm-price"><s>10 €</s><b>5 €</b></span>';
+const xmasPrice = '<span class="xm-price"><b>5 €</b></span>';
+const PRICE_PREMIUM = '7 €', PRICE_BOOK = '5 €';
+/** Prix de l'accès premium à afficher (offre de Noël comprise). */
+const premiumPriceTxt = () => xmasOn() ? '5 € avec le livre (offre de Noël)' : PRICE_PREMIUM;
 function xmasCard(compact) {
   const wide = compact === 'wide';
   return `<a class="promo promo-link xmas${wide ? ' wide' : ''}${compact && !wide ? ' compact' : ''}" href="soutenir.html">
-    <span class="xm-visual" aria-hidden="true"><span class="xm-fiche"><i></i>Récap<br>hebdo</span><img src="img/livre.png?v=2" alt="" class="promo-book"><span class="xm-santa">🎅<i>🎁</i><b>🎁</b></span></span>
-    <div class="promo-text"><span class="promo-badge xm-badge">🎄 OFFRE SPÉCIALE NOËL · −50 %</span>
-      <h2>Le livre officiel Choisir 1 candidat + le Récapitulatif hebdomadaire</h2>
-      <p>Tout pour comprendre la présidentielle, à s'offrir ou à offrir. <strong>Jusqu'au 31 décembre à minuit</strong> · ${xmasLeft()}</p>
+    <span class="xm-visual" aria-hidden="true"><span class="xm-fiche"><i></i>⭐<br>Premium</span><img src="img/livre.png?v=2" alt="" class="promo-book"><span class="xm-santa">🎅<i>🎁</i><b>🎁</b></span></span>
+    <div class="promo-text"><span class="promo-badge xm-badge">🎄 OFFRE SPÉCIALE NOËL</span>
+      <h2>Tout le site débloqué + le livre officiel, pour 5 €</h2>
+      <p>L'accès premium (7 €) et le livre PDF (5 €) réunis, à s'offrir ou à offrir. <strong>Jusqu'au 31 décembre à minuit</strong> · ${xmasLeft()}</p>
       ${wide ? '' : `<span class="xm-buy">${xmasPrice}<span class="promo-cta">J'en profite <i aria-hidden="true">→</i></span></span>`}</div>
     ${wide ? `<span class="xm-buy">${xmasPrice}<span class="promo-cta">J'en profite <i aria-hidden="true">→</i></span></span>` : ''}</a>`;
 }
@@ -90,22 +94,47 @@ function promoCard(compact) {
   if (!SUPPORT_URL) return '';
   if (xmasOn()) return xmasCard(compact);
   // Tout le bandeau est un seul lien vers la page du livre ; « Je veux le livre » reste en mention, sans bouton.
-  const cta = '<span class="promo-cta">Je veux le livre · dès 8 € <i aria-hidden="true">→</i></span>';
-  if (compact === 'wide') return `<a class="promo wide promo-link" href="soutenir.html"><img src="img/livre.png?v=2" alt="Couverture du livre Élection Présidentielle 2027" class="promo-book">
-    <div class="promo-text"><span class="promo-badge">📕 LIVRE PDF</span><h2>Le livre « Élection Présidentielle 2027 »</h2>
-      <p>Toutes les fiches, les schémas, les quizz et les candidats thème par thème, réunis dans un livre à garder et à relire avant de voter.</p></div>
+  const cta = `<span class="promo-cta">Débloquer tout le site · ${PRICE_PREMIUM} <i aria-hidden="true">→</i></span>`;
+  if (compact === 'wide') return `<a class="promo wide promo-link" href="soutenir.html"><span class="promo-book promo-star" aria-hidden="true">⭐</span>
+    <div class="promo-text"><span class="promo-badge">⭐ ACCÈS PREMIUM · ${PRICE_PREMIUM}</span><h2>Débloque tout le site, sans limite</h2>
+      <p>Toutes les fiches tout de suite, les institutions, le glossaire complet, le questionnaire candidat et les intentions de vote. Le livre PDF seul : ${PRICE_BOOK}.</p></div>
     ${cta}</a>`;
-  return `<a class="promo promo-link${compact ? ' compact' : ''}" href="soutenir.html"><img src="img/livre.png?v=2" alt="Couverture du livre Élection Présidentielle 2027" class="promo-book">
-    <div class="promo-text"><span class="promo-badge">📕 LIVRE PDF</span>
-      <h2>Le livre « Élection Présidentielle 2027 »</h2>
-      <p>Toutes les fiches, les schémas, les quizz et les candidats thème par thème, réunis dans un livre à garder et à relire avant de voter.</p>
+  return `<a class="promo promo-link${compact ? ' compact' : ''}" href="soutenir.html"><span class="promo-book promo-star" aria-hidden="true">⭐</span>
+    <div class="promo-text"><span class="promo-badge">⭐ ACCÈS PREMIUM · ${PRICE_PREMIUM}</span>
+      <h2>Débloque tout le site, sans limite</h2>
+      <p>Toutes les fiches tout de suite, les institutions, le glossaire complet, le questionnaire candidat et les intentions de vote. Le livre PDF seul : ${PRICE_BOOK}.</p>
       ${cta}
       <p class="promo-note">Le site reste gratuit. Ton soutien sur Tipeee finance le temps passé à écrire, vérifier et mettre à jour les fiches chaque jour.</p></div></a>`;
 }
 const supportBtn = (cls = '') => SUPPORT_URL ? `<a class="btn support ${cls}" href="soutenir.html">❤️ Soutenir le site</a>` : '';
 
 const isDone = (l) => S.completed.includes(l.id);
-const markDone = (ls) => { ls.forEach((l) => { if (!S.completed.includes(l.id)) S.completed.push(l.id); }); save(); };
+/* ---------- Accès premium (soutien Tipeee de 5 € + code d'activation) ----------
+   PREMIUM vient du compte (table premium_accounts, lisible seulement par son propriétaire). Les contenus réservés sont
+   visibles mais verrouillés ; le vrai verrou (contenu servi par le serveur) arrive avec l'étape Supabase. */
+let PREMIUM = false;
+const GL_LOCKED = new Set(['Institutions', 'Économie']);
+const glLocked = (g) => !PREMIUM && GL_LOCKED.has(g.disc);
+// Verrou unique du site : grand (page entière) ou compact (une ligne dans un cadre). Même icône, même texte, mêmes liens partout.
+const premiumLock = (what, small) => small
+  ? `<div class="prem-lock small"><span class="pl-ic" aria-hidden="true">🔒</span><span class="pl-txt"><strong>${what}</strong> · réservé aux membres premium</span><span class="pl-links"><a href="soutenir.html">Devenir premium</a><a href="#/account">J’ai un code</a></span></div>`
+  : `<div class="prem-lock"><div class="pl-ic" aria-hidden="true">🔒</div>
+  <div class="pl-txt"><strong>${what}</strong><span>Réservé aux membres premium : l’accès premium (${premiumPriceTxt()}, sur Tipeee) débloque tout le site, sans limite.</span></div>
+  <div class="pl-btns"><a class="btn" href="soutenir.html">Devenir premium</a><a class="btn secondary" href="#/account">J’ai un code</a></div></div>`;
+// Fiche en accès libre pour tous (sans compte ni parcours) : la première du programme (02/12/2026).
+const FREE_LESSONS = new Set([(C.lessons[0] || {}).id]);
+/** Fiche suivante du programme (la première non validée) : elle se débloque d'elle-même dès que la précédente est validée,
+    dans la limite de 5 fiches par semaine sans premium. Premium : aucune fiche verrouillée. */
+const nextLesson = () => C.lessons.find((l) => !isDone(l) && !FREE_LESSONS.has(l.id));
+// La fiche suivante ne s'ouvre qu'une fois la précédente du programme validée (au départ : seule la fiche libre est ouverte).
+const prevDone = (l) => { const i = C.lessons.indexOf(l); return i > 0 && isDone(C.lessons[i - 1]); };
+const canRead = (l) => PREMIUM || isDone(l) || FREE_LESSONS.has(l.id) || (l === nextLesson() && prevDone(l) && !quotaReached());
+const markDone = (ls) => { ls.forEach((l) => { if (S.reading === l.id) delete S.reading; if (!S.completed.includes(l.id)) { S.completed.push(l.id); (S.doneAt = S.doneAt || {})[l.id] = keyOf(today()); } }); save(); };
+/** Sans premium : 5 fiches nouvelles au plus par semaine (du lundi au dimanche), la fiche en accès libre non comptée. */
+const FREE_PER_WEEK = 5;
+const weekStartKey = () => { const d = today(); const w = (d.getDay() + 6) % 7; return keyOf(new Date(d.getFullYear(), d.getMonth(), d.getDate() - w)); };
+const doneThisWeek = () => { const k = weekStartKey(); return Object.entries(S.doneAt || {}).filter(([id, d]) => d >= k && !FREE_LESSONS.has(id)).length; };
+const quotaReached = () => !PREMIUM && doneThisWeek() >= FREE_PER_WEEK;
 const sessionDone = (day) => S.sessions.includes(day.key);
 function completeSession(day) {
   if (!S.sessions.includes(day.key)) S.sessions.push(day.key);
@@ -150,7 +179,40 @@ function termItems(l) {
       quiz: { question: `Que désigne « ${t.term} » ?`, choices: [t.definition].concat(pick.map((o) => o.t.definition)), answer: 0, explanation: `**${t.term}** : ${t.definition}` } };
   });
 }
-const allItemsOf = (l) => itemsOf(l).concat(termItems(l));
+/* Questions « points clés » (rappel et révision) : « Laquelle de ces idées as-tu vue dans la fiche … ? », le bon point « À retenir »
+   et deux points d'autres fiches d'un autre module (pour qu'il n'y ait aucune ambiguïté). Choix fixes (graine stable). */
+let POINTS_ALL = null;
+function pointItems(l) {
+  if (!POINTS_ALL) POINTS_ALL = C.lessons.flatMap((x) => (x.keyPoints || []).map((t) => ({ l: x, t })));
+  return (l.keyPoints || []).map((t, k) => {
+    const src = POINTS_ALL.filter((o) => o.l.module !== l.module);
+    let sd = seedOf(l.id + '#p' + k); const pick = [];
+    while (pick.length < 2 && src.length > pick.length) { sd = (sd * 1103515245 + 12345) >>> 0; const o = src[sd % src.length]; if (!pick.includes(o)) pick.push(o); }
+    return { id: `${l.id}#p${k}`, lesson: l, kind: 'point',
+      quiz: { question: `Laquelle de ces idées as-tu vue dans la fiche « ${l.title} » ?`, choices: [t].concat(pick.map((o) => o.t)), answer: 0, explanation: `Fiche « ${l.title} » : ${t}` } };
+  });
+}
+const allItemsOf = (l) => itemsOf(l).concat(termItems(l), pointItems(l));
+/* Rappel du jour : seulement des fiches DÉJÀ LUES (avant la séance), jamais les questions des quizz déjà faits
+   (vocabulaire et points clés à la place), tirées au hasard en privilégiant : erreurs passées à revoir, fiche lue la veille,
+   puis les plus anciennes ; jamais deux fois la même tant qu'il en reste de nouvelles ; présentées dans l'ordre du parcours. */
+function recallPick(lessons, n) {
+  if (!lessons.length) return [];
+  const order = new Map(C.lessons.map((l, i) => [l.id, i]));
+  const ls = [...lessons].sort((a, b) => order.get(a.id) - order.get(b.id));
+  const pool = ls.flatMap((l) => termItems(l).concat(pointItems(l)));
+  const seen = new Set(S.recallSeen || []), t = keyOf(today()), m = (it) => S.memory[it.id];
+  const pick = [], add = (it) => { if (it && pick.length < n && !pick.includes(it)) pick.push(it); };
+  shuffle(pool.filter((it) => m(it) && m(it).due <= t && m(it).box <= 1)).slice(0, Math.ceil(n / 2)).forEach(add); // erreurs à revoir
+  const fresh = pool.filter((it) => !seen.has(it.id) && !m(it));
+  add(shuffle(fresh.filter((it) => it.lesson === ls[ls.length - 1]))[0]);              // la dernière fiche lue
+  shuffle(fresh).forEach(add);                                                          // puis au hasard parmi tout ce qui a été lu
+  shuffle(pool.filter((it) => !seen.has(it.id))).forEach(add);
+  shuffle(pool).forEach(add);                                                           // tout a déjà été vu : on recommence
+  S.recallSeen = [...new Set((S.recallSeen || []).concat(pick.map((it) => it.id)))];
+  const pos = (it) => order.get(it.lesson.id);
+  return pick.sort((a, b) => pos(a) - pos(b));
+}
 let ITEM_INDEX = null;
 const itemById = (id) => { if (!ITEM_INDEX) ITEM_INDEX = new Map(C.lessons.flatMap(allItemsOf).map((it) => [it.id, it])); return ITEM_INDEX.get(id); };
 /* Séances en cours (S.runs[clé]) : étapes figées, étape courante et état de chaque quizz, pour reprendre exactement au même endroit. */
@@ -160,7 +222,7 @@ const endRun = (key) => { if (S.runs && S.runs[key]) { delete S.runs[key]; save(
 const DISC_COLORS = { 'Idées politiques': '#7b3fbf', Institutions: '#0055a4', 'Méthode': '#5f6b7a', Histoire: '#a0522d', Droit: '#2f4f7f', 'Économie': '#1e8e3e',
   'Société': '#d9730d', 'Écologie': '#2a9d8f', International: '#c2185b', Candidats: '#8a6d00' };
 const catPills = (it) => `<span class="qpills"><span class="qpill" style="--pc:${DISC_COLORS[it.lesson.discipline] || '#5f6b7a'}">${esc(it.lesson.discipline)}</span>`
-  + `${it.kind === 'term' ? '<span class="qpill" style="--pc:#6d4c41">Vocabulaire</span>' : ''}</span>`;
+  + `${it.kind === 'term' ? '<span class="qpill" style="--pc:#6d4c41">Vocabulaire</span>' : it.kind === 'point' ? '<span class="qpill" style="--pc:#455a64">Point clé</span>' : ''}</span>`;
 function dueItems(lessons, limit = 3) {
   const t = keyOf(today());
   return lessons.flatMap(itemsOf).filter((it) => S.memory[it.id] && S.memory[it.id].due <= t)
@@ -439,7 +501,7 @@ function checkBtn(what, done, mark, labelOn, labelOff) {
   return `<button type="button" class="check ${done ? 'done' : ''}" data-toggle="${what}" data-mark="${mark}" role="checkbox" aria-checked="${done}" title="${done ? labelOff : labelOn}" aria-label="${done ? labelOff : labelOn}">${done ? '' : mark}</button>`;
 }
 /* Fiches bloquées : seules les fiches validées dans le parcours (ou cochées) sont consultables dans Apprendre. */
-const LOCK_MSG = 'Cette fiche n’est pas encore débloquée. Elle s’ouvrira quand tu la feras dans ton parcours (bouton « Continuer » de la page Aujourd’hui). Pour tout lire dès maintenant : le livre « Élection Présidentielle 2027 » contient toutes les fiches.';
+const LOCK_MSG = 'Cette fiche n’est pas encore débloquée. Elle s’ouvre quand tu la fais dans ton parcours (5 fiches par semaine), ou tout de suite avec l’accès premium (7 € sur Tipeee, 5 € avec le livre pendant l’offre de Noël).';
 const lessonDay = (l) => PLAN.find((d) => d.kind === 'session' && d.lessons.includes(l));
 const doneMark = (on) => on ? '<span class="tick" aria-label="Fiche validée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : '<span class="check lock" aria-hidden="true">🔒</span>';
 const lockedRow = (title, sub) => `<div class="list-item locked" data-locked role="button" tabindex="0" title="Fiche bloquée">${doneMark(false)}<span class="li-link"><span class="grow">${esc(title)}<br><span class="muted small">${sub}</span></span><span class="muted small nowrap">Bloquée</span></span></div>`;
@@ -454,10 +516,9 @@ function dayRow(d) {
     <a class="li-link" href="${href}"><span class="grow"><strong>${esc(dayTitle(d))}</strong><br><span class="muted small">${cap(fmtLong(d.date))} · validée</span></span><span class="muted">›</span></a></div>`;
 }
 function lessonRow(l) {
-  const done = isDone(l);
-  if (!done) return lockedRow(l.title, esc(l.discipline));
-  return `<div class="list-item">${doneMark(true)}
-    <a class="li-link" href="#/lesson/${l.id}"><span class="grow">${esc(l.title)}<br><span class="muted small">${esc(l.discipline)}</span></span><span class="muted">›</span></a></div>`;
+  if (!canRead(l)) return lockedRow(l.title, esc(l.discipline));
+  return `<div class="list-item">${isDone(l) ? doneMark(true) : '<span class="check free" aria-label="Fiche en accès libre">📖</span>'}
+    <a class="li-link" href="#/lesson/${l.id}"><span class="grow">${esc(l.title)}<br><span class="muted small">${esc(l.discipline)}${isDone(l) ? '' : FREE_LESSONS.has(l.id) ? ' · en accès libre' : ' · débloquée, à lire'}</span></span><span class="muted">›</span></a></div>`;
 }
 
 /* ---------- Écrans ---------- */
@@ -516,15 +577,28 @@ function renderNews() {
 /* « Mon parcours » : grande jauge des fiches étudiées, avec des paliers à atteindre (ils s'allument une fois franchis). */
 const PALIERS = [[0.1, '🌱', 'Premiers pas'], [0.25, '📜', 'Les bases'], [0.5, '⚖️', 'Mi-parcours'], [0.75, '🗳️', 'Presque prêt'], [1, '🏆', 'Prêt à voter']];
 function parcoursGauge(n, total, head = '') { // head : titre du cadre, mis sur la même ligne que le compteur (gain de hauteur)
-  const pct = total ? Math.min(100, (n / total) * 100) : 0;
-  const ms = PALIERS.map(([f, ic, lb]) => ({ need: Math.max(1, Math.round(f * total)), ic, lb, p: f * 100 }));
+  // Paliers espacés régulièrement (0, 25, 50, 75, 100 % de la barre) : le 1er au début de la barre (1re fiche validée),
+  // le dernier à la fin (toutes les fiches du site). La barre avance d'un palier à l'autre selon les fiches validées.
+  const last = PALIERS.length - 1;
+  const ms = PALIERS.map(([f, ic, lb], i) => ({ need: i === 0 ? 1 : i === last ? Math.max(1, total) : Math.max(i + 1, Math.round(f * total)), ic, lb, p: (i / last) * 100 }));
+  let frac = 0;
+  if (n >= ms[last].need) frac = 1;
+  else if (n > ms[0].need) { const i = ms.findIndex((m) => n < m.need) - 1; frac = (i + (n - ms[i].need) / (ms[i + 1].need - ms[i].need)) / last; }
+  const pct = Math.round(frac * 1000) / 10;
+  const fPct = total ? Math.min(100, Math.round((n / total) * 100)) : 0;
   const next = ms.find((m) => n < m.need);
   const nextTxt = `<span class="pc-next">${next ? `Prochain palier : ${next.ic} <strong>${next.lb}</strong> dans ${next.need - n} fiche${next.need - n > 1 ? 's' : ''}` : '🏆 Parcours terminé, bravo !'}</span>`;
-  const meta = `<div class="pc-meta"><span><strong>${n}/${total}</strong> fiches étudiées · ${Math.round(pct)} %</span>${nextTxt}</div>`;
+  const meta = `<div class="pc-meta"><span><strong>${n}/${total}</strong> fiches étudiées · ${fPct} %</span>${nextTxt}</div>`;
+  const pl = (k) => `${k} fiche${k > 1 ? 's' : ''}`;
+  const tip = (m, i) => {
+    const goal = i === last ? `toutes les fiches du site (${total})` : i === 0 ? 'ta 1re fiche' : pl(m.need);
+    return n >= m.need ? `${m.lb} : débloqué ✓ (${goal} validée${i === 0 ? '' : 's'})`
+      : `${m.lb} : valide ${goal} pour le débloquer · encore ${pl(m.need - n)}`;
+  };
   return `<div class="parcours" role="progressbar" aria-label="Fiches étudiées" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${n}">
     ${head ? `<div class="pc-head">${head}<div class="pc-meta">${nextTxt}</div></div>` : ''}
     <div class="pc-track"><div class="pc-fill" style="width:${pct}%"></div>
-      ${ms.map((m) => `<span class="pc-ms${n >= m.need ? ' on' : ''}${m === next ? ' next' : ''}" style="left:${m.p}%" title="${m.lb} : ${m.need} fiches"><i>${m.ic}</i><small>${m.lb}</small></span>`).join('')}</div>
+      ${ms.map((m, i) => `<span class="pc-ms${n >= m.need ? ' on' : ''}${m === next ? ' next' : ''}" style="left:${m.p}%;--p:${m.p}%" tabindex="0" aria-label="${esc(tip(m, i))}"><i>${m.ic}</i><small>${m.lb}</small><span class="pc-tip" role="tooltip">${esc(tip(m, i))}</span></span>`).join('')}</div>
     ${head ? '' : meta}</div>`;
 }
 /* Tuiles de résultats dans « Mon parcours » : ce que tu as déjà accompli (fiches, temps, quizz, révision, régularité, défi). */
@@ -546,7 +620,7 @@ function parcoursStats() {
   return `<div class="pc-stats">${tiles.map(([ic, v, lb]) => `<div class="pc-stat"><span class="pcs-ic" aria-hidden="true">${ic}</span><strong>${v}</strong><small>${lb}</small></div>`).join('')}</div>`;
 }
 /* Dernier sondage affiché dans « Aujourd'hui » (demande du 01/12/2026). Un seul sondage, identifié, avec la fourchette publiée
-   par l'institut et la mention obligatoire de la marge d'erreur. À mettre à jour à la main (ou par la tâche quotidienne). */
+   par l'institut et la mention obligatoire de la marge d'erreur. Valeur par défaut : la tâche hebdomadaire met à jour update.json › poll (dernier sondage Ifop ou Ipsos) ; poll.json = copie de réserve. */
 const POLL = {
   url: 'https://www.ipsos.com/fr-fr/presidentielle-2027-melenchon-progresse-le-pen-reste-en-tete',
   top: [['Marine Le Pen', '32-33,5 %'], ['Jean-Luc Mélenchon', '17 %'], ['Raphaël Glucksmann', '13-15,5 %'], ['Édouard Philippe', '13-15 %']],
@@ -568,9 +642,10 @@ function viewToday() {
       <a class="info" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1367" target="_blank" rel="noopener" title="S’inscrire sur les listes électorales : les démarches (service-public.gouv.fr)"><span class="info-num">12 mars</span><span>Fin des inscriptions</span><small>10 mars en ligne · service-public.fr</small></a>
       <a class="info" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1940" target="_blank" rel="noopener" title="Élection présidentielle : déroulement et campagne (service-public.gouv.fr)"><span class="info-num">5 avril</span><span>Campagne officielle</span><small>Temps de parole égal, affiches officielles</small></a>
     </div>
-      <a class="info info-poll" href="${POLL.url}" target="_blank" rel="noopener"><span>Intentions de vote au 1er tour</span>
+      ${PREMIUM ? `<a class="info info-poll" href="${POLL.url}" target="_blank" rel="noopener"><span>Intentions de vote au 1er tour</span>
         <span class="poll-rows">${POLL.top.map(([n, v]) => `<span class="poll-row"><b>${esc(n)}</b><i>${esc(v)}</i></span>`).join('')}</span>
-        <small>${esc(POLL.label)}</small></a>
+        ${POLL.second ? `<span class="poll-second">${esc(POLL.second)}</span>` : ''}<small>${esc(POLL.label)}</small></a>`
+      : `<div class="info info-poll is-locked"><span>Intentions de vote au 1er tour</span>${premiumLock('Dernier sondage', true)}</div>`}
     </div>`;
   let h = '';
   // 2. Le jour N
@@ -584,8 +659,19 @@ function viewToday() {
     const mins = (nAud ? pend : [t]).reduce((m, d) => m + dayMinutes(d), 0);
     // À jour : on peut prendre de l'avance (séance suivante du parcours) ou refaire une fiche déjà validée (page Apprendre).
     const nextDay = nAud ? null : PLAN.find((d) => d.kind === 'session' && d.lessons.length && d.date > today() && !sessionDone(d));
+    // Fiche commencée mais pas terminée (séance entamée, ou fiche ouverte depuis « Mes fiches » sans être validée) : on la reprend.
+    const runDay = PLAN.find((d) => d.lessons.length && !sessionDone(d) && S.runs && S.runs[d.key]);
+    const readL = !runDay && S.reading && lessonById[S.reading] && !isDone(lessonById[S.reading]) ? lessonById[S.reading] : null;
+    const cur = !late && (runDay || readL) ? { title: runDay ? dayTitle(runDay) : readL.title, href: runDay ? `#/${runDay.kind}/${runDay.key}` : `#/lesson/${readL.id}` } : null;
+    const GO_ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     // Deux cadres : d'abord « Continuer mon apprentissage » (bandeau avec le bouton Continuer), puis « Mon parcours » (frise et résultats).
-    h += started() ? `<h2 class="today-h">🚀 Mon parcours</h2><div class="day-wrap"><div class="card accent day-card day-go day-go-mini">
+    h += started() && cur ? `<h2 class="today-h">🚀 Mon parcours</h2><div class="day-wrap"><div class="card accent day-card day-go day-go-mini">
+      <div class="dgm-text">
+      <p class="dgm-next">Fiche en cours : <strong>${esc(cur.title)}</strong></p>
+      <div class="day-status"><span class="st-ok st-cur">▶ En cours</span><span class="muted small">Reprends là où tu t’es arrêté</span></div></div>
+      <a class="go-btn" href="${cur.href}">Continuer${GO_ARROW}</a>
+      </div></div>`
+      : started() ? `<h2 class="today-h">🚀 Mon parcours</h2><div class="day-wrap"><div class="card accent day-card day-go day-go-mini">
       <div class="dgm-text">
       <p class="dgm-next">${nAud ? 'Prochaine séance' : 'Séance du jour'} : <strong>${esc(nAud ? dayTitle(first) : title)}</strong></p>
       <div class="day-status">${late
@@ -596,7 +682,7 @@ function viewToday() {
       </div></div>`
       : `<h2 class="today-h">🚀 Mon parcours</h2><div class="day-wrap"><div class="card accent day-card day-go day-go-mini">
       <div class="dgm-text">
-      <p class="dgm-next">${C.weeks.length} semaines, une fiche par jour (≈ 10 min) et un bilan chaque semaine, jusqu'au vote. Ton parcours démarre aujourd'hui.</p></div>
+      <p class="dgm-next"><strong>Comprends enfin la politique, simplement, et sache pour qui voter en 2027.</strong><br><span class="muted small">10 minutes par jour suffisent : une fiche claire, un quizz, et tu avances jusqu’au vote.</span></p></div>
       <button class="go-btn" id="start-btn">Commencer<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div></div>`;
     h += `      <h2 class="today-h">📈 Ma progression <span class="today-h-sub">Jour ${dayNum}${w ? ` · Semaine ${w.number}` : ''}</span></h2><div class="card accent parcours-card">
@@ -619,16 +705,34 @@ function viewToday() {
   updateWaves();
 }
 
+/** Reprend le parcours là où on s'est arrêté : séance en retard ou du jour, sinon la suivante ; démarre le parcours si besoin. */
+function goParcours() {
+  if (!started()) { S.started = true; S.startDate = keyOf(today()); buildPlan(); save(); }
+  const d = pendingDays()[0] || PLAN.find((x) => x.kind === 'session' && x.lessons.length && !sessionDone(x)) || PLAN.find((x) => !sessionDone(x));
+  location.replace(d ? `#/${d.kind}/${d.key}` : '#/program');
+}
 function viewSession(key) {
   const day = planDay(key);
   if (!day) return notFound();
   if (day.kind === 'weekly') return viewWeekly(key);
+  const missing = day.lessons.filter((l) => !lessonLoaded(l));
+  if (missing.length && !(missing.some((l) => !isDone(l) && !FREE_LESSONS.has(l.id)) && quotaReached())) {
+    $view.innerHTML = `<h1>📅 ${esc(dayTitle(day))}</h1><p class="page-lead">ⓘ Chargement de la séance…</p>`;
+    Promise.all(missing.map(ensureLesson)).then((whys) => { if (!(location.hash || '').endsWith('/' + key)) return;
+      const why = whys.find(Boolean); if (!why) viewSession(key); else $view.innerHTML = `<h1>📅 ${esc(dayTitle(day))}</h1>${contentErrorHtml(why)}`; });
+    return;
+  }
+  if (day.lessons.some((l) => !isDone(l) && !FREE_LESSONS.has(l.id)) && quotaReached()) {
+    $view.innerHTML = `<h1>📅 ${esc(dayTitle(day))}</h1><p class="page-lead">ⓘ Sans accès premium, le parcours permet ${FREE_PER_WEEK} fiches nouvelles par semaine. Tu les as faites cette semaine : la suite se débloque lundi.</p>
+      ${premiumLock('Tu as atteint tes ' + FREE_PER_WEEK + ' fiches de la semaine')}`;
+    return;
+  }
   // La séance en cours est enregistrée (S.runs) : en revenant, on retrouve les mêmes questions de rappel, l'étape et la question en cours.
   let run = runOf(key);
   if (!run || !Array.isArray(run.spec)) {
-    const previous = unlocked().filter((l) => !day.lessons.includes(l));
+    const previous = C.lessons.filter((l) => isDone(l) && !day.lessons.includes(l));
     const spec = [];
-    const due = dueItems(previous, 3);
+    const due = recallPick(previous, Math.min(5, 2 + Math.floor(previous.length / 3)));
     if (due.length) spec.push({ type: 'recall', label: 'Rappel', ids: due.map((it) => it.id) });
     day.lessons.forEach((l) => {
       spec.push({ type: 'lesson', label: 'Leçon', lid: l.id });
@@ -709,17 +813,21 @@ function viewWeekly(key) {
    Les mots viennent du vocabulaire des fiches (data.js) ; glossary.js ajoute des citations sourcées et des schémas.
    Dans les fiches et les séances, la première occurrence de chaque mot renvoie vers sa définition. */
 const glossSlug = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// Catégories « Candidats » et « Méthode » retirées du glossaire (02/12/2026, jugées peu pertinentes) : leurs mots sont rangés ailleurs.
+const GL_MOVE = { tripartition: 'Idées politiques', ticket: 'Idées politiques', 'gauche réformiste': 'Idées politiques', horizons: 'Idées politiques',
+  parrainage: 'Institutions', constituante: 'Institutions', investiture: 'Institutions', 'contrat de coalition': 'Institutions', 'profession de foi': 'Institutions', "marge d'erreur": 'Société' };
+const glDisc = (k, d) => GL_MOVE[k] || (d === 'Droit' ? 'Institutions' : d === 'Candidats' || d === 'Méthode' ? 'Idées politiques' : d);
 const GLOSS = (() => {
   const m = new Map();
   C.lessons.forEach((l) => (l.terms || []).forEach((t) => {
     const k = t.term.trim().toLowerCase();
-    if (!m.has(k)) m.set(k, { term: t.term.trim(), def: t.definition, slug: glossSlug(t.term), disc: l.discipline === 'Droit' ? 'Institutions' : l.discipline, lessons: [] });
+    if (!m.has(k)) m.set(k, { term: t.term.trim(), def: t.definition, slug: glossSlug(t.term), disc: glDisc(k, l.discipline), lessons: [] });
     if (!m.get(k).lessons.includes(l)) m.get(k).lessons.push(l);
   }));
   // Mots ajoutés à la main (glossary.js › terms) : absents des fiches, rattachés aux fiches du même sujet.
   ((window.GLOSS_EXTRA || {}).terms || []).forEach((t) => {
     const k = t.term.trim().toLowerCase();
-    if (!m.has(k)) m.set(k, { term: t.term.trim(), def: t.definition, slug: glossSlug(t.term), disc: t.discipline, extra: true, lessons: (t.lessons || []).map((id) => C.lessons.find((l) => l.id === id)).filter(Boolean) });
+    if (!m.has(k)) m.set(k, { term: t.term.trim(), def: t.definition, src: t.source, img: t.img, credit: t.credit, nolink: !!t.nolink, slug: glossSlug(t.term), disc: glDisc(k, t.discipline), extra: true, lessons: (t.lessons || []).map((id) => C.lessons.find((l) => l.id === id)).filter(Boolean) });
   });
   // Personnalités (personnalites.js) : fiche biographique, triée par nom de famille.
   (window.PERSONNES || []).forEach((p) => {
@@ -732,7 +840,7 @@ const GLOSS = (() => {
 const glossBySlug = Object.fromEntries(GLOSS.map((g) => [g.slug, g]));
 // Formes recherchées dans le texte : « Salaire brut / net » → « salaire brut », « net » est trop vague et ignoré ; les parenthèses sont retirées.
 const glossForms = (g) => g.term.replace(/\s*\(.*?\)\s*/g, ' ').split(/\s*\/\s*/).map((x) => x.trim()).filter((x) => x.length >= 3);
-const GLOSS_RX = GLOSS.map((g) => ({ g, rx: new RegExp(`(?<![\\p{L}\\p{N}])(${glossForms(g).map((f) => f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}\\p{N}])`, 'iu') }))
+const GLOSS_RX = GLOSS.filter((g) => !g.nolink).map((g) => ({ g, rx: new RegExp(`(?<![\\p{L}\\p{N}])(${glossForms(g).map((f) => f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}\\p{N}])`, 'iu') }))
   .filter((x) => glossForms(x.g).length).sort((a, b) => b.g.term.length - a.g.term.length);
 function glossLink(root) {
   if (!root) return;
@@ -747,12 +855,12 @@ function glossLink(root) {
       const m = rx.exec(n.nodeValue); if (!m) continue;
       done.add(g.slug);
       const after = n.splitText(m.index); const rest = after.splitText(m[0].length);
-      const a = document.createElement('a'); a.className = 'gl-link'; a.href = `#/glossaire/${g.slug}`; a.title = g.def; a.textContent = after.nodeValue;
+      const a = document.createElement('a'); a.className = 'gl-link'; a.href = `#/glossaire/${g.slug}`; a.title = glLocked(g) ? 'Définition réservée aux membres premium' : g.def; a.textContent = after.nodeValue;
       after.replaceWith(a); n = rest; // on continue la recherche dans la suite du texte
     }
   });
 }
-const GL_CATS = ['Personnalités', 'Histoire', 'Institutions', 'Idées politiques', 'Candidats', 'Économie', 'Société', 'Écologie', 'International', 'Méthode'];
+const GL_CATS = ['Personnalités', 'Histoire', 'Institutions', 'Idées politiques', 'Économie', 'Société', 'Écologie', 'International'];
 const GL_COLOR = (d) => (d === 'Personnalités' ? '#37474f' : DISC_COLORS[d] || '#5f6b7a');
 function viewGlossary(slug) {
   const X = window.GLOSS_EXTRA || { quotes: {}, diagrams: {} };
@@ -760,23 +868,27 @@ function viewGlossary(slug) {
   const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
   const person = (p) => `<div class="gl-person">
       ${p.img ? `<figure class="gl-photo"><img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy"><figcaption>${esc(p.credit.by)}${p.credit.lic ? ` · <a href="${esc(p.credit.url)}" target="_blank" rel="noopener">${esc(p.credit.lic)}</a>` : ''}</figcaption></figure>` : ''}
-      <div class="gl-pbody"><p class="gl-dates">${p.born ? `Né${/^(Simone|Édith|Élisabeth|Marine)\b/.test(p.name) ? 'e' : ''} le ${esc(p.born)}` : ''}${p.died ? ` · mort${/^(Simone|Édith|Élisabeth|Marine)\b/.test(p.name) ? 'e' : ''} le ${esc(p.died)}` : ''}</p>
+      <div class="gl-pbody"><p class="gl-dates">${(() => { const e = p.fem || /^(Simone|Édith|Élisabeth|Marine)\b/.test(p.name) ? 'e' : '', d = (x) => (/^\d{3,4}$/.test(x) ? `en ${x}` : `le ${x}`);
+        return `${p.born ? `Né${e} ${esc(d(p.born))}` : ''}${p.died ? ` · mort${e} ${esc(d(p.died))}` : ''}`; })()}</p>
       <p class="gl-def"><b>${esc(p.role)}</b></p><p>${esc(p.bio)}</p>
       <h3 class="gl-facts-t">Faits importants</h3><ul class="gl-facts">${p.faits.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
-      <p class="gl-seen muted small">Pour en savoir plus : <a href="${esc(p.wiki)}" target="_blank" rel="noopener">Wikipédia</a></p></div></div>`;
+      ${p.wiki ? `<p class="gl-seen muted small">Pour en savoir plus : <a href="${esc(p.wiki)}" target="_blank" rel="noopener">Wikipédia</a></p>` : ''}</div></div>`;
   const entry = (g) => {
     const qt = X.quotes[g.key], dg = X.diagrams[g.key], D = window.DIAGRAMS && window.DIAGRAMS.all, p = g.person;
+    if (glLocked(g)) return `<article class="card gl-entry gl-locked" id="gl-${g.slug}" data-cat="${esc(g.disc)}" data-text="${esc(g.term.toLowerCase())}" style="--pc:${GL_COLOR(g.disc)}" hidden>
+      <div class="gl-head"><h2>${esc(g.term)}</h2><span class="qpill" style="--pc:${GL_COLOR(g.disc)}">🔒 ${esc(g.disc)}</span></div>${premiumLock(p ? 'Fiche biographique' : 'Définition', true)}</article>`;
     const text = p ? [p.name, p.role, p.bio, ...p.faits].join(' ') : g.term + ' ' + g.def;
     return `<article class="card gl-entry${p ? ' gl-pers' : ''}" id="gl-${g.slug}" data-cat="${esc(g.disc)}" data-text="${esc(text.toLowerCase())}" style="--pc:${GL_COLOR(g.disc)}" hidden>
       <div class="gl-head"><h2>${esc(g.term)}</h2><span class="qpill" style="--pc:${GL_COLOR(g.disc)}">${esc(g.disc)}</span></div>
-      ${p ? person(p) : `<p class="gl-def">${esc(g.def)}</p>`}
+      ${p ? person(p) : g.img ? `<div class="gl-person"><figure class="gl-photo"><img src="${esc(g.img)}" alt="${esc(g.term)}" loading="lazy"><figcaption>${esc(g.credit.by)}${g.credit.lic ? ` · <a href="${esc(g.credit.url)}" target="_blank" rel="noopener">${esc(g.credit.lic)}</a>` : ''}</figcaption></figure><div class="gl-pbody"><p class="gl-def">${esc(g.def)}</p></div></div>` : `<p class="gl-def">${esc(g.def)}</p>`}
       ${qt ? `<blockquote class="gl-quote">« ${esc(qt.text)} »<footer>${esc(qt.author)} · <a href="${esc(qt.source.url)}" target="_blank" rel="noopener">${esc(qt.source.name)}</a></footer></blockquote>` : ''}
       ${dg && D && D[dg] ? `<details class="gl-diagram"><summary>📊 Voir le schéma</summary>${D[dg]()}</details>` : ''}
       ${g.lessons.length ? `<p class="gl-seen muted small">${g.extra ? 'Pour aller plus loin' : 'Vu dans'} : ${g.lessons.map((l) => `<a href="#/lesson/${l.id}">${esc(l.title)}</a>`).join(' · ')}</p>` : ''}</article>`;
   };
   $view.innerHTML = `<h1>📖 Glossaire</h1>
+    <p class="page-lead">ⓘ ${GLOSS.filter((g) => !g.person).length} mots et ${GLOSS.filter((g) => g.person).length} personnalités pour comprendre la vie politique. Définitions établies à partir de sources officielles et encyclopédiques : Encyclopédie et Dictionnaire Larousse, INSEE, service-public.gouv.fr, vie-publique.fr, Conseil constitutionnel, Légifrance ; photos : Wikimedia Commons (auteur et licence sous chaque photo).</p>
     <input type="search" id="gl-search" class="gl-search" placeholder="Chercher un mot ou une personnalité parmi ${GLOSS.length} (ex. 49.3, laïcité, de Gaulle…)" aria-label="Chercher dans le glossaire">
-    <div class="gl-cats"><button type="button" class="gl-cat gl-all" data-cat="*" style="--pc:var(--accent)" aria-pressed="false"><b>Toutes catégories</b><span>${plural(GLOSS.length, 'entrée')}</span></button>${cats.map((c) => `<button type="button" class="gl-cat" data-cat="${esc(c.d)}" style="--pc:${GL_COLOR(c.d)}" aria-pressed="false"><b>${esc(c.d)}</b><span>${plural(c.n, c.d === 'Personnalités' ? 'fiche' : 'mot')}</span></button>`).join('')}</div>
+    <div class="gl-cats"><button type="button" class="gl-cat gl-all" data-cat="*" style="--pc:var(--accent)" aria-pressed="false"><b>Toutes catégories</b><span>${plural(GLOSS.length, 'entrée')}</span></button>${cats.map((c) => `<button type="button" class="gl-cat" data-cat="${esc(c.d)}" style="--pc:${GL_COLOR(c.d)}" aria-pressed="false"><b>${!PREMIUM && GL_LOCKED.has(c.d) ? '🔒 ' : ''}${esc(c.d)}</b><span>${plural(c.n, c.d === 'Personnalités' ? 'fiche' : 'mot')}</span></button>`).join('')}</div>
     <p class="gl-count muted small" hidden></p>
     <div class="gl-list">${GLOSS.map(entry).join('')}</div>
     <p class="gl-empty muted" hidden>Aucun résultat.</p>`;
@@ -805,17 +917,68 @@ function viewGlossary(slug) {
 
 /** Page introuvable (adresse d'une fiche, d'une séance ou d'un candidat qui n'existe plus). */
 function notFound() {
-  $view.innerHTML = `<div class="card lock-card"><div class="lock-ic">🔎</div><h1>Page introuvable</h1><p class="muted">Cette page n’existe pas ou plus.</p><div class="row wrap" style="justify-content:center;gap:10px"><a class="btn" href="#/today">Aujourd’hui</a><a class="btn secondary" href="#/program">Ma progression</a></div></div>`;
+  $view.innerHTML = `<div class="card lock-card"><div class="lock-ic">🔎</div><h1>Page introuvable</h1><p class="muted">Cette page n’existe pas ou plus.</p><div class="row wrap" style="justify-content:center;gap:10px"><a class="btn" href="#/today">Aujourd’hui</a><a class="btn secondary" href="#/program">Mes fiches</a></div></div>`;
 }
+/* ---------- Contenu protégé (Supabase, fonction « content ») ----------
+   Le texte des fiches (sauf la fiche libre), leur audio et le schéma des Institutions ne sont plus dans les fichiers publics :
+   le serveur ne les envoie qu'aux comptes premium, ou dans la limite de 5 fiches nouvelles par semaine. */
+const PATCHED = {};
+const CONTENT_URL = 'https://vlemqipgcpdqvjkdtrpl.supabase.co/functions/v1/content';
+const lessonLoaded = (l) => Array.isArray(l.body) && l.body.length > 0;
+async function contentGet(kind, key) {
+  const headers = { 'Content-Type': 'application/json', apikey: SUPA.key };
+  try { const t = sb && (await sb.auth.getSession()).data.session; if (t && t.access_token) headers.Authorization = 'Bearer ' + t.access_token; } catch (_) {}
+  const r = await fetch(CONTENT_URL, { method: 'POST', headers, body: JSON.stringify({ action: 'get', kind, key }) });
+  let j = {}; try { j = await r.json(); } catch (_) {}
+  return { ok: r.ok && !!j.data, data: j.data, locked: j.locked || (r.ok ? '' : 'erreur') };
+}
+/** Charge le texte et l'audio d'une fiche si besoin. Renvoie '' si c'est bon, sinon la raison ('quota', 'premium', 'erreur'). */
+async function ensureLesson(l) {
+  if (lessonLoaded(l)) return '';
+  try {
+    const r = await contentGet('lesson', l.id);
+    if (!r.ok) return r.locked || 'erreur';
+    l.body = r.data.body || []; l.debate = r.data.debate || '';
+    const pt = PATCHED[l.id]; if (pt) { if (pt.body) l.body = pt.body; if (pt.debate) l.debate = pt.debate; }
+    if (r.data.audio) (window.AUDIO = window.AUDIO || {})[l.id] = r.data.audio;
+    delete waveCache[l.id];
+    return '';
+  } catch (_) { return 'erreur'; }
+}
+const contentErrorHtml = (why, title) => why === 'quota'
+  ? premiumLock('Tu as atteint tes ' + FREE_PER_WEEK + ' fiches de la semaine')
+  : why === 'premium' ? premiumLock(title || 'Contenu réservé aux membres premium')
+  : '<div class="card"><p>Le contenu n’a pas pu être chargé. Vérifie ta connexion à Internet, puis recharge la page.</p></div>';
 function viewLesson(id) {
   const l = lessonById[id]; if (!l) return notFound();
+  if (canRead(l) && !lessonLoaded(l)) {
+    $view.innerHTML = `<h1>${esc(l.title)}</h1><p class="page-lead">ⓘ Chargement de la fiche…</p>`;
+    ensureLesson(l).then((why) => { if (!(location.hash || '').startsWith('#/lesson/' + id)) return;
+      if (!why) viewLesson(id); else $view.innerHTML = `<h1>${esc(l.title)}</h1><p class="page-lead">ⓘ ${esc(l.teaser || '')}</p>${contentErrorHtml(why)}`; });
+    return;
+  }
   // Fiche lue depuis « Apprendre » : la fiche seule (le quizz et « Et toi ? » sont dans les séances du parcours et la révision).
-  if (!isDone(l)) {
-    $view.innerHTML = `<div class="card lock-card"><div class="lock-ic">🔒</div><h1>${esc(l.title)}</h1><p class="muted">${esc(l.teaser || '')}</p>
-      <p>${esc(LOCK_MSG)}</p><div class="row wrap" style="justify-content:center;gap:10px"><a class="btn" href="#/today">Aller à mon parcours</a><a class="btn secondary" href="soutenir.html">Obtenir le livre</a></div></div>`;
+  if (!canRead(l)) {
+    $view.innerHTML = `<h1>${esc(l.title)}</h1><p class="page-lead">ⓘ ${esc(l.teaser || '')}</p>
+      ${premiumLock('Cette fiche n’est pas encore débloquée')}
+      <p class="muted small">Elle s’ouvre aussi gratuitement quand tu la fais dans ton parcours (bouton « Continuer » de la page <a href="#/today">Aujourd’hui</a>, ${FREE_PER_WEEK} fiches par semaine).</p>`;
     return;
   }
   const d = lessonDay(l);
+  if (!isDone(l)) {
+    if (S.reading !== l.id) { S.reading = l.id; save(); }
+    // Fiche ouverte mais pas encore validée : la valider débloque la suivante (dans la limite hebdomadaire sans premium).
+    $view.innerHTML = lessonContent(l) + `
+    <div class="row wrap" style="gap:10px"><button class="btn big" id="validate">✓ J’ai lu cette fiche : la valider</button></div>${promoCard(true)}`;
+    glossLink($view);
+    document.getElementById('validate').onclick = () => {
+      if (d && d.lessons.every((x) => x === l || isDone(x))) completeSession(d); else markDone([l]);
+      const n = nextLesson();
+      toast(n && canRead(n) ? `✓ Fiche validée · « ${n.title} » est débloquée` : n ? `✓ Fiche validée · limite de ${FREE_PER_WEEK} fiches cette semaine atteinte` : '✓ Fiche validée');
+      viewLesson(id);
+    };
+    return;
+  }
   $view.innerHTML = lessonContent(l) + `
     <div class="row wrap" style="gap:10px"><span class="btn big green" aria-disabled="true">✓ Fiche validée</span>${d ? `<a class="btn big secondary" href="#/session/${d.key}">↻ Refaire la séance (fiche + quizz)</a>` : ''}</div>${promoCard(true)}`;
   glossLink($view);
@@ -839,17 +1002,18 @@ function viewReview() {
 }
 
 let programQuery = '';
-/* « Ma progression » : les fiches rangées par thème (chacun démarre le parcours à une date différente).
+/* « Mes fiches » (ex-« Ma progression ») : les fiches rangées par thème (chacun démarre le parcours à une date différente).
    Les fiches validées dans le parcours sont en vert et consultables ; les autres sont grisées et bloquées. */
 function viewProgram() {
-  const nOk = C.lessons.filter(isDone).length, total = C.lessons.length;
+  const nOk = C.lessons.filter(canRead).length, total = C.lessons.length;
   const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  $view.innerHTML = `<h1>📚 Ma progression</h1>
+  $view.innerHTML = `<h1>📚 Mes fiches</h1>
+    <p class="page-lead">ⓘ Toutes les fiches, rangées par thème. Celles que tu as validées dans ton parcours sont consultables à tout moment.</p>
     <section class="unlock-card">
       <div class="uc-count"><span class="uc-num">${nOk}<small>/${total}</small></span><span>fiche${nOk > 1 ? 's' : ''} débloquée${nOk > 1 ? 's' : ''}</span></div>
       <div class="uc-text"><h2>🔓 Comment débloquer les fiches ?</h2>
         <p><strong>Les fiches grises</strong> 🔒 se débloquent au fil de ton parcours. Pour accéder à toutes les fiches dès maintenant, tu peux cliquer sur le lien ci-dessous.</p>
-        <div class="uc-actions"><a class="go-btn" href="#/today">Continuer mon parcours${ARROW}</a><a class="btn uc-book" href="soutenir.html">📘 Débloquer les fiches</a></div></div>
+        <div class="uc-actions"><a class="go-btn" href="#/parcours">${started() ? 'Continuer mon parcours' : 'Commencer mon parcours'}${ARROW}</a><a class="btn uc-book" href="soutenir.html">⭐ Débloquer tout le site</a></div></div>
     </section>
     <div class="search-wrap"><input type="text" class="search" id="search" placeholder="🔎 Rechercher une notion (ex. 49.3, dette, laïcité…)" value="${esc(programQuery)}">
       <button type="button" class="search-clear" id="search-clear" aria-label="Effacer la recherche" title="Effacer"${programQuery ? '' : ' hidden'}>×</button></div>
@@ -1026,7 +1190,7 @@ const ICON = {
   headphones: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="5" height="7" rx="2"/><rect x="16" y="14" width="5" height="7" rx="2"/></svg>'
 };
 function pickVoice() { const vs = frenchVoices(); return vs.find((v) => v.name === S.voiceName) || vs[0] || null; }
-function startPlaylist(ids) { if (!ids.length || !TTS) return; TTS.cancel(); player.queue = ids; player.i = 0; player.from = location.hash || '#/today'; loadItem(); speakNext(); }
+function startPlaylist(ids) { if (!ids.length || !TTS || !PREMIUM) return; TTS.cancel(); player.queue = ids; player.i = 0; player.from = location.hash || '#/today'; loadItem(); speakNext(); }
 function loadItem() { const id = player.queue[player.i]; player.parts = recapParagraphs(id).flatMap(chunks); player.p = 0; player.off = 0; }
 function speakNext() {
   if (!TTS || !player.queue.length) return;
@@ -1075,7 +1239,8 @@ function updateMini() {
   const id = player.queue[player.i], onPage = id && document.querySelector(`.wave-player[data-wp="${CSS.escape(id)}"]`);
   m.hidden = !id || !!onPage;
   if (!id) return;
-  const pl = m.querySelector('.mp-play'); pl.innerHTML = player.playing ? ICON.pause : ICON.play; pl.setAttribute('aria-label', player.playing ? 'Pause' : 'Lecture');
+  const pl = m.querySelector('.mp-play'), st = player.playing ? 'pause' : 'play';
+  if (pl.dataset.st !== st) { pl.dataset.st = st; pl.innerHTML = ICON[st]; pl.setAttribute('aria-label', st === 'pause' ? 'Pause' : 'Lecture'); }
   const t = recapTitle(id.startsWith('pl:') ? id.slice(3).split('|')[0] : id); m.querySelector('.mp-title').textContent = t;
   m.querySelectorAll('.mp-txt, .mp-back').forEach((a) => { a.href = player.from || '#/today'; });
 }
@@ -1138,6 +1303,8 @@ function waveData(id) {
 /** Temps au dixième de seconde : 1:07,4 */
 const mmss = (sec) => { sec = Math.max(0, Math.round(sec * 10) / 10); const m = Math.floor(sec / 60), r = sec - m * 60; return `${m}:${r < 10 ? '0' : ''}${r.toFixed(1).replace('.', ',')}`; };
 function wavePlayer(id, title = '🎧 Écouter cette fiche', extra = '') {
+  // Écoute audio réservée aux membres premium (demande du 03/12/2026) : verrou compact commun à la place du lecteur.
+  if (!PREMIUM) return premiumLock('🎧 Écoute audio de la fiche', true);
   const d = waveData(id);
   return `<div class="wave-player" data-wp="${esc(id)}"><div class="wp-btns"><button class="wp-play" aria-label="Écouter">${ICON.play}</button><button class="wp-stop" aria-label="Arrêter et revenir au début">${ICON.stop}</button></div>
     <div class="wp-main"><div class="wp-head"><span class="wp-title">${title}${extra}</span><span class="wp-time">0:00,0 / ${mmss(d.total / wordsPerSec())}</span></div>
@@ -1161,8 +1328,10 @@ function updateWaves() {
     const id = el.dataset.wp, d = waveData(id), f = waveFrac(id), on = Math.round(f * WAVE_BARS);
     const mine = player.queue.length > 0 && player.queue[player.i] === id;
     el.classList.toggle('playing', mine && player.playing);
-    el.querySelector('.wp-play').innerHTML = mine && player.playing ? ICON.pause : ICON.play;
-    el.querySelector('.wp-play').setAttribute('aria-label', mine && player.playing ? 'Pause' : 'Écouter');
+    // L'icône n'est redessinée que si elle change : la redessiner à chaque image (60 fois par seconde pendant la lecture)
+    // remplaçait le bouton sous le doigt ou la souris, et le clic « Pause » était souvent perdu (surtout sous Safari).
+    const pb = el.querySelector('.wp-play'), st = mine && player.playing ? 'pause' : 'play';
+    if (pb.dataset.st !== st) { pb.dataset.st = st; pb.innerHTML = ICON[st]; pb.setAttribute('aria-label', st === 'pause' ? 'Pause' : 'Écouter'); }
     el.querySelectorAll('.wp-wave i').forEach((b, k) => b.classList.toggle('on', k < on));
     const w = el.querySelector('.wp-wave'); w.setAttribute('aria-valuenow', String(Math.round(f * 100)));
     const now = el.querySelector('.wp-now');
@@ -1284,16 +1453,18 @@ function viewQuiz() {
   const done = (t) => statementsFor(t).length && statementsFor(t).every((s) => S.matchAnswers[s.id] !== undefined);
   const due = (() => { const t = keyOf(today()); return C.lessons.flatMap(allItemsOf).filter((it) => S.memory[it.id] && S.memory[it.id].due <= t).length; })();
   $view.innerHTML = `<h1>🧩 Questionnaires</h1>
+    <p class="page-lead">ⓘ Compare tes idées aux programmes, puis révise et teste ce que tu as appris dans les fiches.</p>
     <div class="quiz-cols">
-      <section class="qcol qcol-match"><div class="qcol-icon">🧭</div><h2>De quel candidat suis-je proche ?</h2>
+      <section class="qcol qcol-match" style="--qc:var(--accent)"><div class="qcol-icon">🧭</div><h2>De quel candidat suis-je proche ?</h2>
         <p>Donne ton avis sur quelques affirmations et découvre ton pourcentage de proximité avec chaque candidat.</p>
-        <div class="qcol-list">${themes.map((t) => `<a class="qcol-item" href="#/match/${t.id}"><span>${esc(t.title)}</span><small>${done(t.id) ? '✓ fait' : statementsFor(t.id).length + ' questions'}</small></a>`).join('')}</div>
-        <a class="btn big qcol-btn" href="#/match/all">Tous les thèmes · résultat global →</a></section>
-      <section class="qcol"><div class="qcol-icon">🔁</div><h2>Révision</h2><p class="muted small" style="margin-top:-6px">Répétition espacée</p>
-        <p>Toutes les questions du site (fiches et vocabulaire), celles des fiches déjà vues en premier, jusqu'à les avoir toutes réussies. Tes erreurs reviennent dès le lendemain, les questions bien sues de plus en plus rarement.</p>
+        ${PREMIUM ? '' : premiumLock('Questionnaire', true)}
+        <div class="qcol-list${PREMIUM ? '' : ' is-locked'}" ${PREMIUM ? '' : 'aria-hidden="true"'}>${themes.map((t) => `<a class="qcol-item" href="#/match/${t.id}"><span>${esc(t.title)}</span><small>${done(t.id) ? '✓ fait' : statementsFor(t.id).length + ' questions'}</small></a>`).join('')}</div>
+        ${PREMIUM ? '<a class="btn big qcol-btn" href="#/match/all">Tous les thèmes · résultat global →</a>' : ''}</section>
+      <section class="qcol" style="--qc:#1e8e3e"><div class="qcol-icon">🔁</div><h2>Révision</h2><p class="muted small" style="margin-top:-6px">La répétition espacée, pour retenir durablement</p>
+        <p>Tes erreurs reviennent dès le lendemain, ce que tu sais revient de plus en plus rarement. Quelques minutes par jour suffisent pour ne rien oublier.</p>
         <div class="qcol-stats"><div><b>${C.lessons.flatMap(allItemsOf).length}</b><span>questions disponibles</span></div><div><b>${due}</b><span>à revoir aujourd'hui</span></div><div><b>${mastered()}</b><span>maîtrisées</span></div></div>
         <a class="btn big qcol-btn" href="#/review">Réviser →</a></section>
-      <section class="qcol"><div class="qcol-icon">⚡</div><h2>Défi chrono</h2><p class="muted small" style="margin-top:-6px">60 secondes</p>
+      <section class="qcol" style="--qc:#e08600"><div class="qcol-icon">⚡</div><h2>Défi chrono</h2><p class="muted small" style="margin-top:-6px">60 secondes</p>
         <p>Réponds juste au plus de questions possible en une minute, tirées des fiches déjà vues.</p>
         <div class="qcol-stats"><div><b>${S.bestChrono || 0}</b><span>meilleur score</span></div></div>
         <a class="btn big qcol-btn" href="#/chrono">Lancer le défi →</a></section>
@@ -1307,6 +1478,7 @@ function matchScores(statements) {
   }).sort((a, b) => (b.n >= 3) - (a.n >= 3) || (b.pct ?? -1) - (a.pct ?? -1));
 }
 function viewMatch(theme) {
+  if (!PREMIUM) { $view.innerHTML = `<h1>🧭 De quel candidat suis-je proche ?</h1>${premiumLock('Questionnaire réservé aux membres premium')}`; return; }
   const list = shuffle(statementsFor(theme || 'all')); if (!list.length) return notFound();
   const tTitle = theme === 'all' ? 'Tous les thèmes' : (K.themes.find((t) => t.id === theme) || {}).title;
   let i = list.findIndex((s) => S.matchAnswers[s.id] === undefined); if (i < 0) i = list.length;
@@ -1469,22 +1641,29 @@ function applyUpdate(u) {
   if (!u || typeof u !== 'object') return;
   if (u.candidates && Array.isArray(u.candidates.candidates)) Object.assign(K, u.candidates);
   if (u.details && u.details.cand) { Object.entries(u.details.cand).forEach(([cid, v]) => { const d = DET.cand[cid] = DET.cand[cid] || { general: [], themes: {} }; if (v.general) d.general = v.general; Object.assign(d.themes, v.themes || {}); }); if (u.details.themeLinks) Object.assign(DET.themeLinks, u.details.themeLinks); if (u.details.updatedAt) DET.updatedAt = u.details.updatedAt; }
-  Object.entries(u.lessonPatches || {}).forEach(([id, patch]) => { if (lessonById[id]) { const { quizzes, ...rest } = patch || {}; Object.assign(lessonById[id], rest); } });
+  Object.entries(u.lessonPatches || {}).forEach(([id, patch]) => { if (lessonById[id]) { const { quizzes, body, debate, ...rest } = patch || {}; Object.assign(lessonById[id], rest);
+    // Texte corrigé d'une fiche réservée : appliqué seulement une fois la fiche obtenue du serveur (le texte reste protégé à l'affichage).
+    if (body || debate) PATCHED[id] = { body, debate }; if (FREE_LESSONS.has(id)) { if (body) lessonById[id].body = body; if (debate) lessonById[id].debate = debate; } } });
   // Questions : on ne remplace jamais la liste (la progression est liée à la position de chaque question).
   const okQuiz = (q) => q && typeof q.question === 'string' && Array.isArray(q.choices) && q.choices.length >= 2 && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.choices.length && typeof q.explanation === 'string';
   Object.entries(u.quizFixes || {}).forEach(([id, fixes]) => { const l = lessonById[id]; if (!l) return; Object.entries(fixes || {}).forEach(([k, q]) => { if (l.quizzes[k] && okQuiz(q)) l.quizzes[k] = q; }); });
+  // Intentions de vote (poll.json, tâche hebdomadaire) : dernier sondage Ifop ou Ipsos, s'il est complet
+  const pl = u.poll; if (pl && typeof pl.url === 'string' && /^https:\/\/(www\.)?(ifop\.com|ifopgroup\.com|ipsos\.com|commission-des-sondages\.fr)\//.test(pl.url) && Array.isArray(pl.top) && pl.top.length && typeof pl.label === 'string') Object.assign(POLL, { url: pl.url, top: pl.top.slice(0, 5), label: pl.label, second: typeof pl.second === 'string' ? pl.second : '' });
   Object.entries(u.quizAdds || {}).forEach(([id, arr]) => { const l = lessonById[id]; if (!l || !Array.isArray(arr)) return; arr.forEach((q) => { if (okQuiz(q) && !l.quizzes.some((x) => x.question === q.question)) l.quizzes.push(q); }); });
 }
 async function runUpdates() {
   try {
     const r = await fetch('update.json?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) return;
-    const u = await r.json(); UPD = { at: new Date().toISOString(), update: u }; applyUpdate(u); renderNews();
+    const u = await r.json();
+    // Intentions de vote : la tâche hebdomadaire écrit update.json › poll ; poll.json garde une copie de réserve. On prend la plus récente.
+    try { const rp = await fetch('poll.json?t=' + Date.now(), { cache: 'no-store' }); if (rp.ok) { const pj = await rp.json(); if (!u.poll || String(pj.checkedAt || '') > String(u.poll.checkedAt || '')) u.poll = pj; } } catch (_) {}
+    UPD = { at: new Date().toISOString(), update: u }; applyUpdate(u); renderNews();
     try { localStorage.setItem('c1c-upd', JSON.stringify(u)); } catch (_) {}
     // Aujourd'hui : on met à jour le nombre de candidats sur place (sans redessiner la page ni couper l'audio).
     const cc = document.querySelector('[data-cand-count]'); if (cc) { cc.textContent = K.officialCount || K.candidates.length + (K.others || []).length; const cl = document.querySelector('[data-cand-label]'); if (cl) cl.textContent = K.officialCount ? 'candidats officiels' : 'candidats déclarés'; }
     const name = (location.hash || '#/today').split('/')[1];
-    if (['candidates', 'candidate', 'quiz', 'lesson', 'settings', 'decision'].includes(name)) { const y = main.scrollTop; route(); main.scrollTop = y; }
+    if (['today', 'candidates', 'candidate', 'quiz', 'lesson', 'settings', 'decision'].includes(name) && !(name === 'today' && player.playing)) { const y = main.scrollTop; route(); main.scrollTop = y; }
   } catch (_) {}
 }
 
@@ -1493,6 +1672,7 @@ const SUPA = { url: 'https://vlemqipgcpdqvjkdtrpl.supabase.co', key: 'sb_publish
 let sb = null, user = null, syncTimer = null, lastSync = null, pulled = false, authKnown = false;
 // Au rechargement : la session enregistrée dans ce navigateur est lue immédiatement ; Supabase la confirme (ou la renouvelle) juste après.
 try { const j = JSON.parse(localStorage.getItem('c1c-auth') || 'null'); if (j && j.user && j.refresh_token) user = j.user; } catch (_) {}
+if (user) setTimeout(refreshPremium, 0); // compte de l'éditeur reconnu dès l'ouverture
 try { if (window.supabase && SUPA.key) sb = window.supabase.createClient(SUPA.url, SUPA.key, { auth: { flowType: 'pkce', detectSessionInUrl: true, persistSession: true, autoRefreshToken: true, storageKey: 'c1c-auth' } }); } catch (_) { sb = null; }
 const uniq = (x, y) => [...new Set([...(x || []), ...(y || [])])];
 /** Fusionne la progression de cet appareil (a) et celle du compte (b) sans rien perdre. */
@@ -1528,7 +1708,7 @@ async function pullAndMerge() {
 const syncLabel = () => lastSync ? `✅ Progression sauvegardée à ${lastSync.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : 'Synchronisation…';
 if (sb) {
   sb.auth.onAuthStateChange((event, session) => {
-    const was = user; user = session ? session.user : null; authKnown = true;
+    const was = user; user = session ? session.user : null; authKnown = true; refreshPremium();
     if (user && !pulled) setTimeout(async () => { await pullAndMerge(); if (location.search.includes('code=')) { history.replaceState(null, '', location.pathname + '#/account'); route(); } else { const h = location.hash || ''; if (/^#\/(session|weekly|quiz|chrono|match|review)/.test(h)) renderSide(); else route(); } }, 0);
     // Sans connexion, la progression d'un compte (S.owner) ne reste pas affichée : elle revient à la reconnexion.
     if (!user) { pulled = false; lastSync = null; if (S.owner || (event === 'SIGNED_OUT' && was)) { clearLocalProgress(); route(); } }
@@ -1586,6 +1766,58 @@ function bindCalendar(rerender) {
   const el = document.getElementById('acc-sd');
   if (el) el.onchange = (e) => { if (e.target.value) { S.startDate = e.target.value; buildPlan(); save(); toast('Calendrier recalculé'); rerender(); } };
 }
+/** Statut premium du compte connecté (table protégée : chacun ne lit que sa propre ligne). */
+// Compte de l'éditeur : tout débloqué pour vérifier le site. Seule l'empreinte SHA-256 de l'adresse e-mail est stockée, jamais l'adresse.
+const OWNER_HASHES = ['bd6f2cf818aa155418fbe63ebe8cf196d51827005f2534db613545c98e69b77f'];
+/** SHA-256 en JavaScript pur : crypto.subtle n'existe que sur une page HTTPS (le site peut encore s'ouvrir en http://). */
+function sha256Hex(str) {
+  const b = new TextEncoder().encode(str), K = [], H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+  for (let n = 2, c = 0; c < 64; n++) { let p = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) { p = false; break; } if (p) K[c++] = (Math.cbrt(n) % 1) * 2 ** 32 | 0; }
+  const len = ((b.length + 9 + 63) >> 6) << 6, m = new Uint8Array(len); m.set(b); m[b.length] = 0x80;
+  const dv = new DataView(m.buffer); dv.setUint32(len - 4, b.length * 8); dv.setUint32(len - 8, Math.floor(b.length / 2 ** 29));
+  const r = (x, n) => (x >>> n) | (x << (32 - n)), w = new Int32Array(64);
+  for (let o = 0; o < len; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getInt32(o + i * 4);
+    for (let i = 16; i < 64; i++) { const a = w[i - 15], c = w[i - 2]; w[i] = (w[i - 16] + (r(a, 7) ^ r(a, 18) ^ (a >>> 3)) + w[i - 7] + (r(c, 17) ^ r(c, 19) ^ (c >>> 10))) | 0; }
+    let [A, B, Cc, D, E, F, G, Hh] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (Hh + (r(E, 6) ^ r(E, 11) ^ r(E, 25)) + ((E & F) ^ (~E & G)) + K[i] + w[i]) | 0, t2 = ((r(A, 2) ^ r(A, 13) ^ r(A, 22)) + ((A & B) ^ (A & Cc) ^ (B & Cc))) | 0;
+      Hh = G; G = F; F = E; E = (D + t1) | 0; D = Cc; Cc = B; B = A; A = (t1 + t2) | 0;
+    }
+    [A, B, Cc, D, E, F, G, Hh].forEach((v, i) => { H[i] = (H[i] + v) | 0; });
+  }
+  return H.map((v) => (v >>> 0).toString(16).padStart(8, '0')).join('');
+}
+async function isOwner() {
+  try { return OWNER_HASHES.includes(sha256Hex(String(user && user.email || '').trim().toLowerCase())); } catch (_) { return false; }
+}
+async function refreshPremium() {
+  const was = PREMIUM;
+  if (!user) PREMIUM = false;
+  else if (await isOwner()) PREMIUM = true;
+  else if (!sb) PREMIUM = false;
+  else { try { const { data, error } = await sb.from('premium_accounts').select('user_id').eq('user_id', user.id).maybeSingle(); PREMIUM = !error && !!data; } catch (_) { PREMIUM = false; } }
+  if (was !== PREMIUM) route();
+}
+const premiumCard = () => `<section class="qcol"><div class="qcol-icon">⭐</div><h2>Accès premium</h2>${PREMIUM
+  ? '<p><strong>Actif</strong> : tout le site est débloqué. Merci pour ton soutien !</p>'
+  : `<p>L’accès premium (${premiumPriceTxt()}, sur Tipeee) débloque tout le site. Tu reçois ensuite un code par la messagerie Tipeee : saisis-le ici.</p>
+     <form id="code-form" class="row wrap" style="gap:8px" autocomplete="off"><input id="code-in" class="gl-search" style="flex:1;min-width:180px;margin:0" placeholder="XXXX-XXXX-XXXX" maxlength="20" aria-label="Code premium" required>
+     <button class="btn" type="submit">Activer</button></form><p id="code-msg" class="muted small" aria-live="polite"></p>
+     <div class="qcol-actions"><a class="btn secondary" href="soutenir.html">Devenir premium sur Tipeee</a></div>`}</section>`;
+function bindPremium() {
+  const f = document.getElementById('code-form'); if (!f) return;
+  f.onsubmit = async (e) => {
+    e.preventDefault(); const msg = document.getElementById('code-msg'); msg.textContent = 'Vérification…';
+    try {
+      const { data, error } = await sb.functions.invoke('redeem-code', { body: { code: document.getElementById('code-in').value } });
+      if (!error && data && data.premium) { msg.textContent = '✓ Accès premium activé !'; await refreshPremium(); viewAccount(); return; }
+      const why = error && error.context && error.context.json ? (await error.context.json().catch(() => ({}))).error : (data && data.error);
+      msg.textContent = { format: 'Le code doit avoir 12 caractères (XXXX-XXXX-XXXX).', invalide: 'Code inconnu ou déjà utilisé.', trop: 'Trop d’essais : réessaie dans une heure.', compte: 'Connecte-toi d’abord.' }[why]
+        || 'L’activation n’est pas encore disponible. Réessaie plus tard ou écris-nous via Contact.';
+    } catch (_) { msg.textContent = 'L’activation n’est pas encore disponible. Réessaie plus tard ou écris-nous via Contact.'; }
+  };
+}
 function viewAccount() {
   if (!sb) { $view.innerHTML = '<h1>👤 Mon compte</h1><p class="muted">La connexion est momentanément indisponible. Ta progression est gardée jusqu’à la fermeture du site.</p>'; return; }
   if (user) {
@@ -1595,12 +1827,13 @@ function viewAccount() {
           <p id="sync-status" class="muted">${syncLabel()}</p>
           <p>Ta progression (fiches, quizz, révisions, questionnaires, réponses « Et toi ? ») est sauvegardée automatiquement. Connecte-toi avec la même adresse sur un autre appareil pour la retrouver.</p>
           <div class="row wrap qcol-actions" style="gap:8px"><button class="btn" id="sync-now">🔄 Synchroniser maintenant</button><button class="btn secondary" id="logout">Se déconnecter</button></div></section>
+        ${premiumCard()}
         ${calendarCard()}
         <section class="qcol"><div class="qcol-icon">🗑️</div><h2>Supprimer mon compte</h2>
           <p>Ton adresse e-mail et la progression sauvegardée en ligne seront <strong>définitivement effacées</strong>. La progression affichée sera effacée à la fermeture du site.</p>
           <div class="qcol-actions"><button class="btn danger" id="delete">Supprimer mon compte et mes données</button></div></section>
       </div>`;
-    bindCalendar(viewAccount);
+    bindCalendar(viewAccount); bindPremium();
     document.getElementById('sync-now').onclick = async () => { await pullAndMerge(); toast('Progression synchronisée'); viewAccount(); };
     document.getElementById('logout').onclick = async () => { await logout(); };
     document.getElementById('delete').onclick = async () => {
@@ -1669,8 +1902,8 @@ function mobileBookBar() {
   if (closed || !SUPPORT_URL || landing) { if (bar) bar.remove(); return; }
   if (bar) return;
   bar = document.createElement('div'); bar.id = 'book-bar'; bar.className = 'book-bar';
-  bar.innerHTML = xmasOn() ? `<a href="soutenir.html" class="bb-link"><img src="img/livre.png?v=2" alt=""><span><strong>🎄 Offre Noël : <b>5 €</b> <s>10 €</s></strong><small>Livre officiel + fiche · jusqu'au 31/12</small></span><span class="bb-cta">J'en profite</span></a>`
-    : `<a href="soutenir.html" class="bb-link"><img src="img/livre.png?v=2" alt=""><span><strong>Livre « Élection Présidentielle 2027 »</strong><small>Le guide PDF · dès 8 €</small></span><span class="bb-cta">Je le veux</span></a>`;
+  bar.innerHTML = xmasOn() ? `<a href="soutenir.html" class="bb-link"><img src="img/livre.png?v=2" alt=""><span><strong>🎄 Offre Noël : <b>5 €</b></strong><small>Tout le site débloqué + le livre · jusqu'au 31/12</small></span><span class="bb-cta">J'en profite</span></a>`
+    : `<a href="soutenir.html" class="bb-link"><img src="img/livre.png?v=2" alt=""><span><strong>⭐ Accès premium · 7 €</strong><small>Tout le site débloqué · livre PDF seul : 5 €</small></span><span class="bb-cta">Je débloque</span></a>`;
   bar.classList.toggle('xmas', xmasOn());
   bar.innerHTML += `
     <button class="bb-close" aria-label="Fermer">✕</button>`;
@@ -1704,8 +1937,8 @@ function viewHome() {
    à 5 s, quand le Père Noël sort de la cheminée, la carte se retourne et devient l'offre de Noël. */
 /* Pendant l'offre, la carte a deux faces déjà en place (recto : le livre, verso : l'offre de Noël), empilées dans la même case :
    sa taille ne change jamais et le retournement est un seul mouvement 3D, sans rien recharger. */
-const heroFront = () => `<img src="img/livre.png?v=2" alt=""><span><strong>📕 Le livre PDF « Élection Présidentielle 2027 »</strong><br>Soutiens le site et reçois le livre · dès 8 €</span>`;
-const heroXmasInner = () => `<img src="img/livre.png?v=2" alt=""><span><strong>Le livre officiel Choisir 1 candidat + le Récapitulatif hebdomadaire</strong><br>${xmasPrice} · jusqu'au 31 décembre</span>`;
+const heroFront = () => `<img src="img/livre.png?v=2" alt=""><span><strong>⭐ Accès premium : tout le site débloqué</strong><br>7 € · le livre PDF seul : 5 €</span>`;
+const heroXmasInner = () => `<img src="img/livre.png?v=2" alt=""><span><strong>Tout le site débloqué + le livre officiel</strong><br>${xmasPrice} · jusqu'au 31 décembre</span>`;
 const heroBookInner = () => !xmasOn() ? heroFront()
   : `<span class="hp-inner"><span class="hp-face hp-front">${heroFront()}</span><span class="hp-face hp-back" aria-hidden="true"><em class="hp-tag">🎄 Offre de Noël</em>${heroXmasInner()}</span></span>`;
 function heroMorph(hero) {
@@ -2044,73 +2277,22 @@ document.querySelector('.site-banner')?.addEventListener('click', (e) => {
 /* ---------- Institutions : schéma « Qui fait quoi ? » de la Ve République ----------
    Schéma en HTML/CSS (pas d'image) : lisible sur iPhone, suit le mode sombre. Chiffres : Constitution de 1958, sites officiels. */
 function viewInstitutions() {
-  const node = (cls, ic, title, sub, items, href) => `<${href ? `a href="${href}"` : 'div'} class="in-node ${cls}"><div class="in-head"><span class="in-ic">${ic}</span><span><strong>${title}</strong><small>${sub}</small></span></div>${items ? `<ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}</${href ? 'a' : 'div'}>`;
-  const link = (dir, txt, cls = '') => `<div class="in-link ${cls}"><span class="in-arrow" aria-hidden="true">${dir}</span><span>${txt}</span></div>`;
-  const down = (txt) => `<div class="in-down" aria-hidden="false"><span aria-hidden="true">↓</span>${txt}</div>`;
-  $view.innerHTML = `<h1>🏛️ Qui fait quoi en France ?</h1>
-    <p class="lead in-lead">Les institutions de la V<sup>e</sup> République en un coup d'œil : qui élit qui, qui fait les lois, qui les applique et qui les contrôle.</p>
-    <div class="in-legend"><span class="lg lg-exe">Exécutif · gouverne</span><span class="lg lg-leg">Législatif · vote les lois</span><span class="lg lg-jus">Contrôle et justice</span><span class="lg lg-loc">Territoires</span><span class="lg lg-eu">Europe</span></div>
-
-    <section class="in-people">
-      <div class="in-head"><span class="in-ic">🗳️</span><span><strong>Les citoyens</strong><small>Le peuple est souverain : il choisit ses représentants par le vote (≈ 49 millions d'inscrits)</small></span></div>
-      <div class="in-votes"><span>élisent le <b>Président</b> · 5 ans</span><span>élisent les <b>577 députés</b> · 5 ans</span><span>élisent leurs <b>élus locaux</b> · 6 ans</span><span>élisent <b>81 députés européens</b> · 5 ans</span><span>peuvent voter par <b>référendum</b></span></div>
-    </section>
-    ${down('suffrage universel direct')}
-
-    <div class="in-grid">
-      <section class="in-col in-exe"><h2>Pouvoir exécutif<small>applique les lois et dirige le pays</small></h2>
-        ${node('', '🇫🇷', 'Président de la République', "Chef de l'État · élu pour 5 ans, 2 mandats de suite au plus", ['nomme le Premier ministre', 'chef des armées', "peut dissoudre l'Assemblée nationale", 'peut organiser un référendum', 'promulgue les lois'])}
-        ${down('nomme')}
-        ${node('', '🏢', 'Premier ministre', 'Chef du Gouvernement, à Matignon', ["dirige l'action du Gouvernement", 'propose les ministres au Président'])}
-        ${down('propose')}
-        ${node('', '👥', 'Les ministres', 'Le Gouvernement · un domaine chacun : économie, santé, école…', ['préparent les projets de loi et le budget', 'appliquent les lois (décrets)', "dirigent l'administration"])}
-      </section>
-
-      <div class="in-links">
-        ${link('→', 'Le Gouvernement <b>dépose des projets de loi</b> et le budget')}
-        ${link('←', 'Le Parlement <b>vote les lois</b> et <b>contrôle</b> le Gouvernement (questions, commissions)')}
-        ${link('←', "L'Assemblée peut <b>renverser le Gouvernement</b> (motion de censure)", 'warn')}
-        ${link('→', "Le Président peut <b>dissoudre l'Assemblée</b> : nouvelles élections", 'warn')}
-      </div>
-
-      <section class="in-col in-leg"><h2>Pouvoir législatif<small>le Parlement vote les lois et le budget</small></h2>
-        ${node('', '🏛️', 'Assemblée nationale', '577 députés élus pour 5 ans · Palais Bourbon', ['élus directement par les citoyens', 'a le dernier mot en cas de désaccord avec le Sénat', 'peut renverser le Gouvernement'])}
-        <div class="in-down in-swap"><span aria-hidden="true">⇅</span>la « navette » : chaque texte passe d'une chambre à l'autre</div>
-        ${node('', '🏰', 'Sénat', '348 sénateurs élus pour 6 ans · Palais du Luxembourg', ['élus par ≈ 162 000 grands électeurs (surtout des élus locaux)', 'représente les territoires', 'renouvelé par moitié tous les 3 ans'])}
-        ${node('in-mini', '⚖️', 'Le Congrès', 'Députés et sénateurs réunis à Versailles', ['peut modifier la Constitution (3/5 des voix)'])}
-      </section>
-
-      <div class="in-links">
-        ${link('→', '60 députés ou 60 sénateurs peuvent <b>saisir le Conseil constitutionnel</b>')}
-        ${link('←', 'Le Conseil <b>annule une loi</b> contraire à la Constitution', 'warn')}
-      </div>
-
-      <section class="in-col in-jus"><h2>Contrôle et justice<small>indépendants du pouvoir politique</small></h2>
-        ${node('', '📜', 'Conseil constitutionnel', '9 membres nommés pour 9 ans', ['3 nommés par le Président, 3 par le président de l\'Assemblée, 3 par celui du Sénat', 'vérifie que les lois respectent la Constitution', 'arrête la liste des candidats à la présidentielle et proclame les résultats'])}
-        ${node('', '⚖️', 'Les tribunaux', 'Deux ordres de justice', ['<b>judiciaire</b> (Cour de cassation) : conflits entre personnes, délits et crimes', "<b>administrative</b> (Conseil d'État) : conflits avec l'administration ; conseille aussi le Gouvernement"])}
-        ${node('in-mini', '💶', 'Cour des comptes', "Contrôle l'usage de l'argent public", null)}
-      </section>
-    </div>
-
-    <div class="in-bottom">
-      ${node('in-par', '🎗️', 'Partis politiques', "Ils présentent des candidats et forment des groupes au Parlement : la majorité soutient le Gouvernement, l'opposition le critique", ['Voir les candidats et leurs programmes →'], '#/candidates')}
-      ${node('in-loc', '🗺️', 'Collectivités territoriales', 'Élues pour 6 ans, elles gèrent la vie locale', ['<b>≈ 35 000 communes</b> : maire et conseil municipal (écoles, état civil…)', '<b>101 départements</b> : aides sociales, collèges, routes', '<b>18 régions</b> : lycées, trains régionaux, économie', "<b>Préfets</b> : représentent l'État dans chaque département"])}
-      ${node('in-eu', '🇪🇺', 'Union européenne', "La France y participe ; les règles européennes s'appliquent en France", ['<b>Parlement européen</b> : 720 députés, dont 81 Français', "<b>Conseil européen</b> : chefs d'État et de gouvernement, dont le Président français", '<b>Commission européenne</b> : propose les lois européennes'])}
-    </div>
-
-    <section class="in-law"><h2>📄 Comment naît une loi ?</h2>
-      <ol>
-        <li><b>1</b><span><strong>Idée</strong>Projet du Gouvernement ou proposition d'un député ou d'un sénateur</span></li>
-        <li><b>2</b><span><strong>Assemblée</strong>Examen en commission, débat, vote</span></li>
-        <li><b>3</b><span><strong>Sénat</strong>Même examen ; la navette continue jusqu'à un accord</span></li>
-        <li><b>4</b><span><strong>Contrôle</strong>Le Conseil constitutionnel peut être saisi</span></li>
-        <li><b>5</b><span><strong>Promulgation</strong>Le Président signe la loi (sous 15 jours)</span></li>
-        <li><b>6</b><span><strong>Journal officiel</strong>Publiée, elle s'applique à tous</span></li>
-      </ol>
-    </section>
-    <p class="muted tiny">Sources : Constitution du 4 octobre 1958 (Légifrance), vie-publique.fr, assemblee-nationale.fr, senat.fr, conseil-constitutionnel.fr.</p>`;
+  const head = `<h1>🏛️ Institutions</h1>
+    <p class="page-lead">ⓘ Qui fait quoi en France ? Les institutions de la V<sup>e</sup> République en un coup d'œil : qui élit qui, qui fait les lois, qui les applique et qui les contrôle.</p>`;
+  if (!PREMIUM) {
+    $view.innerHTML = `<h1>🏛️ Institutions</h1>
+    <p class="page-lead">ⓘ Qui fait quoi en France ? Le schéma complet des institutions de la V<sup>e</sup> République : citoyens, pouvoir exécutif, Parlement, contrôle et justice, territoires, Europe, et comment naît une loi.</p>
+    ${premiumLock('Le schéma des institutions est réservé aux membres premium')}`;
+    return;
+  }
+  // Le schéma (HTML) est servi par le serveur aux seuls comptes premium (contenu protégé).
+  if (INST_HTML) { $view.innerHTML = head + INST_HTML; return; }
+  $view.innerHTML = head + '<p class="muted">Chargement du schéma…</p>';
+  contentGet('institutions', 'main').then((r) => { if (!(location.hash || '').startsWith('#/institutions')) return;
+    if (r.ok && r.data && r.data.html) { INST_HTML = r.data.html; $view.innerHTML = head + INST_HTML; }
+    else $view.innerHTML = head + contentErrorHtml(r.locked, 'Le schéma des institutions est réservé aux membres premium'); }).catch(() => { $view.innerHTML = head + contentErrorHtml('erreur'); });
 }
-
+let INST_HTML = '';
 function applyTheme() { document.documentElement.dataset.theme = S.theme || 'light'; }
 applyTheme();
 
@@ -2128,7 +2310,7 @@ function route() {
   document.body.classList.remove('landing');
   if (!name) { viewHome(); document.title = 'Choisir 1 candidat · Mieux comprendre pour mieux choisir'; window.scrollTo(0, 0); main.scrollTop = 0; return; }
     document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === name || (name === 'candidate' && a.dataset.nav === 'candidates')));
-  const views = { today: viewToday, session: viewSession, weekly: viewWeekly, lesson: viewLesson, review: viewReview, program: viewProgram,
+  const views = { parcours: goParcours, today: viewToday, session: viewSession, weekly: viewWeekly, lesson: viewLesson, review: viewReview, program: viewProgram,
     candidates: viewCandidates, candidate: viewCandidate, position: viewPosition, decision: viewQuiz, journal: viewToday, settings: viewSettings,
     listen: viewToday, night: viewToday, account: viewAccount, chrono: viewChrono, quiz: viewQuiz, match: viewMatch, sources: viewSources, contact: viewContact, institutions: viewInstitutions, glossaire: viewGlossary };
   (views[name] || viewToday)(arg && decodeURIComponent(arg));

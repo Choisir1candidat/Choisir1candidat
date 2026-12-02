@@ -1,0 +1,8 @@
+# Réglages des fonctions serveur (Supabase Edge Functions).
+# Les fonctions vérifient elles-mêmes le compte qui appelle (jeton envoyé par le site) : la vérification automatique est
+# désactivée car un visiteur sans compte doit pouvoir lire ses 5 fiches de la semaine (la clé publique n'est pas un jeton).
+[functions.content]
+verify_jwt = false
+
+[functions.redeem-code]
+verify_jwt = false

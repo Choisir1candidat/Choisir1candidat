@@ -2312,3 +2312,110 @@ nav a.active { font-weight: 650; }
 @media (min-width: 761px) { .fam-col { row-gap: 10px; } }
 @container vue (min-width: 1500px) { .fam-cols { grid-template-columns: repeat(var(--nfam, 5), minmax(0, 1fr)); } }
 @container vue (min-width: 700px) and (max-width: 1499px) { .fam-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Aujourd'hui (02/12/2026) : les tuiles de « Ma progression » remplissent toujours le cadre, quelle que soit la taille d'écran.
+   Rangées « auto » étirées (align-content: stretch) plutôt que « 1fr » : Safari ne sait pas répartir des 1fr
+   dans un cadre dont la hauteur vient de l'étirement de la colonne, et les tuiles restaient petites. */
+@media (min-width: 1051px) {
+  .today-main > .parcours-card .pc-stats { flex: 1 1 auto; grid-auto-rows: auto; align-content: stretch; align-items: stretch; }
+  .today-main > .parcours-card .pc-stat { height: auto; min-height: 0; }
+}
+
+/* Aujourd'hui (02/12/2026) : la barre de progression est alignée sur les tuiles (même bord gauche et droit) ;
+   la coupe du dernier palier est calée sur le bord droit au lieu de déborder de moitié. */
+.today-main .parcours-card .pc-track { margin-left: 0 !important; margin-right: 0 !important; }
+.today-main .parcours-card .pc-ms:last-child { transform: translate(-100%, -50%); }
+.today-main .parcours-card .pc-ms:last-child small { right: 0; }
+
+/* Jauge « Ma progression » (02/12/2026) : paliers espacés régulièrement, le 1er calé au début de la barre, le dernier à la fin
+   (chaque palier est décalé de --p % de sa propre largeur) ; bulle au survol avec le nombre de fiches à valider. */
+.parcours-card .pc-ms, .parcours-card .pc-ms:last-child { transform: translate(calc(var(--p, 50%) * -1), -50%); cursor: help; outline: none; z-index: 1; }
+.parcours-card .pc-ms:hover, .parcours-card .pc-ms:focus-visible { z-index: 5; }
+.parcours-card .pc-ms:focus-visible i { box-shadow: 0 0 0 3px var(--accent); }
+.pc-tip { position: absolute; top: calc(100% + 8px); left: 50%; transform: translate(-50%, 4px); width: max-content; max-width: 240px; padding: 7px 10px; border-radius: 10px;
+  background: var(--text); color: var(--bg, #fff); font-size: 12.5px; font-weight: 600; line-height: 1.35; text-align: center; white-space: normal;
+  box-shadow: 0 6px 20px rgba(0,0,0,.18); opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; }
+.pc-ms:first-child .pc-tip { left: 0; transform: translate(0, 4px); text-align: left; }
+.pc-ms:last-child .pc-tip { left: auto; right: 0; transform: translate(0, 4px); text-align: right; }
+.pc-ms:hover .pc-tip, .pc-ms:focus-visible .pc-tip { opacity: 1; transform: translate(-50%, 0); }
+.pc-ms:first-child:hover .pc-tip, .pc-ms:first-child:focus-visible .pc-tip, .pc-ms:last-child:hover .pc-tip, .pc-ms:last-child:focus-visible .pc-tip { transform: none; }
+.pc-fill { min-width: 0; }
+
+/* Lecteur audio (02/12/2026) : le clic va toujours au bouton, jamais à l'icône qu'il contient */
+.wp-btns button svg, .mp-btn svg { pointer-events: none; }
+
+/* Glossaire (02/12/2026) : personnage sans photo sur toute la largeur ; source sous chaque définition */
+.gl-person:not(:has(.gl-photo)) { grid-template-columns: 1fr; }
+.gl-src { margin-top: 6px; }
+
+/* Harmonisation des pages (02/12/2026) : même en-tête partout (titre du menu + ligne d'explication grise),
+   cadres des Questionnaires au liseré coloré comme les colonnes de « Candidats et programmes », même style de sélection. */
+.page-lead { margin: -4px 0 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: var(--fs-sec, 14px); line-height: 1.5; }
+.page-lead sup { font-size: .7em; }
+.disclaimer { padding-bottom: 10px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.qcol, .qcol-match { --qc: var(--accent); background: var(--card, var(--panel)); border: 1px solid var(--card-line, var(--line)); border-top: 4px solid var(--qc); border-radius: 16px; }
+.qcol h2 { color: var(--qc); font-size: var(--fs-card, 22px); font-weight: 750; letter-spacing: -.015em; }
+.qcol-icon { background: color-mix(in srgb, var(--qc) 12%, var(--panel)); }
+.qcol-item, .qcol-stats > div { background: var(--panel); border: 1.5px solid var(--card-line, var(--line)); transition: border-color .15s, background-color .15s; }
+.qcol-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+.qcol-btn { margin-top: auto; }
+/* Institutions : l'ancienne introduction en gros caractères est remplacée par la ligne d'explication commune */
+.in-lead { display: none; }
+/* Fiche en accès libre (02/12/2026) */
+.check.free { display: inline-grid; place-items: center; font-size: 15px; background: none; border: 0; }
+
+/* Accès premium (02/12/2026) : contenus visibles mais verrouillés */
+.prem-lock { display: flex; align-items: center; gap: 16px 20px; flex-wrap: wrap; padding: 22px 24px; border-radius: 16px; background: var(--card, var(--panel)); border: 1.5px dashed color-mix(in srgb, var(--accent) 45%, var(--line)); margin: 4px 0 12px; }
+.prem-lock .pl-ic { font-size: 30px; width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: var(--accent-soft); flex: none; }
+.prem-lock .pl-txt { flex: 1 1 260px; display: flex; flex-direction: column; gap: 4px; }
+.prem-lock .pl-txt strong { font-size: var(--fs-sub, 18px); }
+.prem-lock .pl-txt span { color: var(--muted); font-size: var(--fs-sec, 14px); }
+.prem-lock .pl-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.prem-lock.small { padding: 12px 14px; gap: 10px 14px; margin: 6px 0 8px; }
+.prem-lock.small .pl-ic { width: 40px; height: 40px; font-size: 20px; border-radius: 12px; }
+.prem-lock.small .pl-txt strong { font-size: var(--fs-body, 16px); }
+.prem-lock.small .pl-txt span { font-size: 12.5px; }
+.prem-lock.small .btn { padding: 7px 12px; font-size: 13.5px; }
+.poll-locked { position: relative; }
+.poll-locked .poll-row { filter: blur(4px); user-select: none; }
+.poll-lock { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; font-size: 13.5px; color: var(--accent); }
+.qcol-list.is-locked { opacity: .45; filter: grayscale(1); pointer-events: none; user-select: none; }
+.gl-entry.gl-locked .gl-head h2 { color: var(--muted); }
+.gl-lockline { margin: 4px 0 0; }
+
+/* Verrou premium unifié (02/12/2026) : grand ou compact, même style partout (remplace le flou du sondage) */
+.prem-lock { border-style: solid; border-color: var(--card-line, var(--line)); border-left: 4px solid var(--accent); }
+.prem-lock.small { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 10px 14px; margin: 8px 0; border-radius: 12px; font-size: var(--fs-sec, 14px); }
+.prem-lock.small .pl-ic { width: auto; height: auto; background: none; font-size: 16px; border-radius: 0; }
+.prem-lock.small .pl-txt { flex: 1 1 200px; display: block; color: var(--muted); }
+.prem-lock.small .pl-txt strong { color: var(--text); font-size: inherit; }
+.prem-lock.small .pl-links { display: flex; gap: 14px; font-weight: 600; white-space: nowrap; }
+.info-poll.is-locked { cursor: default; }
+.info-poll.is-locked .prem-lock.small { margin: 6px 0 0; text-align: left; }
+.gl-entry.gl-locked .prem-lock.small { margin: 6px 0 2px; }
+/* Glossaire : image (format paysage) à côté de la définition d'un mot */
+.gl-entry:not(.gl-pers) .gl-person { grid-template-columns: 220px 1fr; }
+.gl-entry:not(.gl-pers) .gl-photo img { width: 220px; height: 146px; object-position: 50% 50%; }
+@media (max-width: 560px) { .gl-entry:not(.gl-pers) .gl-person { grid-template-columns: 1fr; } .gl-entry:not(.gl-pers) .gl-photo img { width: 100%; height: 180px; } }
+
+/* Pastille du compte (02/12/2026) : contour vert quand on est connecté, rouge quand on ne l'est pas, au repos comme déplié au survol */
+.account-pill.on, .account-pill.on:hover, .account-pill.on:focus-visible, .account-pill.on.peek { border-color: #1e8e3e; }
+.account-pill:not(.on), .account-pill:not(.on):hover, .account-pill:not(.on):focus-visible, .account-pill:not(.on).peek { border-color: #d93025; }
+/* Aujourd'hui : fiche en cours (bleu, comme le bouton) */
+.day-status .st-cur { background: var(--accent-soft); color: var(--accent); }
+
+/* Lecteurs audio (02/12/2026) : boutons en bleu clair au repos, bleu foncé seulement au survol (ou au clavier) */
+.wave-player .wp-play, .wave-player .wp-stop, .mp-btn, .mp-play, .mp-stop { background: var(--accent-soft) !important; color: var(--accent) !important; box-shadow: none !important; filter: none !important; transition: background-color .15s, color .15s; }
+.wave-player .wp-play:hover, .wave-player .wp-stop:hover, .mp-btn:hover,
+.wave-player .wp-play:focus-visible, .wave-player .wp-stop:focus-visible, .mp-btn:focus-visible { background: var(--accent) !important; color: #fff !important; }
+.today-side .poll-second { display: block; font-size: 12.5px; font-weight: 600; color: var(--text); margin-top: 4px; }
+/* Intentions de vote (03/12/2026) : jusqu'à 5 lignes + duel de 2nd tour, sans faire défiler « Aujourd'hui » sur ordinateur */
+@media (min-width: 1051px) {
+  .today-side .info-poll { gap: 3px; }
+  .today-side .poll-rows { gap: 1px; }
+  .today-side .poll-row { font-size: 13px; line-height: 1.25; }
+  .today-side .poll-second { font-size: 11.5px; margin-top: 2px; line-height: 1.3; }
+}
+@media (min-width: 1051px) and (max-height: 640px) { .today-side .poll-second { display: none; } }
+/* Offres (03/12/2026) : étoile « premium » à la place de la couverture du livre */
+.promo-star { display: grid; place-items: center; font-size: 44px; background: linear-gradient(135deg, #fff3c4, #f6c64a); border-radius: 14px; aspect-ratio: 3 / 4; }
