@@ -2340,3 +2340,6 @@ nav a.active { font-weight: 650; }
 .pc-ms:hover .pc-tip, .pc-ms:focus-visible .pc-tip { opacity: 1; transform: translate(-50%, 0); }
 .pc-ms:first-child:hover .pc-tip, .pc-ms:first-child:focus-visible .pc-tip, .pc-ms:last-child:hover .pc-tip, .pc-ms:last-child:focus-visible .pc-tip { transform: none; }
 .pc-fill { min-width: 0; }
+
+/* Lecteur audio (02/12/2026) : le clic va toujours au bouton, jamais à l'icône qu'il contient */
+.wp-btns button svg, .mp-btn svg { pointer-events: none; }

@@ -818,7 +818,7 @@ function viewGlossary(slug) {
 
 /** Page introuvable (adresse d'une fiche, d'une séance ou d'un candidat qui n'existe plus). */
 function notFound() {
-  $view.innerHTML = `<div class="card lock-card"><div class="lock-ic">🔎</div><h1>Page introuvable</h1><p class="muted">Cette page n’existe pas ou plus.</p><div class="row wrap" style="justify-content:center;gap:10px"><a class="btn" href="#/today">Aujourd’hui</a><a class="btn secondary" href="#/program">Ma progression</a></div></div>`;
+  $view.innerHTML = `<div class="card lock-card"><div class="lock-ic">🔎</div><h1>Page introuvable</h1><p class="muted">Cette page n’existe pas ou plus.</p><div class="row wrap" style="justify-content:center;gap:10px"><a class="btn" href="#/today">Aujourd’hui</a><a class="btn secondary" href="#/program">Mes fiches</a></div></div>`;
 }
 function viewLesson(id) {
   const l = lessonById[id]; if (!l) return notFound();
@@ -852,12 +852,12 @@ function viewReview() {
 }
 
 let programQuery = '';
-/* « Ma progression » : les fiches rangées par thème (chacun démarre le parcours à une date différente).
+/* « Mes fiches » (ex-« Ma progression ») : les fiches rangées par thème (chacun démarre le parcours à une date différente).
    Les fiches validées dans le parcours sont en vert et consultables ; les autres sont grisées et bloquées. */
 function viewProgram() {
   const nOk = C.lessons.filter(isDone).length, total = C.lessons.length;
   const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  $view.innerHTML = `<h1>📚 Ma progression</h1>
+  $view.innerHTML = `<h1>📚 Mes fiches</h1>
     <section class="unlock-card">
       <div class="uc-count"><span class="uc-num">${nOk}<small>/${total}</small></span><span>fiche${nOk > 1 ? 's' : ''} débloquée${nOk > 1 ? 's' : ''}</span></div>
       <div class="uc-text"><h2>🔓 Comment débloquer les fiches ?</h2>
@@ -1088,7 +1088,8 @@ function updateMini() {
   const id = player.queue[player.i], onPage = id && document.querySelector(`.wave-player[data-wp="${CSS.escape(id)}"]`);
   m.hidden = !id || !!onPage;
   if (!id) return;
-  const pl = m.querySelector('.mp-play'); pl.innerHTML = player.playing ? ICON.pause : ICON.play; pl.setAttribute('aria-label', player.playing ? 'Pause' : 'Lecture');
+  const pl = m.querySelector('.mp-play'), st = player.playing ? 'pause' : 'play';
+  if (pl.dataset.st !== st) { pl.dataset.st = st; pl.innerHTML = ICON[st]; pl.setAttribute('aria-label', st === 'pause' ? 'Pause' : 'Lecture'); }
   const t = recapTitle(id.startsWith('pl:') ? id.slice(3).split('|')[0] : id); m.querySelector('.mp-title').textContent = t;
   m.querySelectorAll('.mp-txt, .mp-back').forEach((a) => { a.href = player.from || '#/today'; });
 }
@@ -1174,8 +1175,10 @@ function updateWaves() {
     const id = el.dataset.wp, d = waveData(id), f = waveFrac(id), on = Math.round(f * WAVE_BARS);
     const mine = player.queue.length > 0 && player.queue[player.i] === id;
     el.classList.toggle('playing', mine && player.playing);
-    el.querySelector('.wp-play').innerHTML = mine && player.playing ? ICON.pause : ICON.play;
-    el.querySelector('.wp-play').setAttribute('aria-label', mine && player.playing ? 'Pause' : 'Écouter');
+    // L'icône n'est redessinée que si elle change : la redessiner à chaque image (60 fois par seconde pendant la lecture)
+    // remplaçait le bouton sous le doigt ou la souris, et le clic « Pause » était souvent perdu (surtout sous Safari).
+    const pb = el.querySelector('.wp-play'), st = mine && player.playing ? 'pause' : 'play';
+    if (pb.dataset.st !== st) { pb.dataset.st = st; pb.innerHTML = ICON[st]; pb.setAttribute('aria-label', st === 'pause' ? 'Pause' : 'Écouter'); }
     el.querySelectorAll('.wp-wave i').forEach((b, k) => b.classList.toggle('on', k < on));
     const w = el.querySelector('.wp-wave'); w.setAttribute('aria-valuenow', String(Math.round(f * 100)));
     const now = el.querySelector('.wp-now');
