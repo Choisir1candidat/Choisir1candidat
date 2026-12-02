@@ -316,7 +316,7 @@ function quizRunner(el, items, { showSource = false, onFinish = () => {}, untilA
       if (!retry) { record(it, ok); if (ok) firstGood++; }
       if (ok) solved.add(it.id);
       else if (untilAll) queue.splice(Math.min(queue.length, i + 5), 0, { it, retry: true });
-      else if (!retry) queue.push({ it, retry: true });
+      // Hors Révision (séances, rappels, bilans) : chaque question n'est posée qu'une fois, juste ou faux.
       el.querySelector('.scorebar').outerHTML = scorebar();
       el.querySelector('.feedback').innerHTML = `<div class="fb ${ok ? 'fb-ok' : 'fb-ko'}"><strong>${ok ? '✅ Bonne réponse !' : (reveal ? '👀 Réponse affichée (comptée à revoir).' : '❌ Mauvaise réponse.')}</strong>
         ${ok ? '' : `<br>La bonne réponse était : <strong>« ${esc(q.choices[q.answer])} »</strong>.`}<div class="fb-expl">${md(q.explanation)}</div>${q.source && /^https:\/\//.test(q.source) ? `<div class="fb-expl small">Source : <a href="${esc(q.source)}" target="_blank" rel="noopener">${esc(q.sourceName || q.source.replace(/^https:\/\/(www\.)?/, '').split('/')[0])}</a></div>` : ''}</div>
