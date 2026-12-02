@@ -516,15 +516,28 @@ function renderNews() {
 /* « Mon parcours » : grande jauge des fiches étudiées, avec des paliers à atteindre (ils s'allument une fois franchis). */
 const PALIERS = [[0.1, '🌱', 'Premiers pas'], [0.25, '📜', 'Les bases'], [0.5, '⚖️', 'Mi-parcours'], [0.75, '🗳️', 'Presque prêt'], [1, '🏆', 'Prêt à voter']];
 function parcoursGauge(n, total, head = '') { // head : titre du cadre, mis sur la même ligne que le compteur (gain de hauteur)
-  const pct = total ? Math.min(100, (n / total) * 100) : 0;
-  const ms = PALIERS.map(([f, ic, lb]) => ({ need: Math.max(1, Math.round(f * total)), ic, lb, p: f * 100 }));
+  // Paliers espacés régulièrement (0, 25, 50, 75, 100 % de la barre) : le 1er au début de la barre (1re fiche validée),
+  // le dernier à la fin (toutes les fiches du site). La barre avance d'un palier à l'autre selon les fiches validées.
+  const last = PALIERS.length - 1;
+  const ms = PALIERS.map(([f, ic, lb], i) => ({ need: i === 0 ? 1 : i === last ? Math.max(1, total) : Math.max(i + 1, Math.round(f * total)), ic, lb, p: (i / last) * 100 }));
+  let frac = 0;
+  if (n >= ms[last].need) frac = 1;
+  else if (n > ms[0].need) { const i = ms.findIndex((m) => n < m.need) - 1; frac = (i + (n - ms[i].need) / (ms[i + 1].need - ms[i].need)) / last; }
+  const pct = Math.round(frac * 1000) / 10;
+  const fPct = total ? Math.min(100, Math.round((n / total) * 100)) : 0;
   const next = ms.find((m) => n < m.need);
   const nextTxt = `<span class="pc-next">${next ? `Prochain palier : ${next.ic} <strong>${next.lb}</strong> dans ${next.need - n} fiche${next.need - n > 1 ? 's' : ''}` : '🏆 Parcours terminé, bravo !'}</span>`;
-  const meta = `<div class="pc-meta"><span><strong>${n}/${total}</strong> fiches étudiées · ${Math.round(pct)} %</span>${nextTxt}</div>`;
+  const meta = `<div class="pc-meta"><span><strong>${n}/${total}</strong> fiches étudiées · ${fPct} %</span>${nextTxt}</div>`;
+  const pl = (k) => `${k} fiche${k > 1 ? 's' : ''}`;
+  const tip = (m, i) => {
+    const goal = i === last ? `toutes les fiches du site (${total})` : i === 0 ? 'ta 1re fiche' : pl(m.need);
+    return n >= m.need ? `${m.lb} : débloqué ✓ (${goal} validée${i === 0 ? '' : 's'})`
+      : `${m.lb} : valide ${goal} pour le débloquer · encore ${pl(m.need - n)}`;
+  };
   return `<div class="parcours" role="progressbar" aria-label="Fiches étudiées" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${n}">
     ${head ? `<div class="pc-head">${head}<div class="pc-meta">${nextTxt}</div></div>` : ''}
     <div class="pc-track"><div class="pc-fill" style="width:${pct}%"></div>
-      ${ms.map((m) => `<span class="pc-ms${n >= m.need ? ' on' : ''}${m === next ? ' next' : ''}" style="left:${m.p}%" title="${m.lb} : ${m.need} fiches"><i>${m.ic}</i><small>${m.lb}</small></span>`).join('')}</div>
+      ${ms.map((m, i) => `<span class="pc-ms${n >= m.need ? ' on' : ''}${m === next ? ' next' : ''}" style="left:${m.p}%;--p:${m.p}%" tabindex="0" aria-label="${esc(tip(m, i))}"><i>${m.ic}</i><small>${m.lb}</small><span class="pc-tip" role="tooltip">${esc(tip(m, i))}</span></span>`).join('')}</div>
     ${head ? '' : meta}</div>`;
 }
 /* Tuiles de résultats dans « Mon parcours » : ce que tu as déjà accompli (fiches, temps, quizz, révision, régularité, défi). */
