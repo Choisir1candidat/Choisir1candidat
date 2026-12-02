@@ -151,6 +151,11 @@ function termItems(l) {
   });
 }
 const allItemsOf = (l) => itemsOf(l).concat(termItems(l));
+let ITEM_INDEX = null;
+const itemById = (id) => { if (!ITEM_INDEX) ITEM_INDEX = new Map(C.lessons.flatMap(allItemsOf).map((it) => [it.id, it])); return ITEM_INDEX.get(id); };
+/* Séances en cours (S.runs[clé]) : étapes figées, étape courante et état de chaque quizz, pour reprendre exactement au même endroit. */
+const runOf = (key) => { S.runs = S.runs || {}; return S.runs[key]; };
+const endRun = (key) => { if (S.runs && S.runs[key]) { delete S.runs[key]; save(); } };
 /* Pastilles de catégorie sur chaque carte de question */
 const DISC_COLORS = { 'Idées politiques': '#7b3fbf', Institutions: '#0055a4', 'Méthode': '#5f6b7a', Histoire: '#a0522d', Droit: '#2f4f7f', 'Économie': '#1e8e3e',
   'Société': '#d9730d', 'Écologie': '#2a9d8f', International: '#c2185b', Candidats: '#8a6d00' };
@@ -265,10 +270,18 @@ function lessonContent(l, withTerms = true) {
 
 /** Enchaîne des questions dans un ordre aléatoire (choix mélangés aussi), avec score permanent,
  *  correction en vert/rouge et, comme Anki, les erreurs reposées une fois en fin de série. Appelle onFinish(score). */
-function quizRunner(el, items, { showSource = false, onFinish = () => {}, untilAll = false } = {}) {
+function quizRunner(el, items, { showSource = false, onFinish = () => {}, untilAll = false, state = null } = {}) {
   // untilAll : on enchaîne toutes les questions (ordre Anki) jusqu'à les avoir toutes réussies ; une erreur revient 4 questions plus loin.
-  const queue = (untilAll ? items : shuffle(items)).map((it) => ({ it, retry: false }));
+  // state (séances du parcours) : ordre des questions, réponses données et question en cours, enregistrés à chaque réponse.
+  let order = untilAll ? items : shuffle(items);
+  if (state && !untilAll) {
+    if (Array.isArray(state.order)) { const byId = new Map(items.map((it) => [it.id, it])); const o = state.order.map((id) => byId.get(id)).filter(Boolean); if (o.length === items.length) order = o; }
+    state.order = order.map((it) => it.id); state.ans = state.ans || {};
+  }
+  const queue = order.map((it) => ({ it, retry: false }));
   let i = 0, good = 0, answered = 0, firstGood = 0;
+  if (state && !untilAll) { i = state.i || 0; good = state.good || 0; answered = state.answered || 0; firstGood = state.firstGood || 0; }
+  const persist = () => { if (!state || untilAll) return; Object.assign(state, { i, good, answered, firstGood }); save(); };
   const solved = new Set(), remaining = () => items.length - solved.size;
   if (untilAll) {
     const finish = () => { const n = solved.size;
@@ -294,6 +307,7 @@ function quizRunner(el, items, { showSource = false, onFinish = () => {}, untilA
       ${perm.map((j, n) => `<button class="choice" data-j="${j}"><span class="key-hint">${QKEYS[n] || ''}</span><span class="grow">${esc(q.choices[j])}</span><span class="mark"></span></button>`).join('')}
       <div class="feedback"></div><p class="kbd-help">Clavier : ${perm.map((_, n) => `<kbd>${QKEYS[n]}</kbd>`).join(' ')} pour répondre · <kbd>Espace</kbd> pour voir la réponse, puis pour passer à la suite</p>`;
     let shown = false;
+    const replay = state && !untilAll && state.ans[i] !== undefined;
     // Clavier : A / Z / E choisissent une réponse ; Espace affiche la réponse, puis passe à la question suivante.
     QUIZ_KEYS.fn = (e) => {
       if (!el.isConnected) return false;
@@ -312,8 +326,11 @@ function quizRunner(el, items, { showSource = false, onFinish = () => {}, untilA
         if (k === q.answer) { x.classList.add('right'); x.querySelector('.mark').textContent = '✓'; }
         else if (k === j) { x.classList.add('wrong'); x.querySelector('.mark').textContent = '✗'; }
       });
-      answered++; if (ok) good++;
-      if (!retry) { record(it, ok); if (ok) firstGood++; }
+      if (!replay) {
+        answered++; if (ok) good++;
+        if (!retry) { record(it, ok); if (ok) firstGood++; }
+        if (state && !untilAll) { state.ans[i] = j; persist(); }
+      }
       if (ok) solved.add(it.id);
       else if (untilAll) queue.splice(Math.min(queue.length, i + 5), 0, { it, retry: true });
       // Hors Révision (séances, rappels, bilans) : chaque question n'est posée qu'une fois, juste ou faux.
@@ -321,10 +338,11 @@ function quizRunner(el, items, { showSource = false, onFinish = () => {}, untilA
       el.querySelector('.feedback').innerHTML = `<div class="fb ${ok ? 'fb-ok' : 'fb-ko'}"><strong>${ok ? '✅ Bonne réponse !' : (reveal ? '👀 Réponse affichée (comptée à revoir).' : '❌ Mauvaise réponse.')}</strong>
         ${ok ? '' : `<br>La bonne réponse était : <strong>« ${esc(q.choices[q.answer])} »</strong>.`}<div class="fb-expl">${md(q.explanation)}</div>${q.source && /^https:\/\//.test(q.source) ? `<div class="fb-expl small">Source : <a href="${esc(q.source)}" target="_blank" rel="noopener">${esc(q.sourceName || q.source.replace(/^https:\/\/(www\.)?/, '').split('/')[0])}</a></div>` : ''}</div>
         <button class="btn next ${i + 1 < queue.length ? 'q-next' : 'q-last'}">${i + 1 < queue.length ? 'Question suivante ↓' : (untilAll ? 'Voir le bilan' : 'Voir mon score')}</button>`;
-      el.querySelector('.next').addEventListener('click', () => { i++; draw(); });
+      el.querySelector('.next').addEventListener('click', () => { i++; persist(); draw(); });
       // Dernière question répondue : on débloque tout de suite la suite de la séance (avant, il fallait d'abord cliquer « Voir mon score »).
       if (!untilAll && i + 1 >= queue.length) onFinish(firstGood);
     }
+    if (replay) choose(state.ans[i]);
   };
   draw();
 }
@@ -605,24 +623,35 @@ function viewSession(key) {
   const day = planDay(key);
   if (!day) return notFound();
   if (day.kind === 'weekly') return viewWeekly(key);
-  const previous = unlocked().filter((l) => !day.lessons.includes(l));
-  const steps = [];
-  const due = dueItems(previous, 3);
-  if (due.length) steps.push({ type: 'recall', label: 'Rappel', items: due });
-  day.lessons.forEach((l) => {
-    steps.push({ type: 'lesson', label: 'Leçon', l });
-    if (l.terms?.length) steps.push({ type: 'vocab', label: 'Vocabulaire', l });
-    steps.push({ type: 'quiz', label: 'Quiz', l });
-    steps.push({ type: 'reflect', label: 'Réflexion', l });
-  });
-  if (!day.lessons.length) {
-    const pool = unlocked(); let items = dueItems(pool, 8);
-    if (!items.length) items = shuffle(pool.flatMap(itemsOf)).slice(0, 8);
-    if (items.length) steps.push({ type: 'recall', label: 'Révision', items });
+  // La séance en cours est enregistrée (S.runs) : en revenant, on retrouve les mêmes questions de rappel, l'étape et la question en cours.
+  let run = runOf(key);
+  if (!run || !Array.isArray(run.spec)) {
+    const previous = unlocked().filter((l) => !day.lessons.includes(l));
+    const spec = [];
+    const due = dueItems(previous, 3);
+    if (due.length) spec.push({ type: 'recall', label: 'Rappel', ids: due.map((it) => it.id) });
+    day.lessons.forEach((l) => {
+      spec.push({ type: 'lesson', label: 'Leçon', lid: l.id });
+      if (l.terms?.length) spec.push({ type: 'vocab', label: 'Vocabulaire', lid: l.id });
+      spec.push({ type: 'quiz', label: 'Quiz', lid: l.id });
+      spec.push({ type: 'reflect', label: 'Réflexion', lid: l.id });
+    });
+    if (!day.lessons.length) {
+      const pool = unlocked(); let items = dueItems(pool, 8);
+      if (!items.length) items = shuffle(pool.flatMap(itemsOf)).slice(0, 8);
+      if (items.length) spec.push({ type: 'recall', label: 'Révision', ids: items.map((it) => it.id) });
+    }
+    spec.push({ type: 'done', label: 'Terminé' });
+    run = S.runs[key] = { spec, step: 0, q: {} }; save();
   }
-  steps.push({ type: 'done', label: 'Terminé' });
-  let i = 0;
+  const steps = run.spec.map((x) => ({ ...x, l: x.lid ? lessonById[x.lid] : undefined, items: x.ids ? x.ids.map(itemById).filter(Boolean) : undefined }))
+    .filter((x) => x.type === 'done' || x.type === 'recall' ? (x.type === 'done' || x.items.length) : x.l);
+  let i = Math.min(run.step || 0, steps.length - 1);
+  const qstate = (k) => { run.q = run.q || {}; return (run.q[k] = run.q[k] || {}); };
+  let finished = false;
+  const drawDone = () => { finished = true; draw(); };
   const draw = () => {
+    if (!finished) { run.step = i; save(); }
     // On peut toujours passer à l'étape suivante, même au milieu d'un quizz (les réponses déjà données sont enregistrées) :
     // bloquer jusqu'à la dernière question, erreurs reposées comprises, a été jugé bloquant.
     const s = steps[i], needs = false;
@@ -635,10 +664,10 @@ function viewSession(key) {
     $view.innerHTML = h; main.scrollTop = 0;
     const el = document.getElementById('step');
     const enable = () => { const n = document.getElementById('next'); if (n) n.disabled = false; const hn = document.querySelector('.step-hint'); if (hn) hn.textContent = ''; };
-    if (s.type === 'recall') { el.innerHTML = `<h1>🔁 ${s.label === 'Rappel' ? 'Rappel du jour' : 'Révision'}</h1><p class="muted">Quelques questions des séances précédentes, au bon moment pour ne pas oublier.</p><div class="card" id="q"></div>`; quizRunner(document.getElementById('q'), s.items, { showSource: true, onFinish: enable }); }
+    if (s.type === 'recall') { el.innerHTML = `<h1>🔁 ${s.label === 'Rappel' ? 'Rappel du jour' : 'Révision'}</h1><p class="muted">Quelques questions des séances précédentes, au bon moment pour ne pas oublier.</p><div class="card" id="q"></div>`; quizRunner(document.getElementById('q'), s.items, { showSource: true, onFinish: enable, state: qstate(i) }); }
     if (s.type === 'lesson') { el.innerHTML = lessonContent(s.l, false); glossLink(el); }
     if (s.type === 'vocab') { el.innerHTML = `<h1>📖 Vocabulaire</h1><p class="muted">${esc(s.l.title)}</p><div id="fc"></div>`; flashcards(document.getElementById('fc'), s.l.terms); }
-    if (s.type === 'quiz') { el.innerHTML = `<h1>❓ Quizz</h1><p class="muted">${esc(s.l.title)}</p><div class="card" id="q"></div>`; quizRunner(document.getElementById('q'), itemsOf(s.l), { onFinish: enable }); }
+    if (s.type === 'quiz') { el.innerHTML = `<h1>❓ Quizz</h1><p class="muted">${esc(s.l.title)}</p><div class="card" id="q"></div>`; quizRunner(document.getElementById('q'), itemsOf(s.l), { onFinish: enable, state: qstate(i) }); }
     if (s.type === 'reflect') { el.innerHTML = `<h1>💡 Et toi ?</h1><div class="card">${reflection(s.l.id, s.l.reflection || "Qu'est-ce que tu retiens de cette leçon ?")}</div>`; bindJournal(el); }
     if (s.type === 'done') {
       const nxt = PLAN.find((d) => d.date > today()), pendAll = pendingDays(), pendNext = pendAll[0];
@@ -652,7 +681,7 @@ function viewSession(key) {
     }
     const back = document.getElementById('back'), next = document.getElementById('next');
     if (back) back.onclick = () => { i--; draw(); };
-    if (next) next.onclick = () => { i++; if (steps[i].type === 'done') completeSession(day); draw(); };
+    if (next) next.onclick = () => { i++; if (steps[i].type === 'done') { completeSession(day); endRun(key); i = steps.length - 1; return drawDone(); } draw(); };
   };
   draw();
 }
@@ -668,9 +697,12 @@ function viewWeekly(key) {
     <div class="card"><div class="box-title">💡 Réflexion de la semaine</div>${reflection(wk, "Qu'as-tu appris cette semaine qui t'a surpris ? Ton opinion a-t-elle bougé sur un sujet ?")}</div>
     <div class="row wrap"><button class="btn big ${sessionDone(day) ? 'green' : ''}" id="val">${sessionDone(day) ? '✓ Bilan terminé' : 'Valider mon bilan'}</button>
     ${sessionDone(day) && pendingDays()[0] ? `<a class="btn big" href="#/${pendingDays()[0].kind}/${pendingDays()[0].key}">Séance suivante →</a><span class="muted small">Encore ${pendingDays().length} pour être à jour</span>` : ''}</div>`;
-  quizRunner(document.getElementById('q'), shuffle(day.lessons.flatMap(itemsOf)).slice(0, 10), { showSource: true });
+  // Quizz du bilan : mêmes 10 questions et réponses gardées tant que le bilan n'est pas validé.
+  const wkey = 'weekly:' + key; let wrun = runOf(wkey);
+  if (!wrun || !Array.isArray(wrun.ids)) { wrun = S.runs[wkey] = { ids: shuffle(day.lessons.flatMap(itemsOf)).slice(0, 10).map((it) => it.id), q: {} }; save(); }
+  quizRunner(document.getElementById('q'), wrun.ids.map(itemById).filter(Boolean), { showSource: true, state: wrun.q });
   bindJournal($view);
-  document.getElementById('val').onclick = () => { completeSession(day); viewWeekly(key); };
+  document.getElementById('val').onclick = () => { completeSession(day); endRun(wkey); viewWeekly(key); };
 }
 
 /* ---------- Glossaire ----------
