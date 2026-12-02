@@ -1619,3 +1619,522 @@ window.PERSONNES = [
 }
 }
 ];
+// >>> PENSEURS ET FIGURES HISTORIQUES (02/12/2026, source : Encyclopédie Larousse, sans photo)
+window.PERSONNES = window.PERSONNES.concat([
+{
+"name": "Montesquieu",
+"sort": "Montesquieu",
+"role": "Philosophe et écrivain (Lumières)",
+"bio": "Magistrat bordelais et philosophe des Lumières, il compare les régimes politiques et cherche les conditions de la liberté.",
+"faits": [
+"1721 : Lettres persanes, satire de la société française.",
+"1748 : De l'esprit des lois, où il expose la séparation des pouvoirs.",
+"Sa pensée inspire la Constitution américaine et les révolutionnaires français."
+],
+"born": "1689",
+"died": "1755",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Charles_de_Secondat_baron_de_La_Br%C3%A8de_et_de_Montesquieu/133812"
+}
+},
+{
+"name": "Voltaire",
+"sort": "Voltaire",
+"role": "Écrivain et philosophe (Lumières)",
+"bio": "De son vrai nom François Marie Arouet, figure majeure des Lumières, il combat l'intolérance religieuse et l'arbitraire.",
+"faits": [
+"1734 : Lettres philosophiques, éloge des libertés anglaises.",
+"1763 : Traité sur la tolérance, après l'affaire Calas.",
+"Symbole de la liberté d'expression et de la critique du fanatisme."
+],
+"born": "1694",
+"died": "1778",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Fran%C3%A7ois_Marie_Arouet_dit_Voltaire/149270"
+}
+},
+{
+"name": "Jean-Jacques Rousseau",
+"sort": "Rousseau",
+"role": "Philosophe et écrivain (Lumières)",
+"bio": "Philosophe genevois, il pense la démocratie à partir de la souveraineté du peuple et de la volonté générale.",
+"faits": [
+"1755 : Discours sur l'origine de l'inégalité.",
+"1762 : Du contrat social et Émile ou De l'éducation.",
+"Ses idées inspirent les révolutionnaires, notamment les Jacobins."
+],
+"born": "1712",
+"died": "1778",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Jean-Jacques_Rousseau/141649"
+}
+},
+{
+"name": "Condorcet",
+"sort": "Condorcet",
+"role": "Philosophe, mathématicien et révolutionnaire",
+"bio": "Philosophe des Lumières et mathématicien, député à la Législative puis à la Convention, il défend l'instruction publique et les droits des femmes.",
+"faits": [
+"1785 : travaux sur les votes (le « paradoxe de Condorcet »).",
+"1792 : plan d'organisation de l'instruction publique.",
+"Proscrit sous la Terreur, il meurt en prison en 1794."
+],
+"born": "1743",
+"died": "1794",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Marie_Jean_Antoine_Nicolas_de_Caritat_marquis_de_Condorcet/114322"
+}
+},
+{
+"name": "Emmanuel Joseph Sieyès",
+"sort": "Sieyès",
+"role": "Homme politique de la Révolution",
+"bio": "Prêtre devenu théoricien de la Révolution, il donne au tiers état la conscience d'être la nation.",
+"faits": [
+"1789 : brochure Qu'est-ce que le tiers état ?",
+"Il inspire la transformation des états généraux en Assemblée nationale (juin 1789).",
+"1799 : participe au coup d'État de Bonaparte (18 Brumaire)."
+],
+"born": "1748",
+"died": "1836",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Emmanuel_Joseph_Siey%C3%A8s/144271"
+}
+},
+{
+"name": "Maximilien de Robespierre",
+"sort": "Robespierre",
+"role": "Révolutionnaire, chef des Jacobins",
+"bio": "Avocat d'Arras, député, chef de la Montagne et du club des Jacobins, il domine le Comité de salut public pendant la Terreur.",
+"faits": [
+"Défenseur du suffrage universel et de l'abolition de la peine de mort en 1791.",
+"1793-1794 : figure principale de la Terreur.",
+"Renversé le 9 thermidor an II (27 juillet 1794) et guillotiné."
+],
+"born": "1758",
+"died": "1794",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Maximilien_de_Robespierre/141190"
+}
+},
+{
+"name": "Napoléon III",
+"sort": "Napoléon III",
+"role": "Président de la République (1848-1852) puis empereur (1852-1870)",
+"bio": "Neveu de Napoléon Ier, premier président élu au suffrage universel (1848), il se fait empereur après le coup d'État du 2 décembre 1851.",
+"faits": [
+"Second Empire : industrialisation, chemins de fer, travaux d'Haussmann à Paris.",
+"1864 : reconnaissance du droit de grève.",
+"1870 : défaite de Sedan face à la Prusse et chute du régime."
+],
+"born": "1808",
+"died": "1873",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Napol%C3%A9on_III/134750"
+}
+},
+{
+"name": "Alexis de Tocqueville",
+"sort": "Tocqueville",
+"role": "Penseur politique et homme politique",
+"bio": "Magistrat, député puis ministre, il analyse la démocratie moderne et ses risques.",
+"faits": [
+"1835-1840 : De la démocratie en Amérique.",
+"Il met en garde contre la « tyrannie de la majorité ».",
+"1856 : L'Ancien Régime et la Révolution."
+],
+"born": "1805",
+"died": "1859",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Charles_Alexis_Henri_Cl%C3%A9rel_de_Tocqueville/146951"
+}
+},
+{
+"name": "Adolphe Thiers",
+"sort": "Thiers",
+"role": "Chef du pouvoir exécutif puis président de la République (1871-1873)",
+"bio": "Journaliste, historien et homme politique libéral, plusieurs fois ministre sous Louis-Philippe.",
+"faits": [
+"1871 : chef du pouvoir exécutif, il fait écraser la Commune de Paris.",
+"Premier président de la IIIe République (1871-1873).",
+"Il se rallie à une « République conservatrice »."
+],
+"born": "1797",
+"died": "1877",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Adolphe_Thiers/146617"
+}
+},
+{
+"name": "Léon Gambetta",
+"sort": "Gambetta",
+"role": "Homme politique républicain",
+"bio": "Avocat, chef des républicains, il incarne la défense nationale en 1870 et l'enracinement de la République.",
+"faits": [
+"4 septembre 1870 : participe à la proclamation de la République.",
+"Quitte Paris assiégé en ballon pour organiser la résistance.",
+"1881-1882 : président du Conseil."
+],
+"born": "1838",
+"died": "1882",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/L%C3%A9on_Gambetta/120756"
+}
+},
+{
+"name": "Jules Ferry",
+"sort": "Ferry",
+"role": "Homme politique, ministre de l'Instruction publique",
+"bio": "Avocat et républicain modéré, plusieurs fois ministre et président du Conseil sous la IIIe République.",
+"faits": [
+"1881-1882 : lois rendant l'école primaire gratuite, obligatoire et laïque.",
+"Partisan de l'expansion coloniale (Tunisie, Tonkin).",
+"Président du Conseil (1880-1881 et 1883-1885)."
+],
+"born": "1832",
+"died": "1893",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Jules_Fran%C3%A7ois_Camille_Ferry/119381"
+}
+},
+{
+"name": "Victor Hugo",
+"sort": "Hugo",
+"role": "Écrivain et homme politique",
+"bio": "Poète, romancier et dramaturge, il devient un grand défenseur de la République et des libertés.",
+"faits": [
+"S'exile pendant tout le Second Empire après le coup d'État de 1851.",
+"Combat la peine de mort et la misère (Les Misérables, 1862).",
+"Sénateur de la IIIe République ; funérailles nationales en 1885."
+],
+"born": "1802",
+"died": "1885",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Victor_Hugo/124393"
+}
+},
+{
+"name": "Émile Zola",
+"sort": "Zola",
+"role": "Écrivain, figure de l'affaire Dreyfus",
+"bio": "Romancier naturaliste (Les Rougon-Macquart), il s'engage pour la vérité dans l'affaire Dreyfus.",
+"faits": [
+"1885 : Germinal, sur la condition des mineurs.",
+"13 janvier 1898 : « J'accuse… ! » dans L'Aurore.",
+"Condamné, il s'exile un temps en Angleterre ; ses cendres sont au Panthéon."
+],
+"born": "1840",
+"died": "1902",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/%C3%89mile_Zola/150676"
+}
+},
+{
+"name": "Louise Michel",
+"sort": "Michel",
+"role": "Institutrice, figure de la Commune",
+"bio": "Institutrice et militante révolutionnaire, elle combat pendant la Commune de Paris.",
+"faits": [
+"1871 : participe à la Commune.",
+"Déportée en Nouvelle-Calédonie jusqu'à l'amnistie de 1880.",
+"Figure de l'anarchisme et du féminisme."
+],
+"born": "1830",
+"died": "1905",
+"fem": true,
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Louise_Michel/133081"
+}
+},
+{
+"name": "Olympe de Gouges",
+"sort": "Gouges",
+"role": "Femme de lettres, révolutionnaire",
+"bio": "Femme de lettres et militante, elle réclame l'émancipation des femmes pendant la Révolution.",
+"faits": [
+"1791 : Déclaration des droits de la femme et de la citoyenne.",
+"Dénonce aussi l'esclavage.",
+"Guillotinée en 1793 pour ses écrits contre les Montagnards."
+],
+"born": "1748",
+"died": "1793",
+"fem": true,
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Marie_Gouze_dite_Olympe_de_Gouges/121930"
+}
+},
+{
+"name": "Karl Marx",
+"sort": "Marx",
+"role": "Philosophe, économiste et révolutionnaire allemand",
+"bio": "Théoricien du socialisme, il analyse le capitalisme comme un système d'exploitation des travailleurs.",
+"faits": [
+"1848 : Manifeste du parti communiste, avec Friedrich Engels.",
+"1867 : premier livre du Capital.",
+"Sa pensée a inspiré les partis communistes et socialistes du monde entier."
+],
+"born": "1818",
+"died": "1883",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Karl_Marx/126631"
+}
+},
+{
+"name": "Pierre-Joseph Proudhon",
+"sort": "Proudhon",
+"role": "Théoricien socialiste et anarchiste",
+"bio": "Ouvrier imprimeur devenu penseur, il est l'un des fondateurs de l'anarchisme et du mutualisme.",
+"faits": [
+"1840 : Qu'est-ce que la propriété ? (« La propriété, c'est le vol »).",
+"Député en 1848.",
+"Défend un fédéralisme et des associations ouvrières plutôt que l'État."
+],
+"born": "1809",
+"died": "1865",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Pierre_Joseph_Proudhon/139696"
+}
+},
+{
+"name": "Émile Durkheim",
+"sort": "Durkheim",
+"role": "Sociologue, fondateur de la sociologie française",
+"bio": "Il fait de la sociologie une science, qui étudie les « faits sociaux » comme des choses.",
+"faits": [
+"1893 : De la division du travail social.",
+"1895 : Les Règles de la méthode sociologique.",
+"1897 : Le Suicide, où il développe la notion d'anomie."
+],
+"born": "1858",
+"died": "1917",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/%C3%89mile_Durkheim/117481"
+}
+},
+{
+"name": "Max Weber",
+"sort": "Weber",
+"role": "Sociologue, économiste et philosophe allemand",
+"bio": "Un des fondateurs de la sociologie moderne, il étudie le pouvoir, la religion et l'économie.",
+"faits": [
+"1905 : L'Éthique protestante et l'esprit du capitalisme.",
+"Distingue trois formes de domination légitime : traditionnelle, charismatique, légale-rationnelle.",
+"Définit l'État par le « monopole de la violence physique légitime »."
+],
+"born": "1864",
+"died": "1920",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Max_Weber/138958"
+}
+},
+{
+"name": "John Maynard Keynes",
+"sort": "Keynes",
+"role": "Économiste britannique",
+"bio": "Il défend l'intervention de l'État dans une économie capitaliste pour lutter contre le chômage.",
+"faits": [
+"1936 : Théorie générale de l'emploi, de l'intérêt et de la monnaie.",
+"1944 : participe à la conférence de Bretton Woods.",
+"Ses idées ont inspiré les politiques de relance des Trente Glorieuses."
+],
+"born": "1883",
+"died": "1946",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/John_Maynard_1_er_baron_Keynes/127345"
+}
+},
+{
+"name": "Adam Smith",
+"sort": "Smith",
+"role": "Économiste et philosophe écossais",
+"bio": "Père de l'économie politique classique, il montre les bienfaits de la division du travail et du marché.",
+"faits": [
+"1776 : Recherches sur la nature et les causes de la richesse des nations.",
+"Image de la « main invisible » du marché.",
+"Défenseur du libre-échange."
+],
+"born": "1723",
+"died": "1790",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Adam_Smith/144596"
+}
+},
+{
+"name": "Simone de Beauvoir",
+"sort": "Beauvoir",
+"role": "Philosophe et femme de lettres",
+"bio": "Philosophe existentialiste, compagne de Sartre, elle devient une figure majeure du féminisme.",
+"faits": [
+"1949 : Le Deuxième Sexe (« On ne naît pas femme : on le devient »).",
+"1954 : prix Goncourt pour Les Mandarins.",
+"1971 : signe le « manifeste des 343 » pour le droit à l'avortement."
+],
+"born": "1908",
+"died": "1986",
+"fem": true,
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Simone_de_Beauvoir/108086"
+}
+},
+{
+"name": "Raymond Aron",
+"sort": "Aron",
+"role": "Philosophe et sociologue",
+"bio": "Penseur libéral, éditorialiste, il analyse les sociétés industrielles et critique le communisme.",
+"faits": [
+"1955 : L'Opium des intellectuels.",
+"1967 : Les Étapes de la pensée sociologique.",
+"Longtemps éditorialiste au Figaro puis à L'Express."
+],
+"born": "1905",
+"died": "1983",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Raymond_Aron/106201"
+}
+},
+{
+"name": "Jean-Paul Sartre",
+"sort": "Sartre",
+"role": "Philosophe et écrivain",
+"bio": "Figure de l'existentialisme et de l'intellectuel engagé à gauche après 1945.",
+"faits": [
+"1943 : L'Être et le Néant.",
+"Fonde la revue Les Temps modernes (1945).",
+"1964 : refuse le prix Nobel de littérature."
+],
+"born": "1905",
+"died": "1980",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Jean-Paul_Sartre/143284"
+}
+},
+{
+"name": "Pierre Bourdieu",
+"sort": "Bourdieu",
+"role": "Sociologue",
+"bio": "Il étudie la reproduction des inégalités, le rôle de l'école et de la culture.",
+"faits": [
+"1964 : Les Héritiers (avec Jean-Claude Passeron).",
+"1979 : La Distinction, sur les goûts et les classes sociales.",
+"Notion de « capital culturel »."
+],
+"born": "1930",
+"died": "2002",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Pierre_Bourdieu/109786"
+}
+},
+{
+"name": "Hannah Arendt",
+"sort": "Arendt",
+"role": "Philosophe américaine d'origine allemande",
+"bio": "Réfugiée juive aux États-Unis, elle analyse les régimes totalitaires et la condition politique moderne.",
+"faits": [
+"1951 : Les Origines du totalitarisme.",
+"1963 : Eichmann à Jérusalem (« la banalité du mal »).",
+"Réflexion sur la liberté et l'action politique."
+],
+"born": "1906",
+"died": "1975",
+"fem": true,
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Hannah_Arendt/106045"
+}
+},
+{
+"name": "Gisèle Halimi",
+"sort": "Halimi",
+"role": "Avocate et femme politique",
+"bio": "Avocate engagée, elle défend des militants algériens puis la cause des femmes.",
+"faits": [
+"1972 : procès de Bobigny, qui prépare la légalisation de l'avortement.",
+"Cofondatrice de l'association Choisir la cause des femmes (1971).",
+"Députée de 1981 à 1984."
+],
+"born": "1927",
+"died": "2020",
+"fem": true,
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Gis%C3%A8le_Halimi/149681"
+}
+},
+{
+"name": "Charles Maurras",
+"sort": "Maurras",
+"role": "Écrivain et théoricien de l'Action française",
+"bio": "Théoricien du « nationalisme intégral », monarchiste et antisémite, il dirige l'Action française.",
+"faits": [
+"Antidreyfusard, il fonde la doctrine de l'Action française.",
+"Soutient le régime de Vichy.",
+"Condamné en 1945 à la réclusion à perpétuité pour intelligence avec l'ennemi."
+],
+"born": "1868",
+"died": "1952",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Charles_Maurras/132376"
+}
+},
+{
+"name": "Victor Schœlcher",
+"sort": "Schœlcher",
+"role": "Homme politique, artisan de l'abolition de l'esclavage",
+"bio": "Républicain, il fait de l'abolition de l'esclavage le combat de sa vie.",
+"faits": [
+"1848 : sous-secrétaire d'État à la Marine, il prépare le décret d'abolition du 27 avril 1848.",
+"Exilé sous le Second Empire.",
+"Sénateur inamovible sous la IIIe République ; ses cendres sont au Panthéon."
+],
+"born": "1804",
+"died": "1893",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Victor_Schoelcher/143570"
+}
+},
+{
+"name": "Jules Guesde",
+"sort": "Guesde",
+"role": "Homme politique socialiste",
+"bio": "Introducteur du marxisme en France, chef du courant socialiste révolutionnaire.",
+"faits": [
+"1880 : rédige avec Marx le programme du Parti ouvrier.",
+"1905 : participe à la fondation de la SFIO avec Jaurès.",
+"1914-1916 : ministre dans le gouvernement d'Union sacrée."
+],
+"born": "1845",
+"died": "1922",
+"src": {
+"name": "Encyclopédie Larousse",
+"url": "https://www.larousse.fr/encyclopedie/personnage/Mathieu_Jules_Basile_dit_Jules_Guesde/122576"
+}
+}
+]);
+// <<< PENSEURS

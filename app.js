@@ -722,17 +722,21 @@ function viewWeekly(key) {
    Les mots viennent du vocabulaire des fiches (data.js) ; glossary.js ajoute des citations sourcées et des schémas.
    Dans les fiches et les séances, la première occurrence de chaque mot renvoie vers sa définition. */
 const glossSlug = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// Catégories « Candidats » et « Méthode » retirées du glossaire (02/12/2026, jugées peu pertinentes) : leurs mots sont rangés ailleurs.
+const GL_MOVE = { tripartition: 'Idées politiques', ticket: 'Idées politiques', 'gauche réformiste': 'Idées politiques', horizons: 'Idées politiques',
+  parrainage: 'Institutions', constituante: 'Institutions', investiture: 'Institutions', 'contrat de coalition': 'Institutions', 'profession de foi': 'Institutions', "marge d'erreur": 'Société' };
+const glDisc = (k, d) => GL_MOVE[k] || (d === 'Droit' ? 'Institutions' : d === 'Candidats' || d === 'Méthode' ? 'Idées politiques' : d);
 const GLOSS = (() => {
   const m = new Map();
   C.lessons.forEach((l) => (l.terms || []).forEach((t) => {
     const k = t.term.trim().toLowerCase();
-    if (!m.has(k)) m.set(k, { term: t.term.trim(), def: t.definition, slug: glossSlug(t.term), disc: l.discipline === 'Droit' ? 'Institutions' : l.discipline, lessons: [] });
+    if (!m.has(k)) m.set(k, { term: t.term.trim(), def: t.definition, slug: glossSlug(t.term), disc: glDisc(k, l.discipline), lessons: [] });
     if (!m.get(k).lessons.includes(l)) m.get(k).lessons.push(l);
   }));
   // Mots ajoutés à la main (glossary.js › terms) : absents des fiches, rattachés aux fiches du même sujet.
   ((window.GLOSS_EXTRA || {}).terms || []).forEach((t) => {
     const k = t.term.trim().toLowerCase();
-    if (!m.has(k)) m.set(k, { term: t.term.trim(), def: t.definition, slug: glossSlug(t.term), disc: t.discipline, extra: true, lessons: (t.lessons || []).map((id) => C.lessons.find((l) => l.id === id)).filter(Boolean) });
+    if (!m.has(k)) m.set(k, { term: t.term.trim(), def: t.definition, src: t.source, nolink: !!t.nolink, slug: glossSlug(t.term), disc: glDisc(k, t.discipline), extra: true, lessons: (t.lessons || []).map((id) => C.lessons.find((l) => l.id === id)).filter(Boolean) });
   });
   // Personnalités (personnalites.js) : fiche biographique, triée par nom de famille.
   (window.PERSONNES || []).forEach((p) => {
@@ -745,7 +749,7 @@ const GLOSS = (() => {
 const glossBySlug = Object.fromEntries(GLOSS.map((g) => [g.slug, g]));
 // Formes recherchées dans le texte : « Salaire brut / net » → « salaire brut », « net » est trop vague et ignoré ; les parenthèses sont retirées.
 const glossForms = (g) => g.term.replace(/\s*\(.*?\)\s*/g, ' ').split(/\s*\/\s*/).map((x) => x.trim()).filter((x) => x.length >= 3);
-const GLOSS_RX = GLOSS.map((g) => ({ g, rx: new RegExp(`(?<![\\p{L}\\p{N}])(${glossForms(g).map((f) => f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}\\p{N}])`, 'iu') }))
+const GLOSS_RX = GLOSS.filter((g) => !g.nolink).map((g) => ({ g, rx: new RegExp(`(?<![\\p{L}\\p{N}])(${glossForms(g).map((f) => f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}\\p{N}])`, 'iu') }))
   .filter((x) => glossForms(x.g).length).sort((a, b) => b.g.term.length - a.g.term.length);
 function glossLink(root) {
   if (!root) return;
@@ -765,7 +769,7 @@ function glossLink(root) {
     }
   });
 }
-const GL_CATS = ['Personnalités', 'Histoire', 'Institutions', 'Idées politiques', 'Candidats', 'Économie', 'Société', 'Écologie', 'International', 'Méthode'];
+const GL_CATS = ['Personnalités', 'Histoire', 'Institutions', 'Idées politiques', 'Économie', 'Société', 'Écologie', 'International'];
 const GL_COLOR = (d) => (d === 'Personnalités' ? '#37474f' : DISC_COLORS[d] || '#5f6b7a');
 function viewGlossary(slug) {
   const X = window.GLOSS_EXTRA || { quotes: {}, diagrams: {} };
@@ -773,21 +777,23 @@ function viewGlossary(slug) {
   const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
   const person = (p) => `<div class="gl-person">
       ${p.img ? `<figure class="gl-photo"><img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy"><figcaption>${esc(p.credit.by)}${p.credit.lic ? ` · <a href="${esc(p.credit.url)}" target="_blank" rel="noopener">${esc(p.credit.lic)}</a>` : ''}</figcaption></figure>` : ''}
-      <div class="gl-pbody"><p class="gl-dates">${p.born ? `Né${/^(Simone|Édith|Élisabeth|Marine)\b/.test(p.name) ? 'e' : ''} le ${esc(p.born)}` : ''}${p.died ? ` · mort${/^(Simone|Édith|Élisabeth|Marine)\b/.test(p.name) ? 'e' : ''} le ${esc(p.died)}` : ''}</p>
+      <div class="gl-pbody"><p class="gl-dates">${(() => { const e = p.fem || /^(Simone|Édith|Élisabeth|Marine)\b/.test(p.name) ? 'e' : '', d = (x) => (/^\d{3,4}$/.test(x) ? `en ${x}` : `le ${x}`);
+        return `${p.born ? `Né${e} ${esc(d(p.born))}` : ''}${p.died ? ` · mort${e} ${esc(d(p.died))}` : ''}`; })()}</p>
       <p class="gl-def"><b>${esc(p.role)}</b></p><p>${esc(p.bio)}</p>
       <h3 class="gl-facts-t">Faits importants</h3><ul class="gl-facts">${p.faits.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
-      <p class="gl-seen muted small">Pour en savoir plus : <a href="${esc(p.wiki)}" target="_blank" rel="noopener">Wikipédia</a></p></div></div>`;
+      <p class="gl-seen muted small">${p.src ? `Source : <a href="${esc(p.src.url)}" target="_blank" rel="noopener">${esc(p.src.name)}</a>` : `Pour en savoir plus : <a href="${esc(p.wiki)}" target="_blank" rel="noopener">Wikipédia</a>`}</p></div></div>`;
   const entry = (g) => {
     const qt = X.quotes[g.key], dg = X.diagrams[g.key], D = window.DIAGRAMS && window.DIAGRAMS.all, p = g.person;
     const text = p ? [p.name, p.role, p.bio, ...p.faits].join(' ') : g.term + ' ' + g.def;
     return `<article class="card gl-entry${p ? ' gl-pers' : ''}" id="gl-${g.slug}" data-cat="${esc(g.disc)}" data-text="${esc(text.toLowerCase())}" style="--pc:${GL_COLOR(g.disc)}" hidden>
       <div class="gl-head"><h2>${esc(g.term)}</h2><span class="qpill" style="--pc:${GL_COLOR(g.disc)}">${esc(g.disc)}</span></div>
-      ${p ? person(p) : `<p class="gl-def">${esc(g.def)}</p>`}
+      ${p ? person(p) : `<p class="gl-def">${esc(g.def)}</p>${g.src ? `<p class="gl-src muted small">Source : <a href="${esc(g.src.url)}" target="_blank" rel="noopener">${esc(g.src.name)}</a></p>` : ''}`}
       ${qt ? `<blockquote class="gl-quote">« ${esc(qt.text)} »<footer>${esc(qt.author)} · <a href="${esc(qt.source.url)}" target="_blank" rel="noopener">${esc(qt.source.name)}</a></footer></blockquote>` : ''}
       ${dg && D && D[dg] ? `<details class="gl-diagram"><summary>📊 Voir le schéma</summary>${D[dg]()}</details>` : ''}
       ${g.lessons.length ? `<p class="gl-seen muted small">${g.extra ? 'Pour aller plus loin' : 'Vu dans'} : ${g.lessons.map((l) => `<a href="#/lesson/${l.id}">${esc(l.title)}</a>`).join(' · ')}</p>` : ''}</article>`;
   };
   $view.innerHTML = `<h1>📖 Glossaire</h1>
+    <p class="page-lead">ⓘ ${GLOSS.filter((g) => !g.person).length} mots et ${GLOSS.filter((g) => g.person).length} personnalités pour comprendre la vie politique, avec des définitions tirées de sources officielles et encyclopédiques.</p>
     <input type="search" id="gl-search" class="gl-search" placeholder="Chercher un mot ou une personnalité parmi ${GLOSS.length} (ex. 49.3, laïcité, de Gaulle…)" aria-label="Chercher dans le glossaire">
     <div class="gl-cats"><button type="button" class="gl-cat gl-all" data-cat="*" style="--pc:var(--accent)" aria-pressed="false"><b>Toutes catégories</b><span>${plural(GLOSS.length, 'entrée')}</span></button>${cats.map((c) => `<button type="button" class="gl-cat" data-cat="${esc(c.d)}" style="--pc:${GL_COLOR(c.d)}" aria-pressed="false"><b>${esc(c.d)}</b><span>${plural(c.n, c.d === 'Personnalités' ? 'fiche' : 'mot')}</span></button>`).join('')}</div>
     <p class="gl-count muted small" hidden></p>
@@ -858,6 +864,7 @@ function viewProgram() {
   const nOk = C.lessons.filter(isDone).length, total = C.lessons.length;
   const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   $view.innerHTML = `<h1>📚 Mes fiches</h1>
+    <p class="page-lead">ⓘ Toutes les fiches, rangées par thème. Celles que tu as validées dans ton parcours sont consultables à tout moment.</p>
     <section class="unlock-card">
       <div class="uc-count"><span class="uc-num">${nOk}<small>/${total}</small></span><span>fiche${nOk > 1 ? 's' : ''} débloquée${nOk > 1 ? 's' : ''}</span></div>
       <div class="uc-text"><h2>🔓 Comment débloquer les fiches ?</h2>
@@ -1300,16 +1307,17 @@ function viewQuiz() {
   const done = (t) => statementsFor(t).length && statementsFor(t).every((s) => S.matchAnswers[s.id] !== undefined);
   const due = (() => { const t = keyOf(today()); return C.lessons.flatMap(allItemsOf).filter((it) => S.memory[it.id] && S.memory[it.id].due <= t).length; })();
   $view.innerHTML = `<h1>🧩 Questionnaires</h1>
+    <p class="page-lead">ⓘ Compare tes idées aux programmes, puis révise et teste ce que tu as appris dans les fiches.</p>
     <div class="quiz-cols">
-      <section class="qcol qcol-match"><div class="qcol-icon">🧭</div><h2>De quel candidat suis-je proche ?</h2>
+      <section class="qcol qcol-match" style="--qc:var(--accent)"><div class="qcol-icon">🧭</div><h2>De quel candidat suis-je proche ?</h2>
         <p>Donne ton avis sur quelques affirmations et découvre ton pourcentage de proximité avec chaque candidat.</p>
         <div class="qcol-list">${themes.map((t) => `<a class="qcol-item" href="#/match/${t.id}"><span>${esc(t.title)}</span><small>${done(t.id) ? '✓ fait' : statementsFor(t.id).length + ' questions'}</small></a>`).join('')}</div>
         <a class="btn big qcol-btn" href="#/match/all">Tous les thèmes · résultat global →</a></section>
-      <section class="qcol"><div class="qcol-icon">🔁</div><h2>Révision</h2><p class="muted small" style="margin-top:-6px">Répétition espacée</p>
+      <section class="qcol" style="--qc:#1e8e3e"><div class="qcol-icon">🔁</div><h2>Révision</h2><p class="muted small" style="margin-top:-6px">Répétition espacée</p>
         <p>Toutes les questions du site (fiches et vocabulaire), celles des fiches déjà vues en premier, jusqu'à les avoir toutes réussies. Tes erreurs reviennent dès le lendemain, les questions bien sues de plus en plus rarement.</p>
         <div class="qcol-stats"><div><b>${C.lessons.flatMap(allItemsOf).length}</b><span>questions disponibles</span></div><div><b>${due}</b><span>à revoir aujourd'hui</span></div><div><b>${mastered()}</b><span>maîtrisées</span></div></div>
         <a class="btn big qcol-btn" href="#/review">Réviser →</a></section>
-      <section class="qcol"><div class="qcol-icon">⚡</div><h2>Défi chrono</h2><p class="muted small" style="margin-top:-6px">60 secondes</p>
+      <section class="qcol" style="--qc:#e08600"><div class="qcol-icon">⚡</div><h2>Défi chrono</h2><p class="muted small" style="margin-top:-6px">60 secondes</p>
         <p>Réponds juste au plus de questions possible en une minute, tirées des fiches déjà vues.</p>
         <div class="qcol-stats"><div><b>${S.bestChrono || 0}</b><span>meilleur score</span></div></div>
         <a class="btn big qcol-btn" href="#/chrono">Lancer le défi →</a></section>
@@ -2061,8 +2069,8 @@ function viewInstitutions() {
   const node = (cls, ic, title, sub, items, href) => `<${href ? `a href="${href}"` : 'div'} class="in-node ${cls}"><div class="in-head"><span class="in-ic">${ic}</span><span><strong>${title}</strong><small>${sub}</small></span></div>${items ? `<ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul>` : ''}</${href ? 'a' : 'div'}>`;
   const link = (dir, txt, cls = '') => `<div class="in-link ${cls}"><span class="in-arrow" aria-hidden="true">${dir}</span><span>${txt}</span></div>`;
   const down = (txt) => `<div class="in-down" aria-hidden="false"><span aria-hidden="true">↓</span>${txt}</div>`;
-  $view.innerHTML = `<h1>🏛️ Qui fait quoi en France ?</h1>
-    <p class="lead in-lead">Les institutions de la V<sup>e</sup> République en un coup d'œil : qui élit qui, qui fait les lois, qui les applique et qui les contrôle.</p>
+  $view.innerHTML = `<h1>🏛️ Institutions</h1>
+    <p class="page-lead">ⓘ Qui fait quoi en France ? Les institutions de la V<sup>e</sup> République en un coup d'œil : qui élit qui, qui fait les lois, qui les applique et qui les contrôle.</p>
     <div class="in-legend"><span class="lg lg-exe">Exécutif · gouverne</span><span class="lg lg-leg">Législatif · vote les lois</span><span class="lg lg-jus">Contrôle et justice</span><span class="lg lg-loc">Territoires</span><span class="lg lg-eu">Europe</span></div>
 
     <section class="in-people">

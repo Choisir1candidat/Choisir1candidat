@@ -2343,3 +2343,21 @@ nav a.active { font-weight: 650; }
 
 /* Lecteur audio (02/12/2026) : le clic va toujours au bouton, jamais à l'icône qu'il contient */
 .wp-btns button svg, .mp-btn svg { pointer-events: none; }
+
+/* Glossaire (02/12/2026) : personnage sans photo sur toute la largeur ; source sous chaque définition */
+.gl-person:not(:has(.gl-photo)) { grid-template-columns: 1fr; }
+.gl-src { margin-top: 6px; }
+
+/* Harmonisation des pages (02/12/2026) : même en-tête partout (titre du menu + ligne d'explication grise),
+   cadres des Questionnaires au liseré coloré comme les colonnes de « Candidats et programmes », même style de sélection. */
+.page-lead { margin: -4px 0 16px; padding-bottom: 12px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: var(--fs-sec, 14px); line-height: 1.5; }
+.page-lead sup { font-size: .7em; }
+.disclaimer { padding-bottom: 10px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.qcol, .qcol-match { --qc: var(--accent); background: var(--card, var(--panel)); border: 1px solid var(--card-line, var(--line)); border-top: 4px solid var(--qc); border-radius: 16px; }
+.qcol h2 { color: var(--qc); font-size: var(--fs-card, 22px); font-weight: 750; letter-spacing: -.015em; }
+.qcol-icon { background: color-mix(in srgb, var(--qc) 12%, var(--panel)); }
+.qcol-item, .qcol-stats > div { background: var(--panel); border: 1.5px solid var(--card-line, var(--line)); transition: border-color .15s, background-color .15s; }
+.qcol-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+.qcol-btn { margin-top: auto; }
+/* Institutions : l'ancienne introduction en gros caractères est remplacée par la ligne d'explication commune */
+.in-lead { display: none; }
