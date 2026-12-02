@@ -614,7 +614,7 @@ function parcoursStats() {
   return `<div class="pc-stats">${tiles.map(([ic, v, lb]) => `<div class="pc-stat"><span class="pcs-ic" aria-hidden="true">${ic}</span><strong>${v}</strong><small>${lb}</small></div>`).join('')}</div>`;
 }
 /* Dernier sondage affiché dans « Aujourd'hui » (demande du 01/12/2026). Un seul sondage, identifié, avec la fourchette publiée
-   par l'institut et la mention obligatoire de la marge d'erreur. À mettre à jour à la main (ou par la tâche quotidienne). */
+   par l'institut et la mention obligatoire de la marge d'erreur. Valeur par défaut : la tâche hebdomadaire met à jour update.json › poll (dernier sondage Ifop ou Ipsos) ; poll.json = copie de réserve. */
 const POLL = {
   url: 'https://www.ipsos.com/fr-fr/presidentielle-2027-melenchon-progresse-le-pen-reste-en-tete',
   top: [['Marine Le Pen', '32-33,5 %'], ['Jean-Luc Mélenchon', '17 %'], ['Raphaël Glucksmann', '13-15,5 %'], ['Édouard Philippe', '13-15 %']],
@@ -1594,18 +1594,23 @@ function applyUpdate(u) {
   // Questions : on ne remplace jamais la liste (la progression est liée à la position de chaque question).
   const okQuiz = (q) => q && typeof q.question === 'string' && Array.isArray(q.choices) && q.choices.length >= 2 && Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.choices.length && typeof q.explanation === 'string';
   Object.entries(u.quizFixes || {}).forEach(([id, fixes]) => { const l = lessonById[id]; if (!l) return; Object.entries(fixes || {}).forEach(([k, q]) => { if (l.quizzes[k] && okQuiz(q)) l.quizzes[k] = q; }); });
+  // Intentions de vote (poll.json, tâche hebdomadaire) : dernier sondage Ifop ou Ipsos, s'il est complet
+  const pl = u.poll; if (pl && typeof pl.url === 'string' && /^https:\/\/(www\.)?(ifop\.com|ipsos\.com)\//.test(pl.url) && Array.isArray(pl.top) && pl.top.length && typeof pl.label === 'string') Object.assign(POLL, { url: pl.url, top: pl.top.slice(0, 4), label: pl.label });
   Object.entries(u.quizAdds || {}).forEach(([id, arr]) => { const l = lessonById[id]; if (!l || !Array.isArray(arr)) return; arr.forEach((q) => { if (okQuiz(q) && !l.quizzes.some((x) => x.question === q.question)) l.quizzes.push(q); }); });
 }
 async function runUpdates() {
   try {
     const r = await fetch('update.json?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) return;
-    const u = await r.json(); UPD = { at: new Date().toISOString(), update: u }; applyUpdate(u); renderNews();
+    const u = await r.json();
+    // Intentions de vote : la tâche hebdomadaire écrit update.json › poll ; poll.json garde une copie de réserve. On prend la plus récente.
+    try { const rp = await fetch('poll.json?t=' + Date.now(), { cache: 'no-store' }); if (rp.ok) { const pj = await rp.json(); if (!u.poll || String(pj.checkedAt || '') > String(u.poll.checkedAt || '')) u.poll = pj; } } catch (_) {}
+    UPD = { at: new Date().toISOString(), update: u }; applyUpdate(u); renderNews();
     try { localStorage.setItem('c1c-upd', JSON.stringify(u)); } catch (_) {}
     // Aujourd'hui : on met à jour le nombre de candidats sur place (sans redessiner la page ni couper l'audio).
     const cc = document.querySelector('[data-cand-count]'); if (cc) { cc.textContent = K.officialCount || K.candidates.length + (K.others || []).length; const cl = document.querySelector('[data-cand-label]'); if (cl) cl.textContent = K.officialCount ? 'candidats officiels' : 'candidats déclarés'; }
     const name = (location.hash || '#/today').split('/')[1];
-    if (['candidates', 'candidate', 'quiz', 'lesson', 'settings', 'decision'].includes(name)) { const y = main.scrollTop; route(); main.scrollTop = y; }
+    if (['today', 'candidates', 'candidate', 'quiz', 'lesson', 'settings', 'decision'].includes(name) && !(name === 'today' && player.playing)) { const y = main.scrollTop; route(); main.scrollTop = y; }
   } catch (_) {}
 }
 
