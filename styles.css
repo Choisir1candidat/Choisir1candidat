@@ -2363,3 +2363,22 @@ nav a.active { font-weight: 650; }
 .in-lead { display: none; }
 /* Fiche en accès libre (02/12/2026) */
 .check.free { display: inline-grid; place-items: center; font-size: 15px; background: none; border: 0; }
+
+/* Accès premium (02/12/2026) : contenus visibles mais verrouillés */
+.prem-lock { display: flex; align-items: center; gap: 16px 20px; flex-wrap: wrap; padding: 22px 24px; border-radius: 16px; background: var(--card, var(--panel)); border: 1.5px dashed color-mix(in srgb, var(--accent) 45%, var(--line)); margin: 4px 0 12px; }
+.prem-lock .pl-ic { font-size: 30px; width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: var(--accent-soft); flex: none; }
+.prem-lock .pl-txt { flex: 1 1 260px; display: flex; flex-direction: column; gap: 4px; }
+.prem-lock .pl-txt strong { font-size: var(--fs-sub, 18px); }
+.prem-lock .pl-txt span { color: var(--muted); font-size: var(--fs-sec, 14px); }
+.prem-lock .pl-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.prem-lock.small { padding: 12px 14px; gap: 10px 14px; margin: 6px 0 8px; }
+.prem-lock.small .pl-ic { width: 40px; height: 40px; font-size: 20px; border-radius: 12px; }
+.prem-lock.small .pl-txt strong { font-size: var(--fs-body, 16px); }
+.prem-lock.small .pl-txt span { font-size: 12.5px; }
+.prem-lock.small .btn { padding: 7px 12px; font-size: 13.5px; }
+.poll-locked { position: relative; }
+.poll-locked .poll-row { filter: blur(4px); user-select: none; }
+.poll-lock { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; font-size: 13.5px; color: var(--accent); }
+.qcol-list.is-locked { opacity: .45; filter: grayscale(1); pointer-events: none; user-select: none; }
+.gl-entry.gl-locked .gl-head h2 { color: var(--muted); }
+.gl-lockline { margin: 4px 0 0; }
