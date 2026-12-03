@@ -2436,3 +2436,11 @@ a.promo.xmas .xm-price b { display: inline-block; font-size: clamp(46px, 4.2vw, 
 .promo.xmas:not(.wide) .xm-deco svg { width: 40px; }
 @media (max-width: 1050px) { .promo.xmas.wide { grid-template-columns: auto minmax(0, 1fr); } .promo.xmas.wide .xm-deco { display: none; } }
 @media (max-width: 760px) { .promo.xmas.wide { grid-template-columns: minmax(0, 1fr); } }
+
+/* Accroche du bandeau « Mon parcours » avant de commencer (03/12/2026) : titre net, sous-titre aéré. */
+.today-main .day-go-mini .dgm-hook { margin: 0; max-width: 34em; font-family: var(--font-display); font-size: 22px; font-weight: 700; line-height: 1.25; letter-spacing: -.018em; color: #fff; text-wrap: balance; }
+.today-main .day-go-mini .dgm-year { color: #f6d77a; }
+.today-main .day-go-mini .dgm-sub { margin: 0; max-width: 40em; font-size: 15.5px; line-height: 1.5; color: rgba(255,255,255,.82); text-wrap: pretty; }
+.today-main .day-go-mini .dgm-sub strong { color: #fff; font-weight: 650; }
+@media (min-width: 1051px) and (max-height: 860px) { .today-main .day-go-mini .dgm-hook { font-size: 19px; } .today-main .day-go-mini .dgm-sub { font-size: 14.5px; line-height: 1.4; } }
+@media (max-width: 600px) { .today-main .day-go-mini .dgm-hook { font-size: 19px; } .today-main .day-go-mini .dgm-sub { font-size: 14.5px; } }
