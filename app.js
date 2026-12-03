@@ -900,10 +900,11 @@ function viewGlossary(slug) {
     const qt = X.quotes[g.key], dg = X.diagrams[g.key], D = window.DIAGRAMS && window.DIAGRAMS.all, p = g.person;
     if (glLocked(g)) return `<article class="card gl-entry gl-locked" id="gl-${g.slug}" data-cat="${esc(g.disc)}" data-term="${esc(glNorm(g.term))}" data-text="${esc(glNorm(g.term))}" style="--pc:${GL_COLOR(g.disc)}" hidden>
       <div class="gl-head"><h2>${esc(g.term)}</h2><span class="qpill" style="--pc:${GL_COLOR(g.disc)}">🔒 ${esc(g.disc)}</span></div>${premiumLock(p ? 'Fiche biographique' : 'Définition', true)}</article>`;
-    const text = p ? [p.name, p.role, p.bio, ...p.faits].join(' ') : g.term + ' ' + g.def;
+    const more = (window.GLOSS_MORE || {})[g.term.trim().toLowerCase()] || [];
+    const text = p ? [p.name, p.role, p.bio, ...p.faits].join(' ') : g.term + ' ' + g.def + ' ' + more.join(' ');
     return `<article class="card gl-entry${p ? ' gl-pers' : ''}" id="gl-${g.slug}" data-cat="${esc(g.disc)}" data-term="${esc(glNorm(g.term))}" data-text="${esc(glNorm(text))}" style="--pc:${GL_COLOR(g.disc)}" hidden>
       <div class="gl-head"><h2>${esc(g.term)}</h2><span class="qpill" style="--pc:${GL_COLOR(g.disc)}">${esc(g.disc)}</span></div>
-      ${p ? person(p) : g.img ? `<div class="gl-person"><figure class="gl-photo"><img src="${esc(g.img)}" alt="${esc(g.term)}" loading="lazy"><figcaption>${esc(g.credit.by)}${g.credit.lic ? ` · <a href="${esc(g.credit.url)}" target="_blank" rel="noopener">${esc(g.credit.lic)}</a>` : ''}</figcaption></figure><div class="gl-pbody"><p class="gl-def">${esc(g.def)}</p></div></div>` : `<p class="gl-def">${esc(g.def)}</p>`}
+      ${p ? person(p) : g.img ? `<div class="gl-person"><figure class="gl-photo"><img src="${esc(g.img)}" alt="${esc(g.term)}" loading="lazy"><figcaption>${esc(g.credit.by)}${g.credit.lic ? ` · <a href="${esc(g.credit.url)}" target="_blank" rel="noopener">${esc(g.credit.lic)}</a>` : ''}</figcaption></figure><div class="gl-pbody"><p class="gl-def">${esc(g.def)}</p>${more.map((x) => `<p class="gl-more">${esc(x)}</p>`).join('')}</div></div>` : `<p class="gl-def">${esc(g.def)}</p>${more.map((x) => `<p class="gl-more">${esc(x)}</p>`).join('')}`}
       ${qt ? `<blockquote class="gl-quote">« ${esc(qt.text)} »<footer>${esc(qt.author)} · <a href="${esc(qt.source.url)}" target="_blank" rel="noopener">${esc(qt.source.name)}</a></footer></blockquote>` : ''}
       ${dg && D && D[dg] ? `<details class="gl-diagram"><summary>📊 Voir le schéma</summary>${D[dg]()}</details>` : ''}
       ${g.lessons.length ? `<p class="gl-seen muted small">${g.extra ? 'Pour aller plus loin' : 'Vu dans'} : ${g.lessons.map((l) => `<a href="#/lesson/${l.id}">${esc(l.title)}</a>`).join(' · ')}</p>` : ''}</article>`;

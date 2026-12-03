@@ -2455,3 +2455,7 @@ a.promo.xmas .xm-price b { display: inline-block; font-size: clamp(46px, 4.2vw, 
 .qcol-lockall .prem-lock { flex: 1; flex-direction: column; justify-content: center; text-align: center; margin: 6px 0 0; }
 .qcol-lockall .prem-lock .pl-txt { flex: none; align-items: center; }
 .qcol-lockall .prem-lock .pl-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+
+/* Glossaire : paragraphes détaillés sous la définition */
+.gl-entry .gl-def { font-weight: 500; }
+.gl-entry .gl-more { margin: 8px 0 0; line-height: 1.55; }
