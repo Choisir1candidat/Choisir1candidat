@@ -128,7 +128,7 @@ const glLocked = (g) => !PREMIUM && GL_LOCKED.has(g.disc);
 const premiumLock = (what, small) => small
   ? `<div class="prem-lock small"><span class="pl-ic" aria-hidden="true">🔒</span><span class="pl-txt"><strong>${what}</strong> · réservé aux membres premium</span><span class="pl-links"><a href="soutenir.html">Devenir premium</a><a href="#/account">${user ? 'J’ai un code' : 'Se connecter'}</a></span></div>`
   : `<div class="prem-lock"><div class="pl-ic" aria-hidden="true">🔒</div>
-  <div class="pl-txt"><strong>${what}</strong><span>Réservé aux membres premium : l’accès premium (${premiumPriceTxt()}, sur Tipeee) débloque tout le site, sans limite.</span></div>
+  <div class="pl-txt"><strong>${what}</strong><span>Débloque tout le site, sans limite.</span></div>
   <div class="pl-btns"><a class="btn" href="soutenir.html">Devenir premium</a><a class="btn secondary" href="#/account">${user ? 'J’ai un code' : 'Se connecter'}</a></div></div>`;
 // Fiche en accès libre pour tous (sans compte ni parcours) : la première du programme (02/12/2026).
 const FREE_LESSONS = new Set([(C.lessons[0] || {}).id]);
