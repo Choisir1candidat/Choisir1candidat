@@ -2449,3 +2449,9 @@ a.promo.xmas .xm-price b { display: inline-block; font-size: clamp(46px, 4.2vw, 
 .landing-hero .tagline { margin-bottom: 6px; }
 .landing-hero .tagline-sub { margin: 0 0 24px; font-size: 14px; color: #4a5a72; }
 @media (max-width: 760px) { .landing-hero .tagline-sub { font-size: 13px; padding: 0 10px; } }
+
+/* Questionnaire candidat verrouillé : le verrou occupe tout le bas de l’encart, aucune catégorie visible */
+.qcol-lockall { flex: 1; display: flex; }
+.qcol-lockall .prem-lock { flex: 1; flex-direction: column; justify-content: center; text-align: center; margin: 6px 0 0; }
+.qcol-lockall .prem-lock .pl-txt { flex: none; align-items: center; }
+.qcol-lockall .prem-lock .pl-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }

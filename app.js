@@ -1485,9 +1485,8 @@ function viewQuiz() {
     <div class="quiz-cols">
       <section class="qcol qcol-match" style="--qc:var(--accent)"><div class="qcol-icon">🧭</div><h2>De quel candidat suis-je proche ?</h2>
         <p>Donne ton avis sur quelques affirmations et découvre ton pourcentage de proximité avec chaque candidat.</p>
-        ${PREMIUM ? '' : premiumLock('Questionnaire', true)}
-        <div class="qcol-list${PREMIUM ? '' : ' is-locked'}" ${PREMIUM ? '' : 'aria-hidden="true"'}>${themes.map((t) => `<a class="qcol-item" href="#/match/${t.id}"><span>${esc(t.title)}</span><small>${done(t.id) ? '✓ fait' : statementsFor(t.id).length + ' questions'}</small></a>`).join('')}</div>
-        ${PREMIUM ? '<a class="btn big qcol-btn" href="#/match/all">Tous les thèmes · résultat global →</a>' : ''}</section>
+        ${PREMIUM ? `<div class="qcol-list">${themes.map((t) => `<a class="qcol-item" href="#/match/${t.id}"><span>${esc(t.title)}</span><small>${done(t.id) ? '✓ fait' : statementsFor(t.id).length + ' questions'}</small></a>`).join('')}</div>
+        <a class="btn big qcol-btn" href="#/match/all">Tous les thèmes · résultat global →</a>` : `<div class="qcol-lockall">${premiumLock('Questionnaire réservé aux membres premium')}</div>`}</section>
       <section class="qcol" style="--qc:#1e8e3e"><div class="qcol-icon">🔁</div><h2>Révision</h2><p class="muted small" style="margin-top:-6px">La répétition espacée, pour retenir durablement</p>
         <p>Tes erreurs reviennent dès le lendemain, ce que tu sais revient de plus en plus rarement. Quelques minutes par jour suffisent pour ne rien oublier.</p>
         <div class="qcol-stats"><div><b>${C.lessons.flatMap(allItemsOf).length}</b><span>questions disponibles</span></div><div><b>${due}</b><span>à revoir aujourd'hui</span></div><div><b>${mastered()}</b><span>maîtrisées</span></div></div>
