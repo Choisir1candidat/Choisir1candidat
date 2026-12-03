@@ -895,7 +895,7 @@ function viewGlossary(slug) {
         return `${p.born ? `Né${e} ${esc(d(p.born))}` : ''}${p.died ? ` · mort${e} ${esc(d(p.died))}` : ''}`; })()}</p>
       <p class="gl-def"><b>${esc(p.role)}</b></p><p>${esc(p.bio)}</p>
       <h3 class="gl-facts-t">Faits importants</h3><ul class="gl-facts">${p.faits.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
-      ${p.wiki ? `<p class="gl-seen muted small">Pour en savoir plus : <a href="${esc(p.wiki)}" target="_blank" rel="noopener">Wikipédia</a></p>` : ''}</div></div>`;
+      </div></div>`;
   const entry = (g) => {
     const qt = X.quotes[g.key], dg = X.diagrams[g.key], D = window.DIAGRAMS && window.DIAGRAMS.all, p = g.person;
     if (glLocked(g)) return `<article class="card gl-entry gl-locked" id="gl-${g.slug}" data-cat="${esc(g.disc)}" data-term="${esc(glNorm(g.term))}" data-text="${esc(glNorm(g.term))}" style="--pc:${GL_COLOR(g.disc)}" hidden>
