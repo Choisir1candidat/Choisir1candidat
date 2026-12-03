@@ -1107,8 +1107,10 @@ function viewCandidates(sel, pos) {
   if (typeof sel === 'string') sel = null;
   const tab = (id, label) => `<button data-mode="${id}" class="tab ${candMode === id ? 'on' : ''}">${label}</button>`;
   let h = `<h1>🗳️ Candidats et programmes</h1><details class="disclaimer"><summary class="muted small">ⓘ Positions estimées d'après les déclarations publiques · mises à jour chaque jour · données au ${esc(new Date(K.updatedAt).toLocaleDateString('fr-FR'))}</summary><p class="muted small">${esc(K.disclaimer)}</p></details>
-    <div class="tabs">${tab('list', `👤 Fiches des candidats (${K.officialCount || K.candidates.length + (K.others || []).length})`)}${tab('compare', '📋 Programmes')}</div>`;
-  if (pos) {
+    <div class="tabs">${tab('list', `👤 Fiches des candidats (${K.officialCount || K.candidates.length + (K.others || []).length})`)}${tab('compare', PREMIUM ? '📋 Programmes' : '🔒 Programmes')}</div>`;
+  if (!PREMIUM && (pos || (!sel && candMode === 'compare'))) {
+    h += premiumLock('Les programmes des candidats thème par thème sont réservés aux membres premium');
+  } else if (pos) {
     h += `<div class="cand-panel">${positionDetail(pos.c, pos.th)}</div>`;
   } else if (sel) {
     h += `<div class="cand-panel">${candidateDetail(sel)}</div>`;
