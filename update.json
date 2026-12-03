@@ -1,6 +1,6 @@
 {
- "version": 4,
- "updatedAt": "2026-12-02T04:42:53+00:00",
+ "version": 5,
+ "updatedAt": "2026-12-03T04:42:49+00:00",
  "notice": "Pas de changement majeur aujourd'hui ; sources ajoutées à de nouvelles questions de révision.",
  "candidates": {
   "updatedAt": "2026-12-01",
@@ -1420,6 +1420,206 @@
     "explanation": "La souveraineté passe du roi à la nation. La République ne sera proclamée qu'en 1792.",
     "source": "https://www2.assemblee-nationale.fr/decouvrir-l-assemblee/histoire/les-grands-discours-parlementaires/revolution-francaise/sieyes-mirabeau-et-bergasse-15-17-juin-1789",
     "sourceName": "Assemblée nationale"
+   }
+  },
+  "m2-02": {
+   "0": {
+    "question": "En quelle année les femmes votent-elles pour la première fois en France ?",
+    "choices": [
+     "1848",
+     "1919",
+     "1945"
+    ],
+    "answer": 2,
+    "explanation": "Le droit de vote leur est accordé par une ordonnance d'avril 1944 ; elles votent pour la première fois aux municipales d'avril 1945.",
+    "source": "https://www.vie-publique.fr/fiches/23925-grandes-etapes-de-la-conquete-du-droit-de-vote-des-femmes",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Qu'est-ce que le bonapartisme ?",
+    "choices": [
+     "Un chef fort s'appuyant directement sur le peuple",
+     "Un régime parlementaire",
+     "Une monarchie absolue"
+    ],
+    "answer": 0,
+    "explanation": "La Ve République en a hérité une part.",
+    "source": "https://www.larousse.fr/encyclopedie/divers/bonapartisme/27810",
+    "sourceName": "Larousse"
+   },
+   "2": {
+    "question": "Quel événement de 1871 devient un symbole du mouvement ouvrier ?",
+    "choices": [
+     "La Commune de Paris",
+     "Mai 68",
+     "Le Front populaire"
+    ],
+    "answer": 0,
+    "explanation": "Réprimée lors de la « Semaine sanglante », fin mai 1871.",
+    "source": "https://www.universalis.fr/encyclopedie/commune-de-paris-en-bref/",
+    "sourceName": "Encyclopædia Universalis"
+   },
+   "3": {
+    "question": "Quel régime instaure le suffrage universel masculin en 1848 ?",
+    "choices": [
+     "La IIe République",
+     "Le Second Empire",
+     "La monarchie de Juillet"
+    ],
+    "answer": 0,
+    "explanation": "Le suffrage devient universel pour les hommes, sans condition de fortune.",
+    "source": "https://www2.assemblee-nationale.fr/decouvrir-l-assemblee/histoire/le-suffrage-universel/la-republique-et-le-suffrage-universel/1848-la-deuxieme-republique-met-en-place-le-suffrage-universel-masculin",
+    "sourceName": "Assemblée nationale"
+   }
+  },
+  "m2-03": {
+   "0": {
+    "question": "Que dit la loi de 1905 ?",
+    "choices": [
+     "L'État subventionne tous les cultes équitablement",
+     "La République ne reconnaît, ne salarie ni ne subventionne aucun culte",
+     "Les signes religieux sont interdits dans la rue"
+    ],
+    "answer": 1,
+    "explanation": "Article 2 de la loi. Elle ne porte pas sur les tenues des particuliers dans la rue.",
+    "source": "https://www.vie-publique.fr/fiches/271400-la-loi-du-9-decembre-1905-de-separation-des-eglises-et-de-letat",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Quelle région n'applique pas la loi de 1905 ?",
+    "choices": [
+     "La Bretagne",
+     "L'Alsace-Moselle",
+     "La Corse"
+    ],
+    "answer": 1,
+    "explanation": "Allemande en 1905, elle est restée sous le régime du Concordat de 1801.",
+    "source": "https://www.vie-publique.fr/eclairage/20210-les-exceptions-au-droit-des-cultes-issu-de-la-loi-de-1905",
+    "sourceName": "Vie publique"
+   },
+   "2": {
+    "question": "Quelle affaire divise la France entre 1894 et 1906 ?",
+    "choices": [
+     "L'affaire Dreyfus",
+     "L'affaire Stavisky",
+     "L'affaire du collier"
+    ],
+    "answer": 0,
+    "explanation": "Elle oppose dreyfusards et antidreyfusards.",
+    "source": "https://www.larousse.fr/encyclopedie/divers/wd/117099",
+    "sourceName": "Larousse"
+   },
+   "3": {
+    "question": "Que prévoient les lois Jules Ferry de 1881-1882 ?",
+    "choices": [
+     "Le droit de grève",
+     "L'école gratuite, laïque et obligatoire",
+     "Le suffrage des femmes"
+    ],
+    "answer": 1,
+    "explanation": "Elles fondent l'école publique républicaine.",
+    "source": "https://www.vie-publique.fr/fiches/293492-ecole-les-lois-ferry-de-1881-et-1882",
+    "sourceName": "Vie publique"
+   }
+  },
+  "m2-04": {
+   "0": {
+    "question": "Quelle institution est créée en 1945 dans la lignée du programme du CNR ?",
+    "choices": [
+     "La Banque centrale européenne",
+     "La Sécurité sociale",
+     "Le Conseil constitutionnel"
+    ],
+    "answer": 1,
+    "explanation": "Les ordonnances d'octobre 1945 créent la Sécurité sociale.",
+    "source": "https://www.vie-publique.fr/fiches/24110-quest-ce-que-letat-providence",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Qui dirige le gouvernement du Front populaire en 1936 ?",
+    "choices": [
+     "Léon Blum",
+     "Charles de Gaulle",
+     "Jean Jaurès"
+    ],
+    "answer": 0,
+    "explanation": "Premier socialiste à diriger le gouvernement.",
+    "source": "https://www2.assemblee-nationale.fr/14/evenements/2016/80eme-anniversaire-de-la-victoire-du-front-populaire-3-mai-2016/le-nouveau-gouvernement/leon-blum/reperes-chronologiques",
+    "sourceName": "Assemblée nationale"
+   },
+   "2": {
+    "question": "Que lance de Gaulle le 18 juin 1940 ?",
+    "choices": [
+     "Un appel à la résistance depuis Londres",
+     "Un référendum",
+     "La Sécurité sociale"
+    ],
+    "answer": 0,
+    "explanation": "Sur les ondes de la BBC.",
+    "source": "https://www.info.gouv.fr/actualite/lappel-du-18-juin-1940-un-discours-fondateur",
+    "sourceName": "info.gouv.fr"
+   },
+   "3": {
+    "question": "Que vote le Parlement le 10 juillet 1940 ?",
+    "choices": [
+     "La déclaration de guerre",
+     "Les pleins pouvoirs au maréchal Pétain",
+     "Le droit de vote des femmes"
+    ],
+    "answer": 1,
+    "explanation": "C'est la fin de la IIIe République et le début du régime de Vichy.",
+    "source": "https://www.vie-publique.fr/fiches/268978-regime-de-vichy-et-resistance-1940-1944",
+    "sourceName": "Vie publique"
+   }
+  },
+  "m2-15": {
+   "0": {
+    "question": "Combien de gouvernements se succèdent entre 1947 et 1958 ?",
+    "choices": [
+     "8",
+     "24",
+     "50"
+    ],
+    "answer": 1,
+    "explanation": "Une instabilité que la Constitution de 1958 cherchera à corriger.",
+    "source": "https://www.vie-publique.fr/fiches/268979-la-ive-republique-1944-1958",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Qui dirige le gouvernement sous la IVe République ?",
+    "choices": [
+     "Le président du Conseil",
+     "Le Premier ministre",
+     "Le président de la République"
+    ],
+    "answer": 0,
+    "explanation": "Le titre de Premier ministre apparaît avec la Ve République.",
+    "source": "https://www.vie-publique.fr/fiches/268979-la-ive-republique-1944-1958",
+    "sourceName": "Vie publique"
+   },
+   "2": {
+    "question": "Quel texte de 1946 a encore aujourd'hui valeur constitutionnelle ?",
+    "choices": [
+     "Le Préambule de 1946",
+     "La loi électorale de 1946",
+     "Le traité de Rome"
+    ],
+    "answer": 0,
+    "explanation": "Il proclame notamment le droit de grève et le droit à la protection de la santé.",
+    "source": "https://www.vie-publique.fr/fiches/290131-en-quoi-consiste-le-droit-la-protection-de-la-sante",
+    "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Quelle crise provoque la chute de la IVe République ?",
+    "choices": [
+     "La guerre d'Algérie",
+     "Mai 68",
+     "La crise de 1929"
+    ],
+    "answer": 0,
+    "explanation": "La crise du 13 mai 1958 à Alger conduit au retour du général de Gaulle.",
+    "source": "https://www.universalis.fr/encyclopedie/treize-mai-1958/",
+    "sourceName": "Encyclopædia Universalis"
    }
   }
  },
