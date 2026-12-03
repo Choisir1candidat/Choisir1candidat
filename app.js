@@ -1952,6 +1952,7 @@ function viewHome() {
         <span class="st-top">★ Mis à jour ★</span><span class="st-main">Présidentielle</span><span class="st-year">2027</span><span class="st-bot">18 avril · 2 mai</span></div></div>
       <h1>Choisir 1 candidat</h1>
       <p class="tagline">Mieux comprendre pour mieux choisir.</p>
+      <p class="tagline-sub">10 minutes par jour suffisent : une fiche claire, un quizz, et tu avances jusqu’au vote.</p>
       <a class="btn" href="#/today">Commencer →</a>
       <p class="sub">Présidentielle 2027 · une fiche par jour, neutre et sourcée · gratuit</p>
       ${SUPPORT_URL ? `<a class="hero-promo${xmasOn() ? ' hp3d' : ''}" href="soutenir.html">${heroBookInner()}</a>` : ''}
