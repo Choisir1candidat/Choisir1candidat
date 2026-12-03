@@ -1484,7 +1484,7 @@ function viewQuiz() {
     <p class="page-lead">ⓘ Compare tes idées aux programmes, puis révise et teste ce que tu as appris dans les fiches.</p>
     <div class="quiz-cols">
       <section class="qcol qcol-match" style="--qc:var(--accent)"><div class="qcol-icon">🧭</div><h2>De quel candidat suis-je proche ?</h2>
-        <p>Donne ton avis sur quelques affirmations et découvre ton pourcentage de proximité avec chaque candidat.</p>
+        <p><strong>Et si ton candidat n’était pas celui que tu crois ?</strong> Réponds à quelques affirmations, sans nom ni étiquette de parti, et découvre en quelques minutes qui pense vraiment comme toi.</p>
         ${PREMIUM ? `<div class="qcol-list">${themes.map((t) => `<a class="qcol-item" href="#/match/${t.id}"><span>${esc(t.title)}</span><small>${done(t.id) ? '✓ fait' : statementsFor(t.id).length + ' questions'}</small></a>`).join('')}</div>
         <a class="btn big qcol-btn" href="#/match/all">Tous les thèmes · résultat global →</a>` : `<div class="qcol-lockall">${premiumLock('Questionnaire réservé aux membres premium')}</div>`}</section>
       <section class="qcol" style="--qc:#1e8e3e"><div class="qcol-icon">🔁</div><h2>Révision</h2><p class="muted small" style="margin-top:-6px">La répétition espacée, pour retenir durablement</p>
