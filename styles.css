@@ -2712,3 +2712,6 @@ html.is-premium.skin-green { --pk0: #0d3d20; --pk1: #1b6b39; --pk2: #2e9e57; --p
 .out-alert { --oa: #0055a4; background: color-mix(in srgb, var(--oa) 17%, var(--panel)); border: 1px solid color-mix(in srgb, var(--oa) 70%, var(--line)); }
 html.has-skin .out-alert { --oa: var(--sk); }
 .out-alert strong { color: color-mix(in srgb, var(--oa) 70%, var(--text)); }
+/* Skin Premium (04/12/2026) : onglets sélectionnés et rubrique active du menu dans la couleur choisie. */
+html.has-skin { --sk-on: color-mix(in srgb, var(--sk) 55%, var(--sk-dk)); }
+html.has-skin nav a.active, html.has-skin .tabs .tab.on { background: var(--sk-on); border-color: var(--sk-on); color: #fff; }
