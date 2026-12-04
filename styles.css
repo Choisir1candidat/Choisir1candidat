@@ -2774,3 +2774,12 @@ html.has-skin .prem-feats li { background: color-mix(in srgb, var(--sk) 9%, var(
 .prem-feats .pf-ok { flex: none; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; font-size: 11px; font-weight: 800; color: #fff; background: #1e8e3e; }
 @media (min-width: 901px) and (max-height: 760px) { .prem-feats { gap: 3px; margin-top: 6px; } .prem-feats li { padding: 4px 9px; } .prem-feats .pf-txt small { font-size: 12px; } }
 @media (min-width: 901px) and (max-height: 760px) { .prem-feats .pf-txt small { display: none; } .prem-feats li { padding: 5px 9px; } }
+/* Barre de gauche (04/12/2026) : le badge Premium / bouton Soutenir a les mêmes bords que les rubriques du menu. */
+#side-support { margin-left: -8px; margin-right: -8px; }
+/* Mode sombre : texte du badge Premium bien lisible. */
+html[data-theme="dark"] .side-premium, html[data-theme="dark"] .side-premium .sp-txt small, html[data-theme="dark"] .side-premium .sp-txt strong { color: #f3d77e; }
+html[data-theme="dark"]:is(.is-premium:not(.has-skin), .skin-violet, .skin-green) :is(.side-premium, .side-premium .sp-txt small, .side-premium .sp-txt strong) { color: color-mix(in srgb, var(--pk3) 85%, #fff); }
+@media (prefers-color-scheme: dark) {
+  html[data-theme="auto"] .side-premium, html[data-theme="auto"] .side-premium .sp-txt small, html[data-theme="auto"] .side-premium .sp-txt strong { color: #f3d77e; }
+  html[data-theme="auto"]:is(.is-premium:not(.has-skin), .skin-violet, .skin-green) :is(.side-premium, .side-premium .sp-txt small, .side-premium .sp-txt strong) { color: color-mix(in srgb, var(--pk3) 85%, #fff); }
+}
