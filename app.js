@@ -1903,7 +1903,7 @@ async function refreshPremium() {
   if (was !== PREMIUM) route();
 }
 // Apparence des comptes premium (05/12) : « or » (par défaut) ou « classique » (bleu). Les bandeaux « Tout est débloqué » et « Compte Premium » restent dorés.
-const SKINS = [['gold', 'Or'], ['blue', 'Bleu'], ['violet', 'Violet'], ['green', 'Vert']];
+const SKINS = [['blue', 'Classique'], ['gold', 'Or'], ['violet', 'Violet'], ['green', 'Vert']];
 const skinOf = () => (SKINS.some(([k]) => k === S.premiumTheme) ? S.premiumTheme : 'gold');
 const applyPremiumTheme = () => { const h = document.documentElement.classList, k = PREMIUM ? skinOf() : 'blue';
   h.remove('has-skin', 'skin-gold', 'skin-violet', 'skin-green'); if (k !== 'blue') h.add('has-skin', 'skin-' + k); };
@@ -1917,7 +1917,7 @@ const PREM_FEATS = () => [
   ['🧭', 'Questionnaires', 'De quel candidat suis-je proche ? en entier'],
   ['🏛️', 'Institutions et glossaire', 'Schéma « Qui fait quoi ? » · Institutions et Économie'],
   ['📊', 'Chiffres clés', 'Intentions de vote : le dernier sondage'],
-  ['🎨', 'Apparence', 'Couleur du site : or, bleu, violet ou vert (Réglages)'],
+  ['🎨', 'Apparence', 'Couleur du site : classique, or, violet ou vert (Réglages)'],
 ];
 const premFeatsHtml = () => `<ul class="prem-feats" aria-label="Fonctionnalités débloquées">${PREM_FEATS().map(([ic, t, d]) => `<li><span class="pf-ic" aria-hidden="true">${ic}</span><span class="pf-txt"><strong>${t}</strong><small>${d}</small></span><span class="pf-ok" aria-hidden="true">✓</span></li>`).join('')}</ul>`;
 const premiumCard = () => `<section class="qcol"><div class="qcol-icon">⭐</div><h2>Accès premium</h2>${PREMIUM
