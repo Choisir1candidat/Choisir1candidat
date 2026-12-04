@@ -2715,3 +2715,16 @@ html.has-skin .out-alert { --oa: var(--sk); }
 /* Skin Premium (04/12/2026) : onglets sélectionnés et rubrique active du menu dans la couleur choisie. */
 html.has-skin { --sk-on: color-mix(in srgb, var(--sk) 55%, var(--sk-dk)); }
 html.has-skin nav a.active, html.has-skin .tabs .tab.on { background: var(--sk-on); border-color: var(--sk-on); color: #fff; }
+/* Panneau « Dernier retrait » de la page Candidats (04/12/2026) : cadre foncé dans la couleur du site, mise en page soignée. */
+.out-alert.out-hero { align-items: center; gap: 16px; padding: 16px 22px; border-radius: 16px; color: #fff; border: 0;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--oa) 55%, #000) 0%, color-mix(in srgb, var(--oa) 82%, #000) 100%);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--oa) 30%, transparent), inset 0 1px 0 rgba(255, 255, 255, .12); }
+.out-hero .out-ic { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; font-size: 22px;
+  background: rgba(255, 255, 255, .14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); }
+.out-hero .oa-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.out-hero .oa-kicker { font-size: 11.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 255, 255, .72); }
+.out-hero .oa-item { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.out-hero .oa-name { font-size: 19px; font-weight: 800; letter-spacing: -.01em; color: #fff; }
+.out-hero .oa-party { font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, .16); color: #fff; }
+.out-hero .oa-note { font-size: 14px; font-style: italic; color: rgba(255, 255, 255, .82); }
+@media (max-width: 600px) { .out-alert.out-hero { padding: 14px 16px; gap: 12px; } .out-hero .out-ic { width: 38px; height: 38px; font-size: 19px; } .out-hero .oa-name { font-size: 17px; } }

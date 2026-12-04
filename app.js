@@ -1154,8 +1154,8 @@ function viewCandidates(sel, pos) {
     // --nrows : titre + le plus grand nombre de candidats d'une famille ; les colonnes partagent ces lignes (photos alignées).
     const nrows = 1 + Math.max(...fams.map((f) => K.candidates.filter((c) => c.family === f).length));
     const rec = outRecent();
-    if (rec.length) h += `<div class="out-alert" role="status"><span class="out-ic" aria-hidden="true">⚠️</span><div><strong>${rec.length > 1 ? 'Derniers retraits' : 'Dernier retrait'}</strong>
-      ${rec.map((o) => `<span class="out-line"><b>${esc(o.name)}</b>${o.party ? ` (${esc(o.party)})` : ''} : ${esc(o.note || 'a renoncé')}</span>`).join('')}</div></div>`;
+    if (rec.length) h += `<div class="out-alert out-hero" role="status"><span class="out-ic" aria-hidden="true">🚪</span><div class="oa-body"><span class="oa-kicker">${rec.length > 1 ? 'Derniers retraits' : 'Dernier retrait'}</span>
+      ${rec.map((o) => `<span class="oa-item"><b class="oa-name">${esc(o.name)}</b>${o.party ? `<span class="oa-party">${esc(o.party)}</span>` : ''}<span class="oa-note">${esc(o.note || 'a renoncé')}</span></span>`).join('')}</div></div>`;
     h += `<div class="fam-cols" style="--nfam:${fams.length};--nrows:${nrows}">${fams.map((f, i) => `<section class="fam-col fam-${i}"><h3>${esc(f)}</h3>${K.candidates.filter((c) => c.family === f).sort((a, b) => isOut(a) - isOut(b)).map((c) =>
       `<a class="cand-mini${isOut(c) ? ' is-out' : ''}" href="#/candidate/${c.id}">${avatar(c, 46)}<span><strong>${esc(c.name)}</strong><small>${esc(c.party)}</small>${isOut(c) ? outBadge : ''}</span></a>`).join('')}</section>`).join('')}</div>`;
     const outs = outList();
