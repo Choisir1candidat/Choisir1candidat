@@ -4,4 +4,4 @@ Ce dépôt contient `update.json`, lu chaque jour par l'application **Civis 2027
 Une tâche planifiée met ce fichier à jour chaque matin : candidats et positions, affirmations du questionnaire,
 corrections de leçons (`lessonPatches`) et « point de la campagne » (`news`), avec sources datées.
 
-Adresse lue par l'app : https://raw.githubusercontent.com/choisir1candidat/civis2027-donnees/main/update.json
+Le fichier `update.json` est lu par le site lui-même (même dépôt).

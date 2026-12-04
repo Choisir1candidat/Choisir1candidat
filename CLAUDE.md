@@ -1,8 +1,8 @@
 # Choisir 1 candidat (choisir1candidat.fr) : notes techniques
 
 Répondre en **français**, simplement : l'utilisateur est débutant. Être économe (peu de captures, pas de recherches inutiles).
-Ce dépôt est **public** : n'y écrire aucune information personnelle, fiscale ou commerciale. Les notes complètes (historique,
-stratégie, décisions, idées en attente) sont dans le dépôt **privé** `choisir1candidat/choisir1candidat-notes` : l'ajouter à la
+Ce dépôt est **public** : n'y écrire aucune information personnelle, fiscale ou commerciale, ni le nom ou l'identifiant de l'éditeur. Identité git du dépôt : « Choisir 1 candidat <contact@choisir1candidat.fr> » (git config locale), jamais le nom de l'utilisateur. Les notes complètes (historique,
+stratégie, décisions, idées en attente) sont dans le dépôt **privé** des notes (son adresse est dans la mémoire locale de Claude, jamais ici) : l'ajouter à la
 session (outil add_repo) et lire son CLAUDE.md avant tout travail important.
 
 ## Le site
