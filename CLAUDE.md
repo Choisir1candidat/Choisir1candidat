@@ -36,7 +36,7 @@ session (outil add_repo) et lire son CLAUDE.md avant tout travail important.
 - **Aujourd'hui** `#/today` : 🚀 Mon parcours (bandeau : Commencer / Continuer / « Fiche en cours » si une séance S.runs ou une fiche
   S.reading est entamée / « Fiche suivante » en avance), 📈 Ma progression (jauge à 5 paliers régulièrement espacés, PALIERS /
   parcoursGauge, bulle au survol ; 8 tuiles parcoursStats qui remplissent le cadre), 📊 Chiffres clés (liens officiels ; intentions de vote
-  = POLL, remplacé par update.json › poll (tâche hebdomadaire du lundi : dernier sondage Ifop ou Ipsos) ou poll.json (réserve), le plus récent selon checkedAt), bandeau livre, fil des 20 dernières actualités (update.json › news, aucun sondage).
+  = POLL, remplacé par update.json › poll (tâche hebdomadaire du lundi : dernier sondage Ifop ou Ipsos) ou poll.json (réserve), le plus récent selon checkedAt). Source affichée et lien : uniquement la Commission des sondages (autorité indépendante), page des notices « 2027 - Présidentielle » (POLL_OFFICIAL), jamais un PDF ni le site d’un institut, bandeau livre, fil des 20 dernières actualités (update.json › news, aucun sondage).
 - **Mes fiches** `#/program` : fiches par thème ; « Continuer mon parcours » → `#/parcours` (goParcours : reprend la bonne séance).
 - **Séances** `#/session/<date>` : étapes Rappel · Leçon · Vocabulaire · Quizz · Réflexion · Terminé, état sauvegardé dans S.runs.
   **Rappel du jour** (recallPick) : seulement des fiches déjà validées, jamais les questions des quizz (vocabulaire termItems et

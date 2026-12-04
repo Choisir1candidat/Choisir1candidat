@@ -650,7 +650,11 @@ const pollNum = (v) => { const m = String(v).replace(',', '.').match(/\d+(?:\.\d
 const pollRowsHtml = () => { const max = Math.max(1, ...POLL.top.map(([, v]) => pollNum(v)));
   return POLL.top.map(([n, v]) => `<span class="poll-row"><span class="pr-faces">${pollFaces(n)}</span><span class="pr-main"><span class="pr-line"><b>${esc(n)}</b><i>${esc(v)}</i></span><span class="pr-bar" aria-hidden="true"><span style="width:${Math.round(100 * pollNum(v) / max)}%"></span></span></span></span>`).join(''); };
 // Titre du sondage + sa source en dessous (institut, commanditaires, dates), le reste du libellé en bas (04/12/2026).
-const pollParts = () => { const p = String(POLL.label || '').split(' · '); return { src: p.slice(0, 2).join(' · '), more: p.slice(2).join(' · ') }; };
+// Une seule source, officielle et indépendante (04/12/2026) : la Commission des sondages (autorité administrative indépendante),
+// page de toutes les notices des sondages de la présidentielle 2027. On cite seulement l'institut et les dates du sondage.
+const POLL_OFFICIAL = 'https://www.commission-des-sondages.fr/medias/fichiers/bytag/14/2027-Presidentielle';
+const pollParts = () => { const p = String(POLL.label || '').split(' · '), inst = (p[0] || '').split(',')[0].trim();
+  return { src: `Commission des sondages (autorité indépendante)${inst ? ` · sondage ${inst}${p[1] ? `, ${p[1]}` : ''}` : ''}`, more: p.slice(2).join(' · ') }; };
 function viewToday() {
   const t = planDay(keyOf(today()));
   const { src: pollSrc } = pollParts();
@@ -669,7 +673,7 @@ function viewToday() {
       <a class="info" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1367" target="_blank" rel="noopener" title="S’inscrire sur les listes électorales : les démarches (service-public.gouv.fr)"><span class="info-num">12 mars</span><span>Fin des inscriptions</span><small>10 mars en ligne · service-public.fr</small></a>
       <a class="info" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1940" target="_blank" rel="noopener" title="Élection présidentielle : déroulement et campagne (service-public.gouv.fr)"><span class="info-num">5 avril</span><span>Campagne officielle</span><small>Temps de parole égal, affiches officielles</small></a>
     </div>
-      ${PREMIUM ? `<a class="info info-poll" href="${POLL.url}" target="_blank" rel="noopener">${pollHead}
+      ${PREMIUM ? `<a class="info info-poll" href="${POLL_OFFICIAL}" target="_blank" rel="noopener" title="Toutes les notices officielles des sondages de la présidentielle (Commission des sondages)">${pollHead}
         <span class="poll-rows">${pollRowsHtml()}</span></a>`
       : `<div class="info info-poll is-locked">${pollHead}${premiumLock('Dernier sondage', true)}</div>`}
     </div>`;
