@@ -1667,7 +1667,9 @@ function viewSettings() {
     <div class="set-grid">
       <section class="set-card"><h2>🎨 Apparence</h2>
         ${row('Thème', `<div class="seg" id="theme">${[['light','☀️ Clair'],['dark','🌙 Sombre'],['auto','Auto']].map(([k,t]) => `<button data-t="${k}" class="${(S.theme||'light')===k?'on':''}">${t}</button>`).join('')}</div>`)}
-        <p class="set-hint">« Auto » suit le réglage clair ou sombre de ton appareil.</p></section>
+        <p class="set-hint">« Auto » suit le réglage clair ou sombre de ton appareil.</p>
+        <div class="set-row set-skin"><span>Couleur</span>${PREMIUM ? skinPicker() : '<span class="set-hint">🔒 Or, violet ou vert avec l’<a href="soutenir.html">accès premium</a></span>'}</div>
+        ${PREMIUM ? '<p class="set-hint">La couleur des cadres, des onglets et du bandeau Premium. Elle est gardée dans ton compte.</p>' : ''}</section>
       ${TTS ? `<section class="set-card"><h2>🎧 Lecture audio des fiches</h2>
         ${row('Voix', `<select id="set-voice">${frenchVoices().map((v) => `<option value="${esc(v.name)}">${esc(v.name.replace(/Microsoft |Google /, ''))}</option>`).join('') || '<option>Voix par défaut</option>'}</select>`)}
         ${row('Vitesse', '<select id="set-rate"><option value="0.85">0,85×</option><option value="0.95">0,95×</option><option value="1.05">1,05×</option><option value="1.2">1,2×</option></select>')}
@@ -1696,6 +1698,7 @@ function viewSettings() {
         <a class="set-link" href="confidentialite.html"><span>Confidentialité</span><span>›</span></a></section>
     </div>`;
   document.querySelectorAll('#theme button').forEach((b) => b.onclick = () => { S.theme = b.dataset.t; save(); applyTheme(); viewSettings(); });
+  bindSkin(viewSettings);
   document.getElementById('sd').onchange = (e) => { if (e.target.value) { S.startDate = e.target.value; buildPlan(); save(); } };
   const sv = document.getElementById('set-voice'), sr = document.getElementById('set-rate');
   if (sv) { const pv = pickVoice(); if (pv) sv.value = pv.name; sv.onchange = (e) => { S.voiceName = e.target.value; save(); }; }
@@ -1904,16 +1907,17 @@ const SKINS = [['gold', 'Or'], ['blue', 'Bleu'], ['violet', 'Violet'], ['green',
 const skinOf = () => (SKINS.some(([k]) => k === S.premiumTheme) ? S.premiumTheme : 'gold');
 const applyPremiumTheme = () => { const h = document.documentElement.classList, k = PREMIUM ? skinOf() : 'blue';
   h.remove('has-skin', 'skin-gold', 'skin-violet', 'skin-green'); if (k !== 'blue') h.add('has-skin', 'skin-' + k); };
+// Choix de la couleur Premium (04/12/2026) : dans Réglages › Apparence, à côté du thème clair / sombre.
+const skinPicker = () => `<div class="prem-theme" role="radiogroup" aria-label="Couleur du site">${SKINS.map(([k, label]) => `<button type="button" class="pt-opt pt-${k}${skinOf() === k ? ' on' : ''}" data-pt="${k}" role="radio" aria-checked="${skinOf() === k}"><span class="pt-sw" aria-hidden="true"></span>${label}</button>`).join('')}</div>`;
+const bindSkin = (rerender) => document.querySelectorAll('.prem-theme .pt-opt').forEach((b) => b.onclick = () => { S.premiumTheme = b.dataset.pt; S.premiumThemeAt = Date.now(); save(); applyPremiumTheme(); rerender(); });
 const premiumCard = () => `<section class="qcol"><div class="qcol-icon">⭐</div><h2>Accès premium</h2>${PREMIUM
   ? `<p><strong>Actif</strong> : tout le site est débloqué, à vie. Merci pour ton soutien !</p>
-     <p class="muted small" style="margin:10px 0 6px">Couleur du site</p>
-     <div class="prem-theme" role="radiogroup" aria-label="Couleur du site">${SKINS.map(([k, label]) => `<button type="button" class="pt-opt pt-${k}${skinOf() === k ? ' on' : ''}" data-pt="${k}" role="radio" aria-checked="${skinOf() === k}"><span class="pt-sw" aria-hidden="true"></span>${label}</button>`).join('')}</div>`
+     <p class="muted small" style="margin-top:10px">🎨 La couleur du site se choisit dans <a href="#/settings">Réglages › Apparence</a>.</p>`
   : `<p>L’accès premium (${premiumPriceTxt()}, sur Tipeee, une seule fois) débloque tout le site à vie. Tu reçois ensuite un code par la messagerie Tipeee : saisis-le ici.</p>
      <form id="code-form" class="row wrap" style="gap:8px" autocomplete="off"><input id="code-in" class="gl-search" style="flex:1;min-width:180px;margin:0" placeholder="XXXX-XXXX-XXXX" maxlength="20" aria-label="Code premium" required>
      <button class="btn" type="submit">Activer</button></form><p id="code-msg" class="muted small" aria-live="polite"></p>
      <div class="qcol-actions"><a class="btn secondary" href="soutenir.html">Devenir premium sur Tipeee</a></div>`}</section>`;
 function bindPremium() {
-  document.querySelectorAll('.prem-theme .pt-opt').forEach((b) => b.onclick = () => { S.premiumTheme = b.dataset.pt; S.premiumThemeAt = Date.now(); save(); applyPremiumTheme(); viewAccount(); });
   const f = document.getElementById('code-form'); if (!f) return;
   f.onsubmit = async (e) => {
     e.preventDefault(); const msg = document.getElementById('code-msg'); msg.textContent = 'Vérification…';

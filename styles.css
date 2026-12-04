@@ -2728,3 +2728,8 @@ html.has-skin nav a.active, html.has-skin .tabs .tab.on { background: var(--sk-o
 .out-hero .oa-party { font-size: 12.5px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, .16); color: #fff; }
 .out-hero .oa-note { font-size: 14px; font-style: italic; color: rgba(255, 255, 255, .82); }
 @media (max-width: 600px) { .out-alert.out-hero { padding: 14px 16px; gap: 12px; } .out-hero .out-ic { width: 38px; height: 38px; font-size: 19px; } .out-hero .oa-name { font-size: 17px; } }
+/* Réglages › Apparence : choix de la couleur Premium (04/12/2026). */
+.set-skin { align-items: flex-start; gap: 12px; }
+.set-skin .prem-theme { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; flex: 0 1 260px; }
+.set-skin .prem-theme .pt-opt { justify-content: flex-start; padding: 6px 12px; font-size: 14px; }
+html.has-skin .seg button.on { background: var(--sk-on); color: #fff; }
