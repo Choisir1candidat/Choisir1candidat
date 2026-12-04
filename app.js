@@ -100,7 +100,7 @@ function xmasCard(compact) {
     ${wide ? `${xmasDeco}<span class="xm-buy">${xmasPrice}<span class="promo-cta">J'en profite <i aria-hidden="true">→</i></span></span>` : ''}</a>`;
 }
 function promoCard(compact) {
-  if (!SUPPORT_URL) return '';
+  if (!SUPPORT_URL || PREMIUM) return ''; // Comptes premium : plus d’offre à leur proposer.
   if (xmasOn()) return xmasCard(compact);
   // Tout le bandeau est un seul lien vers la page du livre ; « Je veux le livre » reste en mention, sans bouton.
   const cta = `<span class="promo-cta">Débloquer tout le site · ${PRICE_PREMIUM} <i aria-hidden="true">→</i></span>`;
@@ -682,16 +682,19 @@ function viewToday() {
     // Deux cadres : d'abord « Continuer mon apprentissage » (bandeau avec le bouton Continuer), puis « Mon parcours » (frise et résultats).
     h += started() && cur ? `<h2 class="today-h">🚀 Mon parcours</h2><div class="day-wrap"><div class="card accent day-card day-go day-go-mini">
       <div class="dgm-text">
-      <p class="dgm-next">Fiche en cours : <strong>${esc(cur.title)}</strong></p>
-      <div class="day-status"><span class="st-ok st-cur">▶ En cours</span><span class="muted small">Reprends là où tu t’es arrêté</span></div></div>
+      ${PREMIUM ? `<p class="dgm-next prem-all"><span class="pa-stars" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></span><strong class="pa-title">Tout est débloqué</strong></p>
+      <div class="day-status"><span class="small pa-sub">Toutes les fiches sont ouvertes, à vie · fiche en cours : <strong>${esc(cur.title)}</strong></span></div></div>`
+      : `<p class="dgm-next">Fiche en cours : <strong>${esc(cur.title)}</strong></p>
+      <div class="day-status"><span class="st-ok st-cur">▶ En cours</span><span class="muted small">Reprends là où tu t’es arrêté</span></div></div>`}
       <a class="go-btn" href="${cur.href}">Continuer${GO_ARROW}</a>
       </div></div>`
       : started() ? `<h2 class="today-h">🚀 Mon parcours</h2><div class="day-wrap"><div class="card accent day-card day-go day-go-mini">
       <div class="dgm-text">
-      <p class="dgm-next">${nAud ? 'Prochaine séance' : 'Séance du jour'} : <strong>${esc(nAud ? dayTitle(first) : title)}</strong></p>
+      ${PREMIUM ? `<p class="dgm-next prem-all"><span class="pa-stars" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></span><strong class="pa-title">Tout est débloqué</strong></p>
+      <div class="day-status"><span class="small pa-sub">Toutes les fiches sont ouvertes, à vie · prochaine : <strong>${esc(nAud ? dayTitle(first) : title)}</strong></span></div></div>` : `<p class="dgm-next">${nAud ? 'Prochaine séance' : 'Séance du jour'} : <strong>${esc(nAud ? dayTitle(first) : title)}</strong></p>
       <div class="day-status">${late
         ? `<span class="st-late">⏳ ${late} séance${late > 1 ? 's' : ''} en retard</span><span class="muted small">${late > 1 ? 'Elles s\'enchaînent' : 'Elle passe'} d'abord, puis ${done ? 'tu seras à jour' : 'celle du jour'} · ≈ ${mins} min</span>`
-        : `<span class="st-ok">✓ ${done ? 'À jour : séance du jour faite' : 'À jour'}</span><span class="muted small">${done ? (nextDay ? '' : 'Tu peux refaire une fiche validée') : `≈ ${mins} min`}</span>`}</div></div>
+        : `<span class="st-ok">✓ ${done ? 'À jour : séance du jour faite' : 'À jour'}</span><span class="muted small">${done ? (nextDay ? '' : 'Tu peux refaire une fiche validée') : `≈ ${mins} min`}</span>`}</div></div>`}
       ${nAud || !nextDay ? `<a class="go-btn" href="#/${first.kind}/${first.key}">Continuer<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`
         : `<div class="go-choice"><a class="go-btn" href="#/session/${nextDay.key}" title="${esc(dayTitle(nextDay))}">Fiche suivante<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="go-btn ghost" href="#/program">Refaire une fiche</a></div>`}
       </div></div>`
@@ -1867,6 +1870,7 @@ async function refreshPremium() {
   else if (await isOwner()) PREMIUM = true;
   else if (!sb) PREMIUM = false;
   else { try { const { data, error } = await sb.from('premium_accounts').select('user_id').eq('user_id', user.id).maybeSingle(); PREMIUM = !error && !!data; } catch (_) { PREMIUM = false; } }
+  document.documentElement.classList.toggle('is-premium', PREMIUM); renderSide();
   if (was !== PREMIUM) route();
 }
 const premiumCard = () => `<section class="qcol"><div class="qcol-icon">⭐</div><h2>Accès premium</h2>${PREMIUM
@@ -1968,7 +1972,7 @@ function mobileBookBar() {
   let closed = false; try { closed = sessionStorage.getItem('c1c-book-closed') === '1'; } catch (_) {}
   const landing = document.body.classList.contains('landing');
   let bar = document.getElementById('book-bar');
-  if (closed || !SUPPORT_URL || landing) { if (bar) bar.remove(); return; }
+  if (closed || !SUPPORT_URL || landing || PREMIUM) { if (bar) bar.remove(); return; }
   if (bar) return;
   bar = document.createElement('div'); bar.id = 'book-bar'; bar.className = 'book-bar';
   bar.innerHTML = xmasOn() ? `<a href="soutenir.html" class="bb-link"><img src="img/livre.png?v=2" alt=""><span><strong>🎄 Offre Noël : <b>5 €</b></strong><small>Tout le site à vie + le livre · jusqu'au 31/12</small></span><span class="bb-cta">J'en profite</span></a>`
@@ -2374,7 +2378,9 @@ function renderSide() {
   const st = document.getElementById('side-stats');
   if (st) st.innerHTML = `📚 ${doneCount()}/${C.lessons.length} leçons<br>🔥 ${streak()} jour(s) d'affilée<br>🧠 ${mastered()} questions maîtrisées`;
   updateAccountUI(); mobileBookBar();
-  const sp = document.getElementById('side-support'); if (sp && SUPPORT_URL) sp.innerHTML = supportBtn('side'); // Bandeau du livre retiré de la colonne de gauche (04/12/2026).
+  const sp = document.getElementById('side-support'); if (sp) sp.innerHTML = PREMIUM
+    ? '<a class="side-premium" href="#/account" title="Ton compte premium : tout le site est débloqué à vie"><span class="sp-crown" aria-hidden="true">★</span><span class="sp-txt"><small>Compte</small><strong>Premium</strong></span><span class="sp-shine" aria-hidden="true"></span></a>'
+    : (SUPPORT_URL ? supportBtn('side') : ''); // Bandeau du livre retiré de la colonne de gauche (04/12/2026).
 }
 function route() {
   const [, name, ...rest] = (location.hash || '#/').split('/'); const arg = rest.join('/') || undefined;
