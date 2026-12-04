@@ -50,7 +50,7 @@ session (outil add_repo) et lire son CLAUDE.md avant tout travail important.
   Catégories : GL_CATS (Candidats et Méthode retirées, GL_MOVE). Verrouillées sans premium : Institutions et Économie.
 - **Questionnaires** `#/quiz` : De quel candidat suis-je proche ? (verrouillé sans premium) · Révision (répétition espacée, ne jamais
   écrire « Anki ») · Défi chrono. Clavier A/Z/E et Espace.
-- **Compte Premium** `#/premium` (viewPremium, lien du badge en bas à gauche) : tout ce que débloque le premium, en 6 catégories ; à tenir à jour si un nouveau verrou est ajouté.
+- **Liste Premium** (PREM_FEATS, cadre « Accès premium » de Mon compte, sans liens) : tout ce que débloque le premium, en 6 catégories ; à tenir à jour si un nouveau verrou est ajouté.
 - Contact `#/contact` (table Supabase contact_messages), Mon compte `#/account`, Réglages `#/settings`.
 - En-tête commun des pages : h1 = nom du menu + ligne grise `.page-lead` (ⓘ …).
 
