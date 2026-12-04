@@ -100,7 +100,7 @@ function xmasCard(compact) {
     ${wide ? `${xmasDeco}<span class="xm-buy">${xmasPrice}<span class="promo-cta">J'en profite <i aria-hidden="true">→</i></span></span>` : ''}</a>`;
 }
 function promoCard(compact) {
-  if (!SUPPORT_URL || PREMIUM) return ''; // Comptes premium : plus d’offre à leur proposer.
+  if (!SUPPORT_URL || premLook()) return ''; // Comptes premium : plus d’offre à leur proposer.
   if (xmasOn()) return xmasCard(compact);
   // Tout le bandeau est un seul lien vers la page du livre ; « Je veux le livre » reste en mention, sans bouton.
   const cta = `<span class="promo-cta">Débloquer tout le site · ${PRICE_PREMIUM} <i aria-hidden="true">→</i></span>`;
@@ -122,6 +122,9 @@ const isDone = (l) => S.completed.includes(l.id);
    PREMIUM vient du compte (table premium_accounts, lisible seulement par son propriétaire). Les contenus réservés sont
    visibles mais verrouillés ; le vrai verrou (contenu servi par le serveur) arrive avec l'étape Supabase. */
 let PREMIUM = false;
+// Apparence seulement (bandeaux, couleurs) : tant que le statut n’est pas revérifié, on garde celle du dernier passage. Les contenus réservés, eux, dépendent de PREMIUM.
+let premChecked = false;
+const premLook = () => PREMIUM || (!premChecked && document.documentElement.classList.contains('is-premium'));
 const GL_LOCKED = new Set(['Institutions', 'Économie']);
 const glLocked = (g) => !PREMIUM && GL_LOCKED.has(g.disc);
 // Verrou unique du site (2e bouton : « Se connecter » si déconnecté, « J’ai un code » si connecté sans premium) : grand (page entière) ou compact (une ligne dans un cadre). Même icône, même texte, mêmes liens partout.
@@ -1879,7 +1882,8 @@ async function refreshPremium() {
   else if (await isOwner()) PREMIUM = true;
   else if (!sb) PREMIUM = false;
   else { try { const { data, error } = await sb.from('premium_accounts').select('user_id').eq('user_id', user.id).maybeSingle(); PREMIUM = !error && !!data; } catch (_) { PREMIUM = false; } }
-  document.documentElement.classList.toggle('is-premium', PREMIUM); applyPremiumTheme(); renderSide();
+  premChecked = true; try { if (PREMIUM) localStorage.setItem('c1c-prem', '1'); else localStorage.removeItem('c1c-prem'); } catch (_) {}
+  document.documentElement.classList.toggle('is-premium', PREMIUM); applyPremiumTheme(); renderSide(); mobileBookBar();
   if (was !== PREMIUM) route();
 }
 // Apparence des comptes premium (05/12) : « or » (par défaut) ou « classique » (bleu). Les bandeaux « Tout est débloqué » et « Compte Premium » restent dorés.
@@ -1988,7 +1992,7 @@ function mobileBookBar() {
   let closed = false; try { closed = sessionStorage.getItem('c1c-book-closed') === '1'; } catch (_) {}
   const landing = document.body.classList.contains('landing');
   let bar = document.getElementById('book-bar');
-  if (closed || !SUPPORT_URL || landing || PREMIUM) { if (bar) bar.remove(); return; }
+  if (closed || !SUPPORT_URL || landing || premLook()) { if (bar) bar.remove(); return; }
   if (bar) return;
   bar = document.createElement('div'); bar.id = 'book-bar'; bar.className = 'book-bar';
   bar.innerHTML = xmasOn() ? `<a href="soutenir.html" class="bb-link"><img src="img/livre.png?v=2" alt=""><span><strong>🎄 Offre Noël : <b>5 €</b></strong><small>Tout le site à vie + le livre · jusqu'au 31/12</small></span><span class="bb-cta">J'en profite</span></a>`
@@ -2394,7 +2398,7 @@ function renderSide() {
   const st = document.getElementById('side-stats');
   if (st) st.innerHTML = `📚 ${doneCount()}/${C.lessons.length} leçons<br>🔥 ${streak()} jour(s) d'affilée<br>🧠 ${mastered()} questions maîtrisées`;
   updateAccountUI(); mobileBookBar();
-  const sp = document.getElementById('side-support'); if (sp) sp.innerHTML = PREMIUM
+  const sp = document.getElementById('side-support'); if (sp) sp.innerHTML = premLook()
     ? '<a class="side-premium" href="#/account" title="Ton compte premium : tout le site est débloqué à vie"><span class="sp-crown" aria-hidden="true">★</span><span class="sp-txt"><small>Compte</small><strong>Premium</strong></span><span class="sp-emblem" aria-hidden="true">👑</span></a>'
     : (SUPPORT_URL ? supportBtn('side') : ''); // Bandeau du livre retiré de la colonne de gauche (04/12/2026).
 }
