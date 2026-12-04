@@ -2682,3 +2682,6 @@ html.is-premium .account-pill.on, html.is-premium .account-pill.on:focus-visible
 html.is-premium .account-pill.on .ap-dot { background: var(--pill-c); }
 html.is-premium .account-pill.on .ap-icon { background: color-mix(in srgb, var(--pill-c) 16%, #fff); }
 html.is-premium .account-pill.on .ap-text { color: color-mix(in srgb, var(--pill-c) 75%, #000); }
+/* Mes fiches en Premium : seulement le nombre de fiches, à la place du cadre « Comment débloquer » (04/12/2026). */
+.prem-count { margin: 4px 0 14px; font-size: var(--fs-body, 15px); color: var(--muted); }
+.prem-count strong { font-size: 1.6em; font-weight: 800; color: var(--text); margin-right: 4px; letter-spacing: -.02em; }

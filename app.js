@@ -1056,12 +1056,12 @@ function viewProgram() {
   const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   $view.innerHTML = `<h1>📚 Mes fiches</h1>
     <p class="page-lead">ⓘ Toutes les fiches, rangées par thème. Celles que tu as validées dans ton parcours sont consultables à tout moment.</p>
-    <section class="unlock-card">
+    ${premLook() ? `<p class="prem-count"><strong>${total}</strong> fiches</p>` : `<section class="unlock-card">
       <div class="uc-count"><span class="uc-num">${nOk}<small>/${total}</small></span><span>fiche${nOk > 1 ? 's' : ''} débloquée${nOk > 1 ? 's' : ''}</span></div>
       <div class="uc-text"><h2>🔓 Comment débloquer les fiches ?</h2>
         <p><strong>Les fiches grises</strong> 🔒 se débloquent au fil de ton parcours. Pour accéder à toutes les fiches dès maintenant, tu peux cliquer sur le lien ci-dessous.</p>
         <div class="uc-actions"><a class="go-btn" href="#/parcours">${started() ? 'Continuer mon parcours' : 'Commencer mon parcours'}${ARROW}</a><a class="btn uc-book" href="soutenir.html">⭐ Débloquer tout le site</a></div></div>
-    </section>
+    </section>`}
     <div class="search-wrap"><input type="text" class="search" id="search" placeholder="🔎 Rechercher une notion (ex. 49.3, dette, laïcité…)" value="${esc(programQuery)}">
       <button type="button" class="search-clear" id="search-clear" aria-label="Effacer la recherche" title="Effacer"${programQuery ? '' : ' hidden'}>×</button></div>
     <div id="plist"></div>`;
