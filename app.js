@@ -907,6 +907,8 @@ const glScore = (e, v) => {
   const words = v.split(' ').filter((s) => s.length > 1);
   return words.length > 1 && words.every((s) => x.includes(s)) ? 5 : 0;
 };
+// Émoji de chaque catégorie du glossaire (04/12/2026).
+const GL_CAT_ICON = { 'Personnalités': '👤', Histoire: '📜', Institutions: '🏛️', 'Idées politiques': '💡', 'Économie': '💶', 'Société': '👥', 'Écologie': '🌱', International: '🌍' };
 const GL_CATS = ['Personnalités', 'Histoire', 'Institutions', 'Idées politiques', 'Économie', 'Société', 'Écologie', 'International'];
 const GL_COLOR = (d) => (d === 'Personnalités' ? '#37474f' : DISC_COLORS[d] || '#5f6b7a');
 function viewGlossary(slug) {
@@ -936,7 +938,7 @@ function viewGlossary(slug) {
   $view.innerHTML = `<h1>📖 Glossaire</h1>
     <p class="page-lead">ⓘ ${GLOSS.filter((g) => !g.person).length} mots et ${GLOSS.filter((g) => g.person).length} personnalités pour comprendre la vie politique. Définitions établies à partir de sources officielles et encyclopédiques : Encyclopédie et Dictionnaire Larousse, INSEE, service-public.gouv.fr, vie-publique.fr, Conseil constitutionnel, Légifrance ; photos : Wikimedia Commons (auteur et licence sous chaque photo).</p>
     <input type="search" id="gl-search" class="gl-search" placeholder="Chercher un mot ou une personnalité parmi ${GLOSS.length} (ex. 49.3, laïcité, de Gaulle…)" aria-label="Chercher dans le glossaire">
-    <div class="gl-cats"><button type="button" class="gl-cat gl-all" data-cat="*" style="--pc:var(--accent)" aria-pressed="false"><b>Toutes catégories</b><span>${plural(GLOSS.length, 'entrée')}</span></button>${cats.map((c) => `<button type="button" class="gl-cat" data-cat="${esc(c.d)}" style="--pc:${GL_COLOR(c.d)}" aria-pressed="false"><b>${!PREMIUM && GL_LOCKED.has(c.d) ? '🔒 ' : ''}${esc(c.d)}</b><span>${plural(c.n, c.d === 'Personnalités' ? 'fiche' : 'mot')}</span></button>`).join('')}</div>
+    <div class="gl-cats"><button type="button" class="gl-cat gl-all" data-cat="*" style="--pc:var(--accent)" aria-pressed="false"><span class="gc-ic" aria-hidden="true">📖</span><span class="gc-txt"><b>Toutes catégories</b><span>${plural(GLOSS.length, 'entrée')}</span></span></button>${cats.map((c) => `<button type="button" class="gl-cat" data-cat="${esc(c.d)}" style="--pc:${GL_COLOR(c.d)}" aria-pressed="false"><span class="gc-ic" aria-hidden="true">${GL_CAT_ICON[c.d] || '📌'}</span><span class="gc-txt"><b>${esc(c.d)}</b><span>${plural(c.n, c.d === 'Personnalités' ? 'fiche' : 'mot')}</span></span>${!PREMIUM && GL_LOCKED.has(c.d) ? '<span class="gc-lock" title="Réservé aux membres premium">🔒</span>' : ''}</button>`).join('')}</div>
     <p class="gl-count muted small" hidden></p>
     <div class="gl-list">${GLOSS.map(entry).join('')}</div>
     <p class="gl-empty muted" hidden>Aucun résultat.</p>`;

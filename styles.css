@@ -2783,3 +2783,17 @@ html[data-theme="dark"]:is(.is-premium:not(.has-skin), .skin-violet, .skin-green
   html[data-theme="auto"] .side-premium, html[data-theme="auto"] .side-premium .sp-txt small, html[data-theme="auto"] .side-premium .sp-txt strong { color: #f3d77e; }
   html[data-theme="auto"]:is(.is-premium:not(.has-skin), .skin-violet, .skin-green) :is(.side-premium, .side-premium .sp-txt small, .side-premium .sp-txt strong) { color: color-mix(in srgb, var(--pk3) 85%, #fff); }
 }
+/* Glossaire (04/12/2026) : catégories avec un émoji dans une pastille teintée de leur couleur. */
+.gl-cat { position: relative; flex-direction: row; align-items: center; justify-content: flex-start; gap: 11px; text-align: left; }
+.gl-cat .gc-ic { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 11px; font-size: 20px; line-height: 1; color: inherit;
+  background: color-mix(in srgb, var(--pc) 14%, var(--panel)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pc) 28%, transparent); transition: transform .2s; }
+.gl-cat:hover .gc-ic { transform: scale(1.08) rotate(-4deg); }
+.gl-cat .gc-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.gl-cat .gc-txt > span { font-size: 12.5px; color: var(--muted); }
+.gl-cat .gc-lock { position: absolute; top: 7px; right: 8px; font-size: 12px; opacity: .8; }
+.gl-cat.on .gc-ic { background: var(--pc); box-shadow: 0 3px 10px color-mix(in srgb, var(--pc) 35%, transparent); }
+.gl-cat.gl-all { flex-direction: column; align-items: flex-start; justify-content: center; gap: 10px; }
+.gl-cat.gl-all .gc-ic { width: 46px; height: 46px; font-size: 24px; border-radius: 13px; }
+@media (max-width: 1100px) { .gl-cat.gl-all { flex-direction: row; align-items: center; } .gl-cat.gl-all .gc-ic { width: 38px; height: 38px; font-size: 20px; } }
+@media (max-width: 560px) { .gl-cat .gc-ic { width: 32px; height: 32px; font-size: 17px; border-radius: 9px; } .gl-cat { gap: 9px; } }
+@media (prefers-reduced-motion: reduce) { .gl-cat:hover .gc-ic { transform: none; } }
