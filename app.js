@@ -95,7 +95,7 @@ function xmasCard(compact) {
     <span class="xm-visual" aria-hidden="true"><span class="xm-fiche"><i></i>⭐<br>Premium</span><img src="img/livre.png?v=2" alt="" class="promo-book"></span>
     <div class="promo-text"><span class="promo-badge xm-badge">🎄 OFFRE SPÉCIALE NOËL</span>
       <h2>Tout le site débloqué + le livre officiel</h2>
-      <p>L'accès premium et le livre PDF réunis, à s'offrir ou à offrir. <strong>Jusqu'au 31 décembre à minuit</strong> · ${xmasLeft()}</p>
+      <p>L'accès premium à vie et le livre PDF réunis, à s'offrir ou à offrir. <strong>Jusqu'au 31 décembre à minuit</strong> · ${xmasLeft()}</p>
       ${wide ? '' : `<span class="xm-buy">${xmasDeco}${xmasPrice}<span class="promo-cta">J'en profite <i aria-hidden="true">→</i></span></span>`}</div>
     ${wide ? `${xmasDeco}<span class="xm-buy">${xmasPrice}<span class="promo-cta">J'en profite <i aria-hidden="true">→</i></span></span>` : ''}</a>`;
 }
@@ -128,7 +128,7 @@ const glLocked = (g) => !PREMIUM && GL_LOCKED.has(g.disc);
 const LOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.6" fill="currentColor"/><path d="M8 10.5V7.6a4 4 0 0 1 8 0v2.9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="15.2" r="1.5" fill="#fff"/></svg>';
 // Même carte centrée partout (04/12/2026) : icône cadenas, titre, ligne grise, deux boutons. « small » = version compacte (dans un cadre).
 const premiumLock = (what, small) => `<div class="prem-lock${small ? ' small' : ''}"><span class="pl-ic">${LOCK_SVG}</span>
-  <span class="pl-txt"><strong>${what}</strong><span>${small ? 'Réservé aux membres premium' : 'Réservé aux membres premium : débloque tout le site, sans limite.'}</span></span>
+  <span class="pl-txt"><strong>${what}</strong><span>${small ? 'Réservé aux membres premium' : 'Réservé aux membres premium : l’accès premium débloque tout le site, à vie.'}</span></span>
   <span class="pl-btns"><a class="btn" href="soutenir.html">Devenir premium</a><a class="btn secondary" href="#/account">${user ? 'J’ai un code' : 'Se connecter'}</a></span></div>`;
 // Fiche en accès libre pour tous (sans compte ni parcours) : la première du programme (02/12/2026).
 const FREE_LESSONS = new Set([(C.lessons[0] || {}).id]);
@@ -1848,7 +1848,7 @@ async function refreshPremium() {
 }
 const premiumCard = () => `<section class="qcol"><div class="qcol-icon">⭐</div><h2>Accès premium</h2>${PREMIUM
   ? '<p><strong>Actif</strong> : tout le site est débloqué. Merci pour ton soutien !</p>'
-  : `<p>L’accès premium (${premiumPriceTxt()}, sur Tipeee) débloque tout le site. Tu reçois ensuite un code par la messagerie Tipeee : saisis-le ici.</p>
+  : `<p>L’accès premium (${premiumPriceTxt()}, sur Tipeee, une seule fois) débloque tout le site à vie. Tu reçois ensuite un code par la messagerie Tipeee : saisis-le ici.</p>
      <form id="code-form" class="row wrap" style="gap:8px" autocomplete="off"><input id="code-in" class="gl-search" style="flex:1;min-width:180px;margin:0" placeholder="XXXX-XXXX-XXXX" maxlength="20" aria-label="Code premium" required>
      <button class="btn" type="submit">Activer</button></form><p id="code-msg" class="muted small" aria-live="polite"></p>
      <div class="qcol-actions"><a class="btn secondary" href="soutenir.html">Devenir premium sur Tipeee</a></div>`}</section>`;
@@ -1949,8 +1949,8 @@ function mobileBookBar() {
   if (closed || !SUPPORT_URL || landing) { if (bar) bar.remove(); return; }
   if (bar) return;
   bar = document.createElement('div'); bar.id = 'book-bar'; bar.className = 'book-bar';
-  bar.innerHTML = xmasOn() ? `<a href="soutenir.html" class="bb-link"><img src="img/livre.png?v=2" alt=""><span><strong>🎄 Offre Noël : <b>5 €</b></strong><small>Tout le site débloqué + le livre · jusqu'au 31/12</small></span><span class="bb-cta">J'en profite</span></a>`
-    : `<a href="soutenir.html" class="bb-link"><img src="img/livre.png?v=2" alt=""><span><strong>⭐ Accès premium · 7 €</strong><small>Tout le site débloqué · livre PDF seul : 5 €</small></span><span class="bb-cta">Je débloque</span></a>`;
+  bar.innerHTML = xmasOn() ? `<a href="soutenir.html" class="bb-link"><img src="img/livre.png?v=2" alt=""><span><strong>🎄 Offre Noël : <b>5 €</b></strong><small>Tout le site à vie + le livre · jusqu'au 31/12</small></span><span class="bb-cta">J'en profite</span></a>`
+    : `<a href="soutenir.html" class="bb-link"><img src="img/livre.png?v=2" alt=""><span><strong>⭐ Accès premium · 7 €</strong><small>Tout le site débloqué à vie · livre PDF seul : 5 €</small></span><span class="bb-cta">Je débloque</span></a>`;
   bar.classList.toggle('xmas', xmasOn());
   bar.innerHTML += `
     <button class="bb-close" aria-label="Fermer">✕</button>`;
@@ -1985,8 +1985,8 @@ function viewHome() {
    à 5 s, quand le Père Noël sort de la cheminée, la carte se retourne et devient l'offre de Noël. */
 /* Pendant l'offre, la carte a deux faces déjà en place (recto : le livre, verso : l'offre de Noël), empilées dans la même case :
    sa taille ne change jamais et le retournement est un seul mouvement 3D, sans rien recharger. */
-const heroFront = () => `<img src="img/livre.png?v=2" alt=""><span><strong>⭐ Accès premium : tout le site débloqué</strong><br>7 € · le livre PDF seul : 5 €</span>`;
-const heroXmasInner = () => `<img src="img/livre.png?v=2" alt=""><span><strong>Tout le site débloqué + le livre officiel</strong><br>${xmasPrice} · jusqu'au 31 décembre</span>`;
+const heroFront = () => `<img src="img/livre.png?v=2" alt=""><span><strong>⭐ Accès premium : tout le site débloqué à vie</strong><br>7 € · le livre PDF seul : 5 €</span>`;
+const heroXmasInner = () => `<img src="img/livre.png?v=2" alt=""><span><strong>Tout le site débloqué à vie + le livre officiel</strong><br>${xmasPrice} · jusqu'au 31 décembre</span>`;
 const heroBookInner = () => !xmasOn() ? heroFront()
   : `<span class="hp-inner"><span class="hp-face hp-front">${heroFront()}</span><span class="hp-face hp-back" aria-hidden="true"><em class="hp-tag">🎄 Offre de Noël</em>${heroXmasInner()}</span></span>`;
 function heroMorph(hero) {
