@@ -1608,11 +1608,14 @@ function viewSources(arg) {
 (function sidebarResizer() {
   const side = document.querySelector('.sidebar'), grip = document.getElementById('resizer');
   if (!side || !grip) return;
-  const apply = (w) => { side.style.width = w + 'px'; document.body.classList.toggle('side-narrow', w < 190); };
-  apply(Math.min(480, Math.max(170, S.sideWidth || 230)));
+  // Largeur maximale du menu : 30 % de la fenêtre (480 px au plus), pour que le contenu garde assez de place (04/12/2026).
+  const maxW = () => Math.max(170, Math.min(480, Math.round(innerWidth * 0.3)));
+  const apply = (w) => { w = Math.min(maxW(), w); side.style.width = w + 'px'; document.body.classList.toggle('side-narrow', w < 190); };
+  apply(Math.max(170, S.sideWidth || 230));
+  window.addEventListener('resize', () => apply(Math.max(170, S.sideWidth || 230)));
   let dragging = false;
   grip.addEventListener('mousedown', (e) => { dragging = true; document.body.classList.add('resizing'); e.preventDefault(); });
-  window.addEventListener('mousemove', (e) => { if (dragging) apply(Math.min(480, Math.max(170, e.clientX))); });
+  window.addEventListener('mousemove', (e) => { if (dragging) apply(Math.max(170, e.clientX)); });
   window.addEventListener('mouseup', () => { if (!dragging) return; dragging = false; document.body.classList.remove('resizing'); S.sideWidth = parseInt(side.style.width, 10); save(); });
   grip.addEventListener('dblclick', () => { apply(230); S.sideWidth = 230; save(); });
 })();
