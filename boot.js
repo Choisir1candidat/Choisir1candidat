@@ -7,6 +7,7 @@ try {
   var c1cAuth = JSON.parse(localStorage.getItem('c1c-auth') || 'null'), c1cPrefs = JSON.parse(localStorage.getItem('c1c-prefs') || '{}') || {};
   if (c1cAuth && c1cAuth.refresh_token && localStorage.getItem('c1c-prem') === '1') {
     document.documentElement.classList.add('is-premium');
-    if (c1cPrefs.premiumTheme !== 'blue') document.documentElement.classList.add('prem-gold');
+    var c1cSkin = { blue: '', violet: 'skin-violet', green: 'skin-green' }[c1cPrefs.premiumTheme];
+    if (c1cSkin !== '') document.documentElement.classList.add('has-skin', c1cSkin || 'skin-gold');
   }
 } catch (e) {}

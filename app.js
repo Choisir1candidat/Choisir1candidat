@@ -581,7 +581,7 @@ function renderNews() {
   const items = all.slice(0, 20); // les 20 dernières actualités, de la plus récente à la plus ancienne
   if (!items.length) { el.innerHTML = ''; return; }
   const fmt = (d) => { try { return parseKey(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); } catch (_) { return ''; } };
-  const one = (n) => `<a class="nb-item" href="${esc(n.url)}" target="_blank" rel="noopener" title="${esc(n.summary || n.title)}"><span class="nb-date">${esc(fmt(n.date))}</span>${esc(n.title)}<span class="nb-src">${esc(String(n.source || '').split(/[,;]/)[0])}</span></a>`;
+  const one = (n) => `<a class="nb-item" href="${esc(n.url)}" target="_blank" rel="noopener" title="${esc(n.summary || n.title)}"><span class="nb-date">${esc(fmt(n.date))}</span>${esc(String(n.title).replace(/\b2nd\b/g, 'second').replace(/\b2nde?\b/g, 'seconde'))}<span class="nb-src">${esc(String(n.source || '').split(/[,;]/)[0])}</span></a>`;
   const list = items.map(one).join('<span class="nb-sep" aria-hidden="true">•</span>');
   el.innerHTML = `<section class="news-band" aria-label="Dernières actualités"><span class="nb-label">📰 Dernières actualités</span>
     <div class="nb-viewport"><div class="nb-track" style="--nb-dur:${Math.max(30, items.length * 9)}s">${list}<span class="nb-sep" aria-hidden="true">•</span><span class="nb-copy" aria-hidden="true">${list}<span class="nb-sep">•</span></span></div></div></section>`;
@@ -653,7 +653,7 @@ const pollRowsHtml = () => { const max = Math.max(1, ...POLL.top.map(([, v]) => 
 const pollParts = () => { const p = String(POLL.label || '').split(' · '); return { src: p.slice(0, 2).join(' · '), more: p.slice(2).join(' · ') }; };
 function viewToday() {
   const t = planDay(keyOf(today()));
-  const { src: pollSrc, more: pollMore } = pollParts();
+  const { src: pollSrc } = pollParts();
   const pollHead = `<span class="poll-head"><span class="poll-title">Intentions de vote au 1er tour</span>${pollSrc ? `<span class="poll-src">Source : ${esc(pollSrc)}</span>` : ''}</span>`;
   const total = C.lessons.length, rate = successRate(), left = Math.max(0, daysLeft());
   const dayNum = t ? PLAN.indexOf(t) + 1 : null;
@@ -665,13 +665,12 @@ function viewToday() {
       <div class="muted">avant le 1er tour<br><strong style="color:var(--text)">${cap(fmtLong(FIRST_ROUND))} 2027</strong></div></div>
     <div class="info-grid">
       <a class="info" href="https://www.conseil-constitutionnel.fr/les-decisions/election-presidentielle" target="_blank" rel="noopener" title="Le Conseil constitutionnel publie la liste officielle des candidats"><span class="info-num" data-cand-count>${official || nCand}</span><span data-cand-label>${official ? 'candidats officiels' : 'candidats déclarés'}</span><small>${official ? 'Liste du Conseil constitutionnel' : 'Liste officielle : début mars 2027'}</small></a>
-      <a class="info" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1939" target="_blank" rel="noopener" title="Dates des prochaines élections (service-public.gouv.fr)"><span class="info-num">${fmtShort(parseKey(C.secondRound))}</span><span>2nd tour</span><small>Entre les deux premiers du 1er tour</small></a>
+      <a class="info" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1939" target="_blank" rel="noopener" title="Dates des prochaines élections (service-public.gouv.fr)"><span class="info-num">${fmtShort(parseKey(C.secondRound))}</span><span>Second tour</span><small>Entre les deux premiers du 1er tour</small></a>
       <a class="info" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1367" target="_blank" rel="noopener" title="S’inscrire sur les listes électorales : les démarches (service-public.gouv.fr)"><span class="info-num">12 mars</span><span>Fin des inscriptions</span><small>10 mars en ligne · service-public.fr</small></a>
       <a class="info" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1940" target="_blank" rel="noopener" title="Élection présidentielle : déroulement et campagne (service-public.gouv.fr)"><span class="info-num">5 avril</span><span>Campagne officielle</span><small>Temps de parole égal, affiches officielles</small></a>
     </div>
       ${PREMIUM ? `<a class="info info-poll" href="${POLL.url}" target="_blank" rel="noopener">${pollHead}
-        <span class="poll-rows">${pollRowsHtml()}</span>
-        ${POLL.second ? `<span class="poll-second">${esc(POLL.second)}</span>` : ''}${pollMore ? `<small>${esc(pollMore)}</small>` : ''}</a>`
+        <span class="poll-rows">${pollRowsHtml()}</span></a>`
       : `<div class="info info-poll is-locked">${pollHead}${premiumLock('Dernier sondage', true)}</div>`}
     </div>`;
   let h = '';
@@ -1152,16 +1151,16 @@ function viewCandidates(sel, pos) {
     const nrows = 1 + Math.max(...fams.map((f) => K.candidates.filter((c) => c.family === f).length));
     const rec = outRecent();
     if (rec.length) h += `<div class="out-alert" role="status"><span class="out-ic" aria-hidden="true">⚠️</span><div><strong>${rec.length > 1 ? 'Derniers retraits' : 'Dernier retrait'}</strong>
-      ${rec.map((o) => `<span class="out-line"><b>${esc(o.name)}</b>${o.party ? ` (${esc(o.party)})` : ''} : ${esc(o.note || 'a renoncé')}${/^https:\/\//.test(o.url || '') ? ` · <a href="${esc(o.url)}" target="_blank" rel="noopener">source</a>` : ''}</span>`).join('')}</div></div>`;
+      ${rec.map((o) => `<span class="out-line"><b>${esc(o.name)}</b>${o.party ? ` (${esc(o.party)})` : ''} : ${esc(o.note || 'a renoncé')}</span>`).join('')}</div></div>`;
     h += `<div class="fam-cols" style="--nfam:${fams.length};--nrows:${nrows}">${fams.map((f, i) => `<section class="fam-col fam-${i}"><h3>${esc(f)}</h3>${K.candidates.filter((c) => c.family === f).sort((a, b) => isOut(a) - isOut(b)).map((c) =>
       `<a class="cand-mini${isOut(c) ? ' is-out' : ''}" href="#/candidate/${c.id}">${avatar(c, 46)}<span><strong>${esc(c.name)}</strong><small>${esc(c.party)}</small>${isOut(c) ? outBadge : ''}</span></a>`).join('')}</section>`).join('')}</div>`;
     const outs = outList();
     if (outs.length) h += `<section class="out-sec"><h3>🚫 Ils ont renoncé (${outs.length})</h3><p class="muted small">Ces personnalités s’étaient déclarées puis ont retiré leur candidature : elles ne seront pas sur le bulletin de vote.</p>
-      <ul class="out-grid">${outs.map((o) => `<li>${o.id ? `<a href="#/candidate/${o.id}"><strong>${esc(o.name)}</strong></a>` : `<strong>${esc(o.name)}</strong>`}${o.party ? `<small>${esc(o.party)}</small>` : ''}<span class="out-note">${esc(o.note || 'a renoncé')}${/^https:\/\//.test(o.url || '') ? ` · <a href="${esc(o.url)}" target="_blank" rel="noopener">source</a>` : ''}</span></li>`).join('')}</ul></section>`;
+      <ul class="out-grid">${outs.map((o) => `<li>${o.id ? `<a href="#/candidate/${o.id}"><strong>${esc(o.name)}</strong></a>` : `<strong>${esc(o.name)}</strong>`}${o.party ? `<small>${esc(o.party)}</small>` : ''}<span class="out-note">${esc(o.note || 'a renoncé')}</span></li>`).join('')}</ul></section>`;
     // Règle 2 : les autres candidats déclarés (ni parti au Parlement, ni testés dans les sondages) sont simplement listés.
     const others = (K.others || []).filter((o) => o && o.name);
     if (others.length) h += `<section class="others"><h3>Autres candidats déclarés</h3>${(() => { let d = ''; try { const x = parseKey(String(K.updatedAt).slice(0, 10)), n = x.getDate(); d = `${n === 1 ? '1er' : n} ${x.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}`; } catch (_) {} return `<p class="muted small">Liste des candidats déclarés à date du ${d}.${K.othersNote ? ' ' + esc(K.othersNote) : ''}</p>`; })()}
-      <ul>${others.map((o) => `<li><strong>${esc(o.name)}</strong>${o.party ? ` · <span class="muted">${esc(o.party)}</span>` : ''}${o.note ? ` <span class="muted small">(${esc(o.note)}${/^https:\/\//.test(o.url || '') ? ` · <a href="${esc(o.url)}" target="_blank" rel="noopener">source</a>` : ''})</span>` : ''}</li>`).join('')}</ul></section>`;
+      <ul>${others.map((o) => `<li><strong>${esc(o.name)}</strong>${o.party ? ` · <span class="muted">${esc(o.party)}</span>` : ''}${o.note ? ` <span class="muted small">(${esc(o.note)})</span>` : ''}</li>`).join('')}</ul></section>`;
   } else {
     const th = K.themes.find((t) => t.id === candTheme) || K.themes[0];
     h += `<p class="muted small" style="margin:14px 0 6px">1. Choisis un thème <span class="swipe-hint">(fais glisser →)</span> :</p>
@@ -1186,7 +1185,7 @@ function candidateDetail(c) {
       <div class="cand-id"><h1>${esc(c.name)}</h1><p class="cand-party">${esc(c.party)} · <span class="fam-label">${esc(c.family)}</span></p>${isOut(c) ? outBadge : `<span class="tag">${esc(c.status)}</span>`}
         ${c.programUrl ? ` <a class="small" href="${esc(c.programUrl)}" target="_blank" rel="noopener">Site officiel ↗</a>` : ''}</div>
       <p class="cand-bio">${esc(c.bio)}${im ? `<br><span class="muted tiny">${credit(im)}</span>` : ''}</p></div>
-    ${isOut(c) ? `<div class="out-alert"><span class="out-ic" aria-hidden="true">🚫</span><div><strong>${esc(c.name)} ne se présente plus</strong><span class="out-line">${esc(c.withdrawn)}${/^https:\/\//.test(c.withdrawnUrl || '') ? ` · <a href="${esc(c.withdrawnUrl)}" target="_blank" rel="noopener">source</a>` : ''}. Ses positions restent affichées pour mémoire.</span></div></div>` : ''}
+    ${isOut(c) ? `<div class="out-alert"><span class="out-ic" aria-hidden="true">🚫</span><div><strong>${esc(c.name)} ne se présente plus</strong><span class="out-line">${esc(c.withdrawn)}. Ses positions restent affichées pour mémoire.</span></div></div>` : ''}
     <div class="row between wrap" style="margin:18px 0 8px"><h2 style="margin:0">Positions par thème</h2>
       <span class="muted small">Positions estimées d'après les déclarations publiques · <a href="#/quiz">De quel candidat suis-je proche ?</a></span></div>
     <div class="pos-grid">${K.themes.map((t) => { const p = c.positions[t.id];
@@ -1583,15 +1582,20 @@ function viewMatch(theme) {
 }
 
 /* ---------- Sources ---------- */
-function viewSources() {
+// Sources de la page Candidats (04/12/2026) : jamais de lien « source » dans la page Candidats, elles sont toutes réunies ici.
+const candSources = () => [...outList().filter((o) => /^https:\/\//.test(o.url || '')).map((o) => ({ name: o.name, what: 'retrait de candidature', url: o.url })),
+  ...(K.others || []).filter((o) => o && o.name && /^https:\/\//.test(o.url || '')).map((o) => ({ name: o.name, what: 'candidature déclarée', url: o.url }))];
+function viewSources(arg) {
   const SRC = window.SOURCES || { groups: [] };
   const lessonLinks = [...new Set(C.lessons.flatMap((l) => (l.sources || []).map((x) => (typeof x === 'object' ? x.url : x)).filter((x) => x && x.startsWith('http'))))];
   const feeds = (UPD.status || []).filter((x) => x.n !== undefined).map((x) => x.name);
   $view.innerHTML = `<h1>📚 Sources</h1>
     <p class="muted">Toutes les sources utilisées pour rédiger les fiches, les schémas, les pages candidats et les questionnaires, ainsi que les photos et la voix de lecture des fiches. Le contenu est complété chaque jour à partir de l'actualité de ces sources.</p>
     ${SRC.groups.map((g) => `<h2>${esc(g.title)}</h2><div class="card small">${g.note ? `<p class="muted">${esc(g.note)}</p>` : ''}${g.items.map((it) => `<div style="margin:5px 0">${it.url ? `<a href="${esc(it.url)}" target="_blank">${esc(it.name)}</a>` : `<strong>${esc(it.name)}</strong>`}${it.desc ? ` — <span class="muted">${esc(it.desc)}</span>` : ''}</div>`).join('')}</div>`).join('')}
+    ${candSources().length ? `<h2 id="src-cand">Candidats : candidatures et retraits</h2><div class="card small">${candSources().map((x) => `<div style="margin:5px 0"><strong>${esc(x.name)}</strong> <span class="muted">(${x.what})</span> — <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.url.replace(/^https:\/\/(www\.)?/, '').split('/')[0])}</a></div>`).join('')}</div>` : ''}
     <h2>Liens cités dans les leçons</h2><div class="card small">${lessonLinks.map((u) => `<div><a href="${esc(u)}" target="_blank">${esc(u.replace('https://', ''))}</a></div>`).join('')}</div>
     <h2>Photos</h2><div class="card small">${Object.entries(IMG.candidates).map(([id, im]) => [K.candidates.find((c) => c.id === id)?.name || id, im]).concat(Object.entries(IMG.lessons).map(([id, im]) => [lessonById[id]?.title || id, im])).map(([n, im]) => `<p>${esc(n)} — ${credit(im)}</p>`).join('')}</div>`;
+  if (arg === 'candidats') setTimeout(() => document.getElementById('src-cand')?.scrollIntoView({ block: 'start' }), 0);
 }
 
 /* ---------- Barre de séparation redimensionnable ---------- */
@@ -1667,10 +1671,11 @@ function viewSettings() {
       <section class="set-card"><h2>📅 Calendrier</h2>
         ${row('Début du parcours', `<input type="date" id="sd" value="${esc(S.startDate)}" max="${C.firstRound}">`)}
         ${row('1er tour', `<strong>${cap(fmtLong(FIRST_ROUND))}</strong>`)}
-        ${row('2nd tour', `<strong>${cap(fmtLong(parseKey(C.secondRound)))}</strong>`)}
+        ${row('Second tour', `<strong>${cap(fmtLong(parseKey(C.secondRound)))}</strong>`)}
         <p class="set-hint">Chaque semaine : 6 séances d'une fiche, puis un bilan le 7e jour.</p></section>
       <section class="set-card"><h2>📚 Sources et sites utiles</h2>
         <a class="set-link" href="#/sources"><span>Toutes les sources du site</span><span>›</span></a>
+        <a class="set-link" href="#/sources/candidats"><span>Sources des pages candidats <small>candidatures et retraits</small></span><span>›</span></a>
         <a class="set-link" href="https://www.vie-publique.fr" target="_blank" rel="noopener"><span>vie-publique.fr <small>institutions et lois</small></span><span>↗</span></a>
         <a class="set-link" href="https://www.conseil-constitutionnel.fr" target="_blank" rel="noopener"><span>Conseil constitutionnel <small>candidats, parrainages</small></span><span>↗</span></a>
         <a class="set-link" href="https://www.insee.fr" target="_blank" rel="noopener"><span>INSEE <small>statistiques</small></span><span>↗</span></a>
@@ -1845,7 +1850,7 @@ function calendarCard() {
     <label class="small">Date de début du parcours<br><input type="date" id="acc-sd" value="${esc(S.startDate)}" max="${C.firstRound}" class="date-input"></label>
     <div class="qcol-stats" style="margin-top:12px"><div><b>${perDay ? perDay.toFixed(1).replace('.', ',') : '–'}</b><span>fiche(s) par jour en moyenne</span></div><div><b>${left.length}</b><span>séances restantes</span></div></div>
     <p class="small" style="margin:0">${C.lessons.length} fiches réparties jusqu'au ${fmtLong(addDays(FIRST_ROUND, -1))} : 6 séances par semaine, puis un bilan le 7e jour. ${maxDay > 1 ? `Certains jours comptent jusqu'à <strong>${maxDay} fiches</strong>.` : 'Une fiche par jour.'} Il te reste <strong>${remaining}</strong> fiche(s) à lire.</p>
-    <p class="muted small" style="margin-top:8px">Change la date de début pour recalculer le rythme : plus tu commences tôt, moins il y a de fiches par jour.</p></section>`;
+    <p class="muted small cal-tip" style="margin-top:8px">Change la date de début pour recalculer le rythme : plus tu commences tôt, moins il y a de fiches par jour.</p></section>`;
 }
 function bindCalendar(rerender) {
   const el = document.getElementById('acc-sd');
@@ -1887,13 +1892,14 @@ async function refreshPremium() {
   if (was !== PREMIUM) route();
 }
 // Apparence des comptes premium (05/12) : « or » (par défaut) ou « classique » (bleu). Les bandeaux « Tout est débloqué » et « Compte Premium » restent dorés.
-const applyPremiumTheme = () => document.documentElement.classList.toggle('prem-gold', !!PREMIUM && S.premiumTheme !== 'blue');
+const SKINS = [['gold', 'Or'], ['blue', 'Bleu'], ['violet', 'Violet'], ['green', 'Vert']];
+const skinOf = () => (SKINS.some(([k]) => k === S.premiumTheme) ? S.premiumTheme : 'gold');
+const applyPremiumTheme = () => { const h = document.documentElement.classList, k = PREMIUM ? skinOf() : 'blue';
+  h.remove('has-skin', 'skin-gold', 'skin-violet', 'skin-green'); if (k !== 'blue') h.add('has-skin', 'skin-' + k); };
 const premiumCard = () => `<section class="qcol"><div class="qcol-icon">⭐</div><h2>Accès premium</h2>${PREMIUM
   ? `<p><strong>Actif</strong> : tout le site est débloqué, à vie. Merci pour ton soutien !</p>
      <p class="muted small" style="margin:10px 0 6px">Couleur du site</p>
-     <div class="prem-theme" role="radiogroup" aria-label="Couleur du site">
-       <button type="button" class="pt-opt pt-gold${S.premiumTheme !== 'blue' ? ' on' : ''}" data-pt="gold" role="radio" aria-checked="${S.premiumTheme !== 'blue'}"><span class="pt-sw" aria-hidden="true"></span>Or</button>
-       <button type="button" class="pt-opt pt-blue${S.premiumTheme === 'blue' ? ' on' : ''}" data-pt="blue" role="radio" aria-checked="${S.premiumTheme === 'blue'}"><span class="pt-sw" aria-hidden="true"></span>Classique (bleu)</button></div>`
+     <div class="prem-theme" role="radiogroup" aria-label="Couleur du site">${SKINS.map(([k, label]) => `<button type="button" class="pt-opt pt-${k}${skinOf() === k ? ' on' : ''}" data-pt="${k}" role="radio" aria-checked="${skinOf() === k}"><span class="pt-sw" aria-hidden="true"></span>${label}</button>`).join('')}</div>`
   : `<p>L’accès premium (${premiumPriceTxt()}, sur Tipeee, une seule fois) débloque tout le site à vie. Tu reçois ensuite un code par la messagerie Tipeee : saisis-le ici.</p>
      <form id="code-form" class="row wrap" style="gap:8px" autocomplete="off"><input id="code-in" class="gl-search" style="flex:1;min-width:180px;margin:0" placeholder="XXXX-XXXX-XXXX" maxlength="20" aria-label="Code premium" required>
      <button class="btn" type="submit">Activer</button></form><p id="code-msg" class="muted small" aria-live="polite"></p>
@@ -1917,15 +1923,14 @@ function viewAccount() {
   if (user) {
     $view.innerHTML = `<h1>👤 Mon compte</h1>
       <div class="account-grid">
-        <section class="qcol"><div class="qcol-icon">✅</div><h2>Tu es connecté</h2><p><strong>${esc(user.email)}</strong></p>
-          <p id="sync-status" class="muted">${syncLabel()}</p>
-          <p>Ta progression (fiches, quizz, révisions, questionnaires, réponses « Et toi ? ») est sauvegardée automatiquement. Connecte-toi avec la même adresse sur un autre appareil pour la retrouver.</p>
-          <div class="row wrap qcol-actions" style="gap:8px"><button class="btn secondary" id="logout">Se déconnecter</button></div></section>
+        <section class="qcol"><div class="qcol-icon">👤</div><h2>Tu es connecté</h2><p><strong>${esc(user.email)}</strong></p>
+          <p id="sync-status" class="muted small">${syncLabel()}</p>
+          <p class="small">Ta progression (fiches, quizz, révisions, questionnaires, réponses « Et toi ? ») est sauvegardée automatiquement. Connecte-toi avec la même adresse sur un autre appareil pour la retrouver.</p>
+          <div class="row wrap" style="gap:8px"><button class="btn secondary" id="logout">Se déconnecter</button></div>
+          <div class="acc-danger"><p>Supprimer le compte efface <strong>définitivement</strong> ton adresse e-mail et ta progression sauvegardée en ligne.</p>
+            <button class="btn danger" id="delete">Supprimer mon compte et mes données</button></div></section>
         ${premiumCard()}
         ${calendarCard()}
-        <section class="qcol"><div class="qcol-icon">🗑️</div><h2>Supprimer mon compte</h2>
-          <p>Ton adresse e-mail et la progression sauvegardée en ligne seront <strong>définitivement effacées</strong>. La progression affichée sera effacée à la fermeture du site.</p>
-          <div class="qcol-actions"><button class="btn danger" id="delete">Supprimer mon compte et mes données</button></div></section>
       </div>`;
     bindCalendar(viewAccount); bindPremium();
     document.getElementById('logout').onclick = async () => { await logout(); };

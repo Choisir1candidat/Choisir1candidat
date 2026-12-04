@@ -2614,10 +2614,6 @@ html.is-premium .today-main .day-card.day-go-mini::after { animation: premSheen 
 .today-side .info-card > .info-poll .poll-rows { grid-template-columns: 1fr !important; }
 
 /* Comptes premium, mode « Or » (05/12) : cadres dorés sans paillettes ; le mode « Classique » garde le bleu */
-html.prem-gold { --card: color-mix(in srgb, #e0b43a 10%, var(--panel)); --card-line: color-mix(in srgb, #c8971f 58%, var(--line)); }
-html.prem-gold :is(.card, .tile, .theme-btn, .cand-card, .cmp-card, a.pos-card, .mode-card):hover { border-color: #c8971f; }
-html.prem-gold .card.accent { background: var(--card); }
-html.prem-gold .nb-label { background: linear-gradient(135deg, #8a5f06, #c3901b); }
 /* Choix de la couleur dans Mon compte */
 .prem-theme { display: flex; gap: 8px; flex-wrap: wrap; }
 .pt-opt { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--panel);
@@ -2640,6 +2636,49 @@ html.prem-gold .nb-label { background: linear-gradient(135deg, #8a5f06, #c3901b)
 .poll-row .pr-line b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .poll-row .pr-bar { display: block; height: 5px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 12%, transparent); overflow: hidden; }
 .poll-row .pr-bar > span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 55%, #fff), var(--accent)); }
-html.prem-gold .poll-row .pr-bar { background: color-mix(in srgb, #c8971f 16%, transparent); }
-html.prem-gold .poll-row .pr-bar > span { background: linear-gradient(90deg, #e9c766, #b8860b); }
 @media (min-width: 1051px) and (max-height: 760px) { .poll-row .pr-bar { height: 4px; } .poll-row .pr-main { gap: 2px; } .today-side .info-poll .poll-rows { gap: 4px; } }
+
+/* Couleurs du site pour les comptes premium (05/12) : Or, Violet, Vert (Bleu = couleurs d’origine). --sk-lt clair, --sk principal, --sk-dk foncé. */
+html.skin-gold { --sk-lt: #e9c766; --sk: #c8971f; --sk-dk: #8a5f06; --sk-tint: #e0b43a; }
+html.skin-violet { --sk-lt: #b79cf0; --sk: #7c4ddb; --sk-dk: #4b2a99; --sk-tint: #8b5cf6; }
+html.skin-green { --sk-lt: #7fcf98; --sk: #2e9e57; --sk-dk: #1b6b39; --sk-tint: #34a853; }
+html.has-skin { --card: color-mix(in srgb, var(--sk-tint) 10%, var(--panel)); --card-line: color-mix(in srgb, var(--sk) 58%, var(--line)); }
+html.has-skin :is(.card, .tile, .theme-btn, .cand-card, .cmp-card, a.pos-card, .mode-card):hover { border-color: var(--sk); }
+html.has-skin .card.accent { background: var(--card); }
+html.has-skin .nb-label { background: linear-gradient(135deg, var(--sk-dk), var(--sk)); }
+html.has-skin .poll-row .pr-bar { background: color-mix(in srgb, var(--sk) 16%, transparent); }
+html.has-skin .poll-row .pr-bar > span { background: linear-gradient(90deg, var(--sk-lt), var(--sk-dk)); }
+.pt-violet .pt-sw { background: linear-gradient(135deg, #c4adf5, #6d3fd0); }
+.pt-green .pt-sw { background: linear-gradient(135deg, #9fdcb2, #1f8a47); }
+.pt-violet.on { border-color: #7c4ddb; background: color-mix(in srgb, #8b5cf6 14%, var(--panel)); }
+.pt-green.on { border-color: #2e9e57; background: color-mix(in srgb, #34a853 14%, var(--panel)); }
+.prem-theme { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.prem-theme .pt-opt { justify-content: flex-start; padding: 7px 12px; }
+
+/* Mon compte (05/12) : icônes de même taille, un cadre « Mon compte » (connexion + suppression), tout tient sur un écran */
+.account-grid .qcol-icon { width: 44px; height: 44px; font-size: 24px; line-height: 1; border-radius: 12px; margin-bottom: 6px; }
+.account-grid .qcol-icon > * { width: 24px; height: 24px; }
+.account-grid .qcol { padding: 16px 18px; }
+.account-grid .qcol h2 { margin: 0 0 6px; }
+.account-grid .qcol p { margin: 0 0 8px; }
+.acc-danger { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.acc-danger p { font-size: 12.5px; color: var(--muted); margin: 0 0 6px !important; }
+.acc-danger .btn.danger { padding: 6px 12px; font-size: 13px; }
+html.has-skin .qcol:not([style*="--qc"]) { --qc: var(--sk); }
+html.has-skin .qcol:not([style*="--qc"]) .qcol-icon { background: color-mix(in srgb, var(--sk) 14%, var(--panel)); }
+/* Mon compte sur écran bas : tout tient sans défiler (04/12/2026). */
+@media (min-width: 901px) and (max-height: 760px) {
+  .account-grid .qcol { padding: 12px 16px; }
+  .account-grid .qcol-icon { width: 36px; height: 36px; font-size: 20px; margin-bottom: 4px; }
+  .account-grid .qcol h2 { margin-bottom: 6px; }
+  .account-grid .cal-tip { display: none; }
+  .account-grid .qcol-stats { margin: 8px 0 !important; }
+  .account-grid .acc-danger { margin-top: 8px; padding-top: 8px; }
+}
+/* Premium : la pastille du compte (en haut à droite) prend la couleur choisie dans Mon compte (04/12/2026). */
+html.is-premium { --pill-c: #0055a4; }
+html.is-premium.has-skin { --pill-c: var(--sk); }
+html.is-premium .account-pill.on, html.is-premium .account-pill.on:focus-visible, html.is-premium .account-pill.on.peek { border-color: var(--pill-c); }
+html.is-premium .account-pill.on .ap-dot { background: var(--pill-c); }
+html.is-premium .account-pill.on .ap-icon { background: color-mix(in srgb, var(--pill-c) 16%, #fff); }
+html.is-premium .account-pill.on .ap-text { color: color-mix(in srgb, var(--pill-c) 75%, #000); }

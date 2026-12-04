@@ -42,7 +42,7 @@ session (outil add_repo) et lire son CLAUDE.md avant tout travail important.
   **Rappel du jour** (recallPick) : seulement des fiches déjà validées, jamais les questions des quizz (vocabulaire termItems et
   points clés pointItems), erreurs à revoir d'abord, puis la dernière fiche lue, puis au hasard, sans répétition (S.recallSeen),
   triées dans l'ordre du programme. Bilan hebdomadaire `#/weekly/<date>`.
-- **Candidats et programmes** `#/candidates` (familles en colonnes, positions sourcées `#/position/<cand>/<thème>`).
+- **Candidats et programmes** `#/candidates` (familles en colonnes, positions sourcées `#/position/<cand>/<thème>`). Jamais de lien « source » dans cette page : les sources (candidatures, retraits) sont réunies dans `#/sources/candidats` (Réglages › Sources). Écrire « second tour », jamais « 2nd ».
 - **Institutions** `#/institutions` : schéma « Qui fait quoi en France ? » (verrouillé sans premium).
 - **Glossaire** `#/glossaire` : mots des fiches + ajouts de glossary.js (bloc « AJOUTS SOURCÉS », champ source non affiché, sources
   citées une fois dans l'en-tête), personnalités (personnalites.js, photos Wikimedia avec auteur et licence), schémas
