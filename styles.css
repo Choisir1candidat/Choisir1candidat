@@ -2733,3 +2733,33 @@ html.has-skin nav a.active, html.has-skin .tabs .tab.on { background: var(--sk-o
 .set-skin .prem-theme { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; flex: 0 1 260px; }
 .set-skin .prem-theme .pt-opt { justify-content: flex-start; padding: 6px 12px; font-size: 14px; }
 html.has-skin .seg button.on { background: var(--sk-on); color: #fff; }
+/* Page « Compte Premium » (04/12/2026). */
+.prem-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.prem-cat { padding: 16px 18px; gap: 8px; }
+.prem-cat .pc-head { display: flex; align-items: center; gap: 10px; margin-bottom: 2px; }
+.prem-cat .pc-head .qcol-icon { width: 40px; height: 40px; margin: 0; font-size: 21px; display: grid; place-items: center; border-radius: 12px; background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
+html.has-skin .prem-cat .pc-head .qcol-icon { background: color-mix(in srgb, var(--sk) 16%, var(--panel)); }
+.prem-cat h2 { margin: 0; font-size: 19px; }
+.prem-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px; text-decoration: none; color: var(--text); transition: background .15s; }
+.prem-item:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+html.has-skin .prem-item:hover { background: color-mix(in srgb, var(--sk) 12%, transparent); }
+.prem-item .pi-check { flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; font-size: 13px; font-weight: 800; color: #fff; background: #1e8e3e; }
+html:not(.is-premium) .prem-item .pi-check { background: none; font-size: 15px; }
+.prem-item .pi-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.prem-item .pi-txt strong { font-size: 15px; font-weight: 650; }
+.prem-item .pi-txt small { font-size: 13px; color: var(--muted); line-height: 1.35; }
+.prem-item .pi-go { color: var(--muted); font-size: 20px; }
+@media (max-width: 1100px) { .prem-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .prem-grid { grid-template-columns: 1fr; } }
+.prem-cat .pc-head { justify-content: flex-start; }
+.prem-cat .pc-head h2 { flex: 1; text-align: left; }
+.prem-grid { gap: 12px; }
+.prem-cat { padding: 12px 14px; gap: 2px; }
+.prem-item { padding: 6px 8px; }
+@media (min-width: 901px) and (max-height: 760px) {
+  .prem-cat .pc-head .qcol-icon { width: 32px; height: 32px; font-size: 17px; border-radius: 10px; }
+  .prem-cat h2 { font-size: 17px; }
+  .prem-item { padding: 4px 8px; }
+  .prem-item .pi-txt small { font-size: 12px; line-height: 1.25; }
+  .prem-item .pi-check { width: 20px; height: 20px; font-size: 11px; }
+}

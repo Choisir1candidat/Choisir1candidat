@@ -1910,6 +1910,27 @@ const applyPremiumTheme = () => { const h = document.documentElement.classList, 
 // Choix de la couleur Premium (04/12/2026) : dans Réglages › Apparence, à côté du thème clair / sombre.
 const skinPicker = () => `<div class="prem-theme" role="radiogroup" aria-label="Couleur du site">${SKINS.map(([k, label]) => `<button type="button" class="pt-opt pt-${k}${skinOf() === k ? ' on' : ''}" data-pt="${k}" role="radio" aria-checked="${skinOf() === k}"><span class="pt-sw" aria-hidden="true"></span>${label}</button>`).join('')}</div>`;
 const bindSkin = (rerender) => document.querySelectorAll('.prem-theme .pt-opt').forEach((b) => b.onclick = () => { S.premiumTheme = b.dataset.pt; S.premiumThemeAt = Date.now(); save(); applyPremiumTheme(); rerender(); });
+/* Page « Compte Premium » (04/12/2026) : tout ce que l'accès premium débloque, par catégorie (lien du badge en bas à gauche). */
+function viewPremium() {
+  const n = C.lessons.length;
+  const cats = [
+    ['📚', 'Fiches', [['#/program', `Les ${n} fiches en entier`, 'Texte complet, sans limite de 5 fiches par semaine'],
+      ['#/program', 'L’écoute audio des fiches', 'Chaque fiche lue à voix haute']]],
+    ['🗳️', 'Candidats', [['#/candidates', 'Les programmes thème par thème', 'Comparer les candidats sur chaque thème', 'compare'],
+      ['#/candidates', 'Les positions détaillées', 'Leurs propositions, avec les sources', 'compare']]],
+    ['🧭', 'Questionnaires', [['#/quiz', 'De quel candidat suis-je proche ?', 'Tous les thèmes et ton résultat global']]],
+    ['🏛️', 'Institutions et glossaire', [['#/institutions', 'Le schéma « Qui fait quoi ? »', 'Les institutions et leurs pouvoirs'],
+      ['#/glossaire', 'Glossaire : Institutions, Économie', 'Toutes les définitions']]],
+    ['📊', 'Chiffres clés', [['#/today', 'Les intentions de vote', 'Le dernier sondage du 1er tour']]],
+    ['🎨', 'Apparence', [['#/settings', 'La couleur du site', 'Or, bleu, violet ou vert (Réglages)']]],
+  ];
+  $view.innerHTML = `<h1>👑 Compte Premium</h1>
+    <p class="page-lead">ⓘ ${PREMIUM ? 'Tout ce que ton accès premium débloque, à vie. Merci pour ton soutien !' : `Tout ce que débloque l’accès premium (${premiumPriceTxt()}, une seule fois, à vie).`}</p>
+    <div class="prem-grid">${cats.map(([ic, title, items]) => `<section class="qcol prem-cat"><div class="pc-head"><span class="qcol-icon" aria-hidden="true">${ic}</span><h2>${title}</h2></div>
+      ${items.map(([href, t, d, mode]) => `<a class="prem-item" href="${href}"${mode ? ` data-cmode="${mode}"` : ''}><span class="pi-check" aria-hidden="true">${PREMIUM ? '✓' : '🔒'}</span><span class="pi-txt"><strong>${t}</strong><small>${d}</small></span><span class="pi-go" aria-hidden="true">›</span></a>`).join('')}</section>`).join('')}</div>
+    ${PREMIUM ? '' : '<div class="qcol-actions" style="margin-top:14px"><a class="btn" href="soutenir.html">⭐ Devenir premium</a></div>'}`;
+  $view.querySelectorAll('[data-cmode]').forEach((a) => a.addEventListener('click', () => { candMode = a.dataset.cmode; }));
+}
 const premiumCard = () => `<section class="qcol"><div class="qcol-icon">⭐</div><h2>Accès premium</h2>${PREMIUM
   ? `<p><strong>Actif</strong> : tout le site est débloqué, à vie. Merci pour ton soutien !</p>
      <p class="muted small" style="margin-top:10px">🎨 La couleur du site se choisit dans <a href="#/settings">Réglages › Apparence</a>.</p>`
@@ -2416,7 +2437,7 @@ function renderSide() {
   if (st) st.innerHTML = `📚 ${doneCount()}/${C.lessons.length} leçons<br>🔥 ${streak()} jour(s) d'affilée<br>🧠 ${mastered()} questions maîtrisées`;
   updateAccountUI(); mobileBookBar();
   const sp = document.getElementById('side-support'); if (sp) sp.innerHTML = premLook()
-    ? '<a class="side-premium" href="#/account" title="Ton compte premium : tout le site est débloqué à vie"><span class="sp-crown" aria-hidden="true">★</span><span class="sp-txt"><small>Compte</small><strong>Premium</strong></span><span class="sp-emblem" aria-hidden="true">👑</span></a>'
+    ? '<a class="side-premium" href="#/premium" title="Ton compte premium : voir tout ce qui est débloqué"><span class="sp-crown" aria-hidden="true">★</span><span class="sp-txt"><small>Compte</small><strong>Premium</strong></span><span class="sp-emblem" aria-hidden="true">👑</span></a>'
     : (SUPPORT_URL ? supportBtn('side') : ''); // Bandeau du livre retiré de la colonne de gauche (04/12/2026).
 }
 function route() {
@@ -2428,7 +2449,7 @@ function route() {
     document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === name || (name === 'candidate' && a.dataset.nav === 'candidates')));
   const views = { parcours: goParcours, today: viewToday, session: viewSession, weekly: viewWeekly, lesson: viewLesson, review: viewReview, program: viewProgram,
     candidates: viewCandidates, candidate: viewCandidate, position: viewPosition, decision: viewQuiz, journal: viewToday, settings: viewSettings,
-    listen: viewToday, night: viewToday, account: viewAccount, chrono: viewChrono, quiz: viewQuiz, match: viewMatch, sources: viewSources, contact: viewContact, institutions: viewInstitutions, glossaire: viewGlossary };
+    listen: viewToday, night: viewToday, account: viewAccount, chrono: viewChrono, quiz: viewQuiz, match: viewMatch, sources: viewSources, premium: viewPremium, contact: viewContact, institutions: viewInstitutions, glossaire: viewGlossary };
   (views[name] || viewToday)(arg && decodeURIComponent(arg));
   const back = document.getElementById('back-btn');
   // Bouton du haut : « ← Retour » sur les pages d'apprentissage (séances, bilans), « Quitter » dans les questionnaires.
