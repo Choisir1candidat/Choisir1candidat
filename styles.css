@@ -2708,3 +2708,7 @@ html.is-premium.skin-green { --pk0: #0d3d20; --pk1: #1b6b39; --pk2: #2e9e57; --p
 :is(html.is-premium:not(.has-skin), html.is-premium.skin-violet, html.is-premium.skin-green) .side-premium .sp-crown { background: radial-gradient(circle at 35% 30%, var(--pk2), var(--pk0)); color: #fff; }
 :is(html.is-premium:not(.has-skin), html.is-premium.skin-violet, html.is-premium.skin-green) :is(.side-premium, .side-premium .sp-txt small, .side-premium .sp-txt strong) { color: color-mix(in srgb, var(--pk1) 75%, var(--text)); }
 :is(html.is-premium:not(.has-skin), html.is-premium.skin-violet, html.is-premium.skin-green) .side-premium .sp-emblem { filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--pk0) 40%, transparent)); }
+/* Panneau « Dernier retrait » (04/12/2026) : dans la couleur du site (skin choisi, bleu sinon), un peu plus foncé que les cadres. */
+.out-alert { --oa: #0055a4; background: color-mix(in srgb, var(--oa) 17%, var(--panel)); border: 1px solid color-mix(in srgb, var(--oa) 70%, var(--line)); }
+html.has-skin .out-alert { --oa: var(--sk); }
+.out-alert strong { color: color-mix(in srgb, var(--oa) 70%, var(--text)); }
