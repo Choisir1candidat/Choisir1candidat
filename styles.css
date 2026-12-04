@@ -2612,3 +2612,18 @@ html.is-premium .today-main .day-card.day-go-mini::after { animation: premSheen 
 @media (min-width: 1051px) and (min-height: 761px) {
   .today-side .info-card > .info-poll > small { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font-size: 11.5px; line-height: 1.45; color: var(--muted); margin-top: 2px; } }
 .today-side .info-card > .info-poll .poll-rows { grid-template-columns: 1fr !important; }
+
+/* Comptes premium, mode « Or » (05/12) : cadres dorés sans paillettes ; le mode « Classique » garde le bleu */
+html.prem-gold { --card: color-mix(in srgb, #e0b43a 10%, var(--panel)); --card-line: color-mix(in srgb, #c8971f 58%, var(--line)); }
+html.prem-gold :is(.card, .tile, .theme-btn, .cand-card, .cmp-card, a.pos-card, .mode-card):hover { border-color: #c8971f; }
+html.prem-gold .card.accent { background: var(--card); }
+html.prem-gold .nb-label { background: linear-gradient(135deg, #8a5f06, #c3901b); }
+/* Choix de la couleur dans Mon compte */
+.prem-theme { display: flex; gap: 8px; flex-wrap: wrap; }
+.pt-opt { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--panel);
+  font: inherit; font-weight: 600; color: var(--text); cursor: pointer; }
+.pt-opt .pt-sw { width: 16px; height: 16px; border-radius: 50%; }
+.pt-gold .pt-sw { background: linear-gradient(135deg, #f6e08f, #c8971f); }
+.pt-blue .pt-sw { background: linear-gradient(135deg, #6aa6ec, #0055a4); }
+.pt-opt.on { border-color: var(--accent); background: var(--accent-soft); }
+.pt-gold.on { border-color: #c8971f; background: color-mix(in srgb, #e0b43a 16%, var(--panel)); }

@@ -34,7 +34,7 @@ const S_DEFAULTS = () => ({
   listened: [], bestChrono: 0, matchAnswers: {}, sideWidth: 230, audioRate: 0.95, voiceName: '', theme: 'light',
 });
 // Réglages de l'appareil, gardés à la déconnexion (tout le reste est la progression liée au compte).
-const S_PREFS = ['sideWidth', 'audioRate', 'voiceName', 'theme', 'notifEnabled', 'notifTime'];
+const S_PREFS = ['sideWidth', 'audioRate', 'voiceName', 'theme', 'notifEnabled', 'notifTime', 'premiumTheme'];
 // Progression : gardée seulement le temps de l'onglet (sessionStorage), effacée quand on ferme le site ;
 // avec un compte connecté, elle est enregistrée dans le compte (Supabase) et revient à la connexion.
 // Réglages d'affichage (S_PREFS) : gardés sur l'appareil (localStorage, clé c1c-prefs).
@@ -1870,16 +1870,23 @@ async function refreshPremium() {
   else if (await isOwner()) PREMIUM = true;
   else if (!sb) PREMIUM = false;
   else { try { const { data, error } = await sb.from('premium_accounts').select('user_id').eq('user_id', user.id).maybeSingle(); PREMIUM = !error && !!data; } catch (_) { PREMIUM = false; } }
-  document.documentElement.classList.toggle('is-premium', PREMIUM); renderSide();
+  document.documentElement.classList.toggle('is-premium', PREMIUM); applyPremiumTheme(); renderSide();
   if (was !== PREMIUM) route();
 }
+// Apparence des comptes premium (05/12) : « or » (par défaut) ou « classique » (bleu). Les bandeaux « Tout est débloqué » et « Compte Premium » restent dorés.
+const applyPremiumTheme = () => document.documentElement.classList.toggle('prem-gold', !!PREMIUM && S.premiumTheme !== 'blue');
 const premiumCard = () => `<section class="qcol"><div class="qcol-icon">⭐</div><h2>Accès premium</h2>${PREMIUM
-  ? '<p><strong>Actif</strong> : tout le site est débloqué. Merci pour ton soutien !</p>'
+  ? `<p><strong>Actif</strong> : tout le site est débloqué, à vie. Merci pour ton soutien !</p>
+     <p class="muted small" style="margin:10px 0 6px">Couleur du site</p>
+     <div class="prem-theme" role="radiogroup" aria-label="Couleur du site">
+       <button type="button" class="pt-opt pt-gold${S.premiumTheme !== 'blue' ? ' on' : ''}" data-pt="gold" role="radio" aria-checked="${S.premiumTheme !== 'blue'}"><span class="pt-sw" aria-hidden="true"></span>Or</button>
+       <button type="button" class="pt-opt pt-blue${S.premiumTheme === 'blue' ? ' on' : ''}" data-pt="blue" role="radio" aria-checked="${S.premiumTheme === 'blue'}"><span class="pt-sw" aria-hidden="true"></span>Classique (bleu)</button></div>`
   : `<p>L’accès premium (${premiumPriceTxt()}, sur Tipeee, une seule fois) débloque tout le site à vie. Tu reçois ensuite un code par la messagerie Tipeee : saisis-le ici.</p>
      <form id="code-form" class="row wrap" style="gap:8px" autocomplete="off"><input id="code-in" class="gl-search" style="flex:1;min-width:180px;margin:0" placeholder="XXXX-XXXX-XXXX" maxlength="20" aria-label="Code premium" required>
      <button class="btn" type="submit">Activer</button></form><p id="code-msg" class="muted small" aria-live="polite"></p>
      <div class="qcol-actions"><a class="btn secondary" href="soutenir.html">Devenir premium sur Tipeee</a></div>`}</section>`;
 function bindPremium() {
+  document.querySelectorAll('.prem-theme .pt-opt').forEach((b) => b.onclick = () => { S.premiumTheme = b.dataset.pt; persist(); applyPremiumTheme(); viewAccount(); });
   const f = document.getElementById('code-form'); if (!f) return;
   f.onsubmit = async (e) => {
     e.preventDefault(); const msg = document.getElementById('code-msg'); msg.textContent = 'Vérification…';
