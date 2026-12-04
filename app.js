@@ -635,8 +635,12 @@ const POLL = {
   top: [['Marine Le Pen', '32-33,5 %'], ['Jean-Luc Mélenchon', '17 %'], ['Raphaël Glucksmann', '13-15,5 %'], ['Édouard Philippe', '13-15 %']],
   label: 'Institut Ipsos bva, pour Le Parisien · 21-22 oct. 2026 · 1 500 inscrits · marge d\'erreur d\'environ 1 à 2,5 points · fourchettes selon les 4 hypothèses testées',
 };
+// Titre du sondage + sa source en dessous (institut, commanditaires, dates), le reste du libellé en bas (04/12/2026).
+const pollParts = () => { const p = String(POLL.label || '').split(' · '); return { src: p.slice(0, 2).join(' · '), more: p.slice(2).join(' · ') }; };
 function viewToday() {
   const t = planDay(keyOf(today()));
+  const { src: pollSrc, more: pollMore } = pollParts();
+  const pollHead = `<span class="poll-head"><span class="poll-title">Intentions de vote au 1er tour</span>${pollSrc ? `<span class="poll-src">Source : ${esc(pollSrc)}</span>` : ''}</span>`;
   const total = C.lessons.length, rate = successRate(), left = Math.max(0, daysLeft());
   const dayNum = t ? PLAN.indexOf(t) + 1 : null;
   const lessonIds = new Set(C.lessons.map((l) => l.id));
@@ -651,10 +655,10 @@ function viewToday() {
       <a class="info" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1367" target="_blank" rel="noopener" title="S’inscrire sur les listes électorales : les démarches (service-public.gouv.fr)"><span class="info-num">12 mars</span><span>Fin des inscriptions</span><small>10 mars en ligne · service-public.fr</small></a>
       <a class="info" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1940" target="_blank" rel="noopener" title="Élection présidentielle : déroulement et campagne (service-public.gouv.fr)"><span class="info-num">5 avril</span><span>Campagne officielle</span><small>Temps de parole égal, affiches officielles</small></a>
     </div>
-      ${PREMIUM ? `<a class="info info-poll" href="${POLL.url}" target="_blank" rel="noopener"><span>Intentions de vote au 1er tour</span>
+      ${PREMIUM ? `<a class="info info-poll" href="${POLL.url}" target="_blank" rel="noopener">${pollHead}
         <span class="poll-rows">${POLL.top.map(([n, v]) => `<span class="poll-row"><b>${esc(n)}</b><i>${esc(v)}</i></span>`).join('')}</span>
-        ${POLL.second ? `<span class="poll-second">${esc(POLL.second)}</span>` : ''}<small>${esc(POLL.label)}</small></a>`
-      : `<div class="info info-poll is-locked"><span>Intentions de vote au 1er tour</span>${premiumLock('Dernier sondage', true)}</div>`}
+        ${POLL.second ? `<span class="poll-second">${esc(POLL.second)}</span>` : ''}${pollMore ? `<small>${esc(pollMore)}</small>` : ''}</a>`
+      : `<div class="info info-poll is-locked">${pollHead}${premiumLock('Dernier sondage', true)}</div>`}
     </div>`;
   let h = '';
   // 2. Le jour N
