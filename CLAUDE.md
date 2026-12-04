@@ -77,6 +77,11 @@ session (outil add_repo) et lire son CLAUDE.md avant tout travail important.
 ## Mise à jour quotidienne
 Une tâche planifiée Claude modifie seulement `update.json` chaque matin (candidats, positions sourcées, actualités, `quizAdds` /
 `quizFixes` sans jamais remplacer la liste `quizzes`). Aucun sondage dans les actualités ; garder les 20 dernières.
+- **Retraits de candidature (à surveiller chaque jour)** : quand un candidat renonce (source fiable), le signaler. Candidat avec fiche
+  (`candidates.candidates`) : le garder et ajouter `withdrawn` (texte court, ex. « a renoncé le 12 déc. 2026 et soutient X »),
+  `withdrawnDate` (AAAA-MM-JJ) et `withdrawnUrl` (source). Autre candidat : le retirer de `others` et l'ajouter à `candidates.withdrawn`
+  (`name`, `party`, `note`, `date` AAAA-MM-JJ, `url`). Le site affiche alors l'étiquette « A renoncé », la rubrique « Ils ont renoncé » et,
+  pendant 45 jours, un bandeau « Dernier retrait » ; le candidat sort du questionnaire et du nombre de candidats. Ajouter aussi une actualité.
 
 ## Style
 Skill `apple-design` ; typographie unifiée (variables --fs-* en fin de styles.css) ; encarts bleutés (--card, --card-line) ;

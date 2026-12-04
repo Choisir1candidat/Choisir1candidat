@@ -645,7 +645,7 @@ function viewToday() {
   const dayNum = t ? PLAN.indexOf(t) + 1 : null;
   const lessonIds = new Set(C.lessons.map((l) => l.id));
   const nDone = S.completed.filter((id) => lessonIds.has(id)).length, pct = total ? Math.round(nDone / total * 100) : 0;
-  const nCand = K.candidates.length + (K.others || []).length, official = K.officialCount;
+  const nCand = runningCands().length + (K.others || []).length, official = K.officialCount;
   // 1. Les infos importantes (colonne de droite)
   const info = `<div class="card info-card"><div class="countdown">${URNE}<div class="big-num">J-${left}</div>
       <div class="muted">avant le 1er tour<br><strong style="color:var(--text)">${cap(fmtLong(FIRST_ROUND))} 2027</strong></div></div>
@@ -1109,11 +1109,19 @@ function viewPosition(arg) {
   candMode = 'compare'; candTheme = th.id; viewCandidates(null, { c, th });
 }
 
+// Candidats qui ont renoncé (04/12/2026) : un candidat avec fiche porte « withdrawn » (texte court : « a renoncé le 12 déc. 2026 ; soutient X »),
+// « withdrawnDate » (AAAA-MM-JJ) et « withdrawnUrl » (source) ; les autres sont dans K.withdrawn ({ name, party, note, date, url }).
+const isOut = (c) => !!(c && c.withdrawn);
+const runningCands = () => K.candidates.filter((c) => !isOut(c));
+const outList = () => [...K.candidates.filter(isOut).map((c) => ({ name: c.name, party: c.party, note: c.withdrawn, date: c.withdrawnDate, url: c.withdrawnUrl, id: c.id })),
+  ...(K.withdrawn || []).filter((o) => o && o.name)].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+const outRecent = () => outList().filter((o) => /^\d{4}-\d{2}-\d{2}$/.test(o.date || '') && (today() - parseKey(o.date)) / 864e5 <= 45);
+const outBadge = '<span class="out-badge">A renoncé</span>';
 function viewCandidates(sel, pos) {
   if (typeof sel === 'string') sel = null;
   const tab = (id, label) => `<button data-mode="${id}" class="tab ${candMode === id ? 'on' : ''}">${label}</button>`;
   let h = `<h1>🗳️ Candidats et programmes</h1><details class="disclaimer"><summary class="muted small">ⓘ Positions estimées d'après les déclarations publiques · mises à jour chaque jour · données au ${esc(new Date(K.updatedAt).toLocaleDateString('fr-FR'))}</summary><p class="muted small">${esc(K.disclaimer)}</p></details>
-    <div class="tabs">${tab('list', `👤 Fiches des candidats (${K.officialCount || K.candidates.length + (K.others || []).length})`)}${tab('compare', PREMIUM ? '📋 Programmes' : '🔒 Programmes')}</div>`;
+    <div class="tabs">${tab('list', `👤 Fiches des candidats (${K.officialCount || runningCands().length + (K.others || []).length})`)}${tab('compare', PREMIUM ? '📋 Programmes' : '🔒 Programmes')}</div>`;
   if (!PREMIUM && (pos || (!sel && candMode === 'compare'))) {
     h += premiumLock('Les programmes des candidats thème par thème sont réservés aux membres premium');
   } else if (pos) {
@@ -1125,19 +1133,25 @@ function viewCandidates(sel, pos) {
     const fams = [...new Set(K.candidates.map((c) => c.family))];
     // --nrows : titre + le plus grand nombre de candidats d'une famille ; les colonnes partagent ces lignes (photos alignées).
     const nrows = 1 + Math.max(...fams.map((f) => K.candidates.filter((c) => c.family === f).length));
-    h += `<div class="fam-cols" style="--nfam:${fams.length};--nrows:${nrows}">${fams.map((f, i) => `<section class="fam-col fam-${i}"><h3>${esc(f)}</h3>${K.candidates.filter((c) => c.family === f).map((c) =>
-      `<a class="cand-mini" href="#/candidate/${c.id}">${avatar(c, 46)}<span><strong>${esc(c.name)}</strong><small>${esc(c.party)}</small></span></a>`).join('')}</section>`).join('')}</div>`;
+    const rec = outRecent();
+    if (rec.length) h += `<div class="out-alert" role="status"><span class="out-ic" aria-hidden="true">⚠️</span><div><strong>${rec.length > 1 ? 'Derniers retraits' : 'Dernier retrait'}</strong>
+      ${rec.map((o) => `<span class="out-line"><b>${esc(o.name)}</b>${o.party ? ` (${esc(o.party)})` : ''} : ${esc(o.note || 'a renoncé')}${/^https:\/\//.test(o.url || '') ? ` · <a href="${esc(o.url)}" target="_blank" rel="noopener">source</a>` : ''}</span>`).join('')}</div></div>`;
+    h += `<div class="fam-cols" style="--nfam:${fams.length};--nrows:${nrows}">${fams.map((f, i) => `<section class="fam-col fam-${i}"><h3>${esc(f)}</h3>${K.candidates.filter((c) => c.family === f).sort((a, b) => isOut(a) - isOut(b)).map((c) =>
+      `<a class="cand-mini${isOut(c) ? ' is-out' : ''}" href="#/candidate/${c.id}">${avatar(c, 46)}<span><strong>${esc(c.name)}</strong><small>${esc(c.party)}</small>${isOut(c) ? outBadge : ''}</span></a>`).join('')}</section>`).join('')}</div>`;
+    const outs = outList();
+    if (outs.length) h += `<section class="out-sec"><h3>🚫 Ils ont renoncé (${outs.length})</h3><p class="muted small">Ces personnalités s’étaient déclarées puis ont retiré leur candidature : elles ne seront pas sur le bulletin de vote.</p>
+      <ul class="out-grid">${outs.map((o) => `<li>${o.id ? `<a href="#/candidate/${o.id}"><strong>${esc(o.name)}</strong></a>` : `<strong>${esc(o.name)}</strong>`}${o.party ? `<small>${esc(o.party)}</small>` : ''}<span class="out-note">${esc(o.note || 'a renoncé')}${/^https:\/\//.test(o.url || '') ? ` · <a href="${esc(o.url)}" target="_blank" rel="noopener">source</a>` : ''}</span></li>`).join('')}</ul></section>`;
     // Règle 2 : les autres candidats déclarés (ni parti au Parlement, ni testés dans les sondages) sont simplement listés.
     const others = (K.others || []).filter((o) => o && o.name);
     if (others.length) h += `<section class="others"><h3>Autres candidats déclarés</h3>${(() => { let d = ''; try { const x = parseKey(String(K.updatedAt).slice(0, 10)), n = x.getDate(); d = `${n === 1 ? '1er' : n} ${x.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}`; } catch (_) {} return `<p class="muted small">Liste des candidats déclarés à date du ${d}.${K.othersNote ? ' ' + esc(K.othersNote) : ''}</p>`; })()}
-      <ul>${others.map((o) => `<li><strong>${esc(o.name)}</strong>${o.party ? ` · <span class="muted">${esc(o.party)}</span>` : ''}${o.note ? ` <span class="muted small">(${esc(o.note)}${/^https:\/\//.test(o.url || '') ? ` · <a href="${esc(o.url)}" target="_blank" rel="noopener">source</a>` : ''})</span>` : ''}</li>`).join('')}</ul>${(K.withdrawn || []).length ? `<p class="muted small others-out"><strong>Candidatures retirées :</strong> ${K.withdrawn.map((o) => `${esc(o.name)}${o.note ? ` (${esc(o.note)})` : ''}`).join(' · ')}.</p>` : ''}</section>`;
+      <ul>${others.map((o) => `<li><strong>${esc(o.name)}</strong>${o.party ? ` · <span class="muted">${esc(o.party)}</span>` : ''}${o.note ? ` <span class="muted small">(${esc(o.note)}${/^https:\/\//.test(o.url || '') ? ` · <a href="${esc(o.url)}" target="_blank" rel="noopener">source</a>` : ''})</span>` : ''}</li>`).join('')}</ul></section>`;
   } else {
     const th = K.themes.find((t) => t.id === candTheme) || K.themes[0];
     h += `<p class="muted small" style="margin:14px 0 6px">1. Choisis un thème <span class="swipe-hint">(fais glisser →)</span> :</p>
       <div class="chips">${K.themes.map((t) => `<button class="chip ${t.id === th.id ? 'on' : ''}" data-theme="${t.id}"><span class="ci">${themeIcon(t.id)}</span> <span>${esc(t.title)}</span></button>`).join('')}</div>
       <p class="muted small" style="margin:16px 0 6px">2. Compare les positions sur « <strong>${esc(th.title)}</strong> » :</p>
-      <div class="compare-grid">${K.candidates.map((c) => { const p = c.positions[th.id], fi = [...new Set(K.candidates.map((x) => x.family))].indexOf(c.family);
-        return `<a class="cmp-card fam-${fi} ${p ? '' : 'empty'}" href="#/position/${c.id}/${th.id}"><div class="row" style="gap:10px">${avatar(c, 40)}<div><strong>${esc(c.name)}</strong><br><span class="muted small">${esc(c.party)}</span></div></div>
+      <div class="compare-grid">${[...K.candidates].sort((a, b) => isOut(a) - isOut(b)).map((c) => { const p = c.positions[th.id], fi = [...new Set(K.candidates.map((x) => x.family))].indexOf(c.family);
+        return `<a class="cmp-card fam-${fi} ${p ? '' : 'empty'}" href="#/position/${c.id}/${th.id}"><div class="row" style="gap:10px">${avatar(c, 40)}<div><strong>${esc(c.name)}</strong>${isOut(c) ? ' ' + outBadge : ''}<br><span class="muted small">${esc(c.party)}</span></div></div>
         <p>${esc(p || 'Position non encore précisée : à compléter quand le programme sera publié.')}</p></a>`; }).join('')}</div>`;
   }
   $view.innerHTML = h;
@@ -1152,9 +1166,10 @@ const themeIcon = (id) => THEME_ICON[id] || '📌';
 function candidateDetail(c) {
   const im = IMG.candidates[c.id], fi = [...new Set(K.candidates.map((x) => x.family))].indexOf(c.family);
   return `<a class="cand-backlink" href="#/candidates">‹ Tous les candidats</a><div class="cand-head fam-${fi}">${avatar(c, 110)}
-      <div class="cand-id"><h1>${esc(c.name)}</h1><p class="cand-party">${esc(c.party)} · <span class="fam-label">${esc(c.family)}</span></p><span class="tag">${esc(c.status)}</span>
+      <div class="cand-id"><h1>${esc(c.name)}</h1><p class="cand-party">${esc(c.party)} · <span class="fam-label">${esc(c.family)}</span></p>${isOut(c) ? outBadge : `<span class="tag">${esc(c.status)}</span>`}
         ${c.programUrl ? ` <a class="small" href="${esc(c.programUrl)}" target="_blank" rel="noopener">Site officiel ↗</a>` : ''}</div>
       <p class="cand-bio">${esc(c.bio)}${im ? `<br><span class="muted tiny">${credit(im)}</span>` : ''}</p></div>
+    ${isOut(c) ? `<div class="out-alert"><span class="out-ic" aria-hidden="true">🚫</span><div><strong>${esc(c.name)} ne se présente plus</strong><span class="out-line">${esc(c.withdrawn)}${/^https:\/\//.test(c.withdrawnUrl || '') ? ` · <a href="${esc(c.withdrawnUrl)}" target="_blank" rel="noopener">source</a>` : ''}. Ses positions restent affichées pour mémoire.</span></div></div>` : ''}
     <div class="row between wrap" style="margin:18px 0 8px"><h2 style="margin:0">Positions par thème</h2>
       <span class="muted small">Positions estimées d'après les déclarations publiques · <a href="#/quiz">De quel candidat suis-je proche ?</a></span></div>
     <div class="pos-grid">${K.themes.map((t) => { const p = c.positions[t.id];
@@ -1503,7 +1518,7 @@ function viewQuiz() {
     </div><p class="muted tiny" style="margin-top:10px">ⓘ ${esc(K.statementsNote || '')}</p>`;
 }
 function matchScores(statements) {
-  return K.candidates.map((c) => {
+  return runningCands().map((c) => {
     let sum = 0, n = 0, wsum = 0;
     statements.forEach((s) => { const u = S.matchAnswers[s.id], v = s.stances[c.id]; if (u === undefined || u === null || v === undefined) return; const w = weight(s.theme); if (!w) return; sum += w * (1 - Math.abs(u - v) / 4); wsum += w; n++; });
     return { c, n, pct: wsum ? Math.round(100 * sum / wsum) : null };
@@ -1693,7 +1708,7 @@ async function runUpdates() {
     UPD = { at: new Date().toISOString(), update: u }; applyUpdate(u); renderNews();
     try { localStorage.setItem('c1c-upd', JSON.stringify(u)); } catch (_) {}
     // Aujourd'hui : on met à jour le nombre de candidats sur place (sans redessiner la page ni couper l'audio).
-    const cc = document.querySelector('[data-cand-count]'); if (cc) { cc.textContent = K.officialCount || K.candidates.length + (K.others || []).length; const cl = document.querySelector('[data-cand-label]'); if (cl) cl.textContent = K.officialCount ? 'candidats officiels' : 'candidats déclarés'; }
+    const cc = document.querySelector('[data-cand-count]'); if (cc) { cc.textContent = K.officialCount || runningCands().length + (K.others || []).length; const cl = document.querySelector('[data-cand-label]'); if (cl) cl.textContent = K.officialCount ? 'candidats officiels' : 'candidats déclarés'; }
     const name = (location.hash || '#/today').split('/')[1];
     if (['today', 'candidates', 'candidate', 'quiz', 'lesson', 'settings', 'decision'].includes(name) && !(name === 'today' && player.playing)) { const y = main.scrollTop; route(); main.scrollTop = y; }
   } catch (_) {}
