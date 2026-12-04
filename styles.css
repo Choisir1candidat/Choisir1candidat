@@ -2685,3 +2685,26 @@ html.is-premium .account-pill.on .ap-text { color: color-mix(in srgb, var(--pill
 /* Mes fiches en Premium : seulement le nombre de fiches, à la place du cadre « Comment débloquer » (04/12/2026). */
 .prem-count { margin: 4px 0 14px; font-size: var(--fs-body, 15px); color: var(--muted); }
 .prem-count strong { font-size: 1.6em; font-weight: 800; color: var(--text); margin-right: 4px; letter-spacing: -.02em; }
+/* Premium (04/12/2026) : le bandeau « Tout est débloqué » et le badge « Compte Premium » suivent la couleur choisie (Or par défaut). */
+html.is-premium:not(.has-skin) { --pk0: #0b2a5b; --pk1: #0055a4; --pk2: #1a6fd1; --pk3: #a9c8f0; }
+html.is-premium.skin-violet { --pk0: #2a1460; --pk1: #4b2a99; --pk2: #7c4ddb; --pk3: #c9b5f5; }
+html.is-premium.skin-green { --pk0: #0d3d20; --pk1: #1b6b39; --pk2: #2e9e57; --pk3: #a6dfb8; }
+:is(html.is-premium:not(.has-skin), html.is-premium.skin-violet, html.is-premium.skin-green) .today-main .day-card.day-go-mini {
+  background: linear-gradient(120deg, var(--pk0) 0%, var(--pk1) 50%, var(--pk2) 100%) !important; box-shadow: 0 10px 26px color-mix(in srgb, var(--pk1) 35%, transparent); }
+:is(html.is-premium:not(.has-skin), html.is-premium.skin-violet, html.is-premium.skin-green) .today-main .day-card.day-go-mini::after {
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .22) 50%, transparent 65%); background-size: 250% 100%; }
+:is(html.is-premium:not(.has-skin), html.is-premium.skin-violet, html.is-premium.skin-green) .prem-all .pa-title {
+  background: linear-gradient(90deg, #fff 0%, var(--pk3) 30%, #fff 50%, var(--pk3) 70%, #fff 100%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+:is(html.is-premium:not(.has-skin), html.is-premium.skin-violet, html.is-premium.skin-green) .prem-all .pa-stars { color: var(--pk3); }
+:is(html.is-premium:not(.has-skin), html.is-premium.skin-violet, html.is-premium.skin-green) .prem-all .pa-stars i { text-shadow: 0 0 8px color-mix(in srgb, var(--pk3) 80%, transparent); }
+:is(html.is-premium:not(.has-skin), html.is-premium.skin-violet, html.is-premium.skin-green) .day-go-mini .pa-sub { color: rgba(255, 255, 255, .85); }
+:is(html.is-premium:not(.has-skin), html.is-premium.skin-violet, html.is-premium.skin-green) .day-go-mini .go-btn { color: var(--pk0) !important; }
+:is(html.is-premium:not(.has-skin), html.is-premium.skin-violet, html.is-premium.skin-green) .day-go-mini .go-btn:hover { background: color-mix(in srgb, var(--pk3) 35%, #fff); }
+:is(html.is-premium:not(.has-skin), html.is-premium.skin-violet, html.is-premium.skin-green) .side-premium {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--pk3) 50%, var(--panel)) 0%, color-mix(in srgb, var(--pk2) 22%, var(--panel)) 100%);
+  border-color: color-mix(in srgb, var(--pk2) 60%, var(--line)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 8px color-mix(in srgb, var(--pk1) 14%, transparent); }
+:is(html.is-premium:not(.has-skin), html.is-premium.skin-violet, html.is-premium.skin-green) .side-premium:hover {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--pk3) 65%, var(--panel)), color-mix(in srgb, var(--pk2) 32%, var(--panel))); }
+:is(html.is-premium:not(.has-skin), html.is-premium.skin-violet, html.is-premium.skin-green) .side-premium .sp-crown { background: radial-gradient(circle at 35% 30%, var(--pk2), var(--pk0)); color: #fff; }
+:is(html.is-premium:not(.has-skin), html.is-premium.skin-violet, html.is-premium.skin-green) :is(.side-premium, .side-premium .sp-txt small, .side-premium .sp-txt strong) { color: color-mix(in srgb, var(--pk1) 75%, var(--text)); }
+:is(html.is-premium:not(.has-skin), html.is-premium.skin-violet, html.is-premium.skin-green) .side-premium .sp-emblem { filter: drop-shadow(0 1px 2px color-mix(in srgb, var(--pk0) 40%, transparent)); }

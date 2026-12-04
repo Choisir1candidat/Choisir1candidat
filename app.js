@@ -34,7 +34,7 @@ const S_DEFAULTS = () => ({
   listened: [], bestChrono: 0, matchAnswers: {}, sideWidth: 230, audioRate: 0.95, voiceName: '', theme: 'light',
 });
 // Réglages de l'appareil, gardés à la déconnexion (tout le reste est la progression liée au compte).
-const S_PREFS = ['sideWidth', 'audioRate', 'voiceName', 'theme', 'notifEnabled', 'notifTime', 'premiumTheme'];
+const S_PREFS = ['sideWidth', 'audioRate', 'voiceName', 'theme', 'notifEnabled', 'notifTime', 'premiumTheme', 'premiumThemeAt'];
 // Progression : gardée seulement le temps de l'onglet (sessionStorage), effacée quand on ferme le site ;
 // avec un compte connecté, elle est enregistrée dans le compte (Supabase) et revient à la connexion.
 // Réglages d'affichage (S_PREFS) : gardés sur l'appareil (localStorage, clé c1c-prefs).
@@ -1754,6 +1754,9 @@ function mergeStates(a, b) {
   m.bestChrono = Math.max(a.bestChrono || 0, b.bestChrono || 0);
   m.started = !!(a.started || b.started);
   if (a.startDate && b.startDate) m.startDate = a.startDate < b.startDate ? a.startDate : b.startDate;
+  // Couleur Premium : le choix le plus récent l'emporte (enregistrée dans le compte, retrouvée à la reconnexion).
+  const ta = a.premiumThemeAt || 0, tb = b.premiumThemeAt || 0, w = tb > ta ? b : a;
+  if (w.premiumTheme) { m.premiumTheme = w.premiumTheme; m.premiumThemeAt = Math.max(ta, tb); } else { delete m.premiumTheme; delete m.premiumThemeAt; }
   return m;
 }
 const cloudData = () => { const d = Object.assign({}, S); delete d.sideWidth; return d; };
@@ -1766,7 +1769,7 @@ async function pushProgress(pullOnly) {
     const wasDirty = dirty; dirty = false;
     const r = await sb.from('progress').select('data').eq('user_id', user.id).maybeSingle();
     if (r.error) { dirty = dirty || wasDirty; return; }
-    if (r.data && r.data.data) { const keep = S.sideWidth; Object.assign(S, mergeStates(S, r.data.data)); S.sideWidth = keep; S.owner = user.id; buildPlan(); persist(); }
+    if (r.data && r.data.data) { const keep = S.sideWidth; Object.assign(S, mergeStates(S, r.data.data)); S.sideWidth = keep; S.owner = user.id; buildPlan(); persist(); applyPremiumTheme(); }
     if (pullOnly && !wasDirty && r.data) { lastSync = new Date(); return; }
     const { error } = await sb.from('progress').upsert({ user_id: user.id, data: cloudData(), updated_at: new Date().toISOString() });
     if (error) { dirty = true; return; }
@@ -1789,7 +1792,7 @@ async function pullAndMerge() {
   if (S.owner && S.owner !== user.id) clearLocalProgress();
   try { const old = JSON.parse(localStorage.getItem('civis-state-untagged') || 'null'); if (old) { Object.assign(S, mergeStates(S, old)); localStorage.removeItem('civis-state-untagged'); } } catch (_) {}
   if (data && data.data) { const keep = S.sideWidth; Object.assign(S, mergeStates(S, data.data)); S.sideWidth = keep; }
-  S.owner = user.id; buildPlan(); persist(); applyTheme();
+  S.owner = user.id; buildPlan(); persist(); applyTheme(); applyPremiumTheme();
   pulled = true; dirty = true; await pushProgress(); renderSide();
 }
 const syncLabel = () => lastSync ? `✅ Progression sauvegardée à ${lastSync.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : 'Synchronisation…';
@@ -1811,6 +1814,7 @@ function clearLocalProgress() {
   const keep = {}; S_PREFS.forEach((k) => { if (k in S) keep[k] = S[k]; });
   Object.keys(S).forEach((k) => delete S[k]);
   Object.assign(S, S_DEFAULTS(), keep);
+  delete S.premiumTheme; delete S.premiumThemeAt; // la couleur Premium appartient au compte : elle revient à la reconnexion
   persist(); buildPlan(); renderSide();
 }
 async function logout() {
@@ -1905,7 +1909,7 @@ const premiumCard = () => `<section class="qcol"><div class="qcol-icon">⭐</div
      <button class="btn" type="submit">Activer</button></form><p id="code-msg" class="muted small" aria-live="polite"></p>
      <div class="qcol-actions"><a class="btn secondary" href="soutenir.html">Devenir premium sur Tipeee</a></div>`}</section>`;
 function bindPremium() {
-  document.querySelectorAll('.prem-theme .pt-opt').forEach((b) => b.onclick = () => { S.premiumTheme = b.dataset.pt; persist(); applyPremiumTheme(); viewAccount(); });
+  document.querySelectorAll('.prem-theme .pt-opt').forEach((b) => b.onclick = () => { S.premiumTheme = b.dataset.pt; S.premiumThemeAt = Date.now(); save(); applyPremiumTheme(); viewAccount(); });
   const f = document.getElementById('code-form'); if (!f) return;
   f.onsubmit = async (e) => {
     e.preventDefault(); const msg = document.getElementById('code-msg'); msg.textContent = 'Vérification…';
