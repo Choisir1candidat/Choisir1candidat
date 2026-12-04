@@ -128,7 +128,7 @@ const glLocked = (g) => !PREMIUM && GL_LOCKED.has(g.disc);
 const LOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.6" fill="currentColor"/><path d="M8 10.5V7.6a4 4 0 0 1 8 0v2.9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="15.2" r="1.5" fill="#fff"/></svg>';
 // Même carte centrée partout (04/12/2026) : icône cadenas, titre, ligne grise, deux boutons. « small » = version compacte (dans un cadre).
 const premiumLock = (what, small) => `<div class="prem-lock${small ? ' small' : ''}"><span class="pl-ic">${LOCK_SVG}</span>
-  <span class="pl-txt"><strong>${what}</strong><span>${small ? 'Réservé aux membres premium' : 'Réservé aux membres premium : l’accès premium (' + premiumPriceTxt() + ', sur Tipeee) débloque tout le site, sans limite.'}</span></span>
+  <span class="pl-txt"><strong>${what}</strong><span>${small ? 'Réservé aux membres premium' : 'Réservé aux membres premium : débloque tout le site, sans limite.'}</span></span>
   <span class="pl-btns"><a class="btn" href="soutenir.html">Devenir premium</a><a class="btn secondary" href="#/account">${user ? 'J’ai un code' : 'Se connecter'}</a></span></div>`;
 // Fiche en accès libre pour tous (sans compte ni parcours) : la première du programme (02/12/2026).
 const FREE_LESSONS = new Set([(C.lessons[0] || {}).id]);
@@ -895,15 +895,16 @@ function viewGlossary(slug) {
         return `${p.born ? `Né${e} ${esc(d(p.born))}` : ''}${p.died ? ` · mort${e} ${esc(d(p.died))}` : ''}`; })()}</p>
       <p class="gl-def"><b>${esc(p.role)}</b></p><p>${esc(p.bio)}</p>
       <h3 class="gl-facts-t">Faits importants</h3><ul class="gl-facts">${p.faits.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>
-      ${p.wiki ? `<p class="gl-seen muted small">Pour en savoir plus : <a href="${esc(p.wiki)}" target="_blank" rel="noopener">Wikipédia</a></p>` : ''}</div></div>`;
+      </div></div>`;
   const entry = (g) => {
     const qt = X.quotes[g.key], dg = X.diagrams[g.key], D = window.DIAGRAMS && window.DIAGRAMS.all, p = g.person;
     if (glLocked(g)) return `<article class="card gl-entry gl-locked" id="gl-${g.slug}" data-cat="${esc(g.disc)}" data-term="${esc(glNorm(g.term))}" data-text="${esc(glNorm(g.term))}" style="--pc:${GL_COLOR(g.disc)}" hidden>
       <div class="gl-head"><h2>${esc(g.term)}</h2><span class="qpill" style="--pc:${GL_COLOR(g.disc)}">🔒 ${esc(g.disc)}</span></div>${premiumLock(p ? 'Fiche biographique' : 'Définition', true)}</article>`;
-    const text = p ? [p.name, p.role, p.bio, ...p.faits].join(' ') : g.term + ' ' + g.def;
+    const more = (window.GLOSS_MORE || {})[g.term.trim().toLowerCase()] || [];
+    const text = p ? [p.name, p.role, p.bio, ...p.faits].join(' ') : g.term + ' ' + g.def + ' ' + more.join(' ');
     return `<article class="card gl-entry${p ? ' gl-pers' : ''}" id="gl-${g.slug}" data-cat="${esc(g.disc)}" data-term="${esc(glNorm(g.term))}" data-text="${esc(glNorm(text))}" style="--pc:${GL_COLOR(g.disc)}" hidden>
       <div class="gl-head"><h2>${esc(g.term)}</h2><span class="qpill" style="--pc:${GL_COLOR(g.disc)}">${esc(g.disc)}</span></div>
-      ${p ? person(p) : g.img ? `<div class="gl-person"><figure class="gl-photo"><img src="${esc(g.img)}" alt="${esc(g.term)}" loading="lazy"><figcaption>${esc(g.credit.by)}${g.credit.lic ? ` · <a href="${esc(g.credit.url)}" target="_blank" rel="noopener">${esc(g.credit.lic)}</a>` : ''}</figcaption></figure><div class="gl-pbody"><p class="gl-def">${esc(g.def)}</p></div></div>` : `<p class="gl-def">${esc(g.def)}</p>`}
+      ${p ? person(p) : g.img ? `<div class="gl-person"><figure class="gl-photo"><img src="${esc(g.img)}" alt="${esc(g.term)}" loading="lazy"><figcaption>${esc(g.credit.by)}${g.credit.lic ? ` · <a href="${esc(g.credit.url)}" target="_blank" rel="noopener">${esc(g.credit.lic)}</a>` : ''}</figcaption></figure><div class="gl-pbody"><p class="gl-def">${esc(g.def)}</p>${more.map((x) => `<p class="gl-more">${esc(x)}</p>`).join('')}</div></div>` : `<p class="gl-def">${esc(g.def)}</p>${more.map((x) => `<p class="gl-more">${esc(x)}</p>`).join('')}`}
       ${qt ? `<blockquote class="gl-quote">« ${esc(qt.text)} »<footer>${esc(qt.author)} · <a href="${esc(qt.source.url)}" target="_blank" rel="noopener">${esc(qt.source.name)}</a></footer></blockquote>` : ''}
       ${dg && D && D[dg] ? `<details class="gl-diagram"><summary>📊 Voir le schéma</summary>${D[dg]()}</details>` : ''}
       ${g.lessons.length ? `<p class="gl-seen muted small">${g.extra ? 'Pour aller plus loin' : 'Vu dans'} : ${g.lessons.map((l) => `<a href="#/lesson/${l.id}">${esc(l.title)}</a>`).join(' · ')}</p>` : ''}</article>`;
@@ -1484,10 +1485,9 @@ function viewQuiz() {
     <p class="page-lead">ⓘ Compare tes idées aux programmes, puis révise et teste ce que tu as appris dans les fiches.</p>
     <div class="quiz-cols">
       <section class="qcol qcol-match" style="--qc:var(--accent)"><div class="qcol-icon">🧭</div><h2>De quel candidat suis-je proche ?</h2>
-        <p>Donne ton avis sur quelques affirmations et découvre ton pourcentage de proximité avec chaque candidat.</p>
-        ${PREMIUM ? '' : premiumLock('Questionnaire', true)}
-        <div class="qcol-list${PREMIUM ? '' : ' is-locked'}" ${PREMIUM ? '' : 'aria-hidden="true"'}>${themes.map((t) => `<a class="qcol-item" href="#/match/${t.id}"><span>${esc(t.title)}</span><small>${done(t.id) ? '✓ fait' : statementsFor(t.id).length + ' questions'}</small></a>`).join('')}</div>
-        ${PREMIUM ? '<a class="btn big qcol-btn" href="#/match/all">Tous les thèmes · résultat global →</a>' : ''}</section>
+        <p><strong>Et si ton candidat n’était pas celui que tu crois ?</strong> Réponds à une liste de questions, thème par thème, sans voir aucun nom ni parti. À la fin, tu découvres ton pourcentage d’accord avec chaque candidat : <strong>tu sais pour qui voter.</strong></p>
+        ${PREMIUM ? `<div class="qcol-list">${themes.map((t) => `<a class="qcol-item" href="#/match/${t.id}"><span>${esc(t.title)}</span><small>${done(t.id) ? '✓ fait' : statementsFor(t.id).length + ' questions'}</small></a>`).join('')}</div>
+        <a class="btn big qcol-btn" href="#/match/all">Tous les thèmes · résultat global →</a>` : `<div class="qcol-lockall">${premiumLock('Questionnaire complet')}</div>`}</section>
       <section class="qcol" style="--qc:#1e8e3e"><div class="qcol-icon">🔁</div><h2>Révision</h2><p class="muted small" style="margin-top:-6px">La répétition espacée, pour retenir durablement</p>
         <p>Tes erreurs reviennent dès le lendemain, ce que tu sais revient de plus en plus rarement. Quelques minutes par jour suffisent pour ne rien oublier.</p>
         <div class="qcol-stats"><div><b>${C.lessons.flatMap(allItemsOf).length}</b><span>questions disponibles</span></div><div><b>${due}</b><span>à revoir aujourd'hui</span></div><div><b>${mastered()}</b><span>maîtrisées</span></div></div>
@@ -1952,6 +1952,7 @@ function viewHome() {
         <span class="st-top">★ Mis à jour ★</span><span class="st-main">Présidentielle</span><span class="st-year">2027</span><span class="st-bot">18 avril · 2 mai</span></div></div>
       <h1>Choisir 1 candidat</h1>
       <p class="tagline">Mieux comprendre pour mieux choisir.</p>
+      <p class="tagline-sub">10 minutes par jour suffisent : une fiche claire, un quizz, et tu avances jusqu’au vote.</p>
       <a class="btn" href="#/today">Commencer →</a>
       <p class="sub">Présidentielle 2027 · une fiche par jour, neutre et sourcée · gratuit</p>
       ${SUPPORT_URL ? `<a class="hero-promo${xmasOn() ? ' hp3d' : ''}" href="soutenir.html">${heroBookInner()}</a>` : ''}

@@ -2468,3 +2468,18 @@ a.promo.xmas .xm-price b { display: inline-block; font-size: clamp(46px, 4.2vw, 
 .info-poll.is-locked .prem-lock.small, .today-side .info-poll.is-locked .prem-lock.small { margin: 8px 0 0; text-align: center; flex: 1; }
 .gl-entry.gl-locked .prem-lock.small { margin: 8px 0 2px; }
 @media (max-width: 600px) { .prem-lock { padding: 22px 16px; } .prem-lock.small { padding: 14px 8px; } .prem-lock.small .pl-btns { gap: 6px; } .prem-lock.small .pl-btns .btn { padding: 7px 11px; font-size: 13px; } }
+
+/* Accueil : phrase grise sous l’accroche */
+.landing-hero .tagline { margin-bottom: 6px; }
+.landing-hero .tagline-sub { margin: 0 0 24px; font-size: 14px; color: #4a5a72; }
+@media (max-width: 760px) { .landing-hero .tagline-sub { font-size: 13px; padding: 0 10px; } }
+
+/* Questionnaire candidat verrouillé : le verrou occupe tout le bas de l’encart, aucune catégorie visible */
+.qcol-lockall { flex: 1; display: flex; }
+.qcol-lockall .prem-lock { flex: 1; flex-direction: column; justify-content: center; text-align: center; margin: 6px 0 0; }
+.qcol-lockall .prem-lock .pl-txt { flex: none; align-items: center; }
+.qcol-lockall .prem-lock .pl-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+
+/* Glossaire : paragraphes détaillés sous la définition */
+.gl-entry .gl-def { font-weight: 500; }
+.gl-entry .gl-more { margin: 8px 0 0; line-height: 1.55; }
