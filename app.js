@@ -637,6 +637,15 @@ const POLL = {
   top: [['Marine Le Pen', '32-33,5 %'], ['Jean-Luc Mélenchon', '17 %'], ['Raphaël Glucksmann', '13-15,5 %'], ['Édouard Philippe', '13-15 %']],
   label: 'Institut Ipsos bva, pour Le Parisien · 21-22 oct. 2026 · 1 500 inscrits · marge d\'erreur d\'environ 1 à 2,5 points · fourchettes selon les 4 hypothèses testées',
 };
+// Lignes du sondage (05/12) : photo de chaque candidat (deux photos pour « X et Y ») et barre proportionnelle au score.
+const pollFaces = (name) => String(name).split(/\s+et\s+|,\s*/).map((part) => {
+  const last = part.trim().split(/\s+/).pop().toLowerCase();
+  const c = K.candidates.find((x) => x.name.toLowerCase() === part.trim().toLowerCase() || x.name.toLowerCase().split(/\s+/).pop() === last);
+  return c ? avatar(c, 28) : '';
+}).join('');
+const pollNum = (v) => { const m = String(v).replace(',', '.').match(/\d+(?:\.\d+)?/g); return m ? Math.max(...m.map(Number)) : 0; };
+const pollRowsHtml = () => { const max = Math.max(1, ...POLL.top.map(([, v]) => pollNum(v)));
+  return POLL.top.map(([n, v]) => `<span class="poll-row"><span class="pr-faces">${pollFaces(n)}</span><span class="pr-main"><span class="pr-line"><b>${esc(n)}</b><i>${esc(v)}</i></span><span class="pr-bar" aria-hidden="true"><span style="width:${Math.round(100 * pollNum(v) / max)}%"></span></span></span></span>`).join(''); };
 // Titre du sondage + sa source en dessous (institut, commanditaires, dates), le reste du libellé en bas (04/12/2026).
 const pollParts = () => { const p = String(POLL.label || '').split(' · '); return { src: p.slice(0, 2).join(' · '), more: p.slice(2).join(' · ') }; };
 function viewToday() {
@@ -658,7 +667,7 @@ function viewToday() {
       <a class="info" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1940" target="_blank" rel="noopener" title="Élection présidentielle : déroulement et campagne (service-public.gouv.fr)"><span class="info-num">5 avril</span><span>Campagne officielle</span><small>Temps de parole égal, affiches officielles</small></a>
     </div>
       ${PREMIUM ? `<a class="info info-poll" href="${POLL.url}" target="_blank" rel="noopener">${pollHead}
-        <span class="poll-rows">${POLL.top.map(([n, v]) => `<span class="poll-row"><b>${esc(n)}</b><i>${esc(v)}</i></span>`).join('')}</span>
+        <span class="poll-rows">${pollRowsHtml()}</span>
         ${POLL.second ? `<span class="poll-second">${esc(POLL.second)}</span>` : ''}${pollMore ? `<small>${esc(pollMore)}</small>` : ''}</a>`
       : `<div class="info info-poll is-locked">${pollHead}${premiumLock('Dernier sondage', true)}</div>`}
     </div>`;
