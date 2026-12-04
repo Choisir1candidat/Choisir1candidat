@@ -1,9 +1,9 @@
 {
- "version": 5,
- "updatedAt": "2026-12-03T04:42:49+00:00",
- "notice": "Pas de changement majeur aujourd'hui ; sources ajoutées à de nouvelles questions de révision.",
+ "version": 6,
+ "updatedAt": "2026-12-04T04:42:42+00:00",
+ "notice": "Position de Marine Le Pen sur l'aide à l'Ukraine précisée ; deux actualités de campagne ajoutées ; nouvelles questions sourcées.",
  "candidates": {
-  "updatedAt": "2026-12-01",
+  "updatedAt": "2026-12-04",
   "disclaimer": "Situation au 1er décembre 2026, d'après la presse. Les positions résument des prises de parole et programmes antérieurs, en attendant les programmes officiels de 2027 : vérifie-les sur les sites des candidats et mets ce fichier à jour (Réglages → Mise à jour). La liste officielle sera arrêtée par le Conseil constitutionnel après la collecte des 500 parrainages.",
   "themes": [
    {
@@ -258,7 +258,7 @@
      "securite": "Peines planchers, présomption de légitime défense pour les forces de l'ordre, plus de places de prison.",
      "ecologie": "Relance du nucléaire, moratoire sur l'éolien, sortie du marché européen de l'électricité.",
      "europe": "Europe des nations, primauté de la Constitution sur le droit européen.",
-     "international": "Prudence sur l'aide militaire à l'Ukraine, opposition à son adhésion rapide à l'UE et à l'OTAN.",
+     "international": "Fin de l'aide financière bilatérale et européenne à l'Ukraine au plus tard six mois après une élection, en maintenant formation de militaires, armes défensives et aide humanitaire (réaffirmé le 3 déc. 2026) ; opposition à une adhésion rapide de l'Ukraine à l'UE et à l'OTAN.",
      "institutions": "Référendums, proportionnelle aux législatives, septennat non renouvelable évoqué."
     },
     "programUrl": "https://rassemblementnational.fr"
@@ -1621,9 +1621,211 @@
     "source": "https://www.universalis.fr/encyclopedie/treize-mai-1958/",
     "sourceName": "Encyclopædia Universalis"
    }
+  },
+  "m2-05": {
+   "0": {
+    "question": "Depuis quand le président est-il élu au suffrage universel direct ?",
+    "choices": [
+     "1958",
+     "1962 (première élection en 1965)",
+     "1981"
+    ],
+    "answer": 1,
+    "explanation": "Réforme adoptée par référendum en octobre 1962 ; première élection directe en décembre 1965.",
+    "source": "https://www.vie-publique.fr/fiches/38016-la-revision-constitutionnelle-et-le-referendum-de-1962",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Avec quel juriste de Gaulle rédige-t-il la Constitution de 1958 ?",
+    "choices": [
+     "Michel Debré",
+     "Georges Pompidou",
+     "René Cassin"
+    ],
+    "answer": 0,
+    "explanation": "Garde des Sceaux, puis premier Premier ministre de la Ve République.",
+    "source": "https://www.info.gouv.fr/michel-debre",
+    "sourceName": "info.gouv.fr"
+   },
+   "2": {
+    "question": "Combien de gouvernements la IVe République a-t-elle connus entre 1947 et 1958 ?",
+    "choices": [
+     "5",
+     "24",
+     "50"
+    ],
+    "answer": 1,
+    "explanation": "D'où la volonté de stabilité en 1958.",
+    "source": "https://www.vie-publique.fr/fiches/268979-la-ive-republique-1944-1958",
+    "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Quand la Constitution de la Ve République est-elle promulguée ?",
+    "choices": [
+     "Le 4 octobre 1958",
+     "Le 14 juillet 1958",
+     "Le 8 janvier 1959"
+    ],
+    "answer": 0,
+    "explanation": "Après le référendum du 28 septembre 1958.",
+    "source": "https://www.info.gouv.fr/actualite/la-petite-histoire-de-la-constitution-du-4-octobre-1958",
+    "sourceName": "info.gouv.fr"
+   }
+  },
+  "m2-12": {
+   "0": {
+    "question": "Quels accords mettent fin à la guerre d'Algérie en 1962 ?",
+    "choices": [
+     "Accords de Genève",
+     "Accords d'Évian",
+     "Accords de Matignon"
+    ],
+    "answer": 1,
+    "explanation": "Signés le 18 mars 1962, approuvés par référendum.",
+    "source": "https://www.vie-publique.fr/node/284385",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Quelle défaite marque la fin de la guerre d'Indochine ?",
+    "choices": [
+     "Diên Biên Phu (1954)",
+     "Sedan (1870)",
+     "Suez (1956)"
+    ],
+    "answer": 0,
+    "explanation": "Elle conduit aux accords de Genève de 1954.",
+    "source": "https://www.larousse.fr/encyclopedie/divers/bataille_de_Di%C3%AAn_Bi%C3%AAn_Phu/116476",
+    "sourceName": "Larousse"
+   },
+   "2": {
+    "question": "Quelle crise provoque la chute de la IVe République ?",
+    "choices": [
+     "Mai 68",
+     "La guerre d'Algérie",
+     "Le choc pétrolier"
+    ],
+    "answer": 1,
+    "explanation": "La crise du 13 mai 1958 à Alger ramène de Gaulle au pouvoir.",
+    "source": "https://www.universalis.fr/encyclopedie/treize-mai-1958/",
+    "sourceName": "Encyclopædia Universalis"
+   },
+   "3": {
+    "question": "En quelle année la plupart des colonies d'Afrique subsaharienne deviennent-elles indépendantes ?",
+    "choices": [
+     "1945",
+     "1960",
+     "1975"
+    ],
+    "answer": 1,
+    "explanation": "On parle souvent de « l'année de l'Afrique ».",
+    "source": "https://www.universalis.fr/encyclopedie/independance-de-l-afrique-noire-francaise-reperes-chronologiques/",
+    "sourceName": "Encyclopædia Universalis"
+   },
+   "4": {
+    "question": "Qui sont les harkis ?",
+    "choices": [
+     "Des Français d'Algérie rapatriés en 1962",
+     "Des Algériens supplétifs de l'armée française",
+     "Des indépendantistes algériens"
+    ],
+    "answer": 1,
+    "explanation": "Les Français d'Algérie rapatriés sont les pieds-noirs.",
+    "source": "https://www.universalis.fr/encyclopedie/harkis/",
+    "sourceName": "Encyclopædia Universalis"
+   }
+  },
+  "m2-16": {
+   "0": {
+    "question": "Qui a inventé l'expression « Trente Glorieuses » ?",
+    "choices": [
+     "Jean Fourastié",
+     "Charles de Gaulle",
+     "Jean Monnet"
+    ],
+    "answer": 0,
+    "explanation": "Dans un livre publié en 1979.",
+    "source": "https://www.economie.gouv.fr/facileco/jean-fourastie",
+    "sourceName": "economie.gouv.fr"
+   },
+   "2": {
+    "question": "Qu'est-ce qui met fin aux Trente Glorieuses ?",
+    "choices": [
+     "Mai 68",
+     "Les chocs pétroliers de 1973 et 1979",
+     "La crise financière de 2008"
+    ],
+    "answer": 1,
+    "explanation": "La croissance ralentit et le chômage de masse s'installe.",
+    "source": "https://www.economie.gouv.fr/facileco/trente-glorieuses",
+    "sourceName": "economie.gouv.fr"
+   }
+  },
+  "m2-06": {
+   "0": {
+    "question": "Quelle loi a été défendue par Simone Veil en 1975 ?",
+    "choices": [
+     "Le droit de vote à 18 ans",
+     "La légalisation de l'IVG",
+     "Le PACS"
+    ],
+    "answer": 1,
+    "explanation": "La liberté de recourir à l'IVG est inscrite dans la Constitution depuis mars 2024.",
+    "source": "https://www.vie-publique.fr/loi/292357-liberte-recours-ivg-dans-la-constitution-avortement-loi-du-8-mars-2024",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Pourquoi de Gaulle démissionne-t-il en 1969 ?",
+    "choices": [
+     "Il perd un référendum",
+     "Il perd les législatives",
+     "Il est destitué"
+    ],
+    "answer": 0,
+    "explanation": "Sur la régionalisation et la réforme du Sénat.",
+    "source": "https://www.publicsenat.fr/actualites/politique/en-1969-le-referendum-qui-chasse-de-gaulle-de-l-elysee-140357",
+    "sourceName": "Public Sénat"
+   },
+   "2": {
+    "question": "Quelle mesure Giscard d'Estaing prend-il en 1974 ?",
+    "choices": [
+     "Majorité à 18 ans",
+     "Retraite à 60 ans",
+     "Abolition de la peine de mort"
+    ],
+    "answer": 0,
+    "explanation": "L'abolition de la peine de mort date de 1981.",
+    "source": "https://www.universalis.fr/encyclopedie/valery-giscard-d-estaing/",
+    "sourceName": "Encyclopædia Universalis"
+   },
+   "3": {
+    "question": "En quelle année le président est-il élu pour la première fois au suffrage universel direct ?",
+    "choices": [
+     "1958",
+     "1965",
+     "1981"
+    ],
+    "answer": 1,
+    "explanation": "La règle est adoptée par référendum en 1962 ; la première élection a lieu en 1965.",
+    "source": "https://www.vie-publique.fr/fiches/38016-la-revision-constitutionnelle-et-le-referendum-de-1962",
+    "sourceName": "Vie publique"
+   }
   }
  },
  "news": [
+  {
+   "date": "2026-12-03",
+   "title": "Édouard Philippe écarte un retrait de la course",
+   "summary": "En campagne à Ajaccio dans le cadre de son « Grand Tour » de réunions publiques, l'ancien Premier ministre a déclaré qu'il mènerait sa campagne présidentielle jusqu'au bout.",
+   "source": "franceinfo, 03/12/2026",
+   "url": "https://www.franceinfo.fr/elections/presidentielle/candidats/edouard-philippe-ecarte-l-hypothese-d-un-retrait-de-la-presidentielle-2027_8313318.html"
+  },
+  {
+   "date": "2026-12-03",
+   "title": "Marine Le Pen réaffirme vouloir arrêter l'aide financière à l'Ukraine",
+   "summary": "Devant la presse diplomatique, la candidate du RN a redit qu'elle mettrait fin à l'aide financière française à l'Ukraine si elle était élue, tout en maintenant la formation de militaires, la livraison d'armes défensives et l'aide humanitaire.",
+   "source": "Reuters via Quartz, 03/12/2026 ; France 24",
+   "url": "https://fr.qz.com/marine-le-pen-cesser-aide-financiere-ukraine-120326"
+  },
   {
    "date": "2026-11-30",
    "title": "Les Écologistes annoncent un accord avec LFI autour de Jean-Luc Mélenchon",
