@@ -2592,3 +2592,4 @@ html.is-premium .today-main .day-card.day-go-mini::after { animation: premSheen 
 .side-premium .sp-txt { flex-direction: column; align-items: flex-start; gap: 0; line-height: 1.05; }
 .side-premium .sp-txt small { font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; opacity: .75; }
 .side-premium .sp-txt strong { font-size: 17px; font-family: Georgia, 'Times New Roman', serif; font-style: italic; font-weight: 700; letter-spacing: .01em; }
+.side-premium .sp-emblem { margin-left: auto; font-size: 22px; line-height: 1; filter: drop-shadow(0 1px 2px rgba(120, 80, 0, .35)); }
