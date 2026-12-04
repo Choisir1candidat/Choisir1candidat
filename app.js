@@ -283,7 +283,9 @@ const unlocked = () => { const t = today(); return PLAN.filter((d) => d.date <= 
 const missed = () => { const t = today(); return PLAN.filter((d) => d.date < t && d.lessons.length && !sessionDone(d)); };
 const daysLeft = () => daysBetween(today(), FIRST_ROUND);
 const dayTitle = (d) => d.kind === 'weekly' ? `Bilan de la semaine${d.week ? ' ' + d.week : ''}` : (d.lessons.map((l) => l.title).join(' + ') || 'Séance de révision');
-const dayMinutes = (d) => d.kind === 'weekly' ? 12 : Math.max(10, d.lessons.reduce((s, l) => s + l.minutes, 0) + 2);
+// Durée annoncée du parcours (04/12/2026) : 5 minutes par fiche et par séance, partout sur le site.
+const FICHE_MIN = 5;
+const dayMinutes = (d) => d.kind === 'weekly' ? FICHE_MIN : Math.max(FICHE_MIN, d.lessons.length * FICHE_MIN);
 
 /* ---------- Notifications (déléguées au processus principal) ---------- */
 function scheduleNotifications() {}
@@ -327,7 +329,7 @@ const validStamp = (what) => `<span class="valid-stamp" role="img" aria-label="$
 function lessonContent(l, withTerms = true) {
   const im = IMG.lessons[l.id];
   let h = im ? `<figure class="hero${im.small ? ' small' : ''}"><img src="${esc(im.file)}" alt="" loading="lazy" data-fallback="parent"><figcaption>${credit(im)}</figcaption></figure>` : '';
-  h += `<div class="row wrap"><span class="tag">${esc(l.discipline)}</span><span class="muted small">Semaine ${l.week} · ${esc(moduleById[l.module].title)} · ~${l.minutes} min</span></div>
+  h += `<div class="row wrap"><span class="tag">${esc(l.discipline)}</span><span class="muted small">Semaine ${l.week} · ${esc(moduleById[l.module].title)} · ~${FICHE_MIN} min</span></div>
     ${l.updatedAt ? `<div class="tag" style="background:rgba(30,142,62,.12);color:var(--green)">🆕 Mis à jour le ${esc(new Date(l.updatedAt).toLocaleDateString('fr-FR'))}</div>` : ''}${isDone(l) ? validStamp('Fiche') : ''}<h1>${esc(l.title)}</h1><p class="lead">${esc(l.teaser)}</p>${window.speechSynthesis ? wavePlayer(l.id) : ''}`;
   h += l.body.map((p) => `<p>${md(p)}</p>`).join('');
   if (window.DIAGRAMS) h += window.DIAGRAMS.forLesson(l.id);
@@ -400,7 +402,7 @@ function quizRunner(el, items, { showSource = false, onFinish = () => {}, untilA
       if (!replay) {
         answered++; if (ok) good++;
         if (!retry) { record(it, ok); if (ok) firstGood++; }
-        if (state && !untilAll) { state.ans[i] = j; persist(); }
+        if (state && !untilAll) { state.ans[i] = j; persist(); if (window.queueSync) window.queueSync(); }
       }
       if (ok) solved.add(it.id);
       else if (untilAll) queue.splice(Math.min(queue.length, i + 5), 0, { it, retry: true });
@@ -409,7 +411,7 @@ function quizRunner(el, items, { showSource = false, onFinish = () => {}, untilA
       el.querySelector('.feedback').innerHTML = `<div class="fb ${ok ? 'fb-ok' : 'fb-ko'}"><strong>${ok ? '✅ Bonne réponse !' : (reveal ? '👀 Réponse affichée (comptée à revoir).' : '❌ Mauvaise réponse.')}</strong>
         ${ok ? '' : `<br>La bonne réponse était : <strong>« ${esc(q.choices[q.answer])} »</strong>.`}<div class="fb-expl">${md(q.explanation)}</div>${q.source && /^https:\/\//.test(q.source) ? `<div class="fb-expl small">Source : <a href="${esc(q.source)}" target="_blank" rel="noopener">${esc(q.sourceName || q.source.replace(/^https:\/\/(www\.)?/, '').split('/')[0])}</a></div>` : ''}</div>
         <button class="btn next ${i + 1 < queue.length ? 'q-next' : 'q-last'}">${i + 1 < queue.length ? 'Question suivante ↓' : (untilAll ? 'Voir le bilan' : 'Voir mon score')}</button>`;
-      el.querySelector('.next').addEventListener('click', () => { i++; persist(); draw(); });
+      el.querySelector('.next').addEventListener('click', () => { i++; persist(); if (window.queueSync) window.queueSync(); draw(); });
       // Dernière question répondue : on débloque tout de suite la suite de la séance (avant, il fallait d'abord cliquer « Voir mon score »).
       if (!untilAll && i + 1 >= queue.length) onFinish(firstGood);
     }
@@ -696,7 +698,7 @@ function viewToday() {
       : `<h2 class="today-h">🚀 Mon parcours</h2><div class="day-wrap"><div class="card accent day-card day-go day-go-mini">
       <div class="dgm-text">
       <p class="dgm-hook">Comprends enfin la politique, simplement, et sache pour qui voter en <span class="dgm-year">2027</span>.</p>
-      <p class="dgm-sub"><strong>10 minutes par jour suffisent</strong> : une fiche claire, un quizz, et tu avances jusqu’au vote.</p></div>
+      <p class="dgm-sub"><strong>5 minutes par jour suffisent</strong> : une fiche claire, un quizz, et tu avances jusqu’au vote.</p></div>
       <button class="go-btn" id="start-btn">Commencer<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div></div>`;
     h += `      <h2 class="today-h">📈 Ma progression <span class="today-h-sub">Jour ${dayNum}${w ? ` · Semaine ${w.number}` : ''}</span></h2><div class="card accent parcours-card">
@@ -1716,7 +1718,7 @@ async function runUpdates() {
 
 /* ---------- Compte : connexion par e-mail et sauvegarde en ligne (Supabase, UE) ---------- */
 const SUPA = { url: 'https://vlemqipgcpdqvjkdtrpl.supabase.co', key: 'sb_publishable_9nInwoCxjK4QDbvin5dEmg_SgKCTiyV' };
-let sb = null, user = null, syncTimer = null, lastSync = null, pulled = false, authKnown = false;
+let sb = null, user = null, syncTimer = null, lastSync = null, pulled = false, authKnown = false, dirty = false, pushing = null;
 // Au rechargement : la session enregistrée dans ce navigateur est lue immédiatement ; Supabase la confirme (ou la renouvelle) juste après.
 try { const j = JSON.parse(localStorage.getItem('c1c-auth') || 'null'); if (j && j.user && j.refresh_token) user = j.user; } catch (_) {}
 if (user) setTimeout(refreshPremium, 0); // compte de l'éditeur reconnu dès l'ouverture
@@ -1735,12 +1737,30 @@ function mergeStates(a, b) {
   return m;
 }
 const cloudData = () => { const d = Object.assign({}, S); delete d.sideWidth; return d; };
-async function pushProgress() {
-  if (!sb || !user) return;
-  const { error } = await sb.from('progress').upsert({ user_id: user.id, data: cloudData(), updated_at: new Date().toISOString() });
-  if (!error) { lastSync = new Date(); const el = document.getElementById('sync-status'); if (el) el.textContent = syncLabel(); }
+// Synchro automatique (04/12/2026) : avant chaque envoi, on relit la progression du compte et on la fusionne avec celle de cet appareil,
+// pour qu'un onglet resté ouvert ailleurs n'efface jamais ce qui a été fait sur un autre appareil. Plus de bouton « Synchroniser ».
+async function pushProgress(pullOnly) {
+  if (!sb || !user || !pulled) return;
+  if (pushing) return pushing;
+  pushing = (async () => {
+    const wasDirty = dirty; dirty = false;
+    const r = await sb.from('progress').select('data').eq('user_id', user.id).maybeSingle();
+    if (r.error) { dirty = dirty || wasDirty; return; }
+    if (r.data && r.data.data) { const keep = S.sideWidth; Object.assign(S, mergeStates(S, r.data.data)); S.sideWidth = keep; S.owner = user.id; buildPlan(); persist(); }
+    if (pullOnly && !wasDirty && r.data) { lastSync = new Date(); return; }
+    const { error } = await sb.from('progress').upsert({ user_id: user.id, data: cloudData(), updated_at: new Date().toISOString() });
+    if (error) { dirty = true; return; }
+    lastSync = new Date(); const el = document.getElementById('sync-status'); if (el) el.textContent = syncLabel();
+  })();
+  try { await pushing; } finally { pushing = null; }
 }
-window.queueSync = () => { if (!sb || !user || !pulled) return; clearTimeout(syncTimer); syncTimer = setTimeout(pushProgress, 2500); };
+window.queueSync = () => { if (!sb || !user) return; dirty = true; if (!pulled) return; clearTimeout(syncTimer); syncTimer = setTimeout(pushProgress, 2500); };
+// En revenant sur l'onglet : on récupère ce qui a été fait sur un autre appareil (pages calmes seulement, pour ne pas couper un quizz).
+async function refreshFromCloud() {
+  if (!sb || !user || !pulled) return;
+  await pushProgress(!dirty); renderSide();
+  if (/^(#\/?(today|program|parcours)?)?$/.test(location.hash || '')) route();
+}
 async function pullAndMerge() {
   if (!sb || !user) return;
   const { data, error } = await sb.from('progress').select('data').eq('user_id', user.id).maybeSingle();
@@ -1750,7 +1770,7 @@ async function pullAndMerge() {
   try { const old = JSON.parse(localStorage.getItem('civis-state-untagged') || 'null'); if (old) { Object.assign(S, mergeStates(S, old)); localStorage.removeItem('civis-state-untagged'); } } catch (_) {}
   if (data && data.data) { const keep = S.sideWidth; Object.assign(S, mergeStates(S, data.data)); S.sideWidth = keep; }
   S.owner = user.id; buildPlan(); persist(); applyTheme();
-  pulled = true; await pushProgress(); renderSide();
+  pulled = true; dirty = true; await pushProgress(); renderSide();
 }
 const syncLabel = () => lastSync ? `✅ Progression sauvegardée à ${lastSync.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : 'Synchronisation…';
 if (sb) {
@@ -1761,7 +1781,10 @@ if (sb) {
     if (!user) { pulled = false; lastSync = null; if (S.owner || (event === 'SIGNED_OUT' && was)) { clearLocalProgress(); route(); } }
     renderSide();
   });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && user && pulled) { clearTimeout(syncTimer); pushProgress(); } });
+  document.addEventListener('visibilitychange', () => { if (!user || !pulled) return;
+    if (document.visibilityState === 'hidden') { if (dirty) { clearTimeout(syncTimer); pushProgress(); } }
+    else refreshFromCloud(); });
+  window.addEventListener('pagehide', () => { if (user && pulled && dirty) { clearTimeout(syncTimer); pushProgress(); } });
 }
 /** À la déconnexion : la progression (déjà enregistrée dans le compte) est retirée de cet appareil ; elle revient à la reconnexion. */
 function clearLocalProgress() {
@@ -1772,7 +1795,7 @@ function clearLocalProgress() {
 }
 async function logout() {
   if (!sb) return;
-  clearTimeout(syncTimer); try { await pushProgress(); } catch (_) {}
+  clearTimeout(syncTimer); dirty = true; try { await pushProgress(); } catch (_) {}
   await sb.auth.signOut(); user = null; pulled = false; clearLocalProgress(); updateAccountUI(); toast('Déconnecté : ta progression est gardée dans ton compte');
   route();
 }
@@ -1873,7 +1896,7 @@ function viewAccount() {
         <section class="qcol"><div class="qcol-icon">✅</div><h2>Tu es connecté</h2><p><strong>${esc(user.email)}</strong></p>
           <p id="sync-status" class="muted">${syncLabel()}</p>
           <p>Ta progression (fiches, quizz, révisions, questionnaires, réponses « Et toi ? ») est sauvegardée automatiquement. Connecte-toi avec la même adresse sur un autre appareil pour la retrouver.</p>
-          <div class="row wrap qcol-actions" style="gap:8px"><button class="btn" id="sync-now">🔄 Synchroniser maintenant</button><button class="btn secondary" id="logout">Se déconnecter</button></div></section>
+          <div class="row wrap qcol-actions" style="gap:8px"><button class="btn secondary" id="logout">Se déconnecter</button></div></section>
         ${premiumCard()}
         ${calendarCard()}
         <section class="qcol"><div class="qcol-icon">🗑️</div><h2>Supprimer mon compte</h2>
@@ -1881,7 +1904,6 @@ function viewAccount() {
           <div class="qcol-actions"><button class="btn danger" id="delete">Supprimer mon compte et mes données</button></div></section>
       </div>`;
     bindCalendar(viewAccount); bindPremium();
-    document.getElementById('sync-now').onclick = async () => { await pullAndMerge(); toast('Progression synchronisée'); viewAccount(); };
     document.getElementById('logout').onclick = async () => { await logout(); };
     document.getElementById('delete').onclick = async () => {
       if (!confirm('Supprimer définitivement ton compte et ta progression sauvegardée en ligne ?')) return;
@@ -1971,7 +1993,7 @@ function viewHome() {
         <span class="st-top">★ Mis à jour ★</span><span class="st-main">Présidentielle</span><span class="st-year">2027</span><span class="st-bot">18 avril · 2 mai</span></div></div>
       <h1>Choisir 1 candidat</h1>
       <p class="tagline">Mieux comprendre pour mieux choisir.</p>
-      <p class="tagline-sub">10 minutes par jour suffisent : une fiche claire, un quizz, et tu avances jusqu’au vote.</p>
+      <p class="tagline-sub">5 minutes par jour suffisent : une fiche claire, un quizz, et tu avances jusqu’au vote.</p>
       <a class="btn" href="#/today">Commencer →</a>
       <p class="sub">Présidentielle 2027 · une fiche par jour, neutre et sourcée · gratuit</p>
       ${SUPPORT_URL ? `<a class="hero-promo${xmasOn() ? ' hp3d' : ''}" href="soutenir.html">${heroBookInner()}</a>` : ''}
