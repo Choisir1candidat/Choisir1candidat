@@ -94,7 +94,7 @@ function xmasCard(compact) {
   return `<a class="promo promo-link xmas${wide ? ' wide' : ''}${compact && !wide ? ' compact' : ''}" href="soutenir.html">
     <span class="xm-visual" aria-hidden="true"><span class="xm-fiche"><i></i>⭐<br>Premium</span><img src="img/livre.png?v=2" alt="" class="promo-book"></span>
     <div class="promo-text"><span class="promo-badge xm-badge">🎄 OFFRE SPÉCIALE NOËL</span>
-      <h2>Tout le site débloqué + le livre officiel</h2>
+      <h2>Tout le site en illimité + le livre officiel</h2>
       <p>L'accès premium à vie et le livre PDF réunis, à s'offrir ou à offrir. <strong>Jusqu'au 31 décembre à minuit</strong> · ${xmasLeft()}</p>
       ${wide ? '' : `<span class="xm-buy">${xmasDeco}${xmasPrice}<span class="promo-cta">J'en profite <i aria-hidden="true">→</i></span></span>`}</div>
     ${wide ? `${xmasDeco}<span class="xm-buy">${xmasPrice}<span class="promo-cta">J'en profite <i aria-hidden="true">→</i></span></span>` : ''}</a>`;
@@ -515,7 +515,7 @@ function checkBtn(what, done, mark, labelOn, labelOff) {
   return `<button type="button" class="check ${done ? 'done' : ''}" data-toggle="${what}" data-mark="${mark}" role="checkbox" aria-checked="${done}" title="${done ? labelOff : labelOn}" aria-label="${done ? labelOff : labelOn}">${done ? '' : mark}</button>`;
 }
 /* Fiches bloquées : seules les fiches validées dans le parcours (ou cochées) sont consultables dans Apprendre. */
-const LOCK_MSG = 'Cette fiche n’est pas encore débloquée. Elle s’ouvre quand tu la fais dans ton parcours (5 fiches par semaine), ou tout de suite avec l’accès premium (7 € sur Tipeee, 5 € avec le livre pendant l’offre de Noël).';
+const LOCK_MSG = 'Cette fiche n’est pas encore débloquée. Débloque-la avec ton parcours (5 fiches par semaine) ou avec l’accès premium.';
 const lessonDay = (l) => PLAN.find((d) => d.kind === 'session' && d.lessons.includes(l));
 const doneMark = (on) => on ? '<span class="tick" aria-label="Fiche validée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' : '<span class="check lock" aria-hidden="true">🔒</span>';
 const lockedRow = (title, sub) => `<div class="list-item locked" data-locked role="button" tabindex="0" title="Fiche bloquée">${doneMark(false)}<span class="li-link"><span class="grow">${esc(title)}<br><span class="muted small">${sub}</span></span><span class="muted small nowrap">Bloquée</span></span></div>`;
