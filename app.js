@@ -1108,7 +1108,7 @@ function positionDetail(c, th) {
   const idx = K.candidates.indexOf(c), prev = K.candidates[(idx - 1 + K.candidates.length) % K.candidates.length], next = K.candidates[(idx + 1) % K.candidates.length];
   const links = (td.links || []).concat(c.programUrl && !(d.general || []).some((l) => l.k === 'programme') ? [{ t: `Site officiel de ${c.name}`, src: c.party, url: c.programUrl, k: 'programme' }] : [], d.general || []);
   const seen = new Set(), uniqLinks = links.filter((l) => !seen.has(l.url) && seen.add(l.url));
-  return `<div class="pos-nav"><a class="cand-backlink" href="#/candidates">‹ Programmes</a>
+  return `<div class="pos-nav"><a class="cand-backlink" href="#/candidates/programmes">‹ Programmes</a>
       <span class="pos-pn"><a href="#/position/${prev.id}/${th.id}">‹ ${esc(prev.name)}</a><a href="#/position/${next.id}/${th.id}">${esc(next.name)} ›</a></span></div>
     <div class="pos-top fam-${fi}">${avatar(c, 72)}<div><div class="pos-theme">${themeIcon(th.id)} ${esc(th.title)}</div><h2>${esc(c.name)}</h2><span class="muted small">${esc(c.party)} · <span class="fam-label">${esc(c.family)}</span></span></div>
       <a class="btn secondary small-btn" style="margin-left:auto" href="#/candidate/${c.id}">Toutes ses positions</a></div>
@@ -1139,8 +1139,9 @@ const outList = () => [...K.candidates.filter(isOut).map((c) => ({ name: c.name,
   ...(K.withdrawn || []).filter((o) => o && o.name)].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
 const outRecent = () => outList().filter((o) => /^\d{4}-\d{2}-\d{2}$/.test(o.date || '') && (today() - parseKey(o.date)) / 864e5 <= 45);
 const outBadge = '<span class="out-badge">A renoncé</span>';
+// L'onglet ouvert est gardé dans l'adresse (04/12/2026) : #/candidates (fiches) ou #/candidates/programmes/<thème>, pour le retrouver en rechargeant la page.
 function viewCandidates(sel, pos) {
-  if (typeof sel === 'string') sel = null;
+  if (typeof sel === 'string' || (sel === undefined && !pos)) { const [m, th] = String(sel || '').split('/'); candMode = m === 'programmes' ? 'compare' : 'list'; if (th && K.themes.some((t) => t.id === th)) candTheme = th; sel = null; }
   const tab = (id, label) => `<button data-mode="${id}" class="tab ${candMode === id ? 'on' : ''}">${label}</button>`;
   let h = `<h1>🗳️ Candidats et programmes</h1><details class="disclaimer"><summary class="muted small">ⓘ Positions estimées d'après les déclarations publiques · mises à jour chaque jour · données au ${esc(new Date(K.updatedAt).toLocaleDateString('fr-FR'))}</summary><p class="muted small">${esc(K.disclaimer)}</p></details>
     <div class="tabs">${tab('list', `👤 Fiches des candidats (${K.officialCount || runningCands().length + (K.others || []).length})`)}${tab('compare', PREMIUM ? '📋 Programmes' : '🔒 Programmes')}</div>`;
@@ -1177,9 +1178,9 @@ function viewCandidates(sel, pos) {
         <p>${esc(p || 'Position non encore précisée : à compléter quand le programme sera publié.')}</p></a>`; }).join('')}</div>`;
   }
   $view.innerHTML = h;
-  $view.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => { candMode = b.dataset.mode; if (location.hash !== '#/candidates') location.hash = '#/candidates'; else viewCandidates(); });
+  $view.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => { candMode = b.dataset.mode; const h = candMode === 'compare' ? `#/candidates/programmes/${candTheme}` : '#/candidates'; if (location.hash !== h) location.hash = h; else viewCandidates(null); });
   setTimeout(() => $view.querySelector('.chips .chip.on')?.scrollIntoView({ block: 'nearest', inline: 'center' }), 0);
-  $view.querySelectorAll('[data-theme]').forEach((b) => b.onclick = () => { candTheme = b.dataset.theme; const y = main.scrollTop; viewCandidates(); main.scrollTop = y; });
+  $view.querySelectorAll('[data-theme]').forEach((b) => b.onclick = () => { candTheme = b.dataset.theme; history.replaceState(null, '', `#/candidates/programmes/${candTheme}`); const y = main.scrollTop; viewCandidates(null); main.scrollTop = y; });
 }
 
 const AGREE = ['Pas du tout', 'Plutôt pas', 'Neutre', 'Plutôt', 'Tout à fait'];
