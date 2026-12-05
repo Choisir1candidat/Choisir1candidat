@@ -1,9 +1,9 @@
 {
- "version": 6,
- "updatedAt": "2026-12-04T04:42:42+00:00",
- "notice": "Position de Marine Le Pen sur l'aide à l'Ukraine précisée ; deux actualités de campagne ajoutées ; nouvelles questions sourcées.",
+ "version": 7,
+ "updatedAt": "2026-12-05T04:42:44+00:00",
+ "notice": "Karim Bouamrane retire sa candidature et soutient Raphaël Glucksmann ; nouvelles questions sourcées.",
  "candidates": {
-  "updatedAt": "2026-12-04",
+  "updatedAt": "2026-12-05",
   "disclaimer": "Situation au 1er décembre 2026, d'après la presse. Les positions résument des prises de parole et programmes antérieurs, en attendant les programmes officiels de 2027 : vérifie-les sur les sites des candidats et mets ce fichier à jour (Réglages → Mise à jour). La liste officielle sera arrêtée par le Conseil constitutionnel après la collecte des 500 parrainages.",
   "themes": [
    {
@@ -145,16 +145,6 @@
     "bio": "Députée des Deux-Sèvres, présidente de Génération écologie, ancienne ministre de l'Écologie (2012-2013).",
     "programUrl": "",
     "id": "batho",
-    "positions": {}
-   },
-   {
-    "name": "Karim Bouamrane",
-    "party": "Parti socialiste",
-    "family": "Gauche",
-    "status": "Déclaré (juin 2026)",
-    "bio": "Maire de Saint-Ouen-sur-Seine depuis 2020 ; a annoncé sa candidature en juin 2026.",
-    "programUrl": "",
-    "id": "bouamrane",
     "positions": {}
    },
    {
@@ -1034,6 +1024,13 @@
   "othersNote": "La liste officielle sera arrêtée par le Conseil constitutionnel en mars 2027.",
   "withdrawn": [
    {
+    "name": "Karim Bouamrane",
+    "party": "Parti socialiste",
+    "note": "retiré le 3 déc. 2026 (soutient Raphaël Glucksmann)",
+    "url": "https://lcp.fr/actualites/presidentielle-2027-karim-bouamrane-le-maire-ps-de-saint-ouen-retire-sa-candidature-et",
+    "date": "2026-12-03"
+   },
+   {
     "name": "François Ruffin",
     "party": "Debout !",
     "note": "retiré le 21 nov. 2026",
@@ -1810,9 +1807,223 @@
     "source": "https://www.vie-publique.fr/fiches/38016-la-revision-constitutionnelle-et-le-referendum-de-1962",
     "sourceName": "Vie publique"
    }
+  },
+  "m2-07": {
+   "0": {
+    "question": "Quel événement de 1983 divise encore la gauche ?",
+    "choices": [
+     "L'abolition de la peine de mort",
+     "Le tournant de la rigueur",
+     "La création du RMI"
+    ],
+    "answer": 1,
+    "explanation": "La gauche radicale y voit un renoncement, la gauche sociale-démocrate un choix de réalisme européen.",
+    "source": "https://www.universalis.fr/encyclopedie/gauche-socialiste-en-france-depuis-1945/3-l-ere-mitterrandienne-entre-succes-et-desillusion/",
+    "sourceName": "Encyclopædia Universalis"
+   },
+   "1": {
+    "question": "Qui porte l'abolition de la peine de mort en 1981 ?",
+    "choices": [
+     "Robert Badinter",
+     "Simone Veil",
+     "Jack Lang"
+    ],
+    "answer": 0,
+    "explanation": "Garde des Sceaux de François Mitterrand.",
+    "source": "https://www.vie-publique.fr/parole-dexpert/38543-labolition-de-la-peine-de-mort-loi-du-9-octobre-1981",
+    "sourceName": "Vie publique"
+   },
+   "2": {
+    "question": "Quel traité de 1992 prépare l'euro ?",
+    "choices": [
+     "Traité de Rome",
+     "Traité de Maastricht",
+     "Traité de Lisbonne"
+    ],
+    "answer": 1,
+    "explanation": "Approuvé par référendum avec 51 % de oui.",
+    "source": "https://www.universalis.fr/evenement/3-23-septembre-1992-courte-victoire-du-oui-au-referendum-autorisant-la-ratification-du-traite-de-maastricht/",
+    "sourceName": "Encyclopædia Universalis"
+   },
+   "3": {
+    "question": "Que fait la décentralisation de 1982 ?",
+    "choices": [
+     "Elle donne plus de pouvoirs aux collectivités locales",
+     "Elle supprime les départements",
+     "Elle crée le Sénat"
+    ],
+    "answer": 0,
+    "explanation": "Lois Defferre : communes, départements et régions gagnent des compétences.",
+    "source": "https://www.vie-publique.fr/fiches/19608-lacte-i-de-la-decentralisation-1982-1984",
+    "sourceName": "Vie publique"
+   },
+   "4": {
+    "question": "Quel revenu minimum est créé en 1988 ?",
+    "choices": [
+     "Le SMIC",
+     "Le RMI",
+     "Le RSA"
+    ],
+    "answer": 1,
+    "explanation": "Le revenu minimum d'insertion, remplacé par le RSA en 2009.",
+    "source": "https://www.vie-publique.fr/eclairage/291706-politique-insertion-retour-lemploi-quelle-efficacite-pour-le-rsa",
+    "sourceName": "Vie publique"
+   }
+  },
+  "m2-08": {
+   "0": {
+    "question": "Quel résultat a donné le référendum européen de 2005 ?",
+    "choices": [
+     "Oui à 55 %",
+     "Non à 55 %",
+     "Il n'a pas eu lieu"
+    ],
+    "answer": 1,
+    "explanation": "Le traité de Lisbonne (2007), qui en reprend l'essentiel, a ensuite été ratifié par le Parlement ; ses opposants y ont vu un contournement du vote.",
+    "source": "https://www.universalis.fr/encyclopedie/cinquieme-republique-les-annees-chirac-1995-2007/6-le-referendum-perdu-sur-le-traite-constitutionnel-europeen-2005/",
+    "sourceName": "Encyclopædia Universalis"
+   },
+   "2": {
+    "question": "Pourquoi les législatives suivent-elles la présidentielle depuis 2002 ?",
+    "choices": [
+     "Pour donner une majorité cohérente au président élu",
+     "Par hasard",
+     "À cause de l'UE"
+    ],
+    "answer": 0,
+    "explanation": "C'est l'effet combiné du quinquennat et de l'inversion du calendrier (2001).",
+    "source": "https://www.vie-publique.fr/fiches/19599-le-quinquennat",
+    "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Quel est le score de Jacques Chirac au second tour de 2002 ?",
+    "choices": [
+     "52 %",
+     "65 %",
+     "82 %"
+    ],
+    "answer": 2,
+    "explanation": "Face à Jean-Marie Le Pen, grâce au « front républicain ».",
+    "source": "https://www.vie-publique.fr/eclairage/21964-retour-sur-lelection-presidentielle-de-2002",
+    "sourceName": "Vie publique"
+   }
+  },
+  "m2-09": {
+   "0": {
+    "question": "Qu'a changé la réforme de 2008 ?",
+    "choices": [
+     "Elle a créé la QPC",
+     "Elle a instauré le quinquennat",
+     "Elle a supprimé le Sénat"
+    ],
+    "answer": 0,
+    "explanation": "Elle a aussi limité l'usage du 49.3 à un texte par session (plus les budgets).",
+    "source": "https://www.vie-publique.fr/eclairage/268318-la-reforme-de-2008-sur-la-modernisation-des-institutions",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Quelle réforme Hollande fait-il adopter en 2013 ?",
+    "choices": [
+     "Le mariage pour tous",
+     "Le PACS",
+     "La retraite à 62 ans"
+    ],
+    "answer": 0,
+    "explanation": "Loi Taubira.",
+    "source": "https://www.vie-publique.fr/loi/20655-mariage-couples-de-personnes-de-meme-sexe-mariage-pour-tous",
+    "sourceName": "Vie publique"
+   },
+   "2": {
+    "question": "Que crée le CICE (2013) ?",
+    "choices": [
+     "Un crédit d'impôt pour les entreprises",
+     "Une taxe sur les riches",
+     "Une allocation chômage"
+    ],
+    "answer": 0,
+    "explanation": "Crédit d'impôt pour la compétitivité et l'emploi, transformé en baisse de cotisations en 2019.",
+    "source": "https://www.vie-publique.fr/en-bref/276413-credit-dimpot-le-cice-t-il-atteint-ses-objectifs",
+    "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Depuis 2008, combien de mandats consécutifs un président peut-il faire ?",
+    "choices": [
+     "Un",
+     "Deux",
+     "Sans limite"
+    ],
+    "answer": 1,
+    "explanation": "Règle ajoutée à l'article 6 de la Constitution par la révision de 2008.",
+    "source": "https://www.vie-publique.fr/fiches/19582-revision-du-23-juillet-2008-un-changement-de-republique",
+    "sourceName": "Vie publique"
+   },
+   "4": {
+    "question": "Quel événement marque le début du mandat de Nicolas Sarkozy ?",
+    "choices": [
+     "La crise financière de 2008",
+     "Le choc pétrolier",
+     "Le référendum de 2005"
+    ],
+    "answer": 0,
+    "explanation": "Elle est suivie de la crise de la zone euro.",
+    "source": "https://www.banque-france.fr/fr/publications-et-statistiques/publications/la-crise-de-2008",
+    "sourceName": "Banque de France"
+   }
+  },
+  "m2-10": {
+   "0": {
+    "question": "Par quoi l'ISF a-t-il été remplacé en 2018 ?",
+    "choices": [
+     "Par rien",
+     "Par l'impôt sur la fortune immobilière (IFI)",
+     "Par une hausse de la TVA"
+    ],
+    "answer": 1,
+    "explanation": "L'IFI ne taxe que le patrimoine immobilier, plus les actifs financiers échappent à l'impôt sur la fortune.",
+    "source": "https://www.vie-publique.fr/loi/20779-budget-projet-de-loi-de-finances-pour-2018",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Quelle taxe a déclenché les Gilets jaunes ?",
+    "choices": [
+     "La taxe sur les carburants",
+     "La taxe d'habitation",
+     "La TVA"
+    ],
+    "answer": 0,
+    "explanation": "Une hausse de la taxe carbone sur le gazole et l'essence.",
+    "source": "https://www.universalis.fr/encyclopedie/gilets-jaunes/",
+    "sourceName": "Encyclopædia Universalis"
+   },
+   "2": {
+    "question": "Qu'est-ce que le « prélèvement forfaitaire unique » de 2018 ?",
+    "choices": [
+     "Une taxe de 30 % sur les revenus du capital",
+     "Un impôt sur la fortune",
+     "Une cotisation retraite"
+    ],
+    "answer": 0,
+    "explanation": "Surnommé « flat tax ».",
+    "source": "https://www.vie-publique.fr/loi/20779-budget-projet-de-loi-de-finances-pour-2018",
+    "sourceName": "Vie publique"
+   }
   }
  },
  "news": [
+  {
+   "date": "2026-12-03",
+   "title": "Karim Bouamrane retire sa candidature et soutient Raphaël Glucksmann",
+   "summary": "Le maire PS de Saint-Ouen, candidat depuis juin, a annoncé sur BFMTV/RMC renoncer à se présenter et soutenir Raphaël Glucksmann, qu'il juge le mieux placé pour incarner la social-démocratie.",
+   "source": "LCP ; Ouest-France, 03/12/2026",
+   "url": "https://lcp.fr/actualites/presidentielle-2027-karim-bouamrane-le-maire-ps-de-saint-ouen-retire-sa-candidature-et"
+  },
+  {
+   "date": "2026-12-03",
+   "title": "Fabien Roussel confirme qu'il sera candidat « quoi qu'il arrive »",
+   "summary": "Sur France 2, le secrétaire national du PCF a assuré qu'il serait « présent sur la ligne de départ » de l'élection présidentielle.",
+   "source": "franceinfo (direct), 03/12/2026",
+   "url": "https://www.franceinfo.fr/elections/direct-presidentielle-2027-le-second-quinquennat-d-emmanuel-macron-sera-le-plus-rate-de-la-ve-republique-juge-edouard-philippe_8312049.html"
+  },
   {
    "date": "2026-12-03",
    "title": "Édouard Philippe écarte un retrait de la course",
