@@ -1,7 +1,7 @@
 {
- "version": 7,
- "updatedAt": "2026-12-05T04:42:44+00:00",
- "notice": "Karim Bouamrane retire sa candidature et soutient Raphaël Glucksmann ; nouvelles questions sourcées.",
+ "version": 8,
+ "updatedAt": "2026-12-06T04:42:16+00:00",
+ "notice": "Pas de changement majeur aujourd'hui ; sources ajoutées à de nouvelles questions de révision.",
  "candidates": {
   "updatedAt": "2026-12-05",
   "disclaimer": "Situation au 1er décembre 2026, d'après la presse. Les positions résument des prises de parole et programmes antérieurs, en attendant les programmes officiels de 2027 : vérifie-les sur les sites des candidats et mets ce fichier à jour (Réglages → Mise à jour). La liste officielle sera arrêtée par le Conseil constitutionnel après la collecte des 500 parrainages.",
@@ -2005,6 +2005,192 @@
     "answer": 0,
     "explanation": "Surnommé « flat tax ».",
     "source": "https://www.vie-publique.fr/loi/20779-budget-projet-de-loi-de-finances-pour-2018",
+    "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Qui affronte Emmanuel Macron au second tour en 2017 et en 2022 ?",
+    "choices": [
+     "François Fillon",
+     "Marine Le Pen",
+     "Jean-Luc Mélenchon"
+    ],
+    "answer": 1,
+    "explanation": "Elle obtient 33,9 % en 2017 et 41,5 % en 2022.",
+    "source": "https://www.vie-publique.fr/en-bref/284959-presidentielle-2022-le-conseil-constitutionnel-proclame-les-resultats",
+    "sourceName": "Vie publique"
+   },
+   "4": {
+    "question": "Qu'obtient le camp présidentiel aux législatives de 2022 ?",
+    "choices": [
+     "Une majorité absolue",
+     "Une majorité relative",
+     "Aucun siège"
+    ],
+    "answer": 1,
+    "explanation": "Il lui manque une quarantaine de sièges pour atteindre 289.",
+    "source": "https://lcp.fr/actualites/legislatives-2022-ensemble-loin-de-la-majorite-absolue-le-rn-cree-la-surprise-la-nupes",
+    "sourceName": "LCP"
+   }
+  },
+  "m2-11": {
+   "0": {
+    "question": "Quel gouvernement a été renversé par une motion de censure en décembre 2024 ?",
+    "choices": [
+     "Le gouvernement Attal",
+     "Le gouvernement Barnier",
+     "Le gouvernement Bayrou"
+    ],
+    "answer": 1,
+    "explanation": "Première censure réussie depuis celle du gouvernement Pompidou en 1962.",
+    "source": "https://www.vie-publique.fr/en-bref/296487-article-493-sur-le-plfss-2025-censure-du-gouvernement-barnier",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Quel article a permis l'adoption de la réforme des retraites en 2023 ?",
+    "choices": [
+     "L'article 16",
+     "L'article 49.3",
+     "L'article 11"
+    ],
+    "answer": 1,
+    "explanation": "Suivi de motions de censure rejetées de peu (9 voix).",
+    "source": "https://lcp.fr/actualites/motions-de-censure-le-gouvernement-reste-en-place-a-9-voix-pres-la-reforme-des-retraites",
+    "sourceName": "LCP"
+   },
+   "2": {
+    "question": "Comment François Bayrou est-il tombé en septembre 2025 ?",
+    "choices": [
+     "Par une motion de censure",
+     "Sur un vote de confiance qu'il avait sollicité",
+     "Par une démission volontaire"
+    ],
+    "answer": 1,
+    "explanation": "Il avait engagé la responsabilité de son gouvernement sur la situation budgétaire.",
+    "source": "https://www.publicsenat.fr/actualites/politique/apres-la-chute-de-francois-bayrou-la-droite-peut-elle-rester-au-gouvernement-rien-nest-automatique-explique-bruno-retailleau",
+    "sourceName": "Public Sénat"
+   },
+   "3": {
+    "question": "Qui est Premier ministre de janvier à septembre 2024 ?",
+    "choices": [
+     "Élisabeth Borne",
+     "Gabriel Attal",
+     "Michel Barnier"
+    ],
+    "answer": 1,
+    "explanation": "Il démissionne après les législatives anticipées.",
+    "source": "https://www.info.gouv.fr/actualite/demission-de-gabriel-attal",
+    "sourceName": "info.gouv.fr"
+   },
+   "4": {
+    "question": "Qu'est-ce qu'une loi spéciale, utilisée fin 2024 et fin 2025 ?",
+    "choices": [
+     "Un budget complet voté en urgence",
+     "Une loi qui permet de continuer à lever les impôts sans budget",
+     "Une loi électorale"
+    ],
+    "answer": 1,
+    "explanation": "Elle ne remplace pas le budget, qui doit être voté ensuite.",
+    "source": "https://www.vie-publique.fr/loi/296554-loi-speciale-prevue-par-larticle-45-de-la-lolf-budget-2025",
+    "sourceName": "Vie publique"
+   }
+  },
+  "m9-06": {
+   "0": {
+    "question": "Qui a remporté la mairie de Paris en mars 2026 ?",
+    "choices": [
+     "Rachida Dati",
+     "Emmanuel Grégoire",
+     "Anne Hidalgo"
+    ],
+    "answer": 1,
+    "explanation": "Ancien premier adjoint d'Anne Hidalgo, député socialiste.",
+    "source": "https://www.paris.fr/pages/emmanuel-gregoire-elu-officiellement-maire-de-paris-34421",
+    "sourceName": "Ville de Paris"
+   },
+   "1": {
+    "question": "Quel bloc a obtenu le plus de sièges aux législatives de 2024 ?",
+    "choices": [
+     "Le RN et ses alliés",
+     "Le Nouveau Front populaire",
+     "Ensemble (camp présidentiel)"
+    ],
+    "answer": 1,
+    "explanation": "Mais loin de la majorité absolue de 289 sièges.",
+    "source": "https://www.publicsenat.fr/actualites/politique/resultat-des-legislatives-2024-le-nouveau-front-populaire-en-tete-suivi-par-le-camp-presidentiel-le-rn-trebuche",
+    "sourceName": "Public Sénat"
+   },
+   "2": {
+    "question": "Pourquoi les municipales comptent-elles pour la présidentielle ?",
+    "choices": [
+     "Les maires élisent le président",
+     "Les maires forment la majorité des parrains possibles",
+     "Elles n'ont aucun lien"
+    ],
+    "answer": 1,
+    "explanation": "Environ 35 000 maires sur 42 000 élus habilités à parrainer.",
+    "source": "https://www.vie-publique.fr/node/23872",
+    "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Qui menait la liste du RN aux européennes de 2024 ?",
+    "choices": [
+     "Marine Le Pen",
+     "Jordan Bardella",
+     "Éric Ciotti"
+    ],
+    "answer": 1,
+    "explanation": "La liste obtient 31,4 % des voix.",
+    "source": "https://www.touteleurope.eu/institutions/europeennes-les-resultats-du-frontrassemblement-national-depuis-1979/",
+    "sourceName": "Toute l'Europe"
+   }
+  },
+  "m2-14": {
+   "0": {
+    "question": "Quel favori des sondages a été éliminé au 1er tour en 2002 ?",
+    "choices": [
+     "Jacques Chirac",
+     "Lionel Jospin",
+     "Édouard Balladur"
+    ],
+    "answer": 1,
+    "explanation": "Il est devancé par Jean-Marie Le Pen de moins de 200 000 voix.",
+    "source": "https://www.vie-publique.fr/eclairage/21964-retour-sur-lelection-presidentielle-de-2002",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Quelle élection a été la plus serrée de la Ve République ?",
+    "choices": [
+     "1974 (Giscard 50,8 %)",
+     "1995",
+     "2017"
+    ],
+    "answer": 0,
+    "explanation": "Environ 425 000 voix d'écart avec Mitterrand.",
+    "source": "https://www.vie-publique.fr/eclairage/24165-election-presidentielle-1974-specificites",
+    "sourceName": "Vie publique"
+   },
+   "2": {
+    "question": "Quel score a obtenu Jacques Chirac au 2nd tour de 2002 ?",
+    "choices": [
+     "52,6 %",
+     "66,1 %",
+     "82,2 %"
+    ],
+    "answer": 2,
+    "explanation": "Le record de la Ve République, porté par le front républicain.",
+    "source": "https://www.vie-publique.fr/eclairage/21964-retour-sur-lelection-presidentielle-de-2002",
+    "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Qui affronte de Gaulle au second tour de 1965 ?",
+    "choices": [
+     "Georges Pompidou",
+     "François Mitterrand",
+     "Alain Poher"
+    ],
+    "answer": 1,
+    "explanation": "Mitterrand met de Gaulle en ballottage, à la surprise générale.",
+    "source": "https://www.vie-publique.fr/eclairage/24174-election-presidentielle-1965-ses-specificites",
     "sourceName": "Vie publique"
    }
   }
