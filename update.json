@@ -1,9 +1,9 @@
 {
- "version": 8,
- "updatedAt": "2026-12-06T04:42:16+00:00",
- "notice": "Pas de changement majeur aujourd'hui ; sources ajoutées à de nouvelles questions de révision.",
+ "version": 9,
+ "updatedAt": "2026-12-07T04:42:39+00:00",
+ "notice": "Meetings de lancement de Raphaël Glucksmann et de Fabien Roussel ; liste des candidats recoupée avec franceinfo ; nouvelles questions sourcées.",
  "candidates": {
-  "updatedAt": "2026-12-05",
+  "updatedAt": "2026-12-07",
   "disclaimer": "Situation au 1er décembre 2026, d'après la presse. Les positions résument des prises de parole et programmes antérieurs, en attendant les programmes officiels de 2027 : vérifie-les sur les sites des candidats et mets ce fichier à jour (Réglages → Mise à jour). La liste officielle sera arrêtée par le Conseil constitutionnel après la collecte des 500 parrainages.",
   "themes": [
    {
@@ -1021,7 +1021,7 @@
     "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
    }
   ],
-  "othersNote": "La liste officielle sera arrêtée par le Conseil constitutionnel en mars 2027.",
+  "othersNote": "Une fiche complète pour les candidats d'un parti représenté au Parlement ou testés dans les sondages ; les autres candidats déclarés sont simplement listés ici. Liste recoupée le 7 décembre 2026 avec franceinfo (37 candidats déclarés au 03/12/2026). La liste officielle sera arrêtée par le Conseil constitutionnel en mars 2027.",
   "withdrawn": [
    {
     "name": "Karim Bouamrane",
@@ -2193,9 +2193,216 @@
     "source": "https://www.vie-publique.fr/eclairage/24174-election-presidentielle-1965-ses-specificites",
     "sourceName": "Vie publique"
    }
+  },
+  "m2-13": {
+   "0": {
+    "question": "Que mettait en commun la CECA en 1951 ?",
+    "choices": [
+     "La monnaie",
+     "Le charbon et l'acier",
+     "L'armée"
+    ],
+    "answer": 1,
+    "explanation": "Les industries de la guerre, pour sceller la réconciliation franco-allemande.",
+    "source": "https://www.touteleurope.eu/histoire/les-premiers-pas-de-la-construction-europeenne-de-la-ceca-aux-traites-de-rome/",
+    "sourceName": "Toute l'Europe"
+   },
+   "1": {
+    "question": "En quelle année l'UE s'élargit-elle à 10 pays d'Europe centrale et méditerranéenne ?",
+    "choices": [
+     "1995",
+     "2004",
+     "2013"
+    ],
+    "answer": 1,
+    "explanation": "Le « grand élargissement » du 1er mai 2004.",
+    "source": "https://commission.europa.eu/topics/enlargement/20-years-together_fr",
+    "sourceName": "Commission européenne"
+   },
+   "2": {
+    "question": "Qu'a eu d'inédit le plan de relance européen de 2020 ?",
+    "choices": [
+     "Un emprunt commun à grande échelle",
+     "La création de l'euro",
+     "La sortie du Royaume-Uni"
+    ],
+    "answer": 0,
+    "explanation": "750 Md€ empruntés par la Commission au nom des 27.",
+    "source": "https://www.vie-publique.fr/fiches/279587-en-quoi-consiste-le-plan-de-relance-next-generation-ue",
+    "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Quel traité crée l'Union européenne et prépare l'euro ?",
+    "choices": [
+     "Le traité de Rome (1957)",
+     "Le traité de Maastricht (1992)",
+     "Le traité de Lisbonne (2007)"
+    ],
+    "answer": 1,
+    "explanation": "Il est approuvé de justesse par référendum en France (51 %).",
+    "source": "https://www.universalis.fr/evenement/3-23-septembre-1992-courte-victoire-du-oui-au-referendum-autorisant-la-ratification-du-traite-de-maastricht/",
+    "sourceName": "Encyclopædia Universalis"
+   }
+  },
+  "m3-09": {
+   "0": {
+    "question": "Qui a l'initiative des lois européennes ?",
+    "choices": [
+     "Le Parlement européen",
+     "La Commission européenne",
+     "La BCE"
+    ],
+    "answer": 1,
+    "explanation": "La Commission propose ; le Parlement et le Conseil adoptent.",
+    "source": "https://www.vie-publique.fr/fiches/20332-le-role-de-la-commission-europeen",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Qui fixe les taux d'intérêt de la zone euro ?",
+    "choices": [
+     "La Commission",
+     "La BCE",
+     "Le Parlement européen"
+    ],
+    "answer": 1,
+    "explanation": "La politique monétaire est une compétence exclusive de l'UE.",
+    "source": "https://www.vie-publique.fr/fiches/21800-quel-est-le-role-de-la-banque-centrale-europeenne-bce",
+    "sourceName": "Vie publique"
+   },
+   "2": {
+    "question": "Quelle règle s'applique en matière fiscale au Conseil de l'UE ?",
+    "choices": [
+     "La majorité simple",
+     "L'unanimité",
+     "Aucun vote"
+    ],
+    "answer": 1,
+    "explanation": "Chaque État a donc un droit de veto sur la fiscalité.",
+    "source": "https://www.consilium.europa.eu/fr/policies/taxation/",
+    "sourceName": "Conseil de l'Union européenne"
+   },
+   "3": {
+    "question": "Qui réunit les chefs d'État et de gouvernement de l'Union ?",
+    "choices": [
+     "Le Conseil européen",
+     "La Commission européenne",
+     "La Cour de justice"
+    ],
+    "answer": 0,
+    "explanation": "Il fixe les grandes orientations mais ne vote pas les lois.",
+    "source": "https://www.vie-publique.fr/fiches/20336-quest-ce-que-le-conseil-europeen",
+    "sourceName": "Vie publique"
+   }
+  },
+  "m3-01": {
+   "0": {
+    "question": "Le président peut-il dissoudre l'Assemblée sans l'accord du Premier ministre ?",
+    "choices": [
+     "Oui, c'est un pouvoir propre",
+     "Non, il faut l'accord du PM",
+     "Non, il faut un référendum"
+    ],
+    "answer": 0,
+    "explanation": "Il doit seulement consulter le PM et les présidents des assemblées, sans être lié par leur avis.",
+    "source": "https://www.vie-publique.fr/node/19442",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Le président est-il chef des armées ?",
+    "choices": [
+     "Oui",
+     "Non, c'est le Premier ministre",
+     "Non, c'est le ministre de la Défense"
+    ],
+    "answer": 0,
+    "explanation": "Article 15 de la Constitution.",
+    "source": "https://www.elysee.fr/la-presidence/le-role-du-president",
+    "sourceName": "Élysée"
+   },
+   "2": {
+    "question": "Qu'est-ce qu'un pouvoir propre du président ?",
+    "choices": [
+     "Un pouvoir exercé sans contreseing ministériel",
+     "Un pouvoir partagé avec le Sénat",
+     "Un pouvoir qu'il délègue"
+    ],
+    "answer": 0,
+    "explanation": "Exemples : dissolution, nomination du PM, saisine du Conseil constitutionnel.",
+    "source": "https://www.vie-publique.fr/fiches/19415-le-president-de-la-republique-t-il-tous-les-pouvoirs",
+    "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Qui préside le Conseil des ministres ?",
+    "choices": [
+     "Le Premier ministre",
+     "Le président de la République",
+     "Le président de l'Assemblée"
+    ],
+    "answer": 1,
+    "explanation": "Article 9 de la Constitution.",
+    "source": "https://www.elysee.fr/la-presidence/le-role-du-president",
+    "sourceName": "Élysée"
+   }
+  },
+  "m3-12": {
+   "0": {
+    "question": "Qui assure l'intérim en cas de vacance de la présidence ?",
+    "choices": [
+     "Le Premier ministre",
+     "Le président du Sénat",
+     "Le président de l'Assemblée"
+    ],
+    "answer": 1,
+    "explanation": "Article 7 de la Constitution.",
+    "source": "https://www.vie-publique.fr/fiches/19434-linterim-apres-le-deces-ou-la-demission-du-president-de-la-republique",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Combien de fois l'article 16 a-t-il été utilisé ?",
+    "choices": [
+     "Jamais",
+     "Une fois (1961)",
+     "Cinq fois"
+    ],
+    "answer": 1,
+    "explanation": "Lors du putsch des généraux d'Alger, d'avril à septembre 1961.",
+    "source": "https://www.vie-publique.fr/node/273931",
+    "sourceName": "Vie publique"
+   },
+   "2": {
+    "question": "Quelle majorité faut-il pour destituer le président ?",
+    "choices": [
+     "Majorité simple",
+     "Trois cinquièmes",
+     "Deux tiers des membres du Parlement en Haute Cour"
+    ],
+    "answer": 2,
+    "explanation": "Un seuil volontairement très élevé.",
+    "source": "https://vie-publique.fr/fiches/19425-la-procedure-de-destitution-du-president-de-la-republique",
+    "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Pendant son mandat, le président peut-il être poursuivi en justice ?",
+    "choices": [
+     "Oui, comme tout citoyen",
+     "Non, les procédures attendent la fin de son mandat",
+     "Seulement par le Sénat"
+    ],
+    "answer": 1,
+    "explanation": "Elles peuvent reprendre un mois après la fin du mandat.",
+    "source": "https://www.vie-publique.fr/eclairage/268321-revision-constitutionnelle-2007-sur-la-responsabilite-du-chef-de-letat",
+    "sourceName": "Vie publique"
+   }
   }
  },
  "news": [
+  {
+   "date": "2026-12-06",
+   "title": "Meetings de Raphaël Glucksmann à Paris et de Fabien Roussel à Avion",
+   "summary": "Raphaël Glucksmann, vainqueur de la primaire de la gauche sociale-démocrate, a tenu son grand meeting de lancement de campagne à Paris ; le même jour, Fabien Roussel (PCF) a lancé sa campagne à Avion (Pas-de-Calais).",
+   "source": "franceinfo (direct), 06/12/2026",
+   "url": "https://www.franceinfo.fr/elections/presidentielle-2027-suivez-la-journee-du-dimanche-6-decembre-marquee-par-les-meetings-de-raphael-glucksmann-a-paris-et-de-fabien-roussel-a-avion_8316843.html"
+  },
   {
    "date": "2026-12-03",
    "title": "Karim Bouamrane retire sa candidature et soutient Raphaël Glucksmann",
