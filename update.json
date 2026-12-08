@@ -1,7 +1,7 @@
 {
- "version": 9,
- "updatedAt": "2026-12-07T04:42:39+00:00",
- "notice": "Meetings de lancement de Raphaël Glucksmann et de Fabien Roussel ; liste des candidats recoupée avec franceinfo ; nouvelles questions sourcées.",
+ "version": 10,
+ "updatedAt": "2026-12-08T04:42:15+00:00",
+ "notice": "Pas de changement majeur aujourd'hui ; sources ajoutées à de nouvelles questions de révision.",
  "candidates": {
   "updatedAt": "2026-12-07",
   "disclaimer": "Situation au 1er décembre 2026, d'après la presse. Les positions résument des prises de parole et programmes antérieurs, en attendant les programmes officiels de 2027 : vérifie-les sur les sites des candidats et mets ce fichier à jour (Réglages → Mise à jour). La liste officielle sera arrêtée par le Conseil constitutionnel après la collecte des 500 parrainages.",
@@ -2391,6 +2391,220 @@
     "answer": 1,
     "explanation": "Elles peuvent reprendre un mois après la fin du mandat.",
     "source": "https://www.vie-publique.fr/eclairage/268321-revision-constitutionnelle-2007-sur-la-responsabilite-du-chef-de-letat",
+    "sourceName": "Vie publique"
+   }
+  },
+  "m3-02": {
+   "0": {
+    "question": "Devant qui le gouvernement est-il politiquement responsable selon la Constitution ?",
+    "choices": [
+     "Le président",
+     "L'Assemblée nationale",
+     "Le Conseil constitutionnel"
+    ],
+    "answer": 1,
+    "explanation": "Articles 49 et 50 : l'Assemblée peut le renverser par une motion de censure.",
+    "source": "https://www.vie-publique.fr/fiches/19454-role-du-gouvernement",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Quel article dit que le gouvernement « détermine et conduit la politique de la Nation » ?",
+    "choices": [
+     "Article 5",
+     "Article 20",
+     "Article 49"
+    ],
+    "answer": 1,
+    "explanation": "L'article 21 précise le rôle du Premier ministre.",
+    "source": "https://www.vie-publique.fr/fiches/19454-role-du-gouvernement",
+    "sourceName": "Vie publique"
+   },
+   "2": {
+    "question": "Par quels actes le Premier ministre exerce-t-il le pouvoir réglementaire ?",
+    "choices": [
+     "Des décrets",
+     "Des lois",
+     "Des traités"
+    ],
+    "answer": 0,
+    "explanation": "Les ministres prennent des arrêtés.",
+    "source": "https://www.vie-publique.fr/fiches/19478-quest-ce-que-le-pouvoir-reglementaire",
+    "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Un ministre peut-il rester député pendant qu'il est au gouvernement ?",
+    "choices": [
+     "Oui",
+     "Non, c'est incompatible",
+     "Seulement s'il est Premier ministre"
+    ],
+    "answer": 1,
+    "explanation": "Article 23 : un suppléant siège à sa place à l'Assemblée.",
+    "source": "https://www.vie-publique.fr/fiches/19465-conditions-pour-etre-ministre-et-incompatibilites-gouvernementales",
+    "sourceName": "Vie publique"
+   }
+  },
+  "m2-17": {
+   "0": {
+    "question": "Combien de cohabitations la Ve République a-t-elle connues ?",
+    "choices": [
+     "Une",
+     "Trois",
+     "Cinq"
+    ],
+    "answer": 1,
+    "explanation": "1986-1988, 1993-1995 et 1997-2002.",
+    "source": "https://www.vie-publique.fr/eclairage/38007-la-cohabitation-quelle-situation-institutionnelle",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Qui est Premier ministre de la cohabitation 1997-2002 ?",
+    "choices": [
+     "Édouard Balladur",
+     "Lionel Jospin",
+     "Jacques Chirac"
+    ],
+    "answer": 1,
+    "explanation": "Après la dissolution décidée par Jacques Chirac en 1997.",
+    "source": "https://www.vie-publique.fr/parole-dexpert/270319-les-cohabitations",
+    "sourceName": "Vie publique"
+   },
+   "2": {
+    "question": "Selon l'article 20 de la Constitution, qui « détermine et conduit la politique de la nation » ?",
+    "choices": [
+     "Le président de la République",
+     "Le Gouvernement",
+     "Le Parlement"
+    ],
+    "answer": 1,
+    "explanation": "En cohabitation, ce texte s'applique pleinement.",
+    "source": "https://www.vie-publique.fr/fiches/19454-role-du-gouvernement",
+    "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Quelle réforme a rendu la cohabitation beaucoup moins probable ?",
+    "choices": [
+     "Le quinquennat avec des législatives juste après la présidentielle",
+     "La création de la QPC",
+     "La décentralisation"
+    ],
+    "answer": 0,
+    "explanation": "Les électeurs élisent le président puis, quelques semaines après, l'Assemblée.",
+    "source": "https://www.vie-publique.fr/fiches/19599-le-quinquennat",
+    "sourceName": "Vie publique"
+   }
+  },
+  "m3-10": {
+   "0": {
+    "question": "Quel seuil faut-il atteindre au 1er tour des législatives pour se maintenir au 2nd ?",
+    "choices": [
+     "5 % des exprimés",
+     "12,5 % des inscrits",
+     "20 % des exprimés"
+    ],
+    "answer": 1,
+    "explanation": "Les deux premiers se qualifient d'office ; d'autres peuvent rester s'ils dépassent 12,5 % des inscrits.",
+    "source": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1943?lang=fr",
+    "sourceName": "Service-public.fr"
+   },
+   "1": {
+    "question": "Combien de sièges faut-il pour la majorité absolue à l'Assemblée ?",
+    "choices": [
+     "250",
+     "289",
+     "350"
+    ],
+    "answer": 1,
+    "explanation": "La moitié de 577, plus un.",
+    "source": "https://lcp.fr/actualites/legislatives-2022-ensemble-loin-de-la-majorite-absolue-le-rn-cree-la-surprise-la-nupes",
+    "sourceName": "LCP"
+   },
+   "2": {
+    "question": "Depuis quand l'Assemblée élue en 2024 peut-elle être dissoute à nouveau ?",
+    "choices": [
+     "Depuis juillet 2025",
+     "Seulement en 2029",
+     "Jamais"
+    ],
+    "answer": 0,
+    "explanation": "Un an après les élections consécutives à la dissolution.",
+    "source": "https://www.vie-publique.fr/en-bref/294600-elections-legislatives-2024-que-se-passe-t-il-apres-le-7-juillet",
+    "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Combien de circonscriptions élisent un député ?",
+    "choices": [
+     "348",
+     "577",
+     "101"
+    ],
+    "answer": 1,
+    "explanation": "Dont onze pour les Français établis hors de France.",
+    "source": "https://www.vie-publique.fr/eclairage/38011-legislatives-2024-regles-et-deroulement-du-scrutin",
+    "sourceName": "Vie publique"
+   }
+  },
+  "m10-18": {
+   "0": {
+    "question": "Combien de cohabitations la Ve République a-t-elle connues ?",
+    "choices": [
+     "Une",
+     "Trois",
+     "Cinq"
+    ],
+    "answer": 1,
+    "explanation": "1986-1988, 1993-1995, 1997-2002.",
+    "source": "https://www.vie-publique.fr/eclairage/38007-la-cohabitation-quelle-situation-institutionnelle",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "En cohabitation, quel domaine le président conserve-t-il surtout ?",
+    "choices": [
+     "La fiscalité",
+     "La défense et la diplomatie",
+     "L'éducation"
+    ],
+    "answer": 1,
+    "explanation": "Le « domaine réservé », partagé de fait avec le gouvernement.",
+    "source": "https://www.vie-publique.fr/parole-dexpert/277048-questions-christian-bigaut-sur-la-cohabitation",
+    "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Jusqu'à quelle date au plus tard le nouveau président prendra-t-il ses fonctions ?",
+    "choices": [
+     "Le 2 mai 2027",
+     "Le 13 mai 2027",
+     "Le 14 juillet 2027"
+    ],
+    "answer": 1,
+    "explanation": "C'est la fin du mandat d'Emmanuel Macron.",
+    "source": "https://www.leclubdesjuristes.com/politique/presidentielle-de-2027-un-calendrier-electoral-sous-contraintes-constitutionnelles-18363/",
+    "sourceName": "Le Club des juristes"
+   }
+  },
+  "m3-03": {
+   "0": {
+    "question": "Le Sénat peut-il renverser le gouvernement ?",
+    "choices": [
+     "Oui, par une motion de censure",
+     "Non, seule l'Assemblée le peut",
+     "Oui, avec l'accord du président"
+    ],
+    "answer": 1,
+    "explanation": "La responsabilité du gouvernement n'est engagée que devant l'Assemblée nationale.",
+    "source": "https://www.vie-publique.fr/node/19457",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Combien y a-t-il de députés ?",
+    "choices": [
+     "348",
+     "577",
+     "925"
+    ],
+    "answer": 1,
+    "explanation": "577 députés et 348 sénateurs.",
+    "source": "https://www.vie-publique.fr/eclairage/38011-legislatives-2024-regles-et-deroulement-du-scrutin",
     "sourceName": "Vie publique"
    }
   }
