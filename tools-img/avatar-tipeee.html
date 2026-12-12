@@ -1,0 +1,32 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<!-- Avatar Tipeee (affiché en rond) : 1000×1000 → « Images Tipeee/1 - Avatar.png ». Tout l'essentiel tient dans le cercle central. -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1000px;height:1000px;overflow:hidden}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased;position:relative;
+  background:radial-gradient(circle at 50% 30%,#a9d2f4 0%,#6fb0ea 55%,#3f86d0 100%)}
+.sun{position:absolute;right:150px;top:150px;width:120px;height:120px;border-radius:50%;background:#ffd84d;box-shadow:0 0 70px 30px rgba(255,216,77,.45)}
+.art{position:absolute;left:0;right:0;bottom:0;height:420px;background:url('../img/elysee.svg') center bottom / auto 100% no-repeat;opacity:.55}
+.cloud{position:absolute;height:70px;border-radius:40px;background:#fff;opacity:.9}.cloud::before{content:'';position:absolute;left:30px;top:-40px;width:90px;height:90px;border-radius:50%;background:#fff}
+.c1{left:110px;top:330px;width:170px}.c2{left:740px;top:420px;width:150px}
+.ground{position:absolute;left:0;right:0;bottom:0;height:140px;background:linear-gradient(180deg,#ead9b5,#d8c08f)}
+/* bulletin */
+.ballot{position:absolute;left:330px;top:190px;width:340px;height:400px;background:#fff;border-radius:22px;transform:rotate(-6deg);
+  box-shadow:0 18px 40px rgba(11,42,91,.25);overflow:hidden}
+.ballot .flag{height:44px;background:linear-gradient(90deg,#0055a4 33.3%,#fff 33.3% 66.6%,#e1000f 66.6%)}
+.ballot .check{position:absolute;left:92px;top:96px;width:150px;height:80px;border-left:30px solid #1f9d55;border-bottom:30px solid #1f9d55;transform:rotate(-45deg);border-radius:6px}
+.ballot .line{position:absolute;left:50px;right:50px;height:14px;border-radius:7px;background:#d7e3f2}
+/* urne */
+.box{position:absolute;left:210px;top:470px;width:580px;height:340px;border-radius:34px;
+  background:linear-gradient(180deg,#ffffff,#e6f0fb);border:8px solid #fff;box-shadow:0 24px 50px rgba(11,42,91,.30)}
+.slot{position:absolute;left:150px;right:150px;top:-14px;height:28px;border-radius:14px;background:#0b2a5b}
+.year{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);background:#0b2a5b;color:#fff;font-weight:900;font-size:78px;letter-spacing:.04em;
+  padding:8px 44px;border-radius:999px;line-height:1.1}
+.name{position:absolute;left:50%;top:70px;transform:translateX(-50%);font-weight:850;font-size:62px;letter-spacing:-.02em;color:#0b2a5b;white-space:nowrap}
+</style></head><body>
+<div class="sun"></div>
+<div class="cloud c1"></div><div class="cloud c2"></div><div class="ground"></div>
+<div class="ballot"><div class="flag"></div><div class="check"></div>
+  <div class="line" style="top:250px"></div><div class="line" style="top:290px;right:110px"></div></div>
+<div class="box"><div class="slot"></div><div class="name">Choisir 1 candidat</div><div class="year">2027</div></div>
+</body></html>
