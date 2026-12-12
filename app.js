@@ -68,7 +68,7 @@ const IMG = window.IMAGE_CREDITS || { candidates: {}, lessons: {} };
 // Adresse du fichier de mise à jour publié chaque jour (modifiable dans Réglages).
 const DEFAULT_UPDATE_URL = window.UPDATE_URL || '';
 // Page de dons Tipeee : le bouton « Soutenir le site » reste caché tant que l'adresse est vide.
-const SUPPORT_URL = 'https://fr.tipeee.com/choisir1candidat';
+const SUPPORT_URL = 'https://fr.tipeee.com/choisir1candidat-fr';
 /** Grand encart visuel : le livre PDF + soutien sur Tipeee. */
 /* ---------- Offres (03/12/2026) : accès premium 7 € (mis en avant), livre PDF seul 5 € ; offre spéciale Noël : accès premium + livre pour 5 €,
    jusqu'au 31 décembre 2026 minuit (Paris). Le Récapitulatif hebdomadaire a été retiré. ----------
