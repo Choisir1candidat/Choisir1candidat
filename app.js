@@ -191,7 +191,7 @@ function termItems(l) {
       quiz: { question: `Que désigne « ${t.term} » ?`, choices: [t.definition].concat(pick.map((o) => o.t.definition)), answer: 0, explanation: `**${t.term}** : ${t.definition}` } };
   });
 }
-/* Questions « points clés » (rappel et révision) : « Laquelle de ces idées as-tu vue dans la fiche … ? », le bon point « À retenir »
+/* Questions « points clés » (rappel et révision) : « Laquelle de ces idées correspond à la fiche … ? » (formulation neutre : on peut réviser sans avoir lu la fiche), le bon point « À retenir »
    et deux points d'autres fiches d'un autre module (pour qu'il n'y ait aucune ambiguïté). Choix fixes (graine stable). */
 let POINTS_ALL = null;
 function pointItems(l) {
@@ -201,7 +201,7 @@ function pointItems(l) {
     let sd = seedOf(l.id + '#p' + k); const pick = [];
     while (pick.length < 2 && src.length > pick.length) { sd = (sd * 1103515245 + 12345) >>> 0; const o = src[sd % src.length]; if (!pick.includes(o)) pick.push(o); }
     return { id: `${l.id}#p${k}`, lesson: l, kind: 'point',
-      quiz: { question: `Laquelle de ces idées as-tu vue dans la fiche « ${l.title} » ?`, choices: [t].concat(pick.map((o) => o.t)), answer: 0, explanation: `Fiche « ${l.title} » : ${t}` } };
+      quiz: { question: `Laquelle de ces idées correspond à la fiche « ${l.title} » ?`, choices: [t].concat(pick.map((o) => o.t)), answer: 0, explanation: `Fiche « ${l.title} » : ${t}` } };
   });
 }
 const allItemsOf = (l) => itemsOf(l).concat(termItems(l), pointItems(l));
@@ -1524,7 +1524,7 @@ function viewQuiz() {
   const done = (t) => statementsFor(t).length && statementsFor(t).every((s) => S.matchAnswers[s.id] !== undefined);
   const due = (() => { const t = keyOf(today()); return C.lessons.flatMap(allItemsOf).filter((it) => S.memory[it.id] && S.memory[it.id].due <= t).length; })();
   $view.innerHTML = `<h1>🧩 Questionnaires</h1>
-    <p class="page-lead">ⓘ Compare tes idées aux programmes, puis révise et teste ce que tu as appris dans les fiches.</p>
+    <p class="page-lead">ⓘ Compare tes idées aux programmes, puis révise et teste-toi sur les notions des fiches.</p>
     <div class="quiz-cols">
       <section class="qcol qcol-match" style="--qc:var(--accent)"><div class="qcol-icon">🧭</div><h2>De quel candidat suis-je proche ?</h2>
         <p><strong>Et si ton candidat n’était pas celui que tu crois ?</strong> Réponds à une liste de questions, thème par thème, sans voir aucun nom ni parti. À la fin, tu découvres ton pourcentage d’accord avec chaque candidat : <strong>tu sais pour qui voter.</strong></p>
