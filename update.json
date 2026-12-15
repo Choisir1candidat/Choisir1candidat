@@ -1,9 +1,9 @@
 {
- "version": 10,
- "updatedAt": "2026-12-08T04:42:15+00:00",
- "notice": "Pas de changement majeur aujourd'hui ; sources ajoutées à de nouvelles questions de révision.",
+ "version": 11,
+ "updatedAt": "2026-12-15T20:45:14+00:00",
+ "notice": "Les Écologistes approuvent l'accord avec LFI : Marine Tondelier retire sa candidature au profit de Jean-Luc Mélenchon ; 37 nouvelles questions sourcées.",
  "candidates": {
-  "updatedAt": "2026-12-07",
+  "updatedAt": "2026-12-15",
   "disclaimer": "Situation au 1er décembre 2026, d'après la presse. Les positions résument des prises de parole et programmes antérieurs, en attendant les programmes officiels de 2027 : vérifie-les sur les sites des candidats et mets ce fichier à jour (Réglages → Mise à jour). La liste officielle sera arrêtée par le Conseil constitutionnel après la collecte des 500 parrainages.",
   "themes": [
    {
@@ -304,70 +304,6 @@
        "src": "fabienroussel2027.fr",
        "url": "https://www.fabienroussel2027.fr/pages/1rwsiNi7SAI0XvTGq0MO4N/nos-propositions",
        "seen": "2026-12-15"
-      }
-     ]
-    }
-   },
-   {
-    "id": "tondelier",
-    "name": "Marine Tondelier",
-    "party": "Les Écologistes",
-    "family": "Gauche",
-    "status": "Déclarée ; accord avec LFI pour soutenir J.-L. Mélenchon annoncé le 30 nov. 2026, soumis au vote des adhérents (10-13 déc.)",
-    "bio": "Née en 1986. Secrétaire nationale des Écologistes depuis 2022, figure du Nouveau Front populaire en 2024.",
-    "positions": {
-     "economie": "Taxe Zucman (2 % au-delà de 100 millions d’euros de patrimoine), rétablissement de l’impôt sur la grande fortune, fiscalité environnementale.",
-     "ecologie": "Accélération de la transition, développement massif des renouvelables, rénovation thermique, transports publics, sortie des pesticides.",
-     "services": "Investissement dans l'hôpital, l'école et les services publics de proximité.",
-     "europe": "Europe fédérale et écologique, investissements communs.",
-     "international": "Soutien à l'Ukraine, défense des droits humains."
-    },
-    "programUrl": "https://www.lesecologistes.fr",
-    "positionSources": {
-     "economie": [
-      {
-       "t": "« Pour une prospérité écologique » : programme des Écologistes",
-       "src": "Les Écologistes",
-       "url": "https://lesecologistes.fr/document/3N4JsAEmq6vsx42IITGNZa/vdef-programme-1.pdf",
-       "date": "2026-07"
-      }
-     ],
-     "ecologie": [
-      {
-       "t": "« Pour une prospérité écologique » : programme des Écologistes",
-       "src": "Les Écologistes",
-       "url": "https://lesecologistes.fr/document/3N4JsAEmq6vsx42IITGNZa/vdef-programme-1.pdf",
-       "date": "2026-07"
-      }
-     ],
-     "services": [
-      {
-       "t": "« Pour une prospérité écologique » : programme des Écologistes",
-       "src": "Les Écologistes",
-       "url": "https://lesecologistes.fr/document/3N4JsAEmq6vsx42IITGNZa/vdef-programme-1.pdf",
-       "date": "2026-07"
-      },
-      {
-       "t": "Marine Tondelier promet l’ouverture de 2 000 centres de santé d’ici 2030",
-       "src": "franceinfo",
-       "url": "https://www.franceinfo.fr/elections/presidentielle/presidentielle-marine-tondelier-promet-l-ouverture-de-2-000-centres-de-sante-d-ici-2030-en-france_8279639.html",
-       "date": "2026-11-12"
-      }
-     ],
-     "europe": [
-      {
-       "t": "« Pour une prospérité écologique » : programme des Écologistes",
-       "src": "Les Écologistes",
-       "url": "https://lesecologistes.fr/document/3N4JsAEmq6vsx42IITGNZa/vdef-programme-1.pdf",
-       "date": "2026-07"
-      }
-     ],
-     "international": [
-      {
-       "t": "« Pour une prospérité écologique » : programme des Écologistes",
-       "src": "Les Écologistes",
-       "url": "https://lesecologistes.fr/document/3N4JsAEmq6vsx42IITGNZa/vdef-programme-1.pdf",
-       "date": "2026-07"
       }
      ]
     }
@@ -1755,8 +1691,15 @@
     "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
    }
   ],
-  "othersNote": "Une fiche complète pour les candidats d'un parti représenté au Parlement ou testés dans les sondages ; les autres candidats déclarés sont simplement listés ici. Liste recoupée le 7 décembre 2026 avec franceinfo (37 candidats déclarés au 03/12/2026). La liste officielle sera arrêtée par le Conseil constitutionnel en mars 2027.",
+  "othersNote": "Une fiche complète pour les candidats d'un parti représenté au Parlement ou testés dans les sondages ; les autres candidats déclarés sont simplement listés ici. Liste recoupée le 15 décembre 2026 avec franceinfo (37 candidats déclarés au 03/12/2026, avant les retraits de Karim Bouamrane et Marine Tondelier). La liste officielle sera arrêtée par le Conseil constitutionnel en mars 2027.",
   "withdrawn": [
+   {
+    "name": "Marine Tondelier",
+    "party": "Les Écologistes",
+    "note": "retirée le 13 déc. 2026 (les adhérents écologistes ont approuvé à 67 % l’accord de soutien à Jean-Luc Mélenchon)",
+    "url": "https://lcp.fr/actualites/presidentielle-2027-les-ecologistes-approuvent-leur-accord-de-coalition-avec-la-france",
+    "date": "2026-12-13"
+   },
    {
     "name": "Karim Bouamrane",
     "party": "Parti socialiste",
@@ -1813,17 +1756,17 @@
   "m10-09": {
    "teaser": "Tondelier, Ruffin, Roussel : les autres voix de la gauche.",
    "body": [
-    "**Marine Tondelier** (née en 1986), secrétaire nationale des Écologistes, figure médiatique du Nouveau Front populaire de 2024. Elle s'est déclarée candidate et a été désignée par son parti fin 2025. Priorités : climat, justice sociale, services publics, union de la gauche. Le 30 novembre 2026, elle a annoncé un accord de coalition entre Les Écologistes et La France insoumise pour soutenir Jean-Luc Mélenchon ; il doit être validé par un vote des adhérents écologistes du 10 au 13 décembre 2026, après lequel elle retirerait sa candidature.",
+    "**Marine Tondelier** (née en 1986), secrétaire nationale des Écologistes, figure médiatique du Nouveau Front populaire de 2024. Désignée candidate par son parti, elle a négocié un accord de coalition avec La France insoumise. Le 13 décembre 2026, les adhérents écologistes l'ont approuvé à 67 % : elle a retiré sa candidature et Les Écologistes soutiennent Jean-Luc Mélenchon.",
     "**François Ruffin** (né en 1975), député de la Somme, réalisateur (Merci patron !), ancien insoumis devenu critique de Mélenchon, fondateur de son mouvement Debout !. Il défend une gauche « du travail » tournée vers les classes populaires des petites villes et campagnes. Candidat déclaré, il a retiré sa candidature le 21 novembre 2026, après l'échec du projet de « grande primaire » de la gauche, sans soutenir aucun candidat.",
     "**Fabien Roussel** (né en 1969), secrétaire national du PCF, 2,3 % en 2022, défend une gauche du travail, la réindustrialisation, le nucléaire et la sécurité. **À vérifier** : le projet de primaire de la « gauche unitaire » prévue en octobre 2026 a été fortement perturbé ; certaines candidatures peuvent fusionner ou se retirer d'ici mars. La dispersion de la gauche est un enjeu central pour ses chances d'atteindre le 2nd tour."
    ],
    "keyPoints": [
     "Ruffin a retiré sa candidature le 21 novembre 2026, sans consigne de vote.",
-    "Tondelier (Écologistes) : accord annoncé le 30 novembre 2026 pour soutenir Mélenchon, soumis au vote des adhérents (10-13 décembre).",
+    "Tondelier s'est retirée le 13 décembre 2026 : Les Écologistes soutiennent Mélenchon (accord approuvé à 67 % par les adhérents).",
     "Roussel (PCF) : candidature déclarée.",
     "La dispersion de la gauche réduit ses chances d'accéder au 2nd tour."
    ],
-   "updatedAt": "2026-12-01"
+   "updatedAt": "2026-12-15"
   }
  },
  "quizAdds": {},
@@ -3340,10 +3283,479 @@
     "explanation": "577 députés et 348 sénateurs.",
     "source": "https://www.vie-publique.fr/eclairage/38011-legislatives-2024-regles-et-deroulement-du-scrutin",
     "sourceName": "Vie publique"
+   },
+   "2": {
+    "question": "Qui élit les sénateurs ?",
+    "choices": [
+     "Tous les citoyens",
+     "Les grands électeurs (surtout des élus locaux)",
+     "Le président"
+    ],
+    "answer": 1,
+    "explanation": "Environ 160 000 grands électeurs.",
+    "source": "https://www.vie-publique.fr/fiches/19586-lelection-des-senateurs-senatoriales",
+    "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Que fait une commission mixte paritaire ?",
+    "choices": [
+     "Elle juge les ministres",
+     "Elle cherche un compromis entre Assemblée et Sénat",
+     "Elle compte les votes"
+    ],
+    "answer": 1,
+    "explanation": "Elle réunit 7 députés et 7 sénateurs.",
+    "source": "https://www.vie-publique.fr/fiches/292358-quest-ce-quune-commission-mixte-paritaire",
+    "sourceName": "Vie publique"
+   }
+  },
+  "m3-06": {
+   "0": {
+    "question": "Que prévoit l'article 40 de la Constitution ?",
+    "choices": [
+     "Les parlementaires ne peuvent créer de charge publique ni diminuer les ressources",
+     "Le président promulgue les lois en 15 jours",
+     "Le Sénat a le dernier mot sur le budget"
+    ],
+    "answer": 0,
+    "explanation": "C'est une contrainte forte sur l'initiative parlementaire en matière de finances.",
+    "source": "https://www.vie-publique.fr/node/300402",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Combien de jours le Parlement a-t-il pour adopter la loi de finances ?",
+    "choices": [
+     "30",
+     "70",
+     "365"
+    ],
+    "answer": 1,
+    "explanation": "50 jours pour la loi de financement de la Sécurité sociale.",
+    "source": "https://www.vie-publique.fr/fiches/300659-dans-quel-cas-le-budget-peut-il-etre-adopte-par-ordonnance-article-473",
+    "sourceName": "Vie publique"
+   },
+   "2": {
+    "question": "Qui promulgue la loi ?",
+    "choices": [
+     "Le président de la République",
+     "Le président de l'Assemblée",
+     "Le Conseil constitutionnel"
+    ],
+    "answer": 0,
+    "explanation": "Dans les 15 jours suivant son adoption définitive.",
+    "source": "https://www.vie-publique.fr/fiches/19532-quand-la-loi-entre-t-elle-en-vigueur",
+    "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Quel article fixe le domaine de la loi ?",
+    "choices": [
+     "L'article 16",
+     "L'article 34",
+     "L'article 49"
+    ],
+    "answer": 1,
+    "explanation": "Ce qui n'en relève pas est fixé par décret (article 37).",
+    "source": "https://www.vie-publique.fr/fiches/19479-pouvoir-legislatif-et-pouvoir-reglementaire",
+    "sourceName": "Vie publique"
+   },
+   "4": {
+    "question": "Quand une loi spéciale a-t-elle été nécessaire récemment ?",
+    "choices": [
+     "Jamais",
+     "Fin 2024 et fin 2025",
+     "En 2017"
+    ],
+    "answer": 1,
+    "explanation": "Le budget n'était pas adopté au 1er janvier.",
+    "source": "https://www.vie-publique.fr/loi/296554-loi-speciale-prevue-par-larticle-45-de-la-lolf-budget-2025",
+    "sourceName": "Vie publique"
+   }
+  },
+  "m3-04": {
+   "0": {
+    "question": "Que se passe-t-il si aucune motion de censure n'est adoptée après un 49.3 ?",
+    "choices": [
+     "Le texte est rejeté",
+     "Le texte est considéré comme adopté",
+     "Un référendum est organisé"
+    ],
+    "answer": 1,
+    "explanation": "C'est tout l'intérêt de l'outil pour un gouvernement sans majorité solide.",
+    "source": "https://www.vie-publique.fr/fiches/19494-le-recours-larticle-493-de-la-constitution",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Combien de voix faut-il pour adopter une motion de censure ?",
+    "choices": [
+     "La majorité des présents",
+     "289, la majorité absolue des députés",
+     "Les deux tiers"
+    ],
+    "answer": 1,
+    "explanation": "Seuls les votes pour sont comptés.",
+    "source": "https://www.vie-publique.fr/fiches/19494-le-recours-larticle-493-de-la-constitution",
+    "sourceName": "Vie publique"
+   },
+   "2": {
+    "question": "Depuis 2008, en dehors des budgets, combien de textes peuvent faire l'objet d'un 49.3 par session ?",
+    "choices": [
+     "Un",
+     "Trois",
+     "Illimité"
+    ],
+    "answer": 0,
+    "explanation": "Sans limite pour les lois de finances et de financement de la Sécurité sociale (révision constitutionnelle de 2008).",
+    "source": "https://www.vie-publique.fr/eclairage/268318-la-reforme-de-2008-sur-la-modernisation-des-institutions",
+    "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Combien de motions de censure ont été adoptées sous la Ve République ?",
+    "choices": [
+     "Aucune",
+     "Deux (1962 et 2024)",
+     "Une dizaine"
+    ],
+    "answer": 1,
+    "explanation": "Contre Georges Pompidou puis contre Michel Barnier.",
+    "source": "https://www.vie-publique.fr/en-bref/296487-article-493-sur-le-plfss-2025-censure-du-gouvernement-barnier",
+    "sourceName": "Vie publique"
+   }
+  },
+  "m3-05": {
+   "0": {
+    "question": "Qui proclame les résultats de l'élection présidentielle ?",
+    "choices": [
+     "Le ministère de l'Intérieur",
+     "Le Conseil constitutionnel",
+     "Le Conseil d'État"
+    ],
+    "answer": 1,
+    "explanation": "Le ministère publie des résultats provisoires ; le Conseil constitutionnel proclame les résultats officiels.",
+    "source": "https://www.vie-publique.fr/en-bref/284959-presidentielle-2022-le-conseil-constitutionnel-proclame-les-resultats",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Combien de membres nommés compte le Conseil constitutionnel ?",
+    "choices": [
+     "5",
+     "9",
+     "15"
+    ],
+    "answer": 1,
+    "explanation": "Les anciens présidents peuvent aussi y siéger de droit, mais ne le font plus en pratique.",
+    "source": "https://www.vie-publique.fr/fiches/19554-quelle-est-la-composition-du-conseil-constitutionnel",
+    "sourceName": "Vie publique"
+   },
+   "2": {
+    "question": "Qu'est-ce que la QPC ?",
+    "choices": [
+     "Un recours permettant de contester une loi déjà en vigueur",
+     "Un référendum",
+     "Une motion de censure"
+    ],
+    "answer": 0,
+    "explanation": "Elle passe par le Conseil d'État ou la Cour de cassation.",
+    "source": "https://www.service-public.gouv.fr/particuliers/vosdroits/F21088?lang=fr",
+    "sourceName": "Service-public.fr"
+   },
+   "3": {
+    "question": "Combien de parrainages faut-il pour être candidat à la présidentielle ?",
+    "choices": [
+     "100",
+     "500",
+     "10 000"
+    ],
+    "answer": 1,
+    "explanation": "Le Conseil constitutionnel vérifie et publie la liste des candidats.",
+    "source": "https://www.vie-publique.fr/node/23872",
+    "sourceName": "Vie publique"
+   }
+  },
+  "m3-07": {
+   "0": {
+    "question": "Le RIP (référendum d'initiative partagée) a-t-il déjà abouti à un vote ?",
+    "choices": [
+     "Oui, sur les privatisations",
+     "Non, jamais",
+     "Oui, sur les retraites"
+    ],
+    "answer": 1,
+    "explanation": "La procédure sur la privatisation d'ADP (2019-2020) a recueilli environ 1,1 million de soutiens, loin des 4,7 millions requis alors.",
+    "source": "https://www.vie-publique.fr/questions-reponses/38683-le-referendum-dinitiative-partagee-rip",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "En quelle année a eu lieu le dernier référendum national ?",
+    "choices": [
+     "1992",
+     "2005",
+     "2017"
+    ],
+    "answer": 1,
+    "explanation": "Sur le traité constitutionnel européen.",
+    "source": "https://www.vie-publique.fr/fiches/23970-les-referendums-de-la-ve-republique-et-leurs-resultats",
+    "sourceName": "Vie publique"
+   },
+   "2": {
+    "question": "Que faut-il réunir pour un RIP en plus d'un cinquième des parlementaires ?",
+    "choices": [
+     "10 % des électeurs inscrits",
+     "100 000 signatures",
+     "L'accord du président"
+    ],
+    "answer": 0,
+    "explanation": "Soit environ 4,9 millions de soutiens.",
+    "source": "https://vie-publique.fr/fiches/23968-en-quoi-consiste-le-referendum-dinitiative-partagee",
+    "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Après quel référendum perdu de Gaulle quitte-t-il le pouvoir ?",
+    "choices": [
+     "1962",
+     "1969",
+     "1972"
+    ],
+    "answer": 1,
+    "explanation": "Sur la régionalisation et la réforme du Sénat.",
+    "source": "https://www.publicsenat.fr/actualites/politique/en-1969-le-referendum-qui-chasse-de-gaulle-de-l-elysee-140357",
+    "sourceName": "Public Sénat"
+   }
+  },
+  "m9-03": {
+   "0": {
+    "question": "Quelle majorité faut-il au Congrès pour réviser la Constitution ?",
+    "choices": [
+     "50 %",
+     "3/5 des suffrages exprimés",
+     "Unanimité"
+    ],
+    "answer": 1,
+    "explanation": "Article 89 de la Constitution.",
+    "source": "https://www.vie-publique.fr/fiches/19594-quelle-est-la-procedure-de-revision-de-la-constitution",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "En quelle année des législatives se sont-elles tenues à la proportionnelle sous la Ve ?",
+    "choices": [
+     "1986",
+     "2002",
+     "2024"
+    ],
+    "answer": 0,
+    "explanation": "Le scrutin majoritaire a été rétabli dès 1988.",
+    "source": "https://www.universalis.fr/evenement/3-26-avril-1985-adoption-de-la-proportionnelle-pour-les-elections-legislatives/",
+    "sourceName": "Encyclopædia Universalis"
+   },
+   "2": {
+    "question": "Le Sénat peut-il bloquer une révision constitutionnelle ?",
+    "choices": [
+     "Oui",
+     "Non",
+     "Seulement en temps de guerre"
+    ],
+    "answer": 0,
+    "explanation": "Son accord est nécessaire dans la procédure de l'article 89.",
+    "source": "https://www.vie-publique.fr/fiches/19594-quelle-est-la-procedure-de-revision-de-la-constitution",
+    "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Faut-il réviser la Constitution pour changer le mode de scrutin des législatives ?",
+    "choices": [
+     "Oui, toujours",
+     "Non, une loi suffit",
+     "Il faut un référendum obligatoire"
+    ],
+    "answer": 1,
+    "explanation": "C'est ainsi que la proportionnelle a été instaurée en 1985 puis supprimée en 1986.",
+    "source": "https://www.leclubdesjuristes.com/politique/scrutin-proportionnel-pour-les-legislatives-pourquoi-et-comment-7376/",
+    "sourceName": "Le Club des juristes"
+   }
+  },
+  "m3-11": {
+   "0": {
+    "question": "Quel est le sommet de l'ordre administratif ?",
+    "choices": [
+     "La Cour de cassation",
+     "Le Conseil d'État",
+     "Le Conseil constitutionnel"
+    ],
+    "answer": 1,
+    "explanation": "La Cour de cassation est le sommet de l'ordre judiciaire ; le Conseil constitutionnel est à part.",
+    "source": "https://conseil-etat.fr/actualites/discours-et-interventions/le-dualisme-juridictionnel-synergies-et-complementarite",
+    "sourceName": "Conseil d'État"
+   },
+   "1": {
+    "question": "Combien d'agents compte environ la fonction publique ?",
+    "choices": [
+     "1 million",
+     "5,9 millions",
+     "12 millions"
+    ],
+    "answer": 1,
+    "explanation": "Environ 5,9 millions fin 2024 selon l'Insee, soit un emploi sur cinq.",
+    "source": "https://www.insee.fr/fr/statistiques/8732435",
+    "sourceName": "INSEE"
+   },
+   "2": {
+    "question": "Quelle institution peut être saisie gratuitement par un citoyen victime de discrimination ?",
+    "choices": [
+     "Le Défenseur des droits",
+     "La Cour des comptes",
+     "Le Sénat"
+    ],
+    "answer": 0,
+    "explanation": "Créé par la révision constitutionnelle de 2008, installé en 2011.",
+    "source": "https://www.vie-publique.fr/fiches/268649-quest-ce-que-le-defenseur-des-droits",
+    "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Qui contrôle la légalité des décisions d'un conseil municipal ?",
+    "choices": [
+     "Le préfet",
+     "Le Premier ministre",
+     "La Cour des comptes"
+    ],
+    "answer": 0,
+    "explanation": "Le préfet peut saisir le tribunal administratif s'il juge une décision illégale.",
+    "source": "https://www.collectivites-locales.gouv.fr/connaitre-les-acteurs-et-les-institutions/controle-de-legalite",
+    "sourceName": "collectivites-locales.gouv.fr"
+   },
+   "4": {
+    "question": "Que fait la Cour des comptes ?",
+    "choices": [
+     "Elle vote le budget",
+     "Elle contrôle l'usage de l'argent public",
+     "Elle juge les crimes"
+    ],
+    "answer": 1,
+    "explanation": "Elle certifie aussi les comptes de l'État et de la Sécurité sociale.",
+    "source": "https://www.vie-publique.fr/fiches/269282-quel-est-le-role-de-la-cour-des-comptes",
+    "sourceName": "Vie publique"
+   }
+  },
+  "m6-07": {
+   "1": {
+    "question": "Combien de juges pour 100 000 habitants en France environ ?",
+    "choices": [
+     "11",
+     "22",
+     "50"
+    ],
+    "answer": 0,
+    "explanation": "Environ la moitié de la moyenne européenne.",
+    "source": "https://www.vie-publique.fr/en-bref/286843-justice-comment-se-positionne-la-france-au-sein-du-conseil-de-leurope",
+    "sourceName": "Vie publique"
+   },
+   "2": {
+    "question": "Qu'est-ce que le parquet ?",
+    "choices": [
+     "Les magistrats qui engagent les poursuites (procureurs)",
+     "Les juges qui jugent",
+     "Les avocats"
+    ],
+    "answer": 0,
+    "explanation": "Ils sont hiérarchiquement placés sous le ministre de la Justice.",
+    "source": "https://www.vie-publique.fr/fiches/38127-procureur-parquet-ministere-public",
+    "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Quel est le sommet de l'ordre judiciaire ?",
+    "choices": [
+     "Le Conseil d'État",
+     "La Cour de cassation",
+     "Le Conseil constitutionnel"
+    ],
+    "answer": 1,
+    "explanation": "Le Conseil d'État est le sommet de l'ordre administratif.",
+    "source": "https://conseil-etat.fr/actualites/discours-et-interventions/le-dualisme-juridictionnel-synergies-et-complementarite",
+    "sourceName": "Conseil d'État"
+   }
+  },
+  "m9-04": {
+   "0": {
+    "question": "Les entreprises peuvent-elles financer un parti politique ?",
+    "choices": [
+     "Oui, sans limite",
+     "Oui, jusqu'à 7 500 €",
+     "Non, c'est interdit depuis 1995"
+    ],
+    "answer": 2,
+    "explanation": "Seules les personnes physiques peuvent donner, dans la limite des plafonds.",
+    "source": "https://www.assemblee-nationale.fr/dyn/contenu/telechargement/625546/file/Fiche%204%20-%20Financement%20de%20la%20vie%20politique.pdf",
+    "sourceName": "Assemblée nationale"
+   },
+   "1": {
+    "question": "Quelle autorité contrôle les déclarations de patrimoine des élus ?",
+    "choices": [
+     "La HATVP",
+     "L'Arcom",
+     "La CNIL"
+    ],
+    "answer": 0,
+    "explanation": "Créée après l'affaire Cahuzac.",
+    "source": "https://www.publicsenat.fr/actualites/politique/la-haute-autorite-pour-la-transparence-de-la-vie-publique-hatvp-comment-ca-marche",
+    "sourceName": "Public Sénat"
+   },
+   "2": {
+    "question": "Quel est le plafond de dépenses au 1er tour de la présidentielle, environ ?",
+    "choices": [
+     "1,7 M€",
+     "16,9 M€",
+     "169 M€"
+    ],
+    "answer": 1,
+    "explanation": "22,5 M€ pour les qualifiés au second tour (chiffres 2022).",
+    "source": "https://www.vie-publique.fr/fiches/19431-election-presidentielle-comment-est-financee-la-campagne-electorale",
+    "sourceName": "Vie publique"
+   }
+  },
+  "m3-08": {
+   "0": {
+    "question": "Quelle collectivité verse le RSA ?",
+    "choices": [
+     "La commune",
+     "Le département",
+     "La région"
+    ],
+    "answer": 1,
+    "explanation": "Le RSA est l'une des principales dépenses des départements.",
+    "source": "https://www.vie-publique.fr/fiches/20135-quel-est-le-role-du-departement-en-matiere-daide-sociale",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Qui gère les lycées ?",
+    "choices": [
+     "Les communes",
+     "Les départements",
+     "Les régions"
+    ],
+    "answer": 2,
+    "explanation": "Les collèges relèvent des départements, les écoles des communes.",
+    "source": "https://www.vie-publique.fr/eclairage/288272-decentralisation-dans-leducation-quelle-repartition-des-competences",
+    "sourceName": "Vie publique"
+   },
+   "2": {
+    "question": "Combien de régions compte la France ?",
+    "choices": [
+     "13",
+     "18",
+     "22"
+    ],
+    "answer": 1,
+    "explanation": "13 en métropole et 5 outre-mer.",
+    "source": "https://www.vie-publique.fr/fiches/19628-nouvelle-carte-regionale-loi-du-16-janvier-2015",
+    "sourceName": "Vie publique"
    }
   }
  },
  "news": [
+  {
+   "date": "2026-12-13",
+   "title": "Les Écologistes se rallient à Jean-Luc Mélenchon, Marine Tondelier se retire",
+   "summary": "Les adhérents des Écologistes ont approuvé à 67 %, avec une participation de 75 %, l'accord de coalition avec La France insoumise. Marine Tondelier retire sa candidature ; l'accord prévoit notamment 95 circonscriptions pour Les Écologistes aux législatives suivantes.",
+   "source": "LCP ; France 24, 13/12/2026",
+   "url": "https://lcp.fr/actualites/presidentielle-2027-les-ecologistes-approuvent-leur-accord-de-coalition-avec-la-france"
+  },
   {
    "date": "2026-12-06",
    "title": "Meetings de Raphaël Glucksmann à Paris et de Fabien Roussel à Avion",
