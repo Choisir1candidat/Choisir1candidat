@@ -51,19 +51,15 @@ html:not(.after-xmas) .s-code{color:#0b2a5b;background:rgba(255,255,255,.85);pad
 html:not(.after-xmas) .s-foot{color:#2a3f63}
 html:not(.after-xmas) .s-wrap{padding-top:64px}
 @media (min-width:901px){html:not(.after-xmas) .s-wrap{padding-top:58px}}
-/* Personnages des vidéos (15/12/2026), posés autour du contenu sans rien déplacer :
-   un trio au-dessus du titre (Léa fait coucou), toute la bande sous le module Tipeee s'il reste de la place. */
-.s-left,.s-right{position:relative}
-.s-trio{position:absolute;right:6px;top:-104px;height:110px;width:190px;pointer-events:none}
-.s-trio .sp,.s-crew .sp{position:absolute;bottom:0}
-.s-trio .sp{width:58px;left:calc(var(--i) * 62px)}
-.s-crew{position:absolute;left:50%;top:calc(100% + 14px);width:360px;height:100px;translate:-50% 0;pointer-events:none}
-.s-crew .sp{width:50px;left:calc(var(--i) * 43px + 8px)}
+/* Personnages des vidéos (15/12/2026) : toute la bande sous le module Tipeee, sans rien déplacer ni toucher les guirlandes. */
+.s-right{position:relative}
+.s-crew{position:absolute;left:50%;top:calc(100% + 14px);width:500px;height:100px;translate:-50% 0;pointer-events:none}
+.s-crew .sp{position:absolute;bottom:0;width:50px;left:calc(var(--i) * 41px + 15px)}
 .s-crew .sp:nth-child(even){bottom:10px;width:44px;z-index:-1}
-.s-trio .perso-svg [id$="-yeux"],.s-crew .perso-svg [id$="-yeux"],.s-trio .perso-svg [id$="-tete"],.s-crew .perso-svg [id$="-tete"]{animation-delay:calc(var(--d) * -1)}
-.s-trio .sp-hi [id$="-bg"]{animation:pzWave 1.5s ease-in-out .8s both}
-.s-trio .sp-hi [id$="-bs"]{animation:pzMouthOn 2.4s .6s both}.s-trio .sp-hi [id$="-bf"]{animation:pzMouthOff 2.4s .6s both}
-@media (max-width:900px){.s-crew{display:none}.s-trio{top:-70px;height:72px;width:126px;right:0}.s-trio .sp{width:38px;left:calc(var(--i) * 42px)}}
+.s-crew .perso-svg [id$="-yeux"],.s-crew .perso-svg [id$="-tete"]{animation-delay:calc(var(--d) * -1)}
+.s-crew .sp-hi [id$="-bg"]{animation:pzWave 1.5s ease-in-out .8s both}
+.s-crew .sp-hi [id$="-bs"]{animation:pzMouthOn 2.4s .6s both}.s-crew .sp-hi [id$="-bf"]{animation:pzMouthOff 2.4s .6s both}
+@media (max-width:900px){.s-right{margin-bottom:96px}.s-crew{width:340px;height:72px;top:calc(100% + 10px)}.s-crew .sp{width:36px;left:calc(var(--i) * 28px + 16px)}.s-crew .sp:nth-child(even){width:32px;bottom:7px}}
 </style>
 <script>if (Date.now() >= new Date('2027-01-01T00:00:00+01:00').getTime()) document.documentElement.classList.add('after-xmas');</script>
 <!-- seo --><meta property="og:title" content="Soutenir le site"><meta property="og:description" content="Débloquer tout le site Choisir 1 candidat avec l’accès PREMIUM (7 €) ou recevoir le livre PDF (5 €). Offre de Noël : accès PREMIUM + livre pour 5 € jusqu&#x27;au 31 décembre."><meta property="og:url" content="https://choisir1candidat.fr/soutenir.html"><meta property="og:type" content="website"><meta property="og:image" content="https://choisir1candidat.fr/img/partage.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Choisir 1 candidat : comprendre la politique française avant la présidentielle 2027"><meta property="og:site_name" content="Choisir 1 candidat"><meta property="og:locale" content="fr_FR"><meta name="twitter:card" content="summary_large_image"><!-- seo -->
@@ -121,7 +117,7 @@ html:not(.after-xmas) .s-wrap{padding-top:64px}
 </script>
 <script src="persos.js?v=202612151500"></script>
 <script>
-/* Personnages : le trio au-dessus du titre et la bande sous le module (cachée si elle ferait défiler). */
+/* Personnages : toute la bande sous le module Tipeee, loin des guirlandes (cachée sur ordinateur si elle ferait défiler). */
 (function () {
   if (!window.PERSO) return;
   var mk = function (cls, noms, hi) {
@@ -129,12 +125,12 @@ html:not(.after-xmas) .s-wrap{padding-top:64px}
     el.innerHTML = noms.map(function (n, i) { return '<span class="sp' + (n === hi ? ' sp-hi' : '') + '" style="--i:' + i + ';--d:' + ((i * 1.37) % 5) + 's">' + PERSO.svg(n, { tel: n === 'lea' }) + '</span>'; }).join('');
     return el;
   };
-  var left = document.querySelector('.s-left'), right = document.querySelector('.s-right'), head = document.querySelector('.s-head');
-  if (head) { head.style.position = 'relative'; head.appendChild(mk('s-trio', ['awa', 'lea', 'bernard'], 'lea')); }
+  var right = document.querySelector('.s-right');
   if (right) {
-    var crew = mk('s-crew', ['jeanne', 'karim', 'moussa', 'thomas', 'sacha', 'fatima', 'linh', 'ines']);
+    var crew = mk('s-crew', ['jeanne', 'karim', 'awa', 'moussa', 'thomas', 'lea', 'sacha', 'bernard', 'fatima', 'linh', 'ines'], 'lea');
     right.appendChild(crew);
-    var fit = function () { crew.style.display = ''; if (crew.getBoundingClientRect().bottom > innerHeight - 4) crew.style.display = 'none'; };
+    // Sur ordinateur, la page tient sans défiler : la bande ne s'affiche que s'il reste la place sous le module.
+    var fit = function () { crew.style.display = ''; if (!matchMedia('(max-width: 900px)').matches && crew.getBoundingClientRect().bottom > innerHeight - 4) crew.style.display = 'none'; };
     addEventListener('resize', fit); addEventListener('load', fit); fit();
   }
 })();

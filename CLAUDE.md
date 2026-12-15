@@ -121,5 +121,5 @@ paliers, demandée) ; pastille du compte : contour vert connecté, rouge déconn
   qui cligne, respire et fait coucou à l'arrivée. Couleurs : corail, jaune, menthe, violet, bleu, nuit (jamais une couleur de parti).
   Pas d'en-tête pendant les séances ni les questionnaires. Léa dans le bandeau « Mon parcours », Léa bras levés en fin de séance,
   Moussa sur la page introuvable ; verrou premium = visage du personnage de la page (lockPerso, couleur de la rubrique).
-  Bannière du haut : toute la bande réunie (`.sb-crew`, deux rangs, masquée sous 1250 px de large).
-  soutenir.html : trio Awa, Léa, Bernard au-dessus du titre ; les 8 autres sous le module Tipeee (cachés s'ils feraient défiler). Animations coupées si prefers-reduced-motion.
+  Bannière du haut : toute la bande réunie (`.sb-crew`, deux rangs, à 300 px du bord droit pour laisser la place à la pastille du compte ouverte « Se connecter », masquée sous 1250 px).
+  soutenir.html : les 11 sous le module Tipeee (rien en haut : guirlandes) ; cachés sur ordinateur s'ils feraient défiler. Animations coupées si prefers-reduced-motion.
