@@ -142,3 +142,11 @@ paliers, demandée) ; pastille du compte : contour vert connecté, rouge déconn
   Moussa sur la page introuvable ; verrou premium = visage du personnage de la page (lockPerso, couleur de la rubrique).
   Bannière du haut : toute la bande réunie (`.sb-crew`, deux rangs, à 300 px du bord droit pour laisser la place à la pastille du compte ouverte « Se connecter », masquée sous 1250 px).
   soutenir.html : les 11 sous le module Tipeee (rien en haut : guirlandes) ; cachés sur ordinateur s'ils feraient défiler. Animations coupées si prefers-reduced-motion.
+
+## Nouvel audit du 15/12/2026 (comparateur, statuts, journal)
+- Le site était bien accessible (http/www → https 200, certificat valide, robots et sitemap OK) : l'outil de l'auditeur était bloqué. Reste à suivre l'indexation dans Google Search Console (à faire par l'utilisateur).
+- `comparateur/` : comparateur gratuit 2 candidats × 1 thème (ou tous), fabriqué par pages_seo.py (données JSON dans la page) + `comparateur/comparateur.js` (écrit à la main, ?v= dans pages_seo.py). Lien partageable `?a=&b=&t=` ; `?c=` depuis une page candidat ; `?t=` depuis une page thème. Sans score.
+- `comprendre/` : toutes les fiches par module avec résumé. `comment-fonctionne-election-presidentielle.html` : 6e guide pratique (PRATIQUES[5]).
+- Statuts normalisés (status_kind / STATUTS) : envisagée, déclarée, investi(e)/désigné(e), a renoncé, validée (`validated: true` dans update.json quand le Conseil constitutionnel publie la liste).
+- Chaque source de position affiche son type (proof_kind) et ⚠️ si ancienne (is_old : « 2022 » dans le titre ou plus d'un an). Case vide = « Position non documentée » (NODOC).
+- `historique.html` : journal public daté, calculé par comparaison avec l'instantané `outils/positions_historique.json` à chaque lancement de pages_seo.py (ne pas effacer ce fichier).

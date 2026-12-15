@@ -2105,9 +2105,9 @@ function viewHome() {
         <span class="st-top">★ Mis à jour ★</span><span class="st-main">Présidentielle</span><span class="st-year">2027</span><span class="st-bot">18 avril · 2 mai</span></div></div>
       <h1>Choisir 1 candidat</h1>
       <p class="tagline">Mieux comprendre pour mieux choisir.</p>
-      <p class="tagline-sub">5 minutes par jour suffisent : une fiche claire, un quizz, et tu avances jusqu’au vote.</p>
+      <p class="tagline-sub">Comprends et compare les propositions des candidats, avec une source vérifiable pour chaque position. 5 minutes par jour suffisent.</p>
       <a class="btn" href="#/today">Commencer →</a>
-      <nav class="hero-links" aria-label="Accès rapide"><a href="#/candidates">Les candidats</a><a href="programmes/">Comparer les programmes</a><a href="#/program">Comprendre les enjeux</a><a href="#/quiz">Tester ses connaissances</a></nav>
+      <nav class="hero-links" aria-label="Accès rapide"><a href="#/candidates">Les candidats</a><a href="comparateur/">Comparer les programmes</a><a href="comprendre/">Comprendre la politique</a><a href="#/quiz">Tester ses connaissances</a></nav>
       <p class="sub">Présidentielle 2027 · une fiche par jour, neutre et sourcée · gratuit</p>
       ${SUPPORT_URL ? `<a class="hero-promo${xmasOn() ? ' hp3d' : ''}" href="soutenir.html">${heroBookInner()}</a>` : ''}
     </div>

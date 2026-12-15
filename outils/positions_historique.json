@@ -1,0 +1,156 @@
+{
+ "since": "2026-12-15",
+ "snapshot": {
+  "arthaud": {
+   "name": "Nathalie Arthaud",
+   "pos": {
+    "economie": "Expropriation des grands groupes et contrôle des travailleurs sur l'économie ; dénonciation du capitalisme.",
+    "travail": "Interdiction des licenciements, hausse générale des salaires et des pensions indexée sur les prix (SMIC à 2 200 € net), retraite à 60 ans.",
+    "immigration": "Liberté de circulation et d'installation ; régularisation de tous les sans-papiers.",
+    "international": "Opposition aux guerres et aux budgets militaires, internationalisme ouvrier."
+   },
+   "withdrawn": false
+  },
+  "melenchon": {
+   "name": "Jean-Luc Mélenchon",
+   "pos": {
+    "economie": "Forte hausse des recettes : impôt sur le revenu à 14 tranches, ISF rétabli avec un volet climatique, taxe Zucman, taxation des superprofits.",
+    "travail": "Retraite à 60 ans à taux plein pour 40 annuités, SMIC à 1 700 € net, blocage des prix des produits de première nécessité, 32 heures dans les métiers pénibles ou de nuit.",
+    "immigration": "Régularisation des travailleurs, étudiants et parents d’enfants scolarisés sans papiers, fermeture des centres de rétention, accueil digne.",
+    "securite": "Police de proximité, dissolution de la BRAV-M, remplacement de l'IGPN par un organe indépendant, légalisation encadrée du cannabis.",
+    "services": "Recrutement de 100 000 soignants à l’hôpital, fin des dépassements d’honoraires, gratuité réelle de l’école publique, cantine comprise.",
+    "ecologie": "Planification écologique, règle verte, sortie progressive du nucléaire et 100 % d’énergies renouvelables au plus tard en 2060.",
+    "europe": "Désobéissance aux traités européens jugés incompatibles avec le programme (concurrence, règles budgétaires).",
+    "international": "Non-alignement, sortie du commandement intégré de l'OTAN, priorité à la négociation pour la paix en Ukraine, dénonciation de la guerre à Gaza.",
+    "institutions": "VIe République par une assemblée constituante, référendum d'initiative citoyenne, révocation des élus, suppression du 49.3."
+   },
+   "withdrawn": false
+  },
+  "roussel": {
+   "name": "Fabien Roussel",
+   "pos": {
+    "economie": "Nationalisation des banques et des industries stratégiques, dont TotalEnergies (pôle public de l’énergie avec EDF et Engie) ; fonds public de 500 milliards d’euros sur cinq ans.",
+    "travail": "Retraite à 60 ans à taux plein (abrogation de la réforme de 2023), salaires et pensions indexés sur les prix.",
+    "securite": "Rétablissement de la police de proximité : 60 000 policiers, gendarmes et douaniers de proximité.",
+    "ecologie": "Relance du nucléaire public (20 EPR2 et 12 petits réacteurs d’ici 2050) avec les renouvelables, pour doubler la production d’électricité décarbonée.",
+    "europe": "Sortie du marché européen de l’électricité pour baisser de 30 % les prix du gaz et de l’électricité."
+   },
+   "withdrawn": false
+  },
+  "glucksmann": {
+   "name": "Raphaël Glucksmann",
+   "pos": {
+    "economie": "Justice fiscale : taxe Zucman (impôt plancher de 2 % sur les patrimoines de plus de 100 millions d’euros), taxation des très gros héritages ; réindustrialisation verte.",
+    "travail": "Abrogation de la réforme des retraites de 2023, départ selon la pénibilité et l’espérance de vie en bonne santé ; hausse du salaire net financée par la taxation des plus gros héritages.",
+    "ecologie": "Transition écologique planifiée (« 100 jours de la révolution écologique », 200 milliards d’investissements), prolongation des réacteurs nucléaires existants combinée aux renouvelables.",
+    "europe": "Europe puissance : emprunt commun de 500 milliards d’euros pour la défense, fin du droit de veto dans l’Union.",
+    "international": "Soutien très ferme à l’Ukraine (avoirs russes gelés mobilisés, adhésion à l’Union), fermeté face à la Russie.",
+    "institutions": "Proportionnelle aux législatives votée avant une dissolution de l’Assemblée, vote de confiance obligatoire, motion de censure constructive et suppression du 49.3."
+   },
+   "withdrawn": false
+  },
+  "batho": {
+   "name": "Delphine Batho",
+   "pos": {},
+   "withdrawn": false
+  },
+  "attal": {
+   "name": "Gabriel Attal",
+   "pos": {
+    "economie": "Équilibre des comptes en dix ans sans hausse d’impôts : 120 à 150 milliards d’euros d’économies, 100 000 départs volontaires de fonctionnaires, « règle d’or » par référendum.",
+    "travail": "« Choc des salaires » ; changer de système de retraites (« l’âge légal, ce n’est plus le débat ») et en confier la gestion aux partenaires sociaux ; réforme de l’assurance chômage.",
+    "services": "École : moins de 20 élèves par classe en primaire, rétablir les mesures abandonnées depuis la dissolution, mieux payer les professeurs et les AESH.",
+    "securite": "Fermeté sur la justice des mineurs : revoir la loi (« tu casses, tu répares »).",
+    "europe": "Pro-européen : propose de construire des « États-Unis d’Europe »."
+   },
+   "withdrawn": false
+  },
+  "philippe": {
+   "name": "Édouard Philippe",
+   "pos": {
+    "economie": "Redressement des finances publiques par une réduction massive des dépenses, 250 000 postes de fonctionnaires en moins, règle d’or budgétaire.",
+    "travail": "Travailler plus longtemps (âge légal à 65 ans, 45 annuités), part de capitalisation dans les retraites, fin des 35 heures.",
+    "immigration": "Diviser par deux l’immigration légale, dénoncer l’accord franco-algérien de 1968.",
+    "securite": "Autorité de l’État : peines planchers, 30 000 places de prison, « en finir avec la culture de l’excuse ».",
+    "ecologie": "Relance du nucléaire (8 réacteurs en plus des 6 annoncés), suppression du « zéro artificialisation nette ».",
+    "europe": "Pro-européen : refuse de « sortir de la construction européenne » ; soutien plein à l’Ukraine et à son entrée dans l’OTAN.",
+    "institutions": "Réforme de l’État : fusion ou suppression d’une trentaine d’agences, statut de fonctionnaire réservé aux fonctions essentielles, libre choix laissé aux collectivités."
+   },
+   "withdrawn": false
+  },
+  "villepin": {
+   "name": "Dominique de Villepin",
+   "pos": {
+    "international": "Diplomatie d’indépendance : refus de la « vassalisation » de l’Europe face aux États-Unis de Donald Trump ; dénonce un « crime de génocide » à Gaza et soutient la reconnaissance d’un État palestinien.",
+    "europe": "Europe puissance et autonomie stratégique : une Europe « indépendante sur le plan militaire et technologique »."
+   },
+   "withdrawn": false
+  },
+  "retailleau": {
+   "name": "Bruno Retailleau",
+   "pos": {
+    "economie": "Près de 200 milliards d’euros d’économies d’ici 2032, forte baisse du nombre de fonctionnaires, suppression d’impôts de production, règle d’or dans la Constitution.",
+    "travail": "Un travail plus payant que l’assistanat : total des aides sociales limité à 70 % du SMIC, heures supplémentaires sans cotisations, part de capitalisation dans les retraites.",
+    "immigration": "Réforme constitutionnelle par référendum : plafonds migratoires, assimilation renforcée pour la nationalité, réduction du regroupement familial ; fin de l’accord franco-algérien de 1968.",
+    "securite": "Peines minimales pour certains crimes et délits graves, sécurité renforcée en prison, rétention de sûreté pour les condamnés dangereux.",
+    "ecologie": "Priorité au nucléaire : centrales prolongées jusqu’à 80 ans, 8 EPR2 supplémentaires.",
+    "institutions": "Élargissement du champ du référendum."
+   },
+   "withdrawn": false
+  },
+  "lisnard": {
+   "name": "David Lisnard",
+   "pos": {
+    "economie": "Ligne libérale : 80 milliards d’euros de dépenses en moins dès 2028, 450 000 postes d’agents publics en moins, baisse de 3 points de la CSG des actifs et d’impôts de production, débureaucratisation.",
+    "institutions": "Décentralisation et libertés locales : subsidiarité inscrite dans la Constitution, référendum élargi, seuil du référendum d’initiative partagée abaissé."
+   },
+   "withdrawn": false
+  },
+  "dupontaignan": {
+   "name": "Nicolas Dupont-Aignan",
+   "pos": {},
+   "withdrawn": false
+  },
+  "lepen": {
+   "name": "Marine Le Pen",
+   "pos": {
+    "economie": "Plan de 140 milliards d’euros d’économies d’ici 2032 (immigration, contribution à l’UE, réorganisation de l’État) ; baisse de la TVA sur l’énergie ; exonération d’impôt sur le revenu pour les moins de 30 ans.",
+    "travail": "Départ à la retraite entre 60 et 62 ans selon l’âge de début de carrière, pilier de capitalisation obligatoire ; exonérations de cotisations pour les hausses de salaires.",
+    "immigration": "Référendum pour réviser la Constitution : priorité nationale (logement, aides sociales), fin du droit du sol et du regroupement familial, droit d’asile durci ; expulsion des délinquants étrangers.",
+    "securite": "Peines planchers, présomption de légitime défense pour les forces de l'ordre, plus de places de prison.",
+    "ecologie": "Relance du nucléaire, fin des subventions à l’éolien, sortie du marché européen de l’électricité.",
+    "europe": "Europe des nations (« Alliance européenne des nations »), primauté de la Constitution sur le droit européen, contribution française au budget de l’UE réduite.",
+    "international": "Fin de l’aide financière à l’Ukraine dans les six mois suivant son élection, en maintenant la formation de militaires et une aide matérielle (réaffirmé le 3 déc. 2026).",
+    "institutions": "Référendums (dont une révision de la Constitution), proportionnelle aux législatives, septennat non renouvelable (programme 2022)."
+   },
+   "withdrawn": false
+  },
+  "zemmour": {
+   "name": "Éric Zemmour",
+   "pos": {
+    "economie": "Fortes baisses d’impôts et de dépenses publiques : 800 000 postes de fonctionnaires non renouvelés ; fin des aides sociales non contributives pour les étrangers extra-européens.",
+    "immigration": "« Remigration » : expulsion des chômeurs étrangers de longue durée, même en situation régulière ; suppression du droit du sol et du regroupement familial.",
+    "securite": "Peines planchers, 100 000 places de prison, expulsion des délinquants étrangers.",
+    "europe": "Primauté des lois nationales sur les textes européens et internationaux (programme 2022).",
+    "institutions": "Référendum sur l’immigration, la sécurité et la justice ; référendum obligatoire pour les traités européens (programme 2022)."
+   },
+   "withdrawn": false
+  },
+  "riner": {
+   "name": "Teddy Riner",
+   "pos": {},
+   "withdrawn": false
+  },
+  "asselineau": {
+   "name": "François Asselineau",
+   "pos": {},
+   "withdrawn": false
+  },
+  "polony": {
+   "name": "Natacha Polony",
+   "pos": {},
+   "withdrawn": false
+  }
+ },
+ "log": []
+}
