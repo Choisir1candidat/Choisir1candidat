@@ -6,6 +6,8 @@ document.addEventListener('touchstart', function () {}, { passive: true });
 const C = window.CURRICULUM;
 const K = window.CANDIDATES;
 const $view = document.getElementById('view');
+// Liens de l’accueil lisibles par Google (écrits dans index.html par outils/pages_seo.py) : replacés sous le tampon par viewHome.
+const HOME_SEO = document.getElementById('home-seo');
 const DAY = 86400000;
 
 /* ---------- Utilitaires ---------- */
@@ -2066,6 +2068,7 @@ function viewHome() {
     <div class="hero-art" role="img" aria-label="Illustration du palais de l'Élysée"></div>
     <div class="hero-foot">© 2026 Choisir 1 candidat · <a href="mentions-legales.html">Mentions légales</a></div>
   </section>`;
+  if (HOME_SEO) $view.appendChild(HOME_SEO);
   startHero($view.querySelector('.landing-hero'));
 }
 /* Carte du livre sur l'accueil. Pendant l'offre de Noël : à 3 s les clochettes sonnent (cloche qui s'agite sur la carte),
@@ -2457,7 +2460,7 @@ function route() {
   document.body.classList.remove('landing');
   // En quittant l'accueil (ex. bouton « Commencer »), on coupe net tous ses sons (tampon, oiseaux, Père Noël, carillon).
   try { if (name && fxCtx) { const c = fxCtx; fxCtx = null; c.close().catch(() => {}); } } catch (_) {}
-  if (!name) { viewHome(); document.title = 'Choisir 1 candidat · Mieux comprendre pour mieux choisir'; window.scrollTo(0, 0); main.scrollTop = 0; return; }
+  if (!name) { viewHome(); document.title = 'Présidentielle 2027 : candidats, programmes et fiches · Choisir 1 candidat'; window.scrollTo(0, 0); main.scrollTop = 0; return; }
     document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === name || (name === 'candidate' && a.dataset.nav === 'candidates')));
   const views = { parcours: goParcours, today: viewToday, session: viewSession, weekly: viewWeekly, lesson: viewLesson, review: viewReview, program: viewProgram,
     candidates: viewCandidates, candidate: viewCandidate, position: viewPosition, decision: viewQuiz, journal: viewToday, settings: viewSettings,

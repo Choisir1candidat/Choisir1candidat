@@ -2959,3 +2959,18 @@ html.has-skin[data-theme="dark"] .chip.on { color: #1c1c1e; }
 .site-banner .sb-crew { transform-origin: right bottom; }
 @media (min-width: 1051px) and (max-height: 860px) { .site-banner .sb-crew { scale: .8; } }
 @media (min-width: 1051px) and (max-height: 700px) { .site-banner .sb-crew { scale: .64; } }
+
+/* Accueil : bloc de liens sous l’écran du tampon (lu par Google), sur le dégradé du ciel. Caché tant que le tampon n’est pas affiché. */
+#view > .home-seo:first-child { display: none; }
+.home-seo { background: #fff; border-top: 1px solid var(--card-line, #d8e1ee); padding: 48px 24px 56px; color: var(--text); }
+.home-seo .hs-in { max-width: 1100px; margin: 0 auto; }
+.home-seo h2 { font-size: var(--fs-h2, 26px); margin: 0 0 10px; color: #0b2a5b; letter-spacing: -.01em; }
+.home-seo .hs-lead { max-width: 760px; margin: 0 0 26px; line-height: 1.55; color: var(--muted, #4a5568); }
+.home-seo .hs-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.home-seo .hs-col { background: var(--card, #f3f7fc); border: 1px solid var(--card-line, #d8e1ee); border-radius: 14px; padding: 16px 18px; }
+.home-seo h3 { font-size: 16px; margin: 0 0 8px; color: #0b2a5b; }
+.home-seo ul { list-style: none; margin: 0; padding: 0; }
+.home-seo li { margin: 5px 0; line-height: 1.35; }
+.home-seo a { color: #0055a4; text-decoration: none; } .home-seo a:hover { text-decoration: underline; }
+.home-seo .hs-all { margin: 22px 0 0; font-weight: 600; }
+@media (max-width: 900px) { .home-seo .hs-cols { grid-template-columns: 1fr; } .home-seo { padding: 32px 16px 40px; } }

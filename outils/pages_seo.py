@@ -607,6 +607,27 @@ def build_plan():
                                    "".join(b), og_type="website", crumbs=[]))
 
 
+def build_home():
+    """Bloc de liens lisible par Google sous l'écran d'accueil (index.html, entre les marques <!-- home-seo -->).
+    app.js (viewHome) le replace sous le tampon ; ailleurs il est retiré de la page."""
+    col = lambda t, items: f'<div class="hs-col"><h3>{esc(t)}</h3><ul>' + "".join(f'<li><a href="{h}">{esc(n)}</a></li>' for h, n in items) + "</ul></div>"
+    html = ('<section class="home-seo" id="home-seo" aria-labelledby="hs-t"><div class="hs-in">'
+            '<h2 id="hs-t">Présidentielle 2027 : comprendre les candidats et leurs programmes</h2>'
+            '<p class="hs-lead">Choisir 1 candidat aide à comprendre la politique française avant l\'élection présidentielle de 2027 : '
+            'une fiche claire chaque jour, des quizz, les programmes des candidats comparés thème par thème et des guides pratiques '
+            'pour aller voter. Gratuit, neutre et sourcé.</p><div class="hs-cols">'
+            + col("Guides pratiques", PRATIQUES)
+            + col("Comparer les programmes", [("programmes/", "Tous les thèmes")] + [(f"programmes/{s}.html", n) for s, n, *_r in THEME_PAGES.values()])
+            + col("Les candidats", [(f'candidats/{c["id"]}.html', c["name"]) for c in active_candidates()])
+            + '</div><p class="hs-all"><a href="plan-du-site.html">Toutes les fiches pour comprendre la politique →</a></p></div></section>')
+    f = P("index.html")
+    src = open(f, encoding="utf-8").read()
+    new = re.sub(r"<!-- home-seo -->.*?<!-- home-seo -->", lambda m: "<!-- home-seo -->" + html + "<!-- home-seo -->", src, flags=re.S)
+    if new != src:
+        open(f, "w", encoding="utf-8").write(new)
+        print("index.html : liens de l'accueil mis à jour.")
+
+
 def write_all():
     old_lastmod = {}
     if os.path.exists(P("sitemap.xml")):
@@ -645,4 +666,5 @@ if __name__ == "__main__":
     build_programmes()
     build_pratiques()
     build_plan()
+    build_home()
     write_all()
