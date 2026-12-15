@@ -150,3 +150,8 @@ paliers, demandée) ; pastille du compte : contour vert connecté, rouge déconn
 - Statuts normalisés (status_kind / STATUTS) : envisagée, déclarée, investi(e)/désigné(e), a renoncé, validée (`validated: true` dans update.json quand le Conseil constitutionnel publie la liste).
 - Chaque source de position affiche son type (proof_kind) et ⚠️ si ancienne (is_old : « 2022 » dans le titre ou plus d'un an). Case vide = « Position non documentée » (NODOC).
 - `historique.html` : journal public daté, calculé par comparaison avec l'instantané `outils/positions_historique.json` à chaque lancement de pages_seo.py (ne pas effacer ce fichier).
+## Plus de page d'accueil (16/12/2026, demande de l'utilisateur : promo en double et trop de liens)
+- L'adresse du site (`#/` ou sans `#`) ouvre directement « Aujourd'hui » (route() : nav = name || 'today'). viewHome supprimée ; le tampon, le Père Noël et la carte du livre animée ne s'affichent plus (fonctions startHero, runSanta… restées dans app.js mais inutilisées).
+- index.html : seul le bloc `<!-- home-seo -->` (liens lisibles par Google, écrit par pages_seo.py) reste dans #view avant le chargement des scripts ; « Aujourd'hui » le remplace.
+- Menu : ajout de « ⚖️ Comparateur » (comparateur/) et « 🗓️ Voter en 2027 » (`#/voter`, viewVoter : guides pratiques en cartes). Onglet « ⚖️ Comparateur (gratuit) » dans Candidats et programmes.
+

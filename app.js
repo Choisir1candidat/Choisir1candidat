@@ -6,8 +6,7 @@ document.addEventListener('touchstart', function () {}, { passive: true });
 const C = window.CURRICULUM;
 const K = window.CANDIDATES;
 const $view = document.getElementById('view');
-// Liens de l’accueil lisibles par Google (écrits dans index.html par outils/pages_seo.py) : replacés sous le tampon par viewHome.
-const HOME_SEO = document.getElementById('home-seo');
+// Liens lisibles par Google (écrits dans index.html par outils/pages_seo.py) : affichés avant le chargement des scripts, puis remplacés par « Aujourd’hui ».
 const DAY = 86400000;
 
 /* ---------- Utilitaires ---------- */
@@ -1165,7 +1164,7 @@ function viewCandidates(sel, pos) {
   if (typeof sel === 'string' || (sel === undefined && !pos)) { const [m, th] = String(sel || '').split('/'); candMode = m === 'programmes' ? 'compare' : 'list'; if (th && K.themes.some((t) => t.id === th)) candTheme = th; sel = null; }
   const tab = (id, label) => `<button data-mode="${id}" class="tab ${candMode === id ? 'on' : ''}">${label}</button>`;
   let h = `<h1>🗳️ Candidats et programmes</h1><details class="disclaimer"><summary class="muted small">ⓘ Positions estimées d'après les déclarations publiques · mises à jour chaque jour · données au ${esc(new Date(K.updatedAt).toLocaleDateString('fr-FR'))}</summary><p class="muted small">${esc(K.disclaimer)}</p></details>
-    <div class="tabs">${tab('list', `👤 Fiches des candidats (${K.officialCount || runningCands().length + (K.others || []).length})`)}${tab('compare', PREMIUM ? '📋 Programmes' : '🔒 Programmes')}</div>`;
+    <div class="tabs">${tab('list', `👤 Fiches des candidats (${K.officialCount || runningCands().length + (K.others || []).length})`)}${tab('compare', PREMIUM ? '📋 Programmes' : '🔒 Programmes')}<a class="tab tab-link" href="comparateur/">⚖️ Comparateur (gratuit)</a></div>`;
   if (!PREMIUM && (pos || (!sel && candMode === 'compare'))) {
     h += premiumLock('Les programmes des candidats thème par thème sont réservés aux membres premium');
   } else if (pos) {
@@ -2082,41 +2081,6 @@ function mobileBookBar() {
   document.body.appendChild(bar);
 }
 
-/* ---------- Page d'accueil ---------- */
-function viewHome() {
-  document.body.classList.add('landing');
-  setTimeout(updateAccountUI, 0);
-  // Accueil déjà écrit dans index.html (15/12/2026, vitesse : le titre s’affiche avant le chargement des scripts) : on le complète et on l’anime.
-  const pre = $view.querySelector('.landing-hero[data-static]');
-  if (pre) {
-    pre.removeAttribute('data-static');
-    if (SUPPORT_URL) pre.querySelector('.sub').insertAdjacentHTML('afterend', `<a class="hero-promo${xmasOn() ? ' hp3d' : ''}" href="soutenir.html">${heroBookInner()}</a>`);
-    if (HOME_SEO) $view.appendChild(HOME_SEO);
-    startHero(pre);
-    return;
-  }
-  // Déjà affiché (ex. : synchronisation du compte qui relance le routeur) : on ne redessine pas, sinon le tampon retombe une 2e fois.
-  if ($view.querySelector('.landing-hero')) return;
-  // Même contenu que la copie écrite dans index.html (section data-static) : modifier les deux ensemble.
-  $view.innerHTML = `<section class="landing-hero stamped">
-    <div class="hero-text">
-      <div class="flag"></div>
-      <div class="stamp" role="note" aria-label="Mis à jour pour l'élection présidentielle 2027"><div class="stamp-in">
-        <span class="st-top">★ Mis à jour ★</span><span class="st-main">Présidentielle</span><span class="st-year">2027</span><span class="st-bot">18 avril · 2 mai</span></div></div>
-      <h1>Choisir 1 candidat</h1>
-      <p class="tagline">Mieux comprendre pour mieux choisir.</p>
-      <p class="tagline-sub">Comprends et compare les propositions des candidats, avec une source vérifiable pour chaque position. 5 minutes par jour suffisent.</p>
-      <a class="btn" href="#/today">Commencer →</a>
-      <nav class="hero-links" aria-label="Accès rapide"><a href="#/candidates">Les candidats</a><a href="comparateur/">Comparer les programmes</a><a href="comprendre/">Comprendre la politique</a><a href="#/quiz">Tester ses connaissances</a></nav>
-      <p class="sub">Présidentielle 2027 · une fiche par jour, neutre et sourcée · gratuit</p>
-      ${SUPPORT_URL ? `<a class="hero-promo${xmasOn() ? ' hp3d' : ''}" href="soutenir.html">${heroBookInner()}</a>` : ''}
-    </div>
-    <div class="hero-art" role="img" aria-label="Illustration du palais de l'Élysée"></div>
-    <div class="hero-foot">© 2026 Choisir 1 candidat · <a href="mentions-legales.html">Mentions légales</a></div>
-  </section>`;
-  if (HOME_SEO) $view.appendChild(HOME_SEO);
-  startHero($view.querySelector('.landing-hero'));
-}
 /* Carte du livre sur l'accueil. Pendant l'offre de Noël : à 3 s les clochettes sonnent (cloche qui s'agite sur la carte),
    à 5 s, quand le Père Noël sort de la cheminée, la carte se retourne et devient l'offre de Noël. */
 /* Pendant l'offre, la carte a deux faces déjà en place (recto : le livre, verso : l'offre de Noël), empilées dans la même case :
@@ -2501,21 +2465,40 @@ function renderSide() {
     ? '<a class="side-premium" href="#/account" title="Ton compte premium : tout le site est débloqué à vie"><span class="sp-crown" aria-hidden="true">★</span><span class="sp-txt"><small>Compte</small><strong>Premium</strong></span><span class="sp-emblem" aria-hidden="true">👑</span></a>'
     : (SUPPORT_URL ? supportBtn('side') : ''); // Bandeau du livre retiré de la colonne de gauche (04/12/2026).
 }
+/* ---------- Voter en 2027 (16/12/2026) : guides pratiques (pages statiques fabriquées par outils/pages_seo.py) ---------- */
+function viewVoter() {
+  const g = [
+    ['comment-fonctionne-election-presidentielle.html', '🗳️', 'Comment fonctionne l’élection présidentielle', 'Deux tours, majorité absolue, campagne, résultats : l’essentiel en 5 minutes.'],
+    ['presidentielle-2027-date-calendrier.html', '📅', 'Dates et calendrier 2027', `Premier tour le ${fmtLong(FIRST_ROUND)}, second tour deux semaines plus tard, et toutes les dates limites.`],
+    ['inscription-listes-electorales-2027.html', '✍️', 'S’inscrire sur les listes électorales', 'Jusqu’au 12 mars 2027 en général : en ligne, en mairie ou par courrier.'],
+    ['vote-procuration-2027.html', '🤝', 'Voter par procuration', 'Absent le jour du vote ? Quelqu’un de confiance vote à ta place.'],
+    ['parrainages-presidentielle-2027.html', '✒️', 'Les 500 parrainages', 'Pourquoi tous les candidats déclarés ne seront pas sur le bulletin.'],
+    ['candidats-presidentielle-2027.html', '👥', 'La liste des candidats', 'Candidats déclarés, statuts datés et ceux qui ont renoncé.'],
+    ['sondages-presidentielle-2027.html', '📊', 'Le dernier sondage', 'Avec sa notice officielle : institut, dates, échantillon, marge d’erreur.'],
+    ['historique.html', '📝', 'Journal des mises à jour', 'Ce qui change sur le site, daté : positions, candidatures, renoncements.'],
+  ];
+  $view.innerHTML = `<h1>🗓️ Voter en 2027</h1>
+    <p class="page-lead">ⓘ Tout ce qu’il faut savoir pour aller voter : dates, inscription, procuration, et comment l’élection fonctionne. Sources officielles.</p>
+    <div class="voter-grid">${g.map(([h, i, t, d]) => `<a class="card voter-card" href="${h}"><span class="vc-ico" aria-hidden="true">${i}</span><span><strong>${t}</strong><small>${d}</small></span></a>`).join('')}</div>
+    <p class="muted small">Pour comparer les candidats : <a href="comparateur/">le comparateur</a> · <a href="programmes/">les programmes par thème</a> · <a href="methodologie.html">notre méthode</a>.</p>`;
+}
 function route() {
   const [, name, ...rest] = (location.hash || '#/').split('/'); const arg = rest.join('/') || undefined;
   document.body.classList.remove('landing');
   // En quittant l'accueil (ex. bouton « Commencer »), on coupe net tous ses sons (tampon, oiseaux, Père Noël, carillon).
   try { if (name && fxCtx) { const c = fxCtx; fxCtx = null; c.close().catch(() => {}); } } catch (_) {}
-  if (!name) { viewHome(); document.title = 'Présidentielle 2027 : candidats, programmes et fiches · Choisir 1 candidat'; window.scrollTo(0, 0); main.scrollTop = 0; return; }
-    document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === name || (name === 'candidate' && a.dataset.nav === 'candidates')));
+  // Plus de page d’accueil séparée (16/12/2026) : l’adresse du site ouvre directement « Aujourd’hui ».
+  const nav = name || 'today';
+  document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav || (nav === 'candidate' && a.dataset.nav === 'candidates')));
   const views = { parcours: goParcours, today: viewToday, session: viewSession, weekly: viewWeekly, lesson: viewLesson, review: viewReview, program: viewProgram,
     candidates: viewCandidates, candidate: viewCandidate, position: viewPosition, decision: viewQuiz, journal: viewToday, settings: viewSettings,
-    listen: viewToday, night: viewToday, account: viewAccount, chrono: viewChrono, quiz: viewQuiz, match: viewMatch, sources: viewSources, contact: viewContact, institutions: viewInstitutions, glossaire: viewGlossary };
+    listen: viewToday, night: viewToday, account: viewAccount, chrono: viewChrono, quiz: viewQuiz, match: viewMatch, sources: viewSources, contact: viewContact, institutions: viewInstitutions, glossaire: viewGlossary, voter: viewVoter };
   (views[name] || viewToday)(arg && decodeURIComponent(arg));
   const back = document.getElementById('back-btn');
   // Bouton du haut : « ← Retour » sur les pages d'apprentissage (séances, bilans), « Quitter » dans les questionnaires.
   if (back) { back.hidden = !PARENT[name]; const quit = { review: 'Quitter la révision', chrono: 'Quitter le défi', match: 'Quitter le questionnaire' }[name];
     back.innerHTML = quit ? `<span class="arrow">✕</span> ${quit}` : '<span class="arrow">←</span> Retour'; back.classList.toggle('quit', !!quit); }
+  if (!name) { document.title = 'Présidentielle 2027 : candidats, programmes et fiches · Choisir 1 candidat'; main.scrollTop = 0; renderSide(); return; }
   document.title = (document.querySelector('#view h1')?.textContent || document.querySelector('#nav a.active')?.textContent || '').replace(/^[^\wÀ-ÿ«]+/, '').trim().slice(0, 60) + ' · Choisir 1 candidat';
   main.scrollTop = 0; renderSide();
 }
@@ -2526,7 +2509,7 @@ const HERO = {
   candidates: ['jaune', 'sacha', 'Comparer'], institutions: ['menthe', 'jeanne', 'Comprendre'],
   glossaire: ['violet', 'moussa', 'Les mots'], quiz: ['bleu', 'awa', 'S’entraîner'], review: ['bleu', 'awa', 'Réviser'],
   account: ['nuit', 'linh', 'Ton espace', true], settings: ['nuit', 'thomas', 'Ton espace'], contact: ['nuit', 'ines', 'Écris-nous', true],
-  sources: ['nuit', 'fatima', 'Vérifier'],
+  sources: ['nuit', 'fatima', 'Vérifier'], voter: ['menthe', 'karim', 'Voter'],
 };
 let heroSeen = '';
 function decorateHero() {

@@ -3000,3 +3000,15 @@ body:not(.landing) #view > .landing-hero[data-static], body:not(.landing) #view 
 .pos-srcs li { font-size: 13px; line-height: 1.35; padding-left: 12px; border-left: 2px solid var(--card-line, #d6e2f5); }
 .pos-srcs a { font-weight: 600; overflow-wrap: anywhere; }
 .pos-srcs small { display: block; color: var(--muted, #6b7280); font-size: 12px; }
+
+/* Sans page d'accueil (16/12/2026) : rubrique « Voter en 2027 » et lien du comparateur dans les onglets des candidats. */
+.voter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin: 16px 0; }
+.voter-card { display: flex; gap: 12px; align-items: flex-start; margin: 0; text-decoration: none; color: var(--text); transition: border-color .15s, transform .15s; }
+.voter-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+.voter-card .vc-ico { font-size: 26px; line-height: 1; }
+.voter-card strong { display: block; margin-bottom: 4px; }
+.voter-card small { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; }
+.tabs .tab-link { text-decoration: none; display: inline-flex; align-items: center; }
+.tabs:has(.tab-link) { grid-template-columns: repeat(3, 1fr); }
+.tabs .tab-link { justify-content: center; }
+@media (max-width: 760px) { .tabs:has(.tab-link) { grid-template-columns: 1fr 1fr; } .tabs .tab-link { grid-column: 1 / -1; } }
