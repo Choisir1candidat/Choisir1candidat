@@ -2990,3 +2990,6 @@ html.has-skin[data-theme="dark"] .chip.on { color: #1c1c1e; }
 .owner-stats .os-bars i { flex: 1; min-height: 2px; background: var(--accent, #0055a4); border-radius: 3px 3px 0 0; }
 .owner-stats .os-list { margin: 0; padding: 0; list-style: none; columns: 2 260px; column-gap: 24px; }
 .owner-stats .os-list li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--card-line, #d8e1ee); break-inside: avoid; font-size: 14px; }
+
+/* Accueil écrit dans index.html (vitesse) : caché si l’adresse mène ailleurs, le temps que les scripts affichent la bonne page. */
+body:not(.landing) #view > .landing-hero[data-static], body:not(.landing) #view > .home-seo { display: none; }
