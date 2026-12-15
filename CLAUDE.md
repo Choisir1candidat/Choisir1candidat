@@ -11,8 +11,13 @@ session (outil add_repo) et lire son CLAUDE.md avant tout travail important.
   (couches successives : les règles les plus récentes sont en fin de fichier), `data.js` (fiches + candidats : ligne `window.CURRICULUM`),
   `audio.js` (textes oraux des fiches), `glossary.js` (mots ajoutés, citations, schémas), `personnalites.js`, `diagrams.js`,
   `details.js`, `sources.js`, `update.json` (mise à jour quotidienne), `img/`, `lib/supabase.js`, `supabase/` (SQL + fonctions serveur).
-- Pages SEO statiques : `fiches/*.html` (titre + résumé seulement, sauf la fiche libre m1-02), `candidats/`, `soutenir.html`,
-  `mentions-legales.html`, `confidentialite.html`, `plan-du-site.html`, `sitemap.xml`.
+- Pages SEO statiques, **fabriquées par `python3 outils/pages_seo.py`** (ne pas les modifier à la main : relancer le programme
+  après tout changement de data.js ou de update.json) : `fiches/*.html` (résumé, points clés, vocabulaire, 3 questions de quizz,
+  sources ; texte complet seulement pour la fiche libre m1-02), `candidats/*.html`, `programmes/` (9 pages thème + accueil :
+  tous les candidats par ordre alphabétique), 5 pages pratiques à la racine (`presidentielle-2027-date-calendrier.html`,
+  `candidats-presidentielle-2027.html`, `inscription-listes-electorales-2027.html`, `vote-procuration-2027.html`,
+  `parrainages-presidentielle-2027.html` : textes et sources officielles dans le programme), `plan-du-site.html`, `sitemap.xml`
+  (avec `lastmod`, changé seulement si la page a changé). Écrites à la main : `soutenir.html`, `mentions-legales.html`, `confidentialite.html`.
 - **Après chaque modif CSS/JS : changer le `?v=` du fichier dans `index.html`** (anti-cache).
 - CSP : scripts uniquement depuis le site ; images seulement `self`, `data:` et `upload.wikimedia.org`.
 
@@ -78,6 +83,7 @@ session (outil add_repo) et lire son CLAUDE.md avant tout travail important.
 ## Mise à jour quotidienne
 Une tâche planifiée Claude modifie seulement `update.json` chaque matin (candidats, positions sourcées, actualités, `quizAdds` /
 `quizFixes` sans jamais remplacer la liste `quizzes`). Aucun sondage dans les actualités ; garder les 20 dernières.
+Quand les candidats changent, relancer ensuite `python3 outils/pages_seo.py` pour que les pages lues par Google suivent.
 - **Retraits de candidature (à surveiller chaque jour)** : quand un candidat renonce (source fiable), le signaler. Candidat avec fiche
   (`candidates.candidates`) : le garder et ajouter `withdrawn` (texte court, ex. « a renoncé le 12 déc. 2026 et soutient X »),
   `withdrawnDate` (AAAA-MM-JJ) et `withdrawnUrl` (source). Autre candidat : le retirer de `others` et l'ajouter à `candidates.withdrawn`

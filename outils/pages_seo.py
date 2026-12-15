@@ -1,0 +1,648 @@
+#!/usr/bin/env python3
+"""Fabrique les pages statiques lues par Google, à partir des données du site.
+
+À lancer depuis le dossier du site :  python3 outils/pages_seo.py
+Refait : fiches/*.html, candidats/*.html, programmes/*.html, les 5 pages pratiques,
+plan-du-site.html et sitemap.xml (avec la date de dernière modification de chaque page).
+Données lues : data.js (fiches, candidats) et update.json (candidats mis à jour chaque jour).
+"""
+import datetime
+import html
+import json
+import os
+import re
+
+SITE = "https://choisir1candidat.fr/"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TODAY = datetime.date.today().isoformat()
+CSS_V = "202612151200"
+
+
+def P(*parts):
+    return os.path.join(ROOT, *parts)
+
+
+def esc(s):
+    return html.escape(str(s or ""), quote=True)
+
+
+def txt(s):
+    """Texte simple : échappé, **gras** rendu, « 2nd » écrit « second »."""
+    s = re.sub(r"\b2nd(e?)\b", lambda m: "second" + m.group(1), str(s or ""))
+    s = esc(s)
+    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
+
+
+def plain(s):
+    s = re.sub(r"\b2nd(e?)\b", lambda m: "second" + m.group(1), str(s or ""))
+    return re.sub(r"\*\*(.+?)\*\*", r"\1", s)
+
+
+def load_js(name):
+    s = open(P("data.js"), encoding="utf-8").read()
+    m = re.search(r"window\." + name + r"\s*=\s*", s)
+    obj, _ = json.JSONDecoder().raw_decode(s[m.end():])
+    return obj
+
+
+CUR = load_js("CURRICULUM")
+CAND = load_js("CANDIDATES")
+try:
+    UPD = json.load(open(P("update.json"), encoding="utf-8"))
+    if UPD.get("candidates", {}).get("candidates"):
+        CAND = UPD["candidates"]
+except Exception:
+    UPD = {}
+
+LESSONS = CUR["lessons"]
+NUM = {l["id"]: i + 1 for i, l in enumerate(LESSONS)}
+FREE = {LESSONS[0]["id"]}
+MODULES = {m["id"]: m for m in CUR["modules"]}
+FIRST = CUR.get("firstRound", "2027-04-18")
+SECOND = CUR.get("secondRound", "2027-05-02")
+
+MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
+        "septembre", "octobre", "novembre", "décembre"]
+
+
+def date_fr(iso):
+    d = datetime.date.fromisoformat(iso[:10])
+    return f"{'1er' if d.day == 1 else d.day} {MOIS[d.month - 1]} {d.year}"
+
+
+CAND_DATE = date_fr(CAND.get("updatedAt", TODAY))
+
+# Pages « thème » : une par thème des candidats (même ordre, mêmes textes que l'appli).
+THEME_PAGES = {
+    "economie": ("impots-budget-dette", "Impôts, budget et dette", "Économie", ["dette", "impôt", "budget", "dépense", "déficit", "fiscal"]),
+    "travail": ("retraites-salaires-travail", "Retraites, salaires et travail", "Économie", ["retraite", "salaire", "emploi", "chômage", "travail", "pouvoir d'achat", "syndicat"]),
+    "immigration": ("immigration", "Immigration", "Société", ["immigr", "asile", "intégration", "nationalité"]),
+    "securite": ("securite-justice", "Sécurité et justice", "Société", ["sécurité", "justice", "police", "prison", "délinqu"]),
+    "services": ("sante-ecole", "Santé et école", "Société", ["santé", "hôpital", "école", "éducation", "médec"]),
+    "ecologie": ("ecologie-energie", "Écologie et énergie", "Écologie", ["climat", "énergie", "nucléaire", "écolog", "agricult", "renouvel"]),
+    "europe": ("europe", "Europe", "International", ["europ", "union"]),
+    "international": ("defense-international", "Défense et international", "International", ["défense", "armée", "ukraine", "otan", "monde", "chine", "états-unis", "afrique"]),
+    "institutions": ("institutions-democratie", "Institutions et démocratie", "Institutions", ["président", "assemblée", "constitution", "référendum", "49", "proportionnelle", "sénat", "parlement"]),
+}
+
+PRATIQUES = [
+    ("presidentielle-2027-date-calendrier.html", "Présidentielle 2027 : dates et calendrier"),
+    ("candidats-presidentielle-2027.html", "Liste des candidats à la présidentielle 2027"),
+    ("inscription-listes-electorales-2027.html", "S'inscrire sur les listes électorales pour 2027"),
+    ("vote-procuration-2027.html", "Voter par procuration en 2027"),
+    ("parrainages-presidentielle-2027.html", "Les 500 parrainages : comment un candidat se qualifie"),
+]
+
+# ---------------------------------------------------------------- gabarit commun
+
+INLINE_CSS = (
+    "body{overflow:auto} .wrap{max-width:820px;margin:0 auto;padding:24px 20px 60px} .cta{display:inline-block;margin:18px 0}"
+    " .wrap h2{margin-top:28px} .wrap li{margin:4px 0} .seo-nav{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 18px;font-size:.92em}"
+    " .pos{border-top:1px solid var(--card-line,#d8e1ee);padding:12px 0} .pos h3{margin:0 0 2px;font-size:1.05em} .pos .muted{margin:0 0 6px}"
+    " .faq dt{font-weight:600;margin-top:12px} .faq dd{margin:4px 0 0} table.cal{border-collapse:collapse;width:100%}"
+    " table.cal td,table.cal th{border-bottom:1px solid var(--card-line,#d8e1ee);padding:8px 6px;text-align:left;vertical-align:top}"
+    " details{margin:8px 0} summary{cursor:pointer}"
+)
+
+BANNER = ('<a class="site-banner" href="{r}index.html" aria-label="Choisir 1 candidat · accueil"><span class="sb-art" '
+          'style="background-image:url(\'{r}img/elysee.svg\')"></span><span class="sb-fade"></span><span class="sb-text">'
+          '<span class="flag"></span><strong>Choisir 1 candidat</strong><span>Mieux comprendre pour mieux choisir.</span></span>'
+          '<span class="sb-stamp" aria-hidden="true"><span class="stamp-in"><span class="st-top">★ Mis à jour ★</span>'
+          '<span class="st-main">Présidentielle</span><span class="st-year">2027</span></span></span></a>')
+
+
+def nav(r):
+    links = [("presidentielle-2027-date-calendrier.html", "Calendrier 2027"),
+             ("candidats-presidentielle-2027.html", "Les candidats"),
+             ("programmes/", "Comparer les programmes"),
+             ("inscription-listes-electorales-2027.html", "S'inscrire pour voter"),
+             ("vote-procuration-2027.html", "Procuration"),
+             ("plan-du-site.html", "Toutes les fiches")]
+    return '<nav class="seo-nav small">' + "".join(f'<a href="{r}{h}">{esc(t)}</a>' for h, t in links) + "</nav>"
+
+
+def page(path, title, desc, body, og_type="article", jsonld=None, crumbs=None, noindex=False, extra_head=""):
+    depth = path.count("/")
+    r = "../" * depth
+    url = SITE + (path[:-10] if path.endswith("index.html") else path)
+    ld = list(jsonld or [])
+    trail = [("Accueil", SITE)] + (crumbs or []) + ([(title, url)] if crumbs is not None else [])
+    if crumbs is not None:
+        ld.append({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(trail)]})
+    head = (
+        '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        f"<title>{esc(title)} · Choisir 1 candidat</title><meta name=\"description\" content=\"{esc(desc)}\">"
+        + ('<meta name="robots" content="noindex, follow">' if noindex else f'<link rel="canonical" href="{url}">')
+        + f'\n<link rel="icon" href="{r}img/icon.png"><link rel="stylesheet" href="{r}styles.css?v={CSS_V}">\n'
+        f"<style>{INLINE_CSS}</style>"
+        f'<meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">'
+        f'<meta property="og:url" content="{url}"><meta property="og:type" content="{og_type}">'
+        f'<meta property="og:image" content="{SITE}img/partage.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+        '<meta property="og:image:alt" content="Choisir 1 candidat : comprendre la politique française avant la présidentielle 2027">'
+        '<meta property="og:site_name" content="Choisir 1 candidat"><meta property="og:locale" content="fr_FR"><meta name="twitter:card" content="summary_large_image">'
+        + "".join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False).replace("</", "<\\/") + "</script>" for x in ld)
+        + extra_head + "\n</head>\n"
+    )
+    foot = (f'<hr>{nav(r)}<p class="small muted">© 2026 Choisir 1 candidat · <a href="{r}mentions-legales.html">Mentions légales</a> · '
+            f'<a href="{r}confidentialite.html">Confidentialité</a> · <a href="{r}plan-du-site.html">Plan du site</a></p>')
+    return head + "<body>" + BANNER.format(r=r) + '<div class="wrap">\n' + nav(r) + body + foot + "</div></body></html>\n"
+
+
+PUBLISHER = {"@type": "Organization", "name": "Choisir 1 candidat", "url": SITE, "logo": SITE + "img/icon.png"}
+OUT = {}  # chemin -> contenu
+
+
+def emit(path, content, index=True):
+    OUT[path] = (content, index)
+
+
+def sources_html(srcs):
+    if not srcs:
+        return ""
+    items = []
+    for s in srcs:
+        if isinstance(s, str):
+            s = {"url": s, "name": s.split("//")[-1].rstrip("/")} if s.startswith("http") else {"name": s}
+        if s.get("url"):
+            items.append(f'<li><a href="{esc(s["url"])}" rel="noopener">{esc(s.get("name") or s["url"])}</a></li>')
+        elif s.get("name"):
+            items.append(f"<li>{esc(s['name'])}</li>")
+    return ('<h2>Sources</h2><ul class="small">' + "".join(items) + "</ul>") if items else ""
+
+
+def lesson_link(l, r="../"):
+    return f'<a href="{r}fiches/{l["id"]}.html">Fiche {NUM[l["id"]]} · {esc(l["title"])}</a>'
+
+
+# ---------------------------------------------------------------- fiches
+
+
+def theme_for_lesson(l):
+    t = (l["title"] + " " + l.get("teaser", "")).lower()
+    best = None
+    for tid, (slug, name, disc, kws) in THEME_PAGES.items():
+        score = sum(1 for k in kws if k in t)
+        if score and (best is None or score > best[0]):
+            best = (score, tid)
+    return best[1] if best else None
+
+
+def build_fiches():
+    for i, l in enumerate(LESSONS):
+        lid, n = l["id"], NUM[l["id"]]
+        mod = MODULES.get(l["module"], {})
+        b = [f'<p class="muted small">Fiche n° {n} · {esc(l.get("discipline"))} · semaine {l.get("week")} · {l.get("minutes", 10)} min</p>'
+             f'<h1>{esc(l["title"])}</h1><p class="lead">{txt(l.get("teaser"))}</p>']
+        if lid in FREE and l.get("body"):
+            b.append("".join(f"<p>{txt(p)}</p>" for p in l["body"]))
+        if l.get("keyPoints"):
+            b.append('<div class="card"><h2 class="box-title">📌 À retenir</h2><ul>' + "".join(f"<li>{txt(k)}</li>" for k in l["keyPoints"]) + "</ul></div>")
+        if lid in FREE and l.get("debate"):
+            b.append(f'<div class="card"><h2 class="box-title">💬 Le débat</h2><p>{txt(l["debate"])}</p></div>')
+        if l.get("terms"):
+            b.append('<div class="card"><h2 class="box-title">📖 Vocabulaire</h2>' + "".join(
+                f'<p><strong>{esc(t["term"])}</strong> : {txt(t["definition"])}</p>' for t in l["terms"]) + "</div>")
+        qs = l.get("quizzes") or []
+        if qs:
+            items = []
+            for q in qs[:3]:
+                ch = q.get("choices") or []
+                a = q.get("answer", 0)
+                good = ch[a] if 0 <= a < len(ch) else ""
+                items.append(f'<li><p><strong>{txt(q["question"])}</strong></p><p class="small">' + " · ".join(
+                    f"{chr(65 + k)}) {txt(c)}" for k, c in enumerate(ch)) + f'</p><details><summary>Voir la réponse</summary><p>{chr(65 + a)}) {txt(good)}. {txt(q.get("explanation"))}</p></details></li>')
+            more = f" (et {len(qs) - 3} autres dans l'appli)" if len(qs) > 3 else ""
+            b.append(f'<h2>🧩 Teste-toi{more}</h2><ol>' + "".join(items) + "</ol>")
+        if l.get("reflection"):
+            b.append(f'<p><strong>Pour réfléchir :</strong> {txt(l["reflection"])}</p>')
+        if lid not in FREE:
+            b.append('<div class="card fiche-locked"><h2 class="box-title">🔒 Le texte complet de la fiche</h2><p>Le texte complet et la lecture audio sont '
+                     "réservés aux membres premium. Sans compte premium, le parcours guidé gratuit débloque jusqu'à 5 nouvelles fiches par semaine, "
+                     "et la première fiche est en accès libre.</p></div>")
+        b.append(f'<a class="btn big cta" href="../index.html#/lesson/{lid}">Ouvrir la fiche sur le site →</a>')
+        tid = theme_for_lesson(l)
+        if tid:
+            slug, name = THEME_PAGES[tid][:2]
+            b.append(f'<p>👉 Ce que proposent les candidats : <a href="../programmes/{slug}.html">{esc(name)} : les programmes 2027 comparés</a></p>')
+        b.append(sources_html(l.get("sources")))
+        same = [x for x in LESSONS if x["module"] == l["module"] and x["id"] != lid][:8]
+        nb = []
+        if i > 0:
+            nb.append("← " + lesson_link(LESSONS[i - 1]))
+        if i < len(LESSONS) - 1:
+            nb.append(lesson_link(LESSONS[i + 1]) + " →")
+        b.append(f'<p class="small">{" · ".join(nb)}</p>')
+        if same:
+            b.append(f'<h2>Dans le même thème : {esc(mod.get("title"))}</h2><ul>' + "".join(f"<li>{lesson_link(x)}</li>" for x in same) + "</ul>")
+        ld = [{"@context": "https://schema.org", "@type": "LearningResource", "name": l["title"], "headline": l["title"],
+               "description": plain(l.get("teaser")), "url": f"{SITE}fiches/{lid}.html", "inLanguage": "fr",
+               "learningResourceType": "Fiche de cours", "educationalLevel": "Grand public", "timeRequired": f"PT{l.get('minutes', 10)}M",
+               "isAccessibleForFree": lid in FREE, "publisher": PUBLISHER,
+               "isPartOf": {"@type": "WebSite", "name": "Choisir 1 candidat", "url": SITE}, "about": l.get("discipline"),
+               "teaches": [plain(k) for k in l.get("keyPoints", [])]}]
+        desc = plain(l.get("teaser"))
+        if l.get("keyPoints"):
+            desc = (desc + " À retenir : " + plain(l["keyPoints"][0]))[:300]
+        emit(f"fiches/{lid}.html", page(f"fiches/{lid}.html", f'{l["title"]} · Fiche n° {n}', desc, "".join(b), jsonld=ld,
+                                        crumbs=[("Toutes les fiches et les candidats", SITE + "plan-du-site.html")]))
+    # Anciennes fiches fusionnées ou retirées : page qui renvoie vers le plan du site, non indexée.
+    for f in sorted(os.listdir(P("fiches"))):
+        lid = f[:-5]
+        if f.endswith(".html") and lid not in NUM:
+            body = ('<h1>Cette fiche a été refondue</h1><p>Son contenu a été intégré à d\'autres fiches du programme.</p>'
+                    '<a class="btn big cta" href="../plan-du-site.html">Voir toutes les fiches →</a>')
+            emit(f"fiches/{f}", page(f"fiches/{f}", "Fiche refondue", "Cette fiche a été intégrée à d'autres fiches du programme.", body,
+                                     noindex=True, extra_head='<meta http-equiv="refresh" content="0; url=../plan-du-site.html">'), index=False)
+
+
+# ---------------------------------------------------------------- candidats
+
+def active_candidates():
+    return sorted([c for c in CAND["candidates"] if not c.get("withdrawn")], key=lambda c: c["id"])
+
+
+def build_candidats():
+    themes = CAND["themes"]
+    actives = active_candidates()
+    ids = {c["id"] for c in CAND["candidates"]}
+    for c in CAND["candidates"]:
+        cid = c["id"]
+        b = [f'<h1>{esc(c["name"])} : programme et positions pour la présidentielle 2027</h1>'
+             f'<p class="muted">{esc(c.get("party"))} · {esc(c.get("family"))} · {txt(c.get("status"))}</p>']
+        if c.get("withdrawn"):
+            b.append(f'<div class="card"><p><strong>A renoncé :</strong> {txt(c["withdrawn"])}</p></div>')
+        b.append(f'<p>{txt(c.get("bio"))}</p><h2>Positions par thème</h2>')
+        known = 0
+        for t in themes:
+            slug, name = THEME_PAGES.get(t["id"], (None, t["title"]))[:2]
+            p = c.get("positions", {}).get(t["id"])
+            link = f' <a class="small" href="../programmes/{slug}.html">Comparer avec les autres candidats →</a>' if slug else ""
+            if p:
+                known += 1
+                b.append(f'<div class="pos"><h3>{esc(t["title"])}</h3><p>{txt(p)}{link}</p></div>')
+        if not known:
+            b.append("<p>Ses positions ne sont pas encore connues avec assez de certitude : elles seront ajoutées dès la publication de son programme.</p>")
+        missing = [t["title"] for t in themes if not c.get("positions", {}).get(t["id"])]
+        if known and missing:
+            b.append(f'<p class="small muted">Pas encore de position connue avec assez de certitude sur : {esc(", ".join(missing))}.</p>')
+        if c.get("programUrl"):
+            b.append(f'<p>Site officiel : <a href="{esc(c["programUrl"])}" rel="noopener nofollow">{esc(c["programUrl"].split("//")[-1].rstrip("/"))}</a></p>')
+        b.append(f'<p class="small muted">{esc(CAND.get("disclaimer", "").split(" : vérifie")[0])}.</p>')
+        b.append('<a class="btn big cta" href="../index.html#/quiz">Faire le questionnaire « De quel candidat suis-je proche ? » →</a>')
+        b.append('<h2>Les autres candidats</h2><ul>' + "".join(
+            f'<li><a href="{x["id"]}.html">{esc(x["name"])}</a> ({esc(x.get("party"))})</li>' for x in actives if x["id"] != cid) + "</ul>")
+        ld = [{"@context": "https://schema.org", "@type": "ProfilePage", "name": f'{c["name"]} : programme présidentielle 2027',
+               "url": f"{SITE}candidats/{cid}.html", "inLanguage": "fr", "dateModified": CAND.get("updatedAt"),
+               "mainEntity": {"@type": "Person", "name": c["name"], "description": plain(c.get("bio")),
+                              "affiliation": {"@type": "Organization", "name": c.get("party")}}}]
+        desc = f'{c["name"]} ({c.get("party")}) : ses positions pour la présidentielle 2027, thème par thème (impôts, retraites, immigration, sécurité, écologie, Europe…). Neutre et sourcé.'
+        emit(f"candidats/{cid}.html", page(f"candidats/{cid}.html", f'{c["name"]} : programme présidentielle 2027', desc, "".join(b),
+                                          og_type="profile", jsonld=ld, crumbs=[("Liste des candidats", SITE + "candidats-presidentielle-2027.html")]))
+    # Anciennes pages de candidats qui ne sont plus dans la liste.
+    wd = {w["name"].split()[-1].lower(): w for w in CAND.get("withdrawn", [])}
+    for f in sorted(os.listdir(P("candidats"))):
+        cid = f[:-5]
+        if not f.endswith(".html") or cid in ids:
+            continue
+        w = next((v for k, v in wd.items() if k.replace("-", "") in cid), None)
+        if w:
+            body = (f'<h1>{esc(w["name"])} : a renoncé à la présidentielle 2027</h1><p class="muted">{esc(w.get("party"))}</p>'
+                    f'<p>{esc(w["name"])} {txt(w.get("note"))}. <a href="{esc(w.get("url"))}" rel="noopener">Source</a></p>'
+                    '<a class="btn big cta" href="../candidats-presidentielle-2027.html">Voir la liste des candidats →</a>')
+            emit(f"candidats/{f}", page(f"candidats/{f}", f'{w["name"]} : a renoncé à la présidentielle 2027',
+                                       f'{w["name"]} ne sera pas candidat à la présidentielle 2027 : {plain(w.get("note"))}.', body,
+                                       crumbs=[("Liste des candidats", SITE + "candidats-presidentielle-2027.html")]))
+        else:
+            body = ('<h1>Ce candidat ne figure plus dans notre liste</h1>'
+                    '<a class="btn big cta" href="../candidats-presidentielle-2027.html">Voir la liste des candidats →</a>')
+            emit(f"candidats/{f}", page(f"candidats/{f}", "Candidat retiré de la liste", "Ce candidat ne figure plus dans la liste.", body,
+                                       noindex=True, extra_head='<meta http-equiv="refresh" content="0; url=../candidats-presidentielle-2027.html">'), index=False)
+
+
+# ---------------------------------------------------------------- programmes (pages thème)
+
+def related_lessons(tid, limit=6):
+    slug, name, disc, kws = THEME_PAGES[tid]
+    scored = []
+    for l in LESSONS:
+        t = (l["title"] + " " + l.get("teaser", "")).lower()
+        s = sum(2 for k in kws if k in t) + (1 if l.get("discipline") == disc else 0)
+        if s >= 2:
+            scored.append((-s, NUM[l["id"]], l))
+    return [x[2] for x in sorted(scored, key=lambda x: (x[0], x[1]))[:limit]]
+
+
+def build_programmes():
+    actives = active_candidates()
+    themes = {t["id"]: t for t in CAND["themes"]}
+    hub = []
+    for tid, (slug, name, disc, kws) in THEME_PAGES.items():
+        if tid not in themes:
+            continue
+        b = [f"<h1>{esc(name)} : ce que proposent les candidats à la présidentielle 2027</h1>",
+             f'<p class="lead">Les propositions de chaque candidat sur le thème « {esc(themes[tid]["title"])} », présentées de la même façon '
+             f"et par ordre alphabétique. Situation au {CAND_DATE}.</p>",
+             '<p class="small muted">Les positions résument des prises de parole et des programmes connus, en attendant les programmes officiels de 2027 ; '
+             "elles ne sont pas validées par les candidats. Une absence signifie que la position n'est pas connue avec assez de certitude.</p>"]
+        known = 0
+        for c in actives:
+            p = c.get("positions", {}).get(tid)
+            known += bool(p)
+            b.append(f'<div class="pos"><h3><a href="../candidats/{c["id"]}.html">{esc(c["name"])}</a></h3>'
+                     f'<p class="muted small">{esc(c.get("party"))} · {esc(c.get("family"))}</p>'
+                     + (f"<p>{txt(p)}</p>" if p else '<p class="muted">Pas encore de position connue avec assez de certitude.</p>') + "</div>")
+        rel = related_lessons(tid)
+        if rel:
+            b.append("<h2>Comprendre le sujet avant de choisir</h2><ul>" + "".join(f"<li>{lesson_link(l)}</li>" for l in rel) + "</ul>")
+        b.append('<a class="btn big cta" href="../index.html#/quiz">De quel candidat suis-je proche ? Faire le questionnaire →</a>')
+        b.append("<h2>Les autres thèmes</h2><ul>" + "".join(
+            f'<li><a href="{s2}.html">{esc(n2)}</a></li>' for t2, (s2, n2, *_r) in THEME_PAGES.items() if t2 != tid) + "</ul>")
+        title = f"{name} : les programmes des candidats 2027 comparés"
+        desc = f"{name} : ce que proposent les {len(actives)} candidats à la présidentielle 2027, côte à côte et par ordre alphabétique. Gratuit, neutre, mis à jour le {CAND_DATE}."
+        ld = [{"@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc, "inLanguage": "fr",
+               "dateModified": CAND.get("updatedAt"), "url": f"{SITE}programmes/{slug}.html", "publisher": PUBLISHER, "author": PUBLISHER}]
+        emit(f"programmes/{slug}.html", page(f"programmes/{slug}.html", title, desc, "".join(b), jsonld=ld,
+                                            crumbs=[("Comparer les programmes", SITE + "programmes/")]))
+        hub.append((slug, name, known))
+    b = ["<h1>Comparer les programmes des candidats à la présidentielle 2027</h1>",
+         f'<p class="lead">Thème par thème, ce que proposent les {len(actives)} candidats suivis par le site, présentés de la même façon et par ordre alphabétique. '
+         f"Situation au {CAND_DATE}.</p><ul>"]
+    b += [f'<li><a href="{s}.html">{esc(n)}</a> <span class="small muted">({k} candidats avec une position connue)</span></li>' for s, n, k in hub]
+    b.append("</ul><h2>Les candidats</h2><ul>" + "".join(
+        f'<li><a href="../candidats/{c["id"]}.html">{esc(c["name"])}</a> ({esc(c.get("party"))})</li>' for c in actives) + "</ul>")
+    b.append('<a class="btn big cta" href="../index.html#/candidates">Voir les candidats dans l\'appli →</a>')
+    desc = "Retraites, impôts, immigration, sécurité, écologie, Europe… : les programmes des candidats à la présidentielle 2027 comparés thème par thème. Gratuit et neutre."
+    emit("programmes/index.html", page("programmes/index.html", "Comparer les programmes des candidats à la présidentielle 2027", desc, "".join(b),
+                                       og_type="website", crumbs=[]))
+
+
+# ---------------------------------------------------------------- pages pratiques
+
+SRC_INSCR = "https://www.service-public.gouv.fr/particuliers/vosdroits/F34240"
+SRC_VERIF = "https://www.service-public.gouv.fr/particuliers/vosdroits/R51788"
+SRC_PROC = "https://www.service-public.gouv.fr/particuliers/vosdroits/F1604"
+SRC_MAPROC = "https://www.service-public.gouv.fr/particuliers/vosdroits/R58939"
+SRC_LOI62 = "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000684037"
+SRC_CC22 = "https://presidentielle2022.conseil-constitutionnel.fr/les-parrainages/parrainages-les-regles/en-resume.html"
+SRC_CC22_QUI = "https://presidentielle2022.conseil-constitutionnel.fr/les-candidats/parrainer-un-candidat/qui-peut-parrainer-un-candidat.html"
+SRC_CC22_PUB = "https://presidentielle2022.conseil-constitutionnel.fr/les-parrainages/parrainages-les-regles/publication-des-noms-des-parrains.html"
+
+
+def faq_block(items):
+    html_ = '<h2>Questions fréquentes</h2><dl class="faq">' + "".join(f"<dt>{esc(q)}</dt><dd>{a}</dd>" for q, a in items) + "</dl>"
+    ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"<[^>]+>", "", a)}} for q, a in items]}
+    return html_, ld
+
+
+def src_list(items):
+    return '<h2>Sources officielles</h2><ul class="small">' + "".join(f'<li><a href="{u}" rel="noopener">{esc(n)}</a></li>' for n, u in items) + "</ul>"
+
+
+def fiche_links(ids):
+    ls = [l for l in LESSONS if l["id"] in ids]
+    return ("<h2>Pour aller plus loin</h2><ul>" + "".join(f'<li>{lesson_link(l, "")}</li>' for l in ls) + "</ul>") if ls else ""
+
+
+def art(title):
+    return [{"@context": "https://schema.org", "@type": "Article", "headline": title, "inLanguage": "fr", "dateModified": TODAY,
+             "publisher": PUBLISHER, "author": PUBLISHER}]
+
+
+def build_pratiques():
+    f1, f2 = date_fr(FIRST), date_fr(SECOND)
+    # 1. Calendrier
+    faq, ld = faq_block([
+        ("Quand a lieu la présidentielle 2027 ?", f"Le premier tour est prévu le dimanche {f1} et le second tour le dimanche {f2}. "
+         "Ces dates seront fixées officiellement par le décret de convocation des électeurs, publié au Journal officiel."),
+        ("Jusqu'à quand peut-on s'inscrire pour voter ?", f'En règle générale jusqu\'au vendredi 12 mars 2027 (en ligne, en mairie ou par courrier). '
+         f'Quelques situations permettent de s\'inscrire jusqu\'au 8 avril 2027. <a href="inscription-listes-electorales-2027.html">Tout savoir sur l\'inscription</a>.'),
+        ("Quand connaîtra-t-on la liste officielle des candidats ?", "Elle est établie et publiée par le Conseil constitutionnel après la fin du dépôt des parrainages, "
+         "quelques semaines avant le premier tour (en 2022 : au plus tard le 8 mars, pour un premier tour le 10 avril)."),
+    ])
+    b = ["<h1>Présidentielle 2027 : dates et calendrier</h1>",
+         f'<p class="lead">Premier tour le <strong>dimanche {f1}</strong>, second tour le <strong>dimanche {f2}</strong> : '
+         "toutes les dates à retenir pour voter ou suivre la campagne.</p>",
+         '<table class="cal"><tr><th>Date</th><th>Étape</th></tr>'
+         "<tr><td>Au plus tard dix semaines avant le vote</td><td>Décret de convocation des électeurs au Journal officiel : il fixe officiellement les dates.</td></tr>"
+         "<tr><td>Du décret au 6e vendredi avant le premier tour</td><td>Les élus envoient leurs parrainages au Conseil constitutionnel "
+         "(si le premier tour a bien lieu le 18 avril, la limite tombe le vendredi 12 mars 2027 à 18 h). "
+         '<a href="parrainages-presidentielle-2027.html">Comment ça marche</a></td></tr>'
+         '<tr><td><strong>Vendredi 12 mars 2027</strong></td><td>Date limite générale pour s\'inscrire sur les listes électorales. '
+         '<a href="inscription-listes-electorales-2027.html">S\'inscrire</a></td></tr>'
+         "<tr><td>Mars 2027</td><td>Publication par le Conseil constitutionnel de la liste officielle des candidats.</td></tr>"
+         "<tr><td>Jeudi 8 avril 2027</td><td>Date limite d'inscription pour quelques cas particuliers (18 ans, déménagement professionnel, "
+         "départ à la retraite, nouvelle nationalité…).</td></tr>"
+         f"<tr><td><strong>Dimanche {f1}</strong></td><td>Premier tour. Si un candidat obtient plus de 50 % des suffrages exprimés, il est élu ; "
+         "sinon, les deux premiers s'affrontent au second tour.</td></tr>"
+         f"<tr><td><strong>Dimanche {f2}</strong></td><td>Second tour.</td></tr>"
+         "<tr><td>Au plus tard le vendredi avant chaque tour, minuit</td><td>Date limite conseillée pour faire une procuration "
+         '(<a href="vote-procuration-2027.html">voter par procuration</a>).</td></tr>'
+         "<tr><td>13 mai 2027</td><td>Fin du mandat d'Emmanuel Macron, élu en 2017 et réélu en 2022 ; il ne peut pas se représenter "
+         "(deux mandats consécutifs au plus).</td></tr></table>",
+         '<p class="small muted">Les dates des tours ont été annoncées par le gouvernement ; elles ne seront définitives qu\'à la publication du décret de convocation.</p>',
+         faq,
+         '<a class="btn big cta" href="candidats-presidentielle-2027.html">Voir la liste des candidats →</a>',
+         fiche_links({"m1-06", "m3-01"}),
+         src_list([("Service-public.gouv.fr : inscription sur les listes électorales (dates 2027)", SRC_INSCR),
+                   ("Service-public.gouv.fr : vote par procuration", SRC_PROC),
+                   ("Légifrance : loi n° 62-1292 du 6 novembre 1962 relative à l'élection du président de la République", SRC_LOI62),
+                   ("Conseil constitutionnel : les parrainages, les règles (présidentielle 2022)", SRC_CC22)])]
+    emit(PRATIQUES[0][0], page(PRATIQUES[0][0], "Présidentielle 2027 : dates et calendrier",
+                               f"Présidentielle 2027 : premier tour le {f1}, second tour le {f2}. Inscription sur les listes, parrainages, liste des candidats, procuration : toutes les dates.",
+                               "".join(b), jsonld=art("Présidentielle 2027 : dates et calendrier") + [ld], crumbs=[]))
+
+    # 2. Liste des candidats
+    actives = active_candidates()
+    fam = {}
+    for c in actives:
+        fam.setdefault(c.get("family") or "Autres", []).append(c)
+    b = ["<h1>Liste des candidats à la présidentielle 2027</h1>",
+         f'<p class="lead">{len(actives)} candidats suivis en détail, {len(CAND.get("others", []))} autres candidats déclarés. Situation au {CAND_DATE}, '
+         "mise à jour régulièrement.</p>",
+         '<p class="small muted">La liste officielle sera arrêtée par le Conseil constitutionnel en mars 2027, après le dépôt des 500 parrainages : '
+         'beaucoup de candidats déclarés ne les obtiennent pas. <a href="parrainages-presidentielle-2027.html">Comment ça marche</a>.</p>',
+         "<h2>Les candidats suivis par le site (ordre alphabétique)</h2>"]
+    for c in actives:
+        b.append(f'<div class="pos"><h3><a href="candidats/{c["id"]}.html">{esc(c["name"])}</a></h3>'
+                 f'<p class="muted small">{esc(c.get("party"))} · {esc(c.get("family"))} · {txt(c.get("status"))}</p><p>{txt(c.get("bio"))}</p></div>')
+    if CAND.get("others"):
+        b.append("<h2>Les autres candidats déclarés</h2>")
+        if CAND.get("othersNote"):
+            b.append(f'<p class="small muted">{txt(CAND["othersNote"])}</p>')
+        b.append("<ul>" + "".join(f'<li><strong>{esc(o["name"])}</strong> ({esc(o.get("party"))}) : {txt(o.get("note"))}'
+                                  + (f' · <a href="{esc(o["url"])}" rel="noopener">source</a>' if o.get("url") else "") + "</li>"
+                                  for o in sorted(CAND["others"], key=lambda o: o["name"].split()[-1])) + "</ul>")
+    if CAND.get("withdrawn"):
+        b.append("<h2>Ils ont renoncé</h2><ul>" + "".join(
+            f'<li><strong>{esc(w["name"])}</strong> ({esc(w.get("party"))}) : {txt(w.get("note"))}'
+            + (f' · <a href="{esc(w["url"])}" rel="noopener">source</a>' if w.get("url") else "") + "</li>"
+            for w in sorted(CAND["withdrawn"], key=lambda w: w.get("date", ""), reverse=True)) + "</ul>")
+    b.append('<a class="btn big cta" href="programmes/">Comparer leurs programmes thème par thème →</a>')
+    b.append(fiche_links({"m10-01", "m10-02", "m1-06"}))
+    ld = [{"@context": "https://schema.org", "@type": "ItemList", "name": "Candidats à la présidentielle 2027", "itemListOrder": "https://schema.org/ItemListOrderAscending",
+           "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": c["name"], "url": f'{SITE}candidats/{c["id"]}.html'} for i, c in enumerate(actives)]}]
+    emit(PRATIQUES[1][0], page(PRATIQUES[1][0], "Liste des candidats à la présidentielle 2027",
+                               f"Qui sont les candidats à la présidentielle 2027 ? La liste complète, mise à jour le {CAND_DATE} : candidats déclarés, partis, positions, et ceux qui ont renoncé.",
+                               "".join(b), jsonld=art("Liste des candidats à la présidentielle 2027") + ld, crumbs=[]))
+
+    # 3. Inscription
+    faq, ld = faq_block([
+        ("Quelle est la date limite pour s'inscrire et voter à la présidentielle 2027 ?",
+         "En règle générale, le vendredi 12 mars 2027, que l'inscription se fasse en ligne, en mairie ou par courrier."),
+        ("Je vais avoir 18 ans juste avant l'élection, comment faire ?",
+         "Si tu as 18 ans entre le 13 mars et le 17 avril 2027, tu peux t'inscrire jusqu'au 8 avril 2027 (sur place ou par courrier). "
+         "Si tu as 18 ans entre le 18 avril et le 1er mai 2027, l'inscription jusqu'au 8 avril te permet de voter au second tour seulement."),
+        ("Comment savoir si je suis déjà inscrit ?", f'Le téléservice officiel « Vérifier votre inscription électorale et votre bureau de vote » '
+         f'donne la réponse tout de suite : <a href="{SRC_VERIF}" rel="noopener">service-public.gouv.fr</a>.'),
+        ("J'ai déménagé, dois-je me réinscrire ?", "Oui, pour voter dans ta nouvelle commune il faut t'y inscrire avant le 12 mars 2027. "
+         "Si le déménagement a lieu après cette date, tu ne pourras en général pas voter dans ta nouvelle commune pour cette élection "
+         "(sauf exceptions : départ à la retraite, mutation d'un agent public, fin de service militaire…)."),
+    ])
+    b = ["<h1>S'inscrire sur les listes électorales pour la présidentielle 2027</h1>",
+         '<p class="lead">Pour voter en avril et mai 2027, il faut être inscrit sur les listes électorales au plus tard le <strong>vendredi 12 mars 2027</strong>.</p>',
+         "<h2>Les 3 façons de s'inscrire</h2><ul>"
+         "<li><strong>En ligne</strong> sur service-public.gouv.fr, si tu as déjà 18 ans : il faut un justificatif d'identité et un justificatif de domicile "
+         "de moins de 3 mois, numérisés.</li>"
+         "<li><strong>À la mairie</strong>, avec les mêmes justificatifs.</li>"
+         "<li><strong>Par courrier</strong> envoyé à la mairie.</li></ul>",
+         "<h2>Les exceptions jusqu'au 8 avril 2027</h2><ul>"
+         "<li>Tu as 18 ans entre le 13 mars et le 17 avril 2027 (sur place ou par courrier).</li>"
+         "<li>Tu as 18 ans entre le 18 avril et le 1er mai 2027 : tu pourras voter au second tour seulement.</li>"
+         "<li>Tu déménages après le 12 mars pour un départ à la retraite, une mutation ou un déménagement professionnel d'agent public, "
+         "ou à la fin d'un service militaire.</li>"
+         "<li>Tu deviens français après le 12 mars 2027.</li></ul>",
+         f'<p>Si tu as 18 ans à partir du 2 mai 2027, tu ne pourras pas voter à cette élection.</p>'
+         f'<p>👉 <a href="{SRC_VERIF}" rel="noopener">Vérifier son inscription et son bureau de vote</a> (service officiel, réponse immédiate).</p>',
+         faq,
+         '<a class="btn big cta" href="presidentielle-2027-date-calendrier.html">Voir tout le calendrier 2027 →</a>',
+         fiche_links({"m1-06"}),
+         src_list([("Service-public.gouv.fr : inscription sur les listes électorales (vérifié le 20 novembre 2026)", SRC_INSCR),
+                   ("Service-public.gouv.fr : vérifier son inscription électorale et son bureau de vote", SRC_VERIF)])]
+    emit(PRATIQUES[2][0], page(PRATIQUES[2][0], "S'inscrire sur les listes électorales pour la présidentielle 2027",
+                               "Présidentielle 2027 : date limite d'inscription sur les listes électorales le 12 mars 2027. En ligne, en mairie ou par courrier, exceptions jusqu'au 8 avril, vérifier son inscription.",
+                               "".join(b), jsonld=art("S'inscrire sur les listes électorales pour la présidentielle 2027") + [ld], crumbs=[]))
+
+    # 4. Procuration
+    faq, ld = faq_block([
+        ("Faut-il un justificatif pour voter par procuration ?", "Non : il suffit d'être absent le jour du vote, aucun justificatif d'absence n'est demandé."),
+        ("La personne qui vote pour moi doit-elle habiter dans ma commune ?", "Non. Elle peut être inscrite dans une autre commune, mais elle "
+         "devra venir voter dans ton bureau de vote."),
+        ("Combien de procurations une personne peut-elle avoir ?", "Une seule procuration faite en France (plus éventuellement une procuration faite à l'étranger)."),
+        ("Jusqu'à quand faire sa procuration ?", "Le plus tôt possible. Service-public.gouv.fr indique de la faire au plus tard le vendredi précédant "
+         "chaque tour, à minuit, pour qu'elle arrive à temps."),
+    ])
+    b = ["<h1>Voter par procuration à la présidentielle 2027</h1>",
+         "<p class=\"lead\">Absent le jour du vote ? Tu peux choisir un électeur de confiance qui votera à ta place. Voici comment faire, simplement.</p>",
+         "<h2>Les étapes</h2><ol>"
+         f'<li>Fais la demande en ligne sur <a href="{SRC_MAPROC}" rel="noopener">Maprocuration</a> (connexion avec FranceConnect), '
+         "ou remplis le formulaire papier.</li>"
+         "<li>Indique qui votera pour toi : son numéro d'électeur et sa date de naissance, ou son état civil et sa commune de vote.</li>"
+         "<li>Va en personne au commissariat de police ou à la gendarmerie avec une pièce d'identité (et la référence reçue par mail si tu "
+         "as fait la demande en ligne). Avec une identité numérique certifiée France Identité, tout peut se faire en ligne.</li></ol>",
+         "<h2>Combien de temps est-elle valable ?</h2><p>Pour un seul tour, pour les deux tours, ou pour une durée déterminée (au plus un an "
+         "si tu votes en France).</p>",
+         faq,
+         '<a class="btn big cta" href="presidentielle-2027-date-calendrier.html">Voir tout le calendrier 2027 →</a>',
+         src_list([("Service-public.gouv.fr : vote par procuration (vérifié le 10 décembre 2026)", SRC_PROC),
+                   ("Service-public.gouv.fr : téléservice Maprocuration", SRC_MAPROC)])]
+    emit(PRATIQUES[3][0], page(PRATIQUES[3][0], "Voter par procuration à la présidentielle 2027",
+                               "Présidentielle 2027 : comment voter par procuration. Démarche en ligne sur Maprocuration, commissariat ou gendarmerie, mandataire d'une autre commune, date limite.",
+                               "".join(b), jsonld=art("Voter par procuration à la présidentielle 2027") + [ld], crumbs=[]))
+
+    # 5. Parrainages
+    faq, ld = faq_block([
+        ("Combien de parrainages faut-il pour être candidat ?", "500 parrainages d'élus, venant d'au moins 30 départements ou collectivités "
+         "d'outre-mer, sans que plus d'un dixième (50) viennent d'un même département."),
+        ("Qui peut parrainer un candidat ?", "Environ 42 000 élus : maires, parlementaires, conseillers départementaux et régionaux, "
+         "conseillers de Paris, présidents d'intercommunalité, députés européens élus en France… Chacun ne peut parrainer qu'un seul candidat."),
+        ("Les noms des parrains sont-ils publics ?", "Oui. Le Conseil constitutionnel publie les noms des parrains au fur et à mesure "
+         "(en 2022, deux fois par semaine, le mardi et le jeudi), puis la liste complète avant le premier tour."),
+        ("Qui valide la liste des candidats ?", "Le Conseil constitutionnel : il vérifie les parrainages et publie la liste officielle des candidats."),
+    ])
+    b = ["<h1>Les 500 parrainages : comment un candidat se qualifie pour la présidentielle</h1>",
+         "<p class=\"lead\">Se déclarer candidat ne suffit pas : pour figurer sur le bulletin de vote, il faut réunir 500 « présentations » "
+         "(parrainages) d'élus. Beaucoup de candidats déclarés n'y arrivent pas.</p>",
+         "<h2>Les règles</h2><ul>"
+         "<li><strong>500 parrainages</strong> d'élus au minimum.</li>"
+         "<li>Venant d'au moins <strong>30 départements</strong> ou collectivités d'outre-mer.</li>"
+         "<li>Pas plus d'<strong>un dixième</strong> (50) venant d'un même département.</li>"
+         "<li>Chaque élu ne peut parrainer <strong>qu'un seul</strong> candidat, et l'envoie lui-même au Conseil constitutionnel.</li>"
+         "<li>Les noms des parrains sont <strong>publiés</strong>.</li></ul>",
+         "<h2>Le calendrier</h2><p>Les parrainages peuvent être envoyés dès la publication du décret de convocation des électeurs, jusqu'au "
+         "sixième vendredi avant le premier tour à 18 h (en 2022 : le vendredi 4 mars, pour un premier tour le 10 avril). "
+         f"Si le premier tour a bien lieu le {f1}, la date limite sera le vendredi 12 mars 2027. "
+         "Le Conseil constitutionnel publie ensuite la liste officielle des candidats.</p>",
+         faq,
+         '<a class="btn big cta" href="candidats-presidentielle-2027.html">Voir les candidats déclarés →</a>',
+         fiche_links({"m1-06", "m10-01"}),
+         src_list([("Légifrance : loi n° 62-1292 du 6 novembre 1962 (article 3 : les présentations)", SRC_LOI62),
+                   ("Conseil constitutionnel : parrainages, les règles en résumé (présidentielle 2022)", SRC_CC22),
+                   ("Conseil constitutionnel : qui peut parrainer un candidat ? (2022)", SRC_CC22_QUI),
+                   ("Conseil constitutionnel : publication des noms des parrains (2022)", SRC_CC22_PUB)])]
+    emit(PRATIQUES[4][0], page(PRATIQUES[4][0], "Les 500 parrainages : comment un candidat se qualifie pour la présidentielle 2027",
+                               "Présidentielle 2027 : les règles des 500 parrainages d'élus (30 départements, 10 % maximum par département), qui peut parrainer, calendrier et publication.",
+                               "".join(b), jsonld=art("Les 500 parrainages pour la présidentielle 2027") + [ld], crumbs=[]))
+
+
+# ---------------------------------------------------------------- plan du site et sitemap
+
+def build_plan():
+    b = ["<h1>Toutes les fiches et les candidats</h1>",
+         "<h2>Guides pratiques</h2><ul>" + "".join(f'<li><a href="{h}">{esc(t)}</a></li>' for h, t in PRATIQUES) + "</ul>",
+         '<h2>Comparer les programmes</h2><ul><li><a href="programmes/">Tous les thèmes</a></li>' + "".join(
+             f'<li><a href="programmes/{s}.html">{esc(n)}</a></li>' for s, n, *_r in THEME_PAGES.values()) + "</ul>",
+         "<h2>Les candidats</h2><ul>" + "".join(
+             f'<li><a href="candidats/{c["id"]}.html">{esc(c["name"])}</a> ({esc(c.get("party"))})</li>' for c in active_candidates()) + "</ul>",
+         "<h2>Toutes les fiches</h2>"]
+    for m in CUR["modules"]:
+        ls = [l for l in LESSONS if l["module"] == m["id"]]
+        if ls:
+            b.append(f'<h3>{esc(m["title"])}</h3><ul>' + "".join(f"<li>{lesson_link(l, '')}</li>" for l in ls) + "</ul>")
+    b.append('<h2>Le site</h2><ul><li><a href="soutenir.html">Soutenir le site</a></li><li><a href="mentions-legales.html">Mentions légales</a></li>'
+             '<li><a href="confidentialite.html">Confidentialité</a></li></ul>')
+    emit("plan-du-site.html", page("plan-du-site.html", "Toutes les fiches et les candidats",
+                                   "Plan du site Choisir 1 candidat : toutes les fiches pour comprendre la politique, les candidats à la présidentielle 2027, les programmes comparés et les guides pratiques.",
+                                   "".join(b), og_type="website", crumbs=[]))
+
+
+def write_all():
+    old_lastmod = {}
+    if os.path.exists(P("sitemap.xml")):
+        for loc, lm in re.findall(r"<loc>([^<]+)</loc>(?:<lastmod>([^<]+)</lastmod>)?", open(P("sitemap.xml"), encoding="utf-8").read()):
+            old_lastmod[loc] = lm
+    entries = []
+    changed = 0
+    for path, (content, index) in sorted(OUT.items()):
+        full = P(*path.split("/"))
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        prev = open(full, encoding="utf-8").read() if os.path.exists(full) else None
+        url = SITE + (path[:-10] if path.endswith("index.html") else path)
+        if prev != content:
+            open(full, "w", encoding="utf-8").write(content)
+            changed += 1
+            lm = TODAY
+        else:
+            lm = old_lastmod.get(url) or TODAY
+        if index:
+            entries.append((url, lm))
+    # Pages écrites à la main, gardées dans le sitemap.
+    for p in ["soutenir.html"]:
+        url = SITE + p
+        entries.append((url, old_lastmod.get(url) or TODAY))
+    home = (SITE, TODAY)
+    order = [home] + sorted(entries, key=lambda e: (0 if "/fiches/" not in e[0] and "/candidats/" not in e[0] else 1, e[0]))
+    xml = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+           + "".join(f"<url><loc>{u}</loc><lastmod>{lm}</lastmod></url>\n" for u, lm in order) + "</urlset>\n")
+    open(P("sitemap.xml"), "w", encoding="utf-8").write(xml)
+    print(f"{len(OUT)} pages fabriquées, {changed} modifiées ; sitemap : {len(order)} adresses.")
+
+
+if __name__ == "__main__":
+    build_fiches()
+    build_candidats()
+    build_programmes()
+    build_pratiques()
+    build_plan()
+    write_all()
