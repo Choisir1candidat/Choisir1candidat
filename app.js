@@ -2062,6 +2062,7 @@ function viewHome() {
       <p class="tagline">Mieux comprendre pour mieux choisir.</p>
       <p class="tagline-sub">5 minutes par jour suffisent : une fiche claire, un quizz, et tu avances jusqu’au vote.</p>
       <a class="btn" href="#/today">Commencer →</a>
+      <nav class="hero-links" aria-label="Accès rapide"><a href="#/candidates">Les candidats</a><a href="programmes/">Comparer les programmes</a><a href="#/program">Comprendre les enjeux</a><a href="#/quiz">Tester ses connaissances</a></nav>
       <p class="sub">Présidentielle 2027 · une fiche par jour, neutre et sourcée · gratuit</p>
       ${SUPPORT_URL ? `<a class="hero-promo${xmasOn() ? ' hp3d' : ''}" href="soutenir.html">${heroBookInner()}</a>` : ''}
     </div>

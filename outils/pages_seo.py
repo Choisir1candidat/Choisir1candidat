@@ -147,7 +147,7 @@ def page(path, title, desc, body, og_type="article", jsonld=None, crumbs=None, n
         + extra_head + "\n</head>\n"
     )
     foot = (f'<hr>{nav(r)}<p class="small muted">© 2026 Choisir 1 candidat · <a href="{r}mentions-legales.html">Mentions légales</a> · '
-            f'<a href="{r}confidentialite.html">Confidentialité</a> · <a href="{r}plan-du-site.html">Plan du site</a></p>')
+            f'<a href="{r}confidentialite.html">Confidentialité</a> · <a href="{r}methodologie.html">Méthodologie</a> · <a href="{r}plan-du-site.html">Plan du site</a></p>')
     return head + "<body>" + BANNER.format(r=r) + '<div class="wrap">\n' + nav(r) + body + foot + "</div></body></html>\n"
 
 
@@ -274,6 +274,10 @@ def build_candidats():
              f'<p class="muted">{esc(c.get("party"))} · {esc(c.get("family"))} · {txt(c.get("status"))}</p>']
         if c.get("withdrawn"):
             b.append(f'<div class="card"><p><strong>A renoncé :</strong> {txt(c["withdrawn"])}</p></div>')
+        elif TODAY < "2027-03-01":  # à revoir quand le Conseil constitutionnel publiera la liste officielle
+            b.append(f'<p class="small"><strong>Statut au {CAND_DATE} :</strong> {txt(c.get("status"))}. Candidature pas encore validée : '
+                     "la liste officielle sera publiée par le Conseil constitutionnel en mars 2027, après le dépôt des parrainages. "
+                     '<a href="../methodologie.html#statuts">Comment nous classons les candidats</a></p>')
         b.append(f'<p>{txt(c.get("bio"))}</p><h2>Positions par thème</h2>')
         known = 0
         for t in themes:
@@ -382,6 +386,7 @@ def build_programmes():
 # ---------------------------------------------------------------- pages pratiques
 
 SRC_INSCR = "https://www.service-public.gouv.fr/particuliers/vosdroits/F34240"
+SRC_DATES = "https://www.service-public.gouv.fr/particuliers/actualites/A15053"
 SRC_VERIF = "https://www.service-public.gouv.fr/particuliers/vosdroits/R51788"
 SRC_PROC = "https://www.service-public.gouv.fr/particuliers/vosdroits/F1604"
 SRC_MAPROC = "https://www.service-public.gouv.fr/particuliers/vosdroits/R58939"
@@ -416,7 +421,8 @@ def build_pratiques():
     f1, f2 = date_fr(FIRST), date_fr(SECOND)
     # 1. Calendrier
     faq, ld = faq_block([
-        ("Quand a lieu la présidentielle 2027 ?", f"Le premier tour est prévu le dimanche {f1} et le second tour le dimanche {f2}. "
+        ("Quand a lieu la présidentielle 2027 ?", f"Selon le calendrier annoncé en Conseil des ministres le 1er juillet 2026, le premier tour aura lieu le dimanche {f1} "
+         f"et le second tour le dimanche {f2} (les samedis 17 avril et 1er mai aux Antilles, en Guyane, à Saint-Pierre-et-Miquelon, Saint-Barthélemy, Saint-Martin et en Polynésie française). "
          "Ces dates seront fixées officiellement par le décret de convocation des électeurs, publié au Journal officiel."),
         ("Jusqu'à quand peut-on s'inscrire pour voter ?", f'En règle générale jusqu\'au vendredi 12 mars 2027 (en ligne, en mairie ou par courrier). '
          f'Quelques situations permettent de s\'inscrire jusqu\'au 8 avril 2027. <a href="inscription-listes-electorales-2027.html">Tout savoir sur l\'inscription</a>.'),
@@ -443,11 +449,15 @@ def build_pratiques():
          '(<a href="vote-procuration-2027.html">voter par procuration</a>).</td></tr>'
          "<tr><td>13 mai 2027</td><td>Fin du mandat d'Emmanuel Macron, élu en 2017 et réélu en 2022 ; il ne peut pas se représenter "
          "(deux mandats consécutifs au plus).</td></tr></table>",
-         '<p class="small muted">Les dates des tours ont été annoncées par le gouvernement ; elles ne seront définitives qu\'à la publication du décret de convocation.</p>',
+         '<p class="small muted">Dates annoncées lors du Conseil des ministres du 1er juillet 2026. En Guadeloupe, Martinique, Guyane, à Saint-Pierre-et-Miquelon, '
+         'Saint-Barthélemy, Saint-Martin et en Polynésie française, on vote la veille (samedis 17 avril et 1er mai) à cause du décalage horaire. '
+         'Le Conseil des ministres du 9 décembre 2026 a rappelé qu\'elles seront fixées officiellement par le décret de convocation des électeurs, '
+         f'pas encore publié. <a href="{SRC_DATES}" rel="noopener">Source : service-public.gouv.fr</a> (vérifié le 15 décembre 2026).</p>',
          faq,
          '<a class="btn big cta" href="candidats-presidentielle-2027.html">Voir la liste des candidats →</a>',
          fiche_links({"m1-06", "m3-01"}),
-         src_list([("Service-public.gouv.fr : inscription sur les listes électorales (dates 2027)", SRC_INSCR),
+         src_list([("Service-public.gouv.fr : les dates de l'élection présidentielle de 2027 sont annoncées (vérifié le 15 décembre 2026)", SRC_DATES),
+                   ("Service-public.gouv.fr : inscription sur les listes électorales (dates 2027)", SRC_INSCR),
                    ("Service-public.gouv.fr : vote par procuration", SRC_PROC),
                    ("Légifrance : loi n° 62-1292 du 6 novembre 1962 relative à l'élection du président de la République", SRC_LOI62),
                    ("Conseil constitutionnel : les parrainages, les règles (présidentielle 2022)", SRC_CC22)])]
@@ -822,6 +832,64 @@ def build_questionnaire():
 
 
 
+def build_methodo():
+    """Page « Méthodologie » : règles éditoriales réellement appliquées par le site (15/12/2026)."""
+    path = "methodologie.html"
+    st = CAND.get("statements") or []
+    b = ["<h1>Méthodologie : comment le site est fait</h1>",
+         '<p class="lead">Choisir 1 candidat explique la politique française et compare les propositions des candidats à la présidentielle 2027, '
+         "sans recommander de vote. Voici les règles que nous appliquons, pour que chacun puisse les vérifier.</p>",
+         '<h2 id="principes">Nos principes</h2><ul>'
+         "<li><strong>Aucune consigne de vote</strong> : le site présente, compare et explique ; il ne classe pas les candidats et ne dit pas pour qui voter.</li>"
+         "<li><strong>Même traitement pour tous</strong> : les candidats sont présentés par ordre alphabétique, avec les mêmes rubriques.</li>"
+         "<li><strong>Des sources vérifiables</strong> : les faits, chiffres et définitions viennent de sources officielles ou de référence, citées sur chaque page.</li>"
+         "<li><strong>Des dates réelles</strong> : chaque « situation au » ou « vérifié le » correspond à une vérification réellement faite ce jour-là.</li></ul>",
+         '<h2 id="sources">Les sources que nous utilisons</h2>'
+         "<p>Textes officiels et institutions : Légifrance, Conseil constitutionnel, Assemblée nationale, Sénat, vie-publique.fr, service-public.gouv.fr, "
+         "info.gouv.fr, ministère de l'Intérieur. Chiffres : INSEE, Cour des comptes, Banque de France. Définitions : Dictionnaire et Encyclopédie Larousse. "
+         "Sondages : uniquement les notices déposées auprès de la Commission des sondages. Candidatures et retraits : annonces publiques des intéressés, "
+         "rapportées par la presse nationale, avec le lien vers l'article.</p>",
+         '<h2 id="statuts">Comment nous classons les candidats</h2><ul>'
+         "<li><strong>Déclaré(e)</strong> : la personne a annoncé publiquement sa candidature ; nous indiquons la date et la source de l'annonce.</li>"
+         "<li><strong>Investi(e)</strong> : un parti ou une primaire l'a désigné(e) comme candidat(e).</li>"
+         "<li><strong>Candidature validée</strong> : la personne figure sur la liste officielle publiée par le Conseil constitutionnel après le dépôt "
+         "des 500 parrainages, en mars 2027. Avant cette date, aucune candidature n'est validée.</li>"
+         "<li><strong>A renoncé</strong> : la personne a annoncé publiquement qu'elle ne serait pas candidate ; elle reste visible dans la rubrique "
+         "« Ils ont renoncé », avec la date et la source.</li></ul>"
+         '<p>Certains candidats ont une fiche détaillée avec leurs positions ; les autres candidats déclarés sont listés avec la source de leur annonce. '
+         'Voir la <a href="candidats-presidentielle-2027.html">liste des candidats</a>.</p>',
+         '<h2 id="positions">Comment nous résumons les positions</h2>'
+         "<p>Les positions résument les déclarations publiques et les programmes connus de chaque candidat, en attendant les programmes officiels de 2027. "
+         "Elles ne sont pas validées par les candidats. Quand une position n'est pas connue avec assez de certitude, la case reste vide plutôt que d'être devinée. "
+         "Un lien vers le site officiel de chaque candidat permet de lire ses propres textes.</p>"
+         f"<p>Les candidatures, retraits et positions sont revus chaque jour à partir de l'actualité ; la date de la dernière mise à jour est indiquée "
+         f"sur chaque page (actuellement : {CAND_DATE}).</p>",
+         '<h2 id="questionnaire">Le questionnaire « De quel candidat suis-je proche ? »</h2>'
+         f"<p>Il compte {len(st)} affirmations. Pour chacune, la position de chaque candidat est estimée sur une échelle de « pas du tout d'accord » (−2) "
+         "à « tout à fait d'accord » (+2). Votre réponse est comparée à la sienne : 100 % quand elles sont identiques, 0 % quand elles sont opposées, "
+         "puis on fait la moyenne. Les questions sans réponse ou sans position connue sont ignorées, et vous pouvez donner plus ou moins de poids à chaque thème. "
+         "Aucun nom ni parti n'est affiché pendant les questions. Le résultat est un pourcentage d'accord, pas une consigne de vote. "
+         '<a href="test-presidentielle-2027-quel-candidat.html">En savoir plus</a>.</p>',
+         '<h2 id="sondages">Les sondages</h2>'
+         "<p>Nous affichons uniquement le dernier sondage dont la notice officielle est publiée par la Commission des sondages, avec l'institut, les dates, "
+         "l'échantillon, l'hypothèse testée et la marge d'erreur. Les sondages ne figurent jamais dans les actualités. "
+         '<a href="sondages-presidentielle-2027.html">Voir le dernier sondage</a>.</p>',
+         '<h2 id="fiches">Les fiches et le glossaire</h2>'
+         "<p>Chaque fiche cite ses sources en bas de page. Les citations de textes officiels (Constitution, Déclaration des droits de l'homme…) sont "
+         'reprises mot pour mot depuis leur source officielle, indiquée sous la citation. Voir <a href="plan-du-site.html">toutes les fiches</a> et '
+         '<a href="glossaire/">le glossaire</a>.</p>',
+         '<h2 id="corrections">Signaler une erreur</h2>'
+         '<p>Une erreur, une position mal résumée, une source manquante ? Écrivez-nous à <a href="mailto:contact@choisir1candidat.fr">contact@choisir1candidat.fr</a> '
+         'ou par le <a href="index.html#/contact">formulaire de contact</a>. Les corrections sont faites après vérification auprès d\'une source fiable.</p>',
+         '<h2 id="financement">Financement</h2>'
+         '<p>Le site est financé par ses lecteurs : accès premium et livre. <a href="soutenir.html">Soutenir le site</a>.</p>']
+    ld = [{"@context": "https://schema.org", "@type": "AboutPage", "name": "Méthodologie de Choisir 1 candidat", "url": SITE + path,
+           "inLanguage": "fr", "publisher": PUBLISHER}]
+    emit(path, page(path, "Méthodologie et sources",
+                    "Comment Choisir 1 candidat est fait : sources utilisées, classement des candidats, résumé des positions, calcul du questionnaire, "
+                    "sondages et corrections. Aucune consigne de vote.", "".join(b), og_type="website", jsonld=ld, crumbs=[]))
+
+
 def build_plan():
     b = ["<h1>Toutes les fiches et les candidats</h1>",
          "<h2>Guides pratiques</h2><ul>" + "".join(f'<li><a href="{h}">{esc(t)}</a></li>' for h, t in PRATIQUES + EXTRAS) + "</ul>",
@@ -834,7 +902,7 @@ def build_plan():
         ls = [l for l in LESSONS if l["module"] == m["id"]]
         if ls:
             b.append(f'<h3>{esc(m["title"])}</h3><ul>' + "".join(f"<li>{lesson_link(l, '')}</li>" for l in ls) + "</ul>")
-    b.append('<h2>Le site</h2><ul><li><a href="soutenir.html">Soutenir le site</a></li><li><a href="mentions-legales.html">Mentions légales</a></li>'
+    b.append('<h2>Le site</h2><ul><li><a href="methodologie.html">Méthodologie et sources</a></li><li><a href="soutenir.html">Soutenir le site</a></li><li><a href="mentions-legales.html">Mentions légales</a></li>'
              '<li><a href="confidentialite.html">Confidentialité</a></li></ul>')
     emit("plan-du-site.html", page("plan-du-site.html", "Toutes les fiches et les candidats",
                                    "Plan du site Choisir 1 candidat : toutes les fiches pour comprendre la politique, les candidats à la présidentielle 2027, les programmes comparés et les guides pratiques.",
@@ -862,6 +930,9 @@ def build_home():
         print("index.html : liens de l'accueil mis à jour.")
 
 
+DATE_RX = r'"dateModified": "\d{4}-\d{2}-\d{2}"'
+
+
 def write_all():
     old_lastmod = {}
     if os.path.exists(P("sitemap.xml")):
@@ -874,6 +945,9 @@ def write_all():
         os.makedirs(os.path.dirname(full), exist_ok=True)
         prev = open(full, encoding="utf-8").read() if os.path.exists(full) else None
         url = SITE + (path[:-10] if path.endswith("index.html") else path)
+        same = prev is not None and re.sub(DATE_RX, "", prev) == re.sub(DATE_RX, "", content)
+        if same:
+            content = prev  # seule la date du jour a changé : on garde la page (et sa date) telle quelle
         if prev != content:
             open(full, "w", encoding="utf-8").write(content)
             changed += 1
@@ -886,7 +960,7 @@ def write_all():
     for p in ["soutenir.html"]:
         url = SITE + p
         entries.append((url, old_lastmod.get(url) or TODAY))
-    home = (SITE, TODAY)
+    home = (SITE, max([lm for _, lm in entries] + [old_lastmod.get(SITE) or TODAY]))
     order = [home] + sorted(entries, key=lambda e: (0 if "/fiches/" not in e[0] and "/candidats/" not in e[0] else 1, e[0]))
     xml = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
            + "".join(f"<url><loc>{u}</loc><lastmod>{lm}</lastmod></url>\n" for u, lm in order) + "</urlset>\n")
@@ -902,6 +976,7 @@ if __name__ == "__main__":
     build_glossaire()
     build_sondages()
     build_questionnaire()
+    build_methodo()
     build_plan()
     build_home()
     write_all()

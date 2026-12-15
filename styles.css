@@ -2974,3 +2974,10 @@ html.has-skin[data-theme="dark"] .chip.on { color: #1c1c1e; }
 .home-seo a { color: #0055a4; text-decoration: none; } .home-seo a:hover { text-decoration: underline; }
 .home-seo .hs-all { margin: 22px 0 0; font-weight: 600; }
 @media (max-width: 900px) { .home-seo .hs-cols { grid-template-columns: 1fr; } .home-seo { padding: 32px 16px 40px; } }
+
+/* Accueil : quatre entrées sous « Commencer » (audit du 15/12/2026). */
+.landing-hero .hero-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px; margin: 18px auto 0; max-width: 860px; }
+.landing-hero .hero-links a { font-size: 14px; font-weight: 600; color: #0b2a5b; background: rgba(255,255,255,.72); border: 1px solid rgba(11,42,91,.16);
+  padding: 7px 14px; border-radius: 999px; text-decoration: none; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.landing-hero .hero-links a:hover { background: #fff; border-color: #0055a4; }
+@media (max-height: 700px) and (min-width: 761px) { .landing-hero .hero-links { margin-top: 10px; } .landing-hero .hero-art { min-height: 46vh; } .landing-hero .hero-links a { padding: 5px 12px; font-size: 13px; } }

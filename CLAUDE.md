@@ -21,6 +21,10 @@ session (outil add_repo) et lire son CLAUDE.md avant tout travail important.
   (présentation du questionnaire, un exemple par thème, sans les positions), `glossaire/` (accueil A-Z + 8 pages par catégorie, lit glossary.js,
   glossary-more.js et personnalites.js avec node ou osascript ; Institutions et Économie : mots sans définition, comme le verrou de l'appli),
   bloc de liens de l'accueil (`<!-- home-seo -->` dans index.html, replacé sous le tampon par viewHome), `plan-du-site.html`, `sitemap.xml`
+  `methodologie.html` (règles éditoriales réellement appliquées : n'y écrire que ce qui est vrai ; liée en pied de toutes les pages),
+  statut daté sur chaque page candidat (« pas encore validée » jusqu'au 1er mars 2027 : à revoir quand le Conseil constitutionnel publie la liste).
+  Dates 2027 : annoncées au Conseil des ministres du 1er juillet 2026 (service-public A15053), décret de convocation pas encore publié.
+  `dateModified` et `lastmod` ne changent que si le contenu change vraiment.
   (avec `lastmod`, changé seulement si la page a changé). Écrites à la main : `soutenir.html`, `mentions-legales.html`, `confidentialite.html`.
 - **Après chaque modif CSS/JS : changer le `?v=` du fichier dans `index.html`** (anti-cache).
 - CSP : scripts uniquement depuis le site ; images seulement `self`, `data:` et `upload.wikimedia.org`.
