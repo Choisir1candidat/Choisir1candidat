@@ -97,6 +97,12 @@ session (outil add_repo) et lire son CLAUDE.md avant tout travail important.
 Une tâche planifiée Claude modifie seulement `update.json` chaque matin (candidats, positions sourcées, actualités, `quizAdds` /
 `quizFixes` sans jamais remplacer la liste `quizzes`). Aucun sondage dans les actualités ; garder les 20 dernières.
 Quand les candidats changent, relancer ensuite `python3 outils/pages_seo.py` pour que les pages lues par Google suivent.
+- **Sources des positions (15/12/2026)** : chaque position `candidates.candidates[].positions[thème]` a sa ou ses sources dans
+  `positionSources[thème]` = liste de `{ t (titre), src (média), url, date (AAAA-MM-JJ ou AAAA-MM) }` ou `seen` (date de consultation
+  si la page n'est pas datée). Toute position ajoutée ou modifiée doit avoir une source fiable lue et datée ; sans source, ne pas l'afficher.
+  Mentionner « (programme 2022) » dans le titre quand la source date de la campagne précédente. Affichage : nom du média et date sans lien
+  dans la page Candidats (cartes), liens dans la page `#/position/…` et dans les pages statiques. Recopier aussi `candidates` dans `data.js`
+  (ligne `window.CANDIDATES`, secours hors ligne) quand on change les positions à la main.
 - **Retraits de candidature (à surveiller chaque jour)** : quand un candidat renonce (source fiable), le signaler. Candidat avec fiche
   (`candidates.candidates`) : le garder et ajouter `withdrawn` (texte court, ex. « a renoncé le 12 déc. 2026 et soutient X »),
   `withdrawnDate` (AAAA-MM-JJ) et `withdrawnUrl` (source). Autre candidat : le retirer de `others` et l'ajouter à `candidates.withdrawn`
