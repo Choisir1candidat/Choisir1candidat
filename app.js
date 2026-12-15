@@ -130,7 +130,15 @@ const glLocked = (g) => !PREMIUM && GL_LOCKED.has(g.disc);
 // Verrou unique du site (2e bouton : « Se connecter » si déconnecté, « J’ai un code » si connecté sans premium) : grand (page entière) ou compact (une ligne dans un cadre). Même icône, même texte, mêmes liens partout.
 const LOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.6" fill="currentColor"/><path d="M8 10.5V7.6a4 4 0 0 1 8 0v2.9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="15.2" r="1.5" fill="#fff"/></svg>';
 // Même carte centrée partout (04/12/2026) : icône cadenas, titre, ligne grise, deux boutons. « small » = version compacte (dans un cadre).
-const premiumLock = (what, small) => `<div class="prem-lock${small ? ' small' : ''}">${!small && window.PERSO ? `<span class="pl-ic pl-pz">${PERSO.tete('jeanne')}<span class="pl-badge">${LOCK_SVG}</span></span>` : `<span class="pl-ic">${LOCK_SVG}</span>`}
+// Verrou : le visage du personnage de la page où l’on est (celui de son en-tête), sur la couleur de la rubrique.
+const HERO_BG = { corail: '#ff6b4a', jaune: '#ffd23f', menthe: '#3ecf9a', violet: '#6c5ce7', bleu: '#2f6fd6', nuit: '#1d1b2e' };
+function lockPerso() {
+  const name = (location.hash || '').split('/')[1] || 'today';
+  const alias = { match: 'quiz', chrono: 'quiz', candidate: 'candidates', position: 'candidates', session: 'program', weekly: 'program', today: 'program' };
+  let cfg; try { cfg = HERO[name] || HERO[alias[name]]; } catch (_) {}
+  return cfg ? [cfg[1], HERO_BG[cfg[0]]] : ['jeanne', '#3ecf9a'];
+}
+const premiumLock = (what, small) => `<div class="prem-lock${small ? ' small' : ''}">${!small && window.PERSO ? `<span class="pl-ic pl-pz" style="background:${lockPerso()[1]}">${PERSO.tete(lockPerso()[0])}<span class="pl-badge">${LOCK_SVG}</span></span>` : `<span class="pl-ic">${LOCK_SVG}</span>`}
   <span class="pl-txt"><strong>${what}</strong><span>${small ? 'Réservé aux membres premium' : 'Réservé aux membres premium : l’accès premium débloque tout le site, à vie.'}</span></span>
   <span class="pl-btns"><a class="btn" href="soutenir.html">Devenir premium</a><a class="btn secondary" href="#/account">${user ? 'J’ai un code' : 'Se connecter'}</a></span></div>`;
 // Fiche en accès libre pour tous (sans compte ni parcours) : la première du programme (02/12/2026).
@@ -2397,6 +2405,15 @@ function santaSounds(hero, T) {
   };
   if (ctx.state === 'running') go(); else ctx.resume().then(go).catch(() => {});
 }
+// Bannière : toute la bande des vidéos réunie devant l’Élysée (deux rangs, clignements décalés, Léa fait coucou au chargement).
+(() => {
+  const b = document.querySelector('.site-banner'); if (!b || !window.PERSO) return;
+  const back = ['jeanne', 'karim', 'awa', 'thomas', 'fatima'], front = ['bernard', 'sacha', 'lea', 'moussa', 'ines', 'linh'];
+  const one = (nom, i, row) => `<span class="sbc sbc-${row}${nom === 'lea' ? ' sbc-hi' : ''}" style="--i:${i};--d:${(i * 1.37 + (row === 'b' ? .6 : 0)) % 5}s">${PERSO.svg(nom, { tel: false })}</span>`;
+  const crew = document.createElement('span'); crew.className = 'sb-crew'; crew.setAttribute('aria-hidden', 'true');
+  crew.innerHTML = back.map((n, i) => one(n, i, 'b')).join('') + front.map((n, i) => one(n, i, 'f')).join('');
+  b.append(crew);
+})();
 // Clic sur la bannière : on revient à l'accueil sans recharger tout le site (évite un double chargement).
 document.querySelector('.site-banner')?.addEventListener('click', (e) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;

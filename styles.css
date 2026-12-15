@@ -2926,7 +2926,7 @@ html.has-skin[data-theme="dark"] .chip.on { color: #1c1c1e; }
 @keyframes pzLost { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(5deg); } }
 
 /* Verrou premium : le visage de Jeanne, avec un petit cadenas. */
-.prem-lock .pl-ic.pl-pz { position: relative; overflow: visible; background: #3ecf9a; border-radius: 50%; }
+.prem-lock .pl-ic.pl-pz { position: relative; overflow: visible; border-radius: 50%; }
 .prem-lock .pl-pz .perso-svg { width: 56px; height: 56px; border-radius: 50%; }
 .prem-lock .pl-pz .pl-badge { position: absolute; right: -6px; bottom: -6px; width: 26px; height: 26px; display: grid; place-items: center;
   border-radius: 50%; background: var(--panel, #fff); box-shadow: 0 1px 4px rgba(0,0,0,.18); }
@@ -2947,3 +2947,15 @@ html.has-skin[data-theme="dark"] .chip.on { color: #1c1c1e; }
 .day-go-mini .dgm-pz .perso-svg { display: block; width: 100%; height: 100%; }
 .day-go-mini .dgm-text { flex: 1 1 auto; }
 @media (max-width: 760px) { .day-go-mini .dgm-pz { display: none; } }
+/* Bannière : la bande des personnages réunie, à droite de l’Élysée (place libre avant le bouton du compte). */
+.site-banner .sb-crew { position: absolute; right: 118px; bottom: 3px; width: 262px; height: 100px; pointer-events: none; z-index: 1; }
+.sb-crew .sbc { position: absolute; bottom: 0; width: 46px; left: calc(var(--i) * 43px); }
+.sb-crew .sbc-b { width: 38px; bottom: 15px; left: calc(var(--i) * 47px + 26px); filter: saturate(.85) brightness(.96); }
+.sb-crew .sbc .perso-svg { display: block; }
+.sb-crew .perso-svg [id$="-yeux"], .sb-crew .perso-svg [id$="-tete"], .sb-crew .perso-svg [id$="-corps"] { animation-delay: calc(var(--d) * -1); }
+.sb-crew .sbc-hi [id$="-bg"] { animation: pzWave 1.5s ease-in-out 1.2s both; }
+.sb-crew .sbc-hi [id$="-bs"] { animation: pzMouthOn 2.4s 1s both; } .sb-crew .sbc-hi [id$="-bf"] { animation: pzMouthOff 2.4s 1s both; }
+@media (max-width: 1250px) { .site-banner .sb-crew { display: none; } }
+.site-banner .sb-crew { transform-origin: right bottom; }
+@media (min-width: 1051px) and (max-height: 860px) { .site-banner .sb-crew { scale: .8; } }
+@media (min-width: 1051px) and (max-height: 700px) { .site-banner .sb-crew { scale: .64; right: 100px; } }
