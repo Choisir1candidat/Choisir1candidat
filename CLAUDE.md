@@ -113,3 +113,11 @@ paliers, demandée) ; pastille du compte : contour vert connecté, rouge déconn
   le SMTP de Brevo (smtp-relay.brevo.com:587, expéditeur contact@choisir1candidat.fr), limite Supabase passée à 30 e-mails/heure.
 - **Mentions légales anonymes** : éditeur non professionnel non nommé (LCEN), contact `contact@choisir1candidat.fr` partout,
   « © 2026 Choisir 1 candidat ». Ne plus jamais écrire le nom de l'éditeur ni d'adresse personnelle dans le site.
+
+## Univers des vidéos (15/12/2026)
+- `persos.js` : les personnages des vidéos (Léa, Moussa, Jeanne, Sacha, Karim, Awa, Bernard, Linh, Inès, Thomas, Fatima), dessin repris
+  de l'outil vidéo (`personnes.mjs`). `PERSO.svg(nom, {tel})` = personnage entier, `PERSO.tete(nom)` = visage en pastille.
+- En-têtes de rubrique (HERO + decorateHero dans app.js, observateur sur #view) : fond de couleur vive à rayons, étiquette, personnage
+  qui cligne, respire et fait coucou à l'arrivée. Couleurs : corail, jaune, menthe, violet, bleu, nuit (jamais une couleur de parti).
+  Pas d'en-tête pendant les séances ni les questionnaires. Léa dans le bandeau « Mon parcours », Léa bras levés en fin de séance,
+  Moussa sur la page introuvable, visage de Jeanne sur le verrou premium. Animations coupées si prefers-reduced-motion.

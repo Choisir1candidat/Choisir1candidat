@@ -130,7 +130,7 @@ const glLocked = (g) => !PREMIUM && GL_LOCKED.has(g.disc);
 // Verrou unique du site (2e bouton : « Se connecter » si déconnecté, « J’ai un code » si connecté sans premium) : grand (page entière) ou compact (une ligne dans un cadre). Même icône, même texte, mêmes liens partout.
 const LOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.6" fill="currentColor"/><path d="M8 10.5V7.6a4 4 0 0 1 8 0v2.9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="15.2" r="1.5" fill="#fff"/></svg>';
 // Même carte centrée partout (04/12/2026) : icône cadenas, titre, ligne grise, deux boutons. « small » = version compacte (dans un cadre).
-const premiumLock = (what, small) => `<div class="prem-lock${small ? ' small' : ''}"><span class="pl-ic">${LOCK_SVG}</span>
+const premiumLock = (what, small) => `<div class="prem-lock${small ? ' small' : ''}">${!small && window.PERSO ? `<span class="pl-ic pl-pz">${PERSO.tete('jeanne')}<span class="pl-badge">${LOCK_SVG}</span></span>` : `<span class="pl-ic">${LOCK_SVG}</span>`}
   <span class="pl-txt"><strong>${what}</strong><span>${small ? 'Réservé aux membres premium' : 'Réservé aux membres premium : l’accès premium débloque tout le site, à vie.'}</span></span>
   <span class="pl-btns"><a class="btn" href="soutenir.html">Devenir premium</a><a class="btn secondary" href="#/account">${user ? 'J’ai un code' : 'Se connecter'}</a></span></div>`;
 // Fiche en accès libre pour tous (sans compte ni parcours) : la première du programme (02/12/2026).
@@ -695,7 +695,7 @@ function viewToday() {
     const cur = !late && (runDay || readL) ? { title: runDay ? dayTitle(runDay) : readL.title, href: runDay ? `#/${runDay.kind}/${runDay.key}` : `#/lesson/${readL.id}` } : null;
     const GO_ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     // Deux cadres : d'abord « Continuer mon apprentissage » (bandeau avec le bouton Continuer), puis « Mon parcours » (frise et résultats).
-    h += started() && cur ? `<h2 class="today-h">🚀 Mon parcours</h2><div class="day-wrap"><div class="card accent day-card day-go day-go-mini">
+    h += started() && cur ? `<h2 class="today-h">🚀 Mon parcours</h2><div class="day-wrap"><div class="card accent day-card day-go day-go-mini">${window.PERSO ? `<span class="dgm-pz">${PERSO.tete('lea')}</span>` : ''}
       <div class="dgm-text">
       ${PREMIUM ? `<p class="dgm-next prem-all"><span class="pa-stars" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></span><strong class="pa-title">Tout est débloqué</strong></p>
       <div class="day-status"><span class="small pa-sub">Toutes les fiches sont ouvertes, à vie · fiche en cours : <strong>${esc(cur.title)}</strong></span></div></div>`
@@ -703,7 +703,7 @@ function viewToday() {
       <div class="day-status"><span class="st-ok st-cur">▶ En cours</span><span class="muted small">Reprends là où tu t’es arrêté</span></div></div>`}
       <a class="go-btn" href="${cur.href}">Continuer${GO_ARROW}</a>
       </div></div>`
-      : started() ? `<h2 class="today-h">🚀 Mon parcours</h2><div class="day-wrap"><div class="card accent day-card day-go day-go-mini">
+      : started() ? `<h2 class="today-h">🚀 Mon parcours</h2><div class="day-wrap"><div class="card accent day-card day-go day-go-mini">${window.PERSO ? `<span class="dgm-pz">${PERSO.tete('lea')}</span>` : ''}
       <div class="dgm-text">
       ${PREMIUM ? `<p class="dgm-next prem-all"><span class="pa-stars" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></span><strong class="pa-title">Tout est débloqué</strong></p>
       <div class="day-status"><span class="small pa-sub">Toutes les fiches sont ouvertes, à vie · prochaine : <strong>${esc(nAud ? dayTitle(first) : title)}</strong></span></div></div>` : `<p class="dgm-next">${nAud ? 'Prochaine séance' : 'Séance du jour'} : <strong>${esc(nAud ? dayTitle(first) : title)}</strong></p>
@@ -713,7 +713,7 @@ function viewToday() {
       ${nAud || !nextDay ? `<a class="go-btn" href="#/${first.kind}/${first.key}">Continuer<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`
         : `<div class="go-choice"><a class="go-btn" href="#/session/${nextDay.key}" title="${esc(dayTitle(nextDay))}">Fiche suivante<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12h14M12.5 5.5 19 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="go-btn ghost" href="#/program">Refaire une fiche</a></div>`}
       </div></div>`
-      : `<h2 class="today-h">🚀 Mon parcours</h2><div class="day-wrap"><div class="card accent day-card day-go day-go-mini">
+      : `<h2 class="today-h">🚀 Mon parcours</h2><div class="day-wrap"><div class="card accent day-card day-go day-go-mini">${window.PERSO ? `<span class="dgm-pz">${PERSO.tete('lea')}</span>` : ''}
       <div class="dgm-text">
       <p class="dgm-hook">Comprends enfin la politique, simplement, et sache pour qui voter en <span class="dgm-year">2027</span>.</p>
       <p class="dgm-sub"><strong>5 minutes par jour suffisent</strong> : une fiche claire, un quizz, et tu avances jusqu’au vote.</p></div>
@@ -809,7 +809,7 @@ function viewSession(key) {
     if (s.type === 'reflect') { el.innerHTML = `<h1>💡 Et toi ?</h1><div class="card">${reflection(s.l.id, s.l.reflection || "Qu'est-ce que tu retiens de cette leçon ?")}</div>`; bindJournal(el); }
     if (s.type === 'done') {
       const nxt = PLAN.find((d) => d.date > today()), pendAll = pendingDays(), pendNext = pendAll[0];
-      el.innerHTML = `<div class="center session-done"><div class="sd-emoji">🎉</div><h1>Séance terminée !</h1>
+      el.innerHTML = `<div class="center session-done">${window.PERSO ? `<div class="pz-mini pz-cheer">${PERSO.svg('lea', { tel: false })}</div>` : '<div class="sd-emoji">🎉</div>'}<h1>Séance terminée !</h1>
         <div class="row sd-stats"><div><div class="big-num">${streak()}</div><div class="muted small">🔥 jour(s) d'affilée</div></div>
         <div><div class="big-num">${doneCount()}/${C.lessons.length}</div><div class="muted small">📚 leçons</div></div>
         <div><div class="big-num">${mastered()}</div><div class="muted small">🧠 questions maîtrisées</div></div></div>
@@ -970,7 +970,7 @@ function viewGlossary(slug) {
 
 /** Page introuvable (adresse d'une fiche, d'une séance ou d'un candidat qui n'existe plus). */
 function notFound() {
-  $view.innerHTML = `<div class="card lock-card"><div class="lock-ic">🔎</div><h1>Page introuvable</h1><p class="muted">Cette page n’existe pas ou plus.</p><div class="row wrap" style="justify-content:center;gap:10px"><a class="btn" href="#/today">Aujourd’hui</a><a class="btn secondary" href="#/program">Mes fiches</a></div></div>`;
+  $view.innerHTML = `<div class="card lock-card">${window.PERSO ? `<div class="pz-mini pz-lost">${PERSO.svg('moussa', { tel: false })}</div>` : '<div class="lock-ic">🔎</div>'}<h1>Page introuvable</h1><p class="muted">Cette page n’existe pas ou plus.</p><div class="row wrap" style="justify-content:center;gap:10px"><a class="btn" href="#/today">Aujourd’hui</a><a class="btn secondary" href="#/program">Mes fiches</a></div></div>`;
 }
 /* ---------- Contenu protégé (Supabase, fonction « content ») ----------
    Le texte des fiches (sauf la fiche libre), leur audio et le schéma des Institutions ne sont plus dans les fichiers publics :
@@ -2453,6 +2453,31 @@ function route() {
   document.title = (document.querySelector('#view h1')?.textContent || document.querySelector('#nav a.active')?.textContent || '').replace(/^[^\wÀ-ÿ«]+/, '').trim().slice(0, 60) + ' · Choisir 1 candidat';
   main.scrollTop = 0; renderSide();
 }
+/* En-têtes de rubrique dans l’univers des vidéos : fond de couleur vive à rayons, étiquette, personnage animé.
+   [couleur, personnage, étiquette, téléphone en main]. Pas d’en-tête pendant les séances et les questionnaires (concentration). */
+const HERO = {
+  program: ['corail', 'lea', 'Apprendre', true], lesson: ['corail', 'lea', 'Fiche', true],
+  candidates: ['jaune', 'sacha', 'Comparer'], institutions: ['menthe', 'jeanne', 'Comprendre'],
+  glossaire: ['violet', 'moussa', 'Les mots'], quiz: ['bleu', 'awa', 'S’entraîner'], review: ['bleu', 'awa', 'Réviser'],
+  account: ['nuit', 'linh', 'Ton espace', true], settings: ['nuit', 'thomas', 'Ton espace'], contact: ['nuit', 'ines', 'Écris-nous', true],
+  sources: ['nuit', 'fatima', 'Vérifier'],
+};
+let heroSeen = '';
+function decorateHero() {
+  const name = (location.hash || '').split('/')[1], cfg = HERO[name];
+  if (!cfg || !window.PERSO) return;
+  const h1 = $view.querySelector(':scope > h1'); if (!h1) return;
+  const lead = h1.nextElementSibling && h1.nextElementSibling.matches('p.page-lead, p.muted') ? h1.nextElementSibling : null;
+  const first = heroSeen !== location.hash; heroSeen = location.hash;
+  const hero = document.createElement('header');
+  hero.className = `pg-hero pg-${cfg[0]}${first ? ' pg-wave' : ''}`;
+  hero.innerHTML = `<div class="pg-txt"><span class="pg-tag">${cfg[2]}</span></div><div class="pg-perso">${PERSO.svg(cfg[1], { tel: !!cfg[3] })}</div>`;
+  h1.replaceWith(hero);
+  // L’émoji du titre laisse la place au personnage.
+  const t = h1.firstChild; if (t && t.nodeType === 3) t.textContent = t.textContent.replace(/^[^\wÀ-ÿ«]+/, '');
+  hero.firstChild.append(h1); if (lead) hero.firstChild.append(lead);
+}
+new MutationObserver(decorateHero).observe($view, { childList: true });
 /* Flèche de retour : revient à la page précédente du site, ou à la rubrique parente. */
 const PARENT = { lesson: 'program', session: 'today', weekly: 'today', review: 'quiz', match: 'quiz', chrono: 'quiz', sources: 'settings' };
 let navDepth = 0;
