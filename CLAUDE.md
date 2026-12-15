@@ -16,7 +16,11 @@ session (outil add_repo) et lire son CLAUDE.md avant tout travail important.
   sources ; texte complet seulement pour la fiche libre m1-02), `candidats/*.html`, `programmes/` (9 pages thème + accueil :
   tous les candidats par ordre alphabétique), 5 pages pratiques à la racine (`presidentielle-2027-date-calendrier.html`,
   `candidats-presidentielle-2027.html`, `inscription-listes-electorales-2027.html`, `vote-procuration-2027.html`,
-  `parrainages-presidentielle-2027.html` : textes et sources officielles dans le programme), `plan-du-site.html`, `sitemap.xml`
+  `parrainages-presidentielle-2027.html` : textes et sources officielles dans le programme), `sondages-presidentielle-2027.html`
+  (dernier sondage de update.json › poll ou poll.json : relancer le programme après chaque nouveau sondage), `test-presidentielle-2027-quel-candidat.html`
+  (présentation du questionnaire, un exemple par thème, sans les positions), `glossaire/` (accueil A-Z + 8 pages par catégorie, lit glossary.js,
+  glossary-more.js et personnalites.js avec node ou osascript ; Institutions et Économie : mots sans définition, comme le verrou de l'appli),
+  bloc de liens de l'accueil (`<!-- home-seo -->` dans index.html, replacé sous le tampon par viewHome), `plan-du-site.html`, `sitemap.xml`
   (avec `lastmod`, changé seulement si la page a changé). Écrites à la main : `soutenir.html`, `mentions-legales.html`, `confidentialite.html`.
 - **Après chaque modif CSS/JS : changer le `?v=` du fichier dans `index.html`** (anti-cache).
 - CSP : scripts uniquement depuis le site ; images seulement `self`, `data:` et `upload.wikimedia.org`.

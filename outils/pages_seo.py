@@ -117,6 +117,8 @@ def nav(r):
              ("programmes/", "Comparer les programmes"),
              ("inscription-listes-electorales-2027.html", "S'inscrire pour voter"),
              ("vote-procuration-2027.html", "Procuration"),
+             ("sondages-presidentielle-2027.html", "Sondages"),
+             ("glossaire/", "Glossaire"),
              ("plan-du-site.html", "Toutes les fiches")]
     return '<nav class="seo-nav small">' + "".join(f'<a href="{r}{h}">{esc(t)}</a>' for h, t in links) + "</nav>"
 
@@ -588,9 +590,241 @@ def build_pratiques():
 
 # ---------------------------------------------------------------- plan du site et sitemap
 
+# ---------------------------------------------------------------- glossaire, sondages, questionnaire (15/12/2026)
+
+EXTRAS = [
+    ("sondages-presidentielle-2027.html", "Sondages de la présidentielle 2027 : les derniers chiffres"),
+    ("test-presidentielle-2027-quel-candidat.html", "Test : de quel candidat suis-je proche en 2027 ?"),
+    ("glossaire/", "Glossaire de la politique française"),
+]
+GL_MOVE = {"tripartition": "Idées politiques", "ticket": "Idées politiques", "gauche réformiste": "Idées politiques", "horizons": "Idées politiques",
+           "parrainage": "Institutions", "constituante": "Institutions", "investiture": "Institutions", "contrat de coalition": "Institutions",
+           "profession de foi": "Institutions", "marge d'erreur": "Société"}
+GL_CATS = [("Personnalités", "personnalites"), ("Histoire", "histoire"), ("Institutions", "institutions"), ("Idées politiques", "idees-politiques"),
+           ("Économie", "economie"), ("Société", "societe"), ("Écologie", "ecologie"), ("International", "international")]
+GL_LOCKED = {"Institutions", "Économie"}  # mêmes verrous que dans l'appli (app.js › GL_LOCKED)
+POLL_OFFICIAL = "https://www.commission-des-sondages.fr/medias/fichiers/bytag/14/2027-Presidentielle"
+
+
+def slugify(t):
+    import unicodedata
+    t = unicodedata.normalize("NFD", t.lower())
+    t = "".join(c for c in t if unicodedata.category(c) != "Mn")
+    return re.sub(r"[^a-z0-9]+", "-", t).strip("-")
+
+
+def load_gloss_js():
+    """Lit glossary.js, glossary-more.js et personnalites.js (fichiers JavaScript) avec node, ou à défaut le JavaScript de macOS."""
+    import shutil, subprocess
+    files = ["glossary.js", "glossary-more.js", "personnalites.js"]
+    node = shutil.which("node") or os.path.expanduser("~/.local/node/bin/node")
+    try:
+        if os.path.exists(node):
+            code = ("global.window={};const p=require('path');for(const f of " + json.dumps(files) + ")require(p.join(process.argv[1],f));"
+                    "process.stdout.write(JSON.stringify({x:window.GLOSS_EXTRA||{},more:window.GLOSS_MORE||{},pers:window.PERSONNES||[]}))")
+            return json.loads(subprocess.run([node, "-e", code, P()], capture_output=True, text=True, check=True).stdout)
+        if shutil.which("osascript"):
+            code = ("ObjC.import('Foundation');this.window={};" + "".join(
+                f"(0,eval)($.NSString.stringWithContentsOfFileEncodingError({json.dumps(P(f))},4,null).js);" for f in files)
+                + "JSON.stringify({x:window.GLOSS_EXTRA||{},more:window.GLOSS_MORE||{},pers:window.PERSONNES||[]})")
+            return json.loads(subprocess.run(["osascript", "-l", "JavaScript", "-e", code], capture_output=True, text=True, check=True).stdout)
+    except Exception as e:
+        print("Glossaire non lu :", e)
+    return None
+
+
+def gl_disc(k, d):
+    return GL_MOVE.get(k) or ("Institutions" if d == "Droit" else "Idées politiques" if d in ("Candidats", "Méthode") else d)
+
+
+def keep_existing(prefix):
+    """Si le glossaire ne peut pas être lu, on garde les pages déjà fabriquées (et leur place dans le sitemap)."""
+    d = P(prefix)
+    if os.path.isdir(d):
+        for f in sorted(os.listdir(d)):
+            if f.endswith(".html"):
+                emit(f"{prefix}/{f}", open(os.path.join(d, f), encoding="utf-8").read())
+
+
+def build_glossaire():
+    G = load_gloss_js()
+    if not G:
+        return keep_existing("glossaire")
+    X, MORE = G["x"], G["more"]
+    m = {}
+    for l in LESSONS:
+        for t in l.get("terms") or []:
+            k = t["term"].strip().lower()
+            if k not in m:
+                m[k] = {"term": t["term"].strip(), "def": t["definition"], "disc": gl_disc(k, l["discipline"]), "lessons": []}
+            if l not in m[k]["lessons"]:
+                m[k]["lessons"].append(l)
+    for t in X.get("terms") or []:
+        k = t["term"].strip().lower()
+        if k not in m:
+            m[k] = {"term": t["term"].strip(), "def": t["definition"], "disc": gl_disc(k, t.get("discipline")),
+                    "lessons": [l for l in LESSONS if l["id"] in (t.get("lessons") or [])]}
+    for p in G["pers"]:
+        k = p["name"].lower()
+        if k not in m:
+            m[k] = {"term": p["name"], "def": p["role"], "disc": "Personnalités", "person": p, "sort": p.get("sort"), "lessons": []}
+    entries = sorted([dict(v, key=k, slug=slugify(v["term"])) for k, v in m.items()], key=lambda g: slugify(g.get("sort") or g["term"]))
+    cats = [(d, s, [g for g in entries if g["disc"] == d]) for d, s in GL_CATS]
+    cats = [c for c in cats if c[2]]
+    intro_src = ("Définitions établies à partir de sources officielles et encyclopédiques : Dictionnaire et Encyclopédie Larousse, INSEE, "
+                 "service-public.gouv.fr, vie-publique.fr, Conseil constitutionnel, Assemblée nationale, Sénat.")
+    cat_nav = '<p class="small">' + " · ".join(f'<a href="{s}.html">{esc(d)}</a> ({len(gs)})' for d, s, gs in cats) + "</p>"
+    for d, s, gs in cats:
+        locked = d in GL_LOCKED
+        b = [f"<h1>Glossaire : {esc(d.lower() if d != 'Personnalités' else 'les personnalités politiques')}</h1>"]
+        if d == "Personnalités":
+            b.append(f'<p class="lead">{len(gs)} personnalités qui ont marqué la vie politique française : présidents, chefs de gouvernement, '
+                     "figures de partis et acteurs de l'histoire, avec leurs dates et les faits importants à retenir.</p>")
+        else:
+            b.append(f'<p class="lead">{len(gs)} mots de la catégorie « {esc(d)} », expliqués simplement. {intro_src}</p>')
+        b.append('<p class="small"><a href="./">← Tout le glossaire</a></p>' + cat_nav)
+        b.append('<p class="small">' + " · ".join(f'<a href="#{g["slug"]}">{esc(g["term"])}</a>' for g in gs) + "</p>")
+        defined = []
+        for g in gs:
+            seen = ("<p class=\"small muted\">Vu dans : " + " · ".join(lesson_link(l) for l in g["lessons"]) + "</p>") if g["lessons"] else ""
+            p = g.get("person")
+            if p:
+                fem = p.get("fem") or re.match(r"(Simone|Édith|Élisabeth|Marine)\b", p["name"])  # même règle que l'appli
+                born = f"Né·e le {p['born']}" if p.get("born") else ""
+                died = f" · mort·e le {p['died']}" if p.get("died") else ""
+                dates = re.sub(r"le (\d{3,4})\b", r"en \1", born + died).replace("Né·e", "Née" if fem else "Né").replace("mort·e", "morte" if fem else "mort")
+                b.append(f'<section class="pos" id="{g["slug"]}"><h2>{esc(p["name"])}</h2>'
+                         + (f'<p class="muted small">{esc(dates)}</p>' if dates else "")
+                         + f"<p><strong>{esc(p['role'])}</strong></p><p>{esc(p['bio'])}</p>"
+                         + ("<ul>" + "".join(f"<li>{esc(f)}</li>" for f in p.get("faits") or []) + "</ul>")
+                         + "</section>")
+                continue
+            if locked:
+                b.append(f'<section class="pos" id="{g["slug"]}"><h2>{esc(g["term"])}</h2>'
+                         + (seen or '<p class="small muted">Définition détaillée dans le glossaire du site (accès premium).</p>') + "</section>")
+                continue
+            q = (X.get("quotes") or {}).get(g["key"])
+            more = MORE.get(g["key"]) or []
+            b.append(f'<section class="pos" id="{g["slug"]}"><h2>{esc(g["term"])}</h2><p>{esc(g["def"])}</p>'
+                     + "".join(f"<p>{esc(x)}</p>" for x in more)
+                     + (f'<blockquote>« {esc(q["text"])} »<br><span class="small">{esc(q["author"])} · '
+                        f'<a href="{esc(q["source"]["url"])}" rel="noopener">{esc(q["source"]["name"])}</a></span></blockquote>' if q else "")
+                     + seen + "</section>")
+            defined.append({"@type": "DefinedTerm", "name": g["term"], "description": g["def"], "url": f"{SITE}glossaire/{s}.html#{g['slug']}"})
+        b.append('<a class="btn big cta" href="../index.html#/glossaire">Chercher un mot dans le glossaire du site →</a>')
+        ld = [{"@context": "https://schema.org", "@type": "DefinedTermSet", "name": f"Glossaire de la politique française : {d}",
+               "inLanguage": "fr", "hasDefinedTerm": defined}] if defined else []
+        title = ("Personnalités politiques françaises : biographies et dates clés" if d == "Personnalités"
+                 else f"{d} : le vocabulaire de la politique expliqué")
+        desc = (f"{len(gs)} personnalités de la vie politique française en fiches courtes : rôle, dates, faits importants. Gratuit et neutre."
+                if d == "Personnalités" else
+                f"{len(gs)} mots de la catégorie {d.lower()} expliqués simplement" + (" : " + ", ".join(g["term"] for g in gs[:5]) + "…" if gs else "") + " Gratuit, neutre et sourcé.")
+        emit(f"glossaire/{s}.html", page(f"glossaire/{s}.html", title, desc, "".join(b), jsonld=ld,
+                                         crumbs=[("Glossaire", SITE + "glossaire/")]))
+    # Accueil du glossaire : tous les mots de A à Z.
+    by_letter = {}
+    for g in entries:
+        by_letter.setdefault((slugify(g.get("sort") or g["term"])[:1] or "#").upper(), []).append(g)
+    cat_of = {d: s for d, s, _ in cats}
+    b = ["<h1>Glossaire de la politique française</h1>",
+         f'<p class="lead">{sum(1 for g in entries if not g.get("person"))} mots et {sum(1 for g in entries if g.get("person"))} personnalités '
+         f"pour comprendre la vie politique et la présidentielle 2027 : institutions, économie, idées politiques, histoire. {intro_src}</p>",
+         '<h2>Par catégorie</h2><ul>' + "".join(f'<li><a href="{s}.html">{esc(d)}</a> ({len(gs)})</li>' for d, s, gs in cats) + "</ul>",
+         '<h2>De A à Z</h2><p class="small">' + " · ".join(f'<a href="#l-{k.lower()}">{k}</a>' for k in sorted(by_letter)) + "</p>"]
+    for k in sorted(by_letter):
+        b.append(f'<h3 id="l-{k.lower()}">{k}</h3><p>' + " · ".join(
+            f'<a href="{cat_of[g["disc"]]}.html#{g["slug"]}">{esc(g["term"])}</a>' for g in by_letter[k] if g["disc"] in cat_of) + "</p>")
+    emit("glossaire/index.html", page("glossaire/index.html", "Glossaire de la politique française : définitions simples",
+                                      f"Le vocabulaire de la politique française expliqué simplement : {len(entries)} mots et personnalités, "
+                                      "du 49.3 à la laïcité, pour comprendre la présidentielle 2027. Gratuit, neutre et sourcé.",
+                                      "".join(b), og_type="website", crumbs=[]))
+
+
+def latest_poll():
+    cands = []
+    if UPD.get("poll"):
+        cands.append(UPD["poll"])
+    try:
+        cands.append(json.load(open(P("poll.json"), encoding="utf-8")))
+    except Exception:
+        pass
+    cands = [c for c in cands if c and c.get("top")]
+    return max(cands, key=lambda c: c.get("checkedAt", "")) if cands else None
+
+
+def build_sondages():
+    p = latest_poll()
+    path = EXTRAS[0][0]
+    faq, ld = faq_block([
+        ("Qui contrôle les sondages électoraux en France ?", "La Commission des sondages, une autorité administrative indépendante. Pour chaque sondage "
+         "électoral publié, l'institut doit lui déposer une notice qui précise la méthode, l'échantillon et la marge d'erreur ; ces notices sont publiques."),
+        ("Un sondage permet-il de prévoir le résultat ?", "Non. Un sondage mesure des intentions de vote à un moment donné, avec une marge d'erreur. "
+         "Les intentions évoluent pendant la campagne, surtout tant que la liste des candidats n'est pas connue."),
+        ("Qu'est-ce que la marge d'erreur ?", "C'est l'écart possible entre le chiffre du sondage et la réalité, dû au fait qu'on interroge seulement "
+         "un échantillon. Avec environ 1 000 personnes, elle est de l'ordre de 2 à 3 points pour un score proche de 20 à 50 %."),
+        ("Les sondages sont-ils interdits avant le vote ?", "Oui : la veille et le jour du scrutin, la publication de sondages électoraux est interdite "
+         "(loi du 19 juillet 1977 relative aux sondages d'opinion)."),
+    ])
+    b = ["<h1>Sondages de la présidentielle 2027 : les derniers chiffres</h1>",
+         '<p class="lead">Les intentions de vote pour l\'élection présidentielle de 2027 selon le dernier sondage publié, '
+         "avec sa méthode et la source officielle. Un sondage n'est pas une prédiction : c'est une photographie à un moment donné.</p>"]
+    if p:
+        b.append("<h2>Dernier sondage : premier tour</h2><ul>" + "".join(f"<li><strong>{esc(n)}</strong> : {esc(v)}</li>" for n, v in p["top"]) + "</ul>")
+        if p.get("second"):
+            b.append(f"<p>{esc(re.sub(r'^2nd tour', 'Second tour', p['second']))}</p>")
+        b.append(f'<p class="small muted">{esc(p.get("label", ""))}. Vérifié le {esc(date_fr(p["checkedAt"]) if p.get("checkedAt") else "")}.</p>')
+    b.append(f'<p>Toutes les notices des sondages sur la présidentielle 2027 sont publiées par la '
+             f'<a href="{POLL_OFFICIAL}" rel="noopener">Commission des sondages</a> (autorité indépendante).</p>')
+    b.append("<h2>Comment lire un sondage</h2><ul>"
+             "<li>Regardez la <strong>marge d'erreur</strong> : deux candidats séparés de 2 points peuvent être à égalité.</li>"
+             "<li>Regardez l'<strong>hypothèse testée</strong> : les instituts testent plusieurs listes de candidats, les scores changent selon la liste.</li>"
+             "<li>Regardez la <strong>date</strong> et la <strong>taille de l'échantillon</strong>.</li>"
+             "<li>Comparez plusieurs sondages dans le temps plutôt qu'un seul chiffre.</li></ul>")
+    b.append(faq)
+    b.append('<p><a href="candidats-presidentielle-2027.html">Voir la liste des candidats</a> · <a href="programmes/">Comparer leurs programmes</a></p>')
+    b.append('<a class="btn big cta" href="index.html#/today">Comprendre la présidentielle avec une fiche par jour →</a>')
+    emit(path, page(path, "Sondages présidentielle 2027 : dernières intentions de vote",
+                    "Dernier sondage sur la présidentielle 2027 : intentions de vote au premier et au second tour, méthode, marge d'erreur et "
+                    "source officielle (Commission des sondages). Comment bien lire un sondage.",
+                    "".join(b), jsonld=art("Sondages présidentielle 2027 : dernières intentions de vote") + [ld], crumbs=[]))
+
+
+def build_questionnaire():
+    path = EXTRAS[1][0]
+    st = CAND.get("statements") or []
+    themes = [t for t in CAND["themes"] if any(s["theme"] == t["id"] for s in st)]
+    faq, ld = faq_block([
+        ("Comment fonctionne le test ?", f"Vous réagissez à {len(st)} affirmations sur {len(themes)} thèmes, de « tout à fait d'accord » à "
+         "« pas du tout d'accord », sans voir aucun nom ni parti. Chaque réponse est comparée à la position connue de chaque candidat."),
+        ("Le résultat dit-il pour qui voter ?", "Non. Il indique un pourcentage d'accord avec chaque candidat sur les sujets abordés. "
+         "C'est un point de départ pour lire les programmes, pas une consigne de vote."),
+        ("D'où viennent les positions des candidats ?", esc(CAND.get("statementsNote") or "Des déclarations publiques et des programmes connus.")),
+        ("Peut-on donner plus d'importance à un thème ?", "Oui : à la fin, chaque thème peut compter plus ou moins dans le résultat global."),
+    ])
+    b = ["<h1>Test présidentielle 2027 : de quel candidat suis-je proche ?</h1>",
+         f'<p class="lead">Et si votre candidat n\'était pas celui que vous croyez ? Répondez à {len(st)} affirmations, thème par thème, '
+         "sans voir aucun nom ni parti. À la fin, vous découvrez votre pourcentage d'accord avec chaque candidat à la présidentielle 2027.</p>",
+         "<h2>Les thèmes du questionnaire</h2><ul>"]
+    for t in themes:
+        ex = next(s for s in st if s["theme"] == t["id"])
+        n = sum(1 for s in st if s["theme"] == t["id"])
+        b.append(f"<li><strong>{esc(t['title'])}</strong> ({n} questions), par exemple : « {esc(ex['text'])} »</li>")
+    b.append("</ul>")
+    b.append('<p>Le questionnaire complet fait partie de l\'<a href="soutenir.html">accès premium</a> du site. '
+             'Les programmes des candidats restent consultables gratuitement, thème par thème.</p>')
+    b.append('<a class="btn big cta" href="index.html#/quiz">Faire le test →</a>')
+    b.append(faq)
+    b.append('<p><a href="programmes/">Comparer les programmes</a> · <a href="candidats-presidentielle-2027.html">Tous les candidats</a></p>')
+    emit(path, page(path, "Test présidentielle 2027 : de quel candidat suis-je proche ?",
+                    f"Test politique 2027 : {len(st)} affirmations sur {len(themes)} thèmes, sans nom ni parti, pour découvrir de quel candidat "
+                    "à la présidentielle vous êtes le plus proche. Neutre et sourcé.",
+                    "".join(b), jsonld=[ld], crumbs=[]))
+
+
+
 def build_plan():
     b = ["<h1>Toutes les fiches et les candidats</h1>",
-         "<h2>Guides pratiques</h2><ul>" + "".join(f'<li><a href="{h}">{esc(t)}</a></li>' for h, t in PRATIQUES) + "</ul>",
+         "<h2>Guides pratiques</h2><ul>" + "".join(f'<li><a href="{h}">{esc(t)}</a></li>' for h, t in PRATIQUES + EXTRAS) + "</ul>",
          '<h2>Comparer les programmes</h2><ul><li><a href="programmes/">Tous les thèmes</a></li>' + "".join(
              f'<li><a href="programmes/{s}.html">{esc(n)}</a></li>' for s, n, *_r in THEME_PAGES.values()) + "</ul>",
          "<h2>Les candidats</h2><ul>" + "".join(
@@ -616,7 +850,7 @@ def build_home():
             '<p class="hs-lead">Choisir 1 candidat aide à comprendre la politique française avant l\'élection présidentielle de 2027 : '
             'une fiche claire chaque jour, des quizz, les programmes des candidats comparés thème par thème et des guides pratiques '
             'pour aller voter. Gratuit, neutre et sourcé.</p><div class="hs-cols">'
-            + col("Guides pratiques", PRATIQUES)
+            + col("Guides pratiques", PRATIQUES + EXTRAS)
             + col("Comparer les programmes", [("programmes/", "Tous les thèmes")] + [(f"programmes/{s}.html", n) for s, n, *_r in THEME_PAGES.values()])
             + col("Les candidats", [(f'candidats/{c["id"]}.html', c["name"]) for c in active_candidates()])
             + '</div><p class="hs-all"><a href="plan-du-site.html">Toutes les fiches pour comprendre la politique →</a></p></div></section>')
@@ -665,6 +899,9 @@ if __name__ == "__main__":
     build_candidats()
     build_programmes()
     build_pratiques()
+    build_glossaire()
+    build_sondages()
+    build_questionnaire()
     build_plan()
     build_home()
     write_all()
