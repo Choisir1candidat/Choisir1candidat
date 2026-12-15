@@ -72,6 +72,26 @@ def date_fr(iso):
 
 CAND_DATE = date_fr(CAND.get("updatedAt", TODAY))
 
+
+def src_date(x):
+    """Date d'une source de position : AAAA-MM-JJ, AAAA-MM, ou date de consultation (« seen »)."""
+    d = str(x.get("date") or "")
+    if len(d) == 10:
+        return date_fr(d)
+    if len(d) == 7:
+        return f"{MOIS[int(d[5:7]) - 1]} {d[:4]}"
+    return f"consulté le {date_fr(x['seen'])}" if x.get("seen") else ""
+
+
+def pos_sources(c, tid):
+    """Sources datées d'une position (update.json › positionSources), en petit sous le texte."""
+    xs = [x for x in (c.get("positionSources") or {}).get(tid, []) if x.get("url") and x.get("src")]
+    if not xs:
+        return ""
+    items = " ; ".join(f'<a href="{esc(x["url"])}" rel="noopener nofollow">{esc(x.get("t") or x["src"])}</a> '
+                       f'({esc(x["src"])}{", " + src_date(x) if src_date(x) else ""})' for x in xs)
+    return f'<p class="small muted">{"Sources" if len(xs) > 1 else "Source"} : {items}</p>'
+
 # Pages « thème » : une par thème des candidats (même ordre, mêmes textes que l'appli).
 THEME_PAGES = {
     "economie": ("impots-budget-dette", "Impôts, budget et dette", "Économie", ["dette", "impôt", "budget", "dépense", "déficit", "fiscal"]),
@@ -286,7 +306,7 @@ def build_candidats():
             link = f' <a class="small" href="../programmes/{slug}.html">Comparer avec les autres candidats →</a>' if slug else ""
             if p:
                 known += 1
-                b.append(f'<div class="pos"><h3>{esc(t["title"])}</h3><p>{txt(p)}{link}</p></div>')
+                b.append(f'<div class="pos"><h3>{esc(t["title"])}</h3><p>{txt(p)}{link}</p>{pos_sources(c, t["id"])}</div>')
         if not known:
             b.append("<p>Ses positions ne sont pas encore connues avec assez de certitude : elles seront ajoutées dès la publication de son programme.</p>")
         missing = [t["title"] for t in themes if not c.get("positions", {}).get(t["id"])]
@@ -357,7 +377,7 @@ def build_programmes():
             known += bool(p)
             b.append(f'<div class="pos"><h3><a href="../candidats/{c["id"]}.html">{esc(c["name"])}</a></h3>'
                      f'<p class="muted small">{esc(c.get("party"))} · {esc(c.get("family"))}</p>'
-                     + (f"<p>{txt(p)}</p>" if p else '<p class="muted">Pas encore de position connue avec assez de certitude.</p>') + "</div>")
+                     + (f"<p>{txt(p)}</p>{pos_sources(c, tid)}" if p else '<p class="muted">Pas encore de position connue avec assez de certitude.</p>') + "</div>")
         rel = related_lessons(tid)
         if rel:
             b.append("<h2>Comprendre le sujet avant de choisir</h2><ul>" + "".join(f"<li>{lesson_link(l)}</li>" for l in rel) + "</ul>")
@@ -861,7 +881,11 @@ def build_methodo():
          '<h2 id="positions">Comment nous résumons les positions</h2>'
          "<p>Les positions résument les déclarations publiques et les programmes connus de chaque candidat, en attendant les programmes officiels de 2027. "
          "Elles ne sont pas validées par les candidats. Quand une position n'est pas connue avec assez de certitude, la case reste vide plutôt que d'être devinée. "
-         "Un lien vers le site officiel de chaque candidat permet de lire ses propres textes.</p>"
+         "Chaque position renvoie à sa source : programme officiel, site de campagne, discours ou article de presse nationale "
+         "(Public Sénat, LCP, franceinfo…), avec la date de publication, ou la date de consultation quand la page n'est pas datée. "
+         "Quand une position reprend un programme d'une élection précédente, la source le précise (par exemple « programme 2022 »). "
+         "Une proposition qu'aucune source fiable ne confirme n'est pas affichée. "
+         "Un lien vers le site officiel de chaque candidat permet aussi de lire ses propres textes.</p>"
          f"<p>Les candidatures, retraits et positions sont revus chaque jour à partir de l'actualité ; la date de la dernière mise à jour est indiquée "
          f"sur chaque page (actuellement : {CAND_DATE}).</p>",
          '<h2 id="questionnaire">Le questionnaire « De quel candidat suis-je proche ? »</h2>'

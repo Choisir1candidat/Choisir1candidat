@@ -62,11 +62,57 @@
     "bio": "Professeure d'économie, porte-parole de Lutte ouvrière, candidate en 2012, 2017 et 2022 (0,6 %).",
     "positions": {
      "economie": "Expropriation des grands groupes et contrôle des travailleurs sur l'économie ; dénonciation du capitalisme.",
-     "travail": "Interdiction des licenciements, hausse générale des salaires et des pensions indexée sur les prix, retraite à 60 ans.",
+     "travail": "Interdiction des licenciements, hausse générale des salaires et des pensions indexée sur les prix (SMIC à 2 200 € net), retraite à 60 ans.",
      "immigration": "Liberté de circulation et d'installation ; régularisation de tous les sans-papiers.",
      "international": "Opposition aux guerres et aux budgets militaires, internationalisme ouvrier."
     },
-    "programUrl": "https://www.lutte-ouvriere.org"
+    "programUrl": "https://www.lutte-ouvriere.org",
+    "positionSources": {
+     "economie": [
+      {
+       "t": "Nathalie Arthaud : fiche de la candidate",
+       "src": "franceinfo",
+       "url": "https://www.franceinfo.fr/politique/nathalie-arthaud/",
+       "seen": "2026-12-15"
+      },
+      {
+       "t": "« Le camp des travailleurs » : tract de campagne de Nathalie Arthaud",
+       "src": "Lutte ouvrière",
+       "url": "https://www.lutte-ouvriere.org/medias/document/fichiers/2026/11/Depliant-NA-3nov.pdf",
+       "date": "2026-11-03"
+      }
+     ],
+     "travail": [
+      {
+       "t": "Nathalie Arthaud : fiche de la candidate",
+       "src": "franceinfo",
+       "url": "https://www.franceinfo.fr/politique/nathalie-arthaud/",
+       "seen": "2026-12-15"
+      },
+      {
+       "t": "« Le camp des travailleurs » : tract de campagne de Nathalie Arthaud",
+       "src": "Lutte ouvrière",
+       "url": "https://www.lutte-ouvriere.org/medias/document/fichiers/2026/11/Depliant-NA-3nov.pdf",
+       "date": "2026-11-03"
+      }
+     ],
+     "immigration": [
+      {
+       "t": "Fête de Lutte ouvrière 2026 : discours de Nathalie Arthaud",
+       "src": "Lutte ouvrière",
+       "url": "https://www.lutte-ouvriere.org/portail/brochures/fete-lutte-ouvriere-2026-discours-nathalie-arthaud-dimanche-194655.html",
+       "date": "2026-05-28"
+      }
+     ],
+     "international": [
+      {
+       "t": "« Le camp des travailleurs » : tract de campagne de Nathalie Arthaud",
+       "src": "Lutte ouvrière",
+       "url": "https://www.lutte-ouvriere.org/medias/document/fichiers/2026/11/Depliant-NA-3nov.pdf",
+       "date": "2026-11-03"
+      }
+     ]
+    }
    },
    {
     "id": "melenchon",
@@ -76,17 +122,127 @@
     "status": "Déclaré (2026)",
     "bio": "Né en 1951. Ancien sénateur et ministre délégué (PS), fondateur de LFI. 11,1 % en 2012, 19,6 % en 2017, 22 % en 2022.",
     "positions": {
-     "economie": "Forte hausse des recettes : impôt sur le revenu à 14 tranches, ISF rétabli et renforcé, taxation des superprofits ; investissement public massif.",
-     "travail": "Retraite à 60 ans, SMIC à 1 600 € net et plus, blocage des prix des produits de première nécessité, semaine de 32 h visée dans certains secteurs.",
-     "immigration": "Régularisation des travailleurs sans papiers, accueil digne, action sur les causes des migrations.",
+     "economie": "Forte hausse des recettes : impôt sur le revenu à 14 tranches, ISF rétabli avec un volet climatique, taxe Zucman, taxation des superprofits.",
+     "travail": "Retraite à 60 ans à taux plein pour 40 annuités, SMIC à 1 700 € net, blocage des prix des produits de première nécessité, 32 heures dans les métiers pénibles ou de nuit.",
+     "immigration": "Régularisation des travailleurs, étudiants et parents d’enfants scolarisés sans papiers, fermeture des centres de rétention, accueil digne.",
      "securite": "Police de proximité, dissolution de la BRAV-M, remplacement de l'IGPN par un organe indépendant, légalisation encadrée du cannabis.",
-     "services": "Recrutements massifs dans l'hôpital et l'école, fin des dépassements d'honoraires, gratuité de la cantine.",
-     "ecologie": "Planification écologique, règle verte, sortie progressive du nucléaire vers 100 % renouvelables.",
+     "services": "Recrutement de 100 000 soignants à l’hôpital, fin des dépassements d’honoraires, gratuité réelle de l’école publique, cantine comprise.",
+     "ecologie": "Planification écologique, règle verte, sortie progressive du nucléaire et 100 % d’énergies renouvelables au plus tard en 2060.",
      "europe": "Désobéissance aux traités européens jugés incompatibles avec le programme (concurrence, règles budgétaires).",
      "international": "Non-alignement, sortie du commandement intégré de l'OTAN, priorité à la négociation pour la paix en Ukraine, dénonciation de la guerre à Gaza.",
      "institutions": "VIe République par une assemblée constituante, référendum d'initiative citoyenne, révocation des élus, suppression du 49.3."
     },
-    "programUrl": "https://lafranceinsoumise.fr"
+    "programUrl": "https://lafranceinsoumise.fr",
+    "positionSources": {
+     "economie": [
+      {
+       "t": "L’Avenir en commun 2027 (programme officiel) : une économie au service des besoins, chapitre 2",
+       "src": "melenchon2027.fr",
+       "url": "https://melenchon2027.fr/programme/livre/une-economie-au-service-des-besoins/chapitre2/",
+       "date": "2026-11-06"
+      },
+      {
+       "t": "Présidentielle 2027 : ce qui change dans le nouveau programme de Jean-Luc Mélenchon",
+       "src": "LCP",
+       "url": "https://lcp.fr/actualites/presidentielle-2027-ce-qui-change-dans-le-nouveau-programme-de-jean-luc-melenchon-444841",
+       "date": "2026-11-06"
+      }
+     ],
+     "travail": [
+      {
+       "t": "Présidentielle 2027 : ce qui change dans le nouveau programme de Jean-Luc Mélenchon",
+       "src": "LCP",
+       "url": "https://lcp.fr/actualites/presidentielle-2027-ce-qui-change-dans-le-nouveau-programme-de-jean-luc-melenchon-444841",
+       "date": "2026-11-06"
+      },
+      {
+       "t": "L’Avenir en commun 2027 (programme officiel) : mettre en sécurité sociale, chapitre 1",
+       "src": "melenchon2027.fr",
+       "url": "https://melenchon2027.fr/programme/livre/mettre-en-securite-sociale/chapitre1/",
+       "date": "2026-11-06"
+      }
+     ],
+     "immigration": [
+      {
+       "t": "L’Avenir en commun 2027 (programme officiel) : un monde ordonné, chapitre 3",
+       "src": "melenchon2027.fr",
+       "url": "https://melenchon2027.fr/programme/livre/un-monde-ordonne/chapitre3/",
+       "date": "2026-11-06"
+      }
+     ],
+     "securite": [
+      {
+       "t": "L’Avenir en commun 2027 (programme officiel) : libertés publiques et sûreté",
+       "src": "melenchon2027.fr",
+       "url": "https://melenchon2027.fr/programme/livre/fonder-la-6e-republique/chapitre2/",
+       "date": "2026-11-06"
+      },
+      {
+       "t": "L’Avenir en commun 2027 (programme officiel) : faire de la santé un enjeu global (cannabis)",
+       "src": "melenchon2027.fr",
+       "url": "https://melenchon2027.fr/programme/livre/le-gout-du-futur-aux-nouvelles-frontieres-de-l-humanite/chapitre4/",
+       "date": "2026-11-06"
+      }
+     ],
+     "services": [
+      {
+       "t": "Comment nous allons reconstruire notre système de santé (plan santé)",
+       "src": "melenchon2027.fr",
+       "url": "https://melenchon2027.fr/programme/plans-thematiques/sante/",
+       "date": "2026-10-30"
+      },
+      {
+       "t": "L’Avenir en commun 2027 (programme officiel) : école",
+       "src": "melenchon2027.fr",
+       "url": "https://melenchon2027.fr/programme/livre/le-gout-du-futur-aux-nouvelles-frontieres-de-l-humanite/chapitre2/",
+       "date": "2026-11-06"
+      }
+     ],
+     "ecologie": [
+      {
+       "t": "Présidentielle 2027 : ce qui change dans le nouveau programme de Jean-Luc Mélenchon",
+       "src": "LCP",
+       "url": "https://lcp.fr/actualites/presidentielle-2027-ce-qui-change-dans-le-nouveau-programme-de-jean-luc-melenchon-444841",
+       "date": "2026-11-06"
+      }
+     ],
+     "europe": [
+      {
+       "t": "Présidentielle 2027 : ce qui change dans le nouveau programme de Jean-Luc Mélenchon",
+       "src": "LCP",
+       "url": "https://lcp.fr/actualites/presidentielle-2027-ce-qui-change-dans-le-nouveau-programme-de-jean-luc-melenchon-444841",
+       "date": "2026-11-06"
+      }
+     ],
+     "international": [
+      {
+       "t": "Présidentielle 2027 : ce qui change dans le nouveau programme de Jean-Luc Mélenchon",
+       "src": "LCP",
+       "url": "https://lcp.fr/actualites/presidentielle-2027-ce-qui-change-dans-le-nouveau-programme-de-jean-luc-melenchon-444841",
+       "date": "2026-11-06"
+      },
+      {
+       "t": "L’Avenir en commun 2027 (programme officiel) : un monde ordonné, chapitre 2",
+       "src": "melenchon2027.fr",
+       "url": "https://melenchon2027.fr/programme/livre/un-monde-ordonne/chapitre2/",
+       "date": "2026-11-06"
+      }
+     ],
+     "institutions": [
+      {
+       "t": "Présidentielle 2027 : ce qui change dans le nouveau programme de Jean-Luc Mélenchon",
+       "src": "LCP",
+       "url": "https://lcp.fr/actualites/presidentielle-2027-ce-qui-change-dans-le-nouveau-programme-de-jean-luc-melenchon-444841",
+       "date": "2026-11-06"
+      },
+      {
+       "t": "L’Avenir en commun 2027 (programme officiel) : fonder la 6e République, chapitre 1",
+       "src": "melenchon2027.fr",
+       "url": "https://melenchon2027.fr/programme/livre/fonder-la-6e-republique/chapitre1/",
+       "date": "2026-11-06"
+      }
+     ]
+    }
    },
    {
     "id": "roussel",
@@ -96,13 +252,61 @@
     "status": "Déclaré (presse)",
     "bio": "Né en 1969. Secrétaire national du PCF depuis 2018, candidat en 2022 (2,3 %).",
     "positions": {
-     "economie": "Taxation du capital et des grandes fortunes, nationalisation de secteurs stratégiques (énergie, banques).",
-     "travail": "Retraite à 60 ans, hausse des salaires, « gauche du travail » plutôt que des allocations.",
-     "securite": "Renforcement des effectifs de police et de justice, police de proximité.",
-     "ecologie": "Relance du nucléaire public, réindustrialisation bas carbone.",
-     "europe": "Critique de l'Europe libérale, sortie du marché européen de l'électricité."
+     "economie": "Nationalisation des banques et des industries stratégiques, dont TotalEnergies (pôle public de l’énergie avec EDF et Engie) ; fonds public de 500 milliards d’euros sur cinq ans.",
+     "travail": "Retraite à 60 ans à taux plein (abrogation de la réforme de 2023), salaires et pensions indexés sur les prix.",
+     "securite": "Rétablissement de la police de proximité : 60 000 policiers, gendarmes et douaniers de proximité.",
+     "ecologie": "Relance du nucléaire public (20 EPR2 et 12 petits réacteurs d’ici 2050) avec les renouvelables, pour doubler la production d’électricité décarbonée.",
+     "europe": "Sortie du marché européen de l’électricité pour baisser de 30 % les prix du gaz et de l’électricité."
     },
-    "programUrl": "https://www.pcf.fr"
+    "programUrl": "https://www.pcf.fr",
+    "positionSources": {
+     "economie": [
+      {
+       "t": "Nos propositions (site de campagne de Fabien Roussel)",
+       "src": "fabienroussel2027.fr",
+       "url": "https://www.fabienroussel2027.fr/pages/1rwsiNi7SAI0XvTGq0MO4N/nos-propositions",
+       "seen": "2026-12-15"
+      }
+     ],
+     "travail": [
+      {
+       "t": "Nos propositions (site de campagne de Fabien Roussel)",
+       "src": "fabienroussel2027.fr",
+       "url": "https://www.fabienroussel2027.fr/pages/1rwsiNi7SAI0XvTGq0MO4N/nos-propositions",
+       "seen": "2026-12-15"
+      }
+     ],
+     "securite": [
+      {
+       "t": "Nos propositions (site de campagne de Fabien Roussel)",
+       "src": "fabienroussel2027.fr",
+       "url": "https://www.fabienroussel2027.fr/pages/1rwsiNi7SAI0XvTGq0MO4N/nos-propositions",
+       "seen": "2026-12-15"
+      },
+      {
+       "t": "Fabien Roussel propose la mise en place de 60 000 « policiers, gendarmes et douaniers » de proximité",
+       "src": "franceinfo",
+       "url": "https://www.franceinfo.fr/elections/presidentielle/presidentielle-fabien-roussel-propose-la-mise-en-place-de-60-000-policiers-gendarmes-et-douaniers-de-proximite_8279156.html",
+       "date": "2026-11-12"
+      }
+     ],
+     "ecologie": [
+      {
+       "t": "Nos propositions (site de campagne de Fabien Roussel)",
+       "src": "fabienroussel2027.fr",
+       "url": "https://www.fabienroussel2027.fr/pages/1rwsiNi7SAI0XvTGq0MO4N/nos-propositions",
+       "seen": "2026-12-15"
+      }
+     ],
+     "europe": [
+      {
+       "t": "Nos propositions (site de campagne de Fabien Roussel)",
+       "src": "fabienroussel2027.fr",
+       "url": "https://www.fabienroussel2027.fr/pages/1rwsiNi7SAI0XvTGq0MO4N/nos-propositions",
+       "seen": "2026-12-15"
+      }
+     ]
+    }
    },
    {
     "id": "tondelier",
@@ -112,13 +316,61 @@
     "status": "Déclarée ; accord avec LFI pour soutenir J.-L. Mélenchon annoncé le 30 nov. 2026, soumis au vote des adhérents (10-13 déc.)",
     "bio": "Née en 1986. Secrétaire nationale des Écologistes depuis 2022, figure du Nouveau Front populaire en 2024.",
     "positions": {
-     "economie": "Taxation des ultra-riches (taxe Zucman), fiscalité écologique redistributive.",
+     "economie": "Taxe Zucman (2 % au-delà de 100 millions d’euros de patrimoine), rétablissement de l’impôt sur la grande fortune, fiscalité environnementale.",
      "ecologie": "Accélération de la transition, développement massif des renouvelables, rénovation thermique, transports publics, sortie des pesticides.",
      "services": "Investissement dans l'hôpital, l'école et les services publics de proximité.",
      "europe": "Europe fédérale et écologique, investissements communs.",
      "international": "Soutien à l'Ukraine, défense des droits humains."
     },
-    "programUrl": "https://www.lesecologistes.fr"
+    "programUrl": "https://www.lesecologistes.fr",
+    "positionSources": {
+     "economie": [
+      {
+       "t": "« Pour une prospérité écologique » : programme des Écologistes",
+       "src": "Les Écologistes",
+       "url": "https://lesecologistes.fr/document/3N4JsAEmq6vsx42IITGNZa/vdef-programme-1.pdf",
+       "date": "2026-07"
+      }
+     ],
+     "ecologie": [
+      {
+       "t": "« Pour une prospérité écologique » : programme des Écologistes",
+       "src": "Les Écologistes",
+       "url": "https://lesecologistes.fr/document/3N4JsAEmq6vsx42IITGNZa/vdef-programme-1.pdf",
+       "date": "2026-07"
+      }
+     ],
+     "services": [
+      {
+       "t": "« Pour une prospérité écologique » : programme des Écologistes",
+       "src": "Les Écologistes",
+       "url": "https://lesecologistes.fr/document/3N4JsAEmq6vsx42IITGNZa/vdef-programme-1.pdf",
+       "date": "2026-07"
+      },
+      {
+       "t": "Marine Tondelier promet l’ouverture de 2 000 centres de santé d’ici 2030",
+       "src": "franceinfo",
+       "url": "https://www.franceinfo.fr/elections/presidentielle/presidentielle-marine-tondelier-promet-l-ouverture-de-2-000-centres-de-sante-d-ici-2030-en-france_8279639.html",
+       "date": "2026-11-12"
+      }
+     ],
+     "europe": [
+      {
+       "t": "« Pour une prospérité écologique » : programme des Écologistes",
+       "src": "Les Écologistes",
+       "url": "https://lesecologistes.fr/document/3N4JsAEmq6vsx42IITGNZa/vdef-programme-1.pdf",
+       "date": "2026-07"
+      }
+     ],
+     "international": [
+      {
+       "t": "« Pour une prospérité écologique » : programme des Écologistes",
+       "src": "Les Écologistes",
+       "url": "https://lesecologistes.fr/document/3N4JsAEmq6vsx42IITGNZa/vdef-programme-1.pdf",
+       "date": "2026-07"
+      }
+     ]
+    }
    },
    {
     "id": "glucksmann",
@@ -128,14 +380,88 @@
     "status": "Vainqueur de la primaire PS–PP–GRS (oct. 2026)",
     "bio": "Né en 1979. Essayiste, cofondateur de Place publique, député européen depuis 2019. Tête de liste PS-PP aux européennes 2024 (13,8 %).",
     "positions": {
-     "economie": "Justice fiscale : impôt plancher sur les très grandes fortunes (taxe Zucman), lutte contre l'évasion fiscale ; investissement dans la réindustrialisation verte.",
-     "travail": "Retour sur le report de l'âge de départ, meilleure prise en compte de la pénibilité, hausse des bas salaires.",
-     "ecologie": "Transition écologique planifiée et juste, maintien du parc nucléaire existant combiné aux renouvelables.",
-     "europe": "Europe puissance : défense commune, emprunt commun, protection commerciale.",
-     "international": "Soutien très ferme à l'Ukraine, fermeté face à la Russie et à la Chine, droits humains.",
-     "institutions": "Renforcement du Parlement, proportionnelle."
+     "economie": "Justice fiscale : taxe Zucman (impôt plancher de 2 % sur les patrimoines de plus de 100 millions d’euros), taxation des très gros héritages ; réindustrialisation verte.",
+     "travail": "Abrogation de la réforme des retraites de 2023, départ selon la pénibilité et l’espérance de vie en bonne santé ; hausse du salaire net financée par la taxation des plus gros héritages.",
+     "ecologie": "Transition écologique planifiée (« 100 jours de la révolution écologique », 200 milliards d’investissements), prolongation des réacteurs nucléaires existants combinée aux renouvelables.",
+     "europe": "Europe puissance : emprunt commun de 500 milliards d’euros pour la défense, fin du droit de veto dans l’Union.",
+     "international": "Soutien très ferme à l’Ukraine (avoirs russes gelés mobilisés, adhésion à l’Union), fermeté face à la Russie.",
+     "institutions": "Proportionnelle aux législatives votée avant une dissolution de l’Assemblée, vote de confiance obligatoire, motion de censure constructive et suppression du 49.3."
     },
-    "programUrl": "https://place-publique.eu"
+    "programUrl": "https://place-publique.eu",
+    "positionSources": {
+     "economie": [
+      {
+       "t": "Glucksmann, Faure, Royal, Maurel, Guedj : quelles différences entre les candidats à la primaire socialiste ?",
+       "src": "LCP",
+       "url": "https://lcp.fr/actualites/glucksmann-faure-royal-maurel-guedj-quelles-differences-entre-les-candidats-a-la",
+       "date": "2026-10-09"
+      },
+      {
+       "t": "Fiscalité, école, immigration : ce que propose Raphaël Glucksmann",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/fiscalite-ecole-immigration-ce-que-propose-raphael-glucksmann",
+       "date": "2026-08-24"
+      }
+     ],
+     "travail": [
+      {
+       "t": "Reculer ou avancer l’âge légal, avec ou sans capitalisation : ce que proposent les candidats sur les retraites",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/reculer-ou-avancer-lage-legal-avec-ou-sans-capitalisation-ce-que-proposent-les-principaux-candidats-a-lelection-presidentielle-sur-les-retraites",
+       "date": "2026-09-30"
+      },
+      {
+       "t": "Fiscalité, école, immigration : ce que propose Raphaël Glucksmann",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/fiscalite-ecole-immigration-ce-que-propose-raphael-glucksmann",
+       "date": "2026-08-24"
+      }
+     ],
+     "ecologie": [
+      {
+       "t": "Raphaël Glucksmann met 200 milliards sur la table pour une future « République écologique »",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/presidentielle-2027-raphael-glucksmann-met-200-milliards-sur-la-table-et-invite-le-senat-a-voter-en-faveur-dune-future-republique-ecologique",
+       "date": "2026-11-09"
+      },
+      {
+       "t": "Construire de nouveaux réacteurs, prolonger les centrales… Que proposent les candidats sur le nucléaire ?",
+       "src": "franceinfo",
+       "url": "https://www.franceinfo.fr/environnement/energie/nucleaire/construire-de-nouveaux-reacteurs-prolonger-la-duree-de-vie-des-centrales-que-proposent-les-candidats-a-la-presidentielle-sur-le-nucleaire_8318088.html",
+       "date": "2026-12-08"
+      }
+     ],
+     "europe": [
+      {
+       "t": "Raphaël Glucksmann dévoile les premières lignes de son possible programme",
+       "src": "LCP",
+       "url": "https://lcp.fr/actualites/presidentielle-raphael-glucksmann-devoile-les-premieres-lignes-de-son-possible-programme",
+       "date": "2026-05-26"
+      },
+      {
+       "t": "Aide à l’Ukraine : que proposent les candidats à la présidentielle ?",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/international/aide-a-lukraine-que-proposent-les-candidats-a-la-presidentielle",
+       "date": "2026-11-16"
+      }
+     ],
+     "international": [
+      {
+       "t": "Aide à l’Ukraine : que proposent les candidats à la présidentielle ?",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/international/aide-a-lukraine-que-proposent-les-candidats-a-la-presidentielle",
+       "date": "2026-11-16"
+      }
+     ],
+     "institutions": [
+      {
+       "t": "Raphaël Glucksmann promet la proportionnelle avant de dissoudre l’Assemblée",
+       "src": "LCP",
+       "url": "https://lcp.fr/actualites/presidentielle-2027-raphael-glucksmann-promet-la-proportionnelle-avant-de-dissoudre-l",
+       "date": "2026-12-07"
+      }
+     ]
+    }
    },
    {
     "name": "Delphine Batho",
@@ -155,13 +481,67 @@
     "status": "Déclaré (22 mai 2026)",
     "bio": "Né en 1989. Ministre de l'Éducation (2023), Premier ministre (janvier–septembre 2024), secrétaire général de Renaissance.",
     "positions": {
-     "economie": "Poursuite de la politique de l'offre, pas de hausse d'impôts généralisée, simplification.",
-     "travail": "Valorisation du travail, réforme de l'assurance chômage, défense de la réforme des retraites de 2023.",
-     "services": "Autorité et exigence à l'école (groupes de niveau, interdiction de l'abaya, uniforme expérimental).",
-     "securite": "Fermeté sur la justice des mineurs.",
-     "europe": "Pro-européen, souveraineté européenne."
+     "economie": "Équilibre des comptes en dix ans sans hausse d’impôts : 120 à 150 milliards d’euros d’économies, 100 000 départs volontaires de fonctionnaires, « règle d’or » par référendum.",
+     "travail": "« Choc des salaires » ; changer de système de retraites (« l’âge légal, ce n’est plus le débat ») et en confier la gestion aux partenaires sociaux ; réforme de l’assurance chômage.",
+     "services": "École : moins de 20 élèves par classe en primaire, rétablir les mesures abandonnées depuis la dissolution, mieux payer les professeurs et les AESH.",
+     "securite": "Fermeté sur la justice des mineurs : revoir la loi (« tu casses, tu répares »).",
+     "europe": "Pro-européen : propose de construire des « États-Unis d’Europe »."
     },
-    "programUrl": "https://parti-renaissance.fr"
+    "programUrl": "https://parti-renaissance.fr",
+    "positionSources": {
+     "economie": [
+      {
+       "t": "Gabriel Attal propose 100 000 fonctionnaires en moins et l’impunité zéro pour les ministres dépensiers",
+       "src": "Acteurs publics",
+       "url": "https://acteurspublics.fr/articles/gabriel-attal-propose-100-000-fonctionnaires-en-moins-et-limpunite-zero-pour-les-ministres-depensiers/",
+       "date": "2026-07-03"
+      }
+     ],
+     "travail": [
+      {
+       "t": "« Un an pour convaincre » : pour son premier grand meeting, Gabriel Attal mise sur « l’espoir »",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/un-an-pour-convaincre-pour-son-premier-grand-meeting-gabriel-attal-mise-sur-lespoir-et-joue-sa-difference-avec-edouard-philippe",
+       "date": "2026-05-30"
+      },
+      {
+       "t": "Reculer ou avancer l’âge légal, avec ou sans capitalisation : ce que proposent les candidats sur les retraites",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/reculer-ou-avancer-lage-legal-avec-ou-sans-capitalisation-ce-que-proposent-les-principaux-candidats-a-lelection-presidentielle-sur-les-retraites",
+       "date": "2026-09-30"
+      },
+      {
+       "t": "Gabriel Attal propose 100 000 fonctionnaires en moins et l’impunité zéro pour les ministres dépensiers",
+       "src": "Acteurs publics",
+       "url": "https://acteurspublics.fr/articles/gabriel-attal-propose-100-000-fonctionnaires-en-moins-et-limpunite-zero-pour-les-ministres-depensiers/",
+       "date": "2026-07-03"
+      }
+     ],
+     "services": [
+      {
+       "t": "« Un an pour convaincre » : pour son premier grand meeting, Gabriel Attal mise sur « l’espoir »",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/un-an-pour-convaincre-pour-son-premier-grand-meeting-gabriel-attal-mise-sur-lespoir-et-joue-sa-difference-avec-edouard-philippe",
+       "date": "2026-05-30"
+      }
+     ],
+     "securite": [
+      {
+       "t": "« Il faut qu’on revoie la loi sur la justice des mineurs », suggère Jad Zahab, porte-parole de Gabriel Attal",
+       "src": "franceinfo",
+       "url": "https://www.franceinfo.fr/replay-magazine/franceinfo/avant-le-20h/il-faut-qu-on-revoie-la-loi-sur-la-justice-des-mineurs-suggere-jad-zahab-porte-parole-de-gabriel-attal_8276834.html",
+       "date": "2026-11-10"
+      }
+     ],
+     "europe": [
+      {
+       "t": "Gabriel Attal veut construire « les États-Unis d’Europe »",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/gabriel-attal-veut-construire-les-etats-unis-deurope-proposition-choc-pour-relancer-lideal-europeen",
+       "date": "2026-09-17"
+      }
+     ]
+    }
    },
    {
     "id": "philippe",
@@ -171,15 +551,91 @@
     "status": "Déclaré (depuis sept. 2024)",
     "bio": "Né en 1970. Maire du Havre, Premier ministre (2017-2020), fondateur d'Horizons (2021).",
     "positions": {
-     "economie": "Redressement rapide des finances publiques par une baisse importante des dépenses, réforme de l'État.",
-     "travail": "Travailler plus longtemps, introduction d'une part de capitalisation dans les retraites.",
-     "immigration": "Fermeté, révision de l'accord franco-algérien de 1968.",
-     "securite": "Autorité de l'État, renforcement de la justice.",
-     "ecologie": "Nucléaire et décarbonation par l'innovation.",
-     "europe": "Pro-européen et atlantiste.",
-     "institutions": "Décentralisation et réforme de l'État."
+     "economie": "Redressement des finances publiques par une réduction massive des dépenses, 250 000 postes de fonctionnaires en moins, règle d’or budgétaire.",
+     "travail": "Travailler plus longtemps (âge légal à 65 ans, 45 annuités), part de capitalisation dans les retraites, fin des 35 heures.",
+     "immigration": "Diviser par deux l’immigration légale, dénoncer l’accord franco-algérien de 1968.",
+     "securite": "Autorité de l’État : peines planchers, 30 000 places de prison, « en finir avec la culture de l’excuse ».",
+     "ecologie": "Relance du nucléaire (8 réacteurs en plus des 6 annoncés), suppression du « zéro artificialisation nette ».",
+     "europe": "Pro-européen : refuse de « sortir de la construction européenne » ; soutien plein à l’Ukraine et à son entrée dans l’OTAN.",
+     "institutions": "Réforme de l’État : fusion ou suppression d’une trentaine d’agences, statut de fonctionnaire réservé aux fonctions essentielles, libre choix laissé aux collectivités."
     },
-    "programUrl": "https://horizonsleparti.fr"
+    "programUrl": "https://horizonsleparti.fr",
+    "positionSources": {
+     "economie": [
+      {
+       "t": "Capitalisation, 250 000 postes de fonctionnaires en moins, fin des 35 heures : Édouard Philippe présente son projet",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/capitalisation-suppression-de-250-000-postes-de-fonctionnaires-autonomie-des-ecoles-fin-des-35-heures-aides-pour-les-familles-edouard-philippe-presente-son-projet-massif-et",
+       "date": "2026-11-18"
+      }
+     ],
+     "travail": [
+      {
+       "t": "Ce qu’il faut retenir de l’interview d’Édouard Philippe dans « L’Heure de vérité »",
+       "src": "franceinfo",
+       "url": "https://www.franceinfo.fr/politique/edouard-philippe/immigration-retraites-allocations-familiales-parcoursup-ce-qu-il-faut-retenir-de-l-interview-d-edouard-philippe-dans-l-emission-l-heure-de-verite_8228416.html",
+       "date": "2026-10-08"
+      },
+      {
+       "t": "Reculer ou avancer l’âge légal, avec ou sans capitalisation : ce que proposent les candidats sur les retraites",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/reculer-ou-avancer-lage-legal-avec-ou-sans-capitalisation-ce-que-proposent-les-principaux-candidats-a-lelection-presidentielle-sur-les-retraites",
+       "date": "2026-09-30"
+      },
+      {
+       "t": "Capitalisation, 250 000 postes de fonctionnaires en moins, fin des 35 heures : Édouard Philippe présente son projet",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/capitalisation-suppression-de-250-000-postes-de-fonctionnaires-autonomie-des-ecoles-fin-des-35-heures-aides-pour-les-familles-edouard-philippe-presente-son-projet-massif-et",
+       "date": "2026-11-18"
+      }
+     ],
+     "immigration": [
+      {
+       "t": "Ce qu’il faut retenir de l’interview d’Édouard Philippe dans « L’Heure de vérité »",
+       "src": "franceinfo",
+       "url": "https://www.franceinfo.fr/politique/edouard-philippe/immigration-retraites-allocations-familiales-parcoursup-ce-qu-il-faut-retenir-de-l-interview-d-edouard-philippe-dans-l-emission-l-heure-de-verite_8228416.html",
+       "date": "2026-10-08"
+      }
+     ],
+     "securite": [
+      {
+       "t": "Capitalisation, 250 000 postes de fonctionnaires en moins, fin des 35 heures : Édouard Philippe présente son projet",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/capitalisation-suppression-de-250-000-postes-de-fonctionnaires-autonomie-des-ecoles-fin-des-35-heures-aides-pour-les-familles-edouard-philippe-presente-son-projet-massif-et",
+       "date": "2026-11-18"
+      }
+     ],
+     "ecologie": [
+      {
+       "t": "Capitalisation, 250 000 postes de fonctionnaires en moins, fin des 35 heures : Édouard Philippe présente son projet",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/capitalisation-suppression-de-250-000-postes-de-fonctionnaires-autonomie-des-ecoles-fin-des-35-heures-aides-pour-les-familles-edouard-philippe-presente-son-projet-massif-et",
+       "date": "2026-11-18"
+      }
+     ],
+     "europe": [
+      {
+       "t": "En présentant son programme, Édouard Philippe cherche une nouvelle dynamique",
+       "src": "LCP",
+       "url": "https://lcp.fr/actualites/presidentielle-2027-promettant-des-reformes-radicales-edouard-philippe-cherche-une",
+       "date": "2026-11-18"
+      },
+      {
+       "t": "Aide à l’Ukraine : que proposent les candidats à la présidentielle ?",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/international/aide-a-lukraine-que-proposent-les-candidats-a-la-presidentielle",
+       "date": "2026-11-16"
+      }
+     ],
+     "institutions": [
+      {
+       "t": "Priorité donnée à l’école, rétablissement des comptes publics… Édouard Philippe développe son programme",
+       "src": "franceinfo",
+       "url": "https://www.franceinfo.fr/politique/edouard-philippe/priorite-donnee-a-l-ecole-retablissement-des-comptes-publics-edouard-philippe-met-en-lumiere-plusieurs-mesures-de-son-programme-presidentiel_8287970.html",
+       "date": "2026-11-18"
+      }
+     ]
+    }
    },
    {
     "id": "villepin",
@@ -189,10 +645,40 @@
     "status": "Déclaré le 20 nov. 2026 (presse)",
     "bio": "Né en 1953. Ministre des Affaires étrangères (discours à l'ONU contre la guerre en Irak, 2003), Premier ministre de Jacques Chirac (2005-2007).",
     "positions": {
-     "international": "Diplomatie gaullienne d'indépendance, critique de l'alignement sur les États-Unis, appel à une solution politique au Proche-Orient.",
-     "europe": "Europe des puissances, autonomie stratégique."
+     "international": "Diplomatie d’indépendance : refus de la « vassalisation » de l’Europe face aux États-Unis de Donald Trump ; dénonce un « crime de génocide » à Gaza et soutient la reconnaissance d’un État palestinien.",
+     "europe": "Europe puissance et autonomie stratégique : une Europe « indépendante sur le plan militaire et technologique »."
     },
-    "programUrl": null
+    "programUrl": null,
+    "positionSources": {
+     "international": [
+      {
+       "t": "Le « 8h30 franceinfo » de Dominique de Villepin (retour de Donald Trump)",
+       "src": "franceinfo",
+       "url": "https://www.franceinfo.fr/replay-radio/8h30-fauvelle-dely/retour-de-donald-trump-a-la-maison-blanche-cessez-le-feu-au-proche-orient-tensions-entre-la-france-et-l-algerie-le-8h30-franceinfo-de-dominique-de-villepin_6996383.html",
+       "date": "2025-01-20"
+      },
+      {
+       "t": "Dominique de Villepin dénonce un « crime de génocide » à Gaza",
+       "src": "franceinfo",
+       "url": "https://www.franceinfo.fr/monde/proche-orient/israel-palestine/dominique-de-villepin-denonce-un-crime-de-genocide-a-gaza-et-appelle-a-la-mobilisation-internationale_7411846.html",
+       "date": "2025-08-01"
+      }
+     ],
+     "europe": [
+      {
+       "t": "Le « 8h30 franceinfo » de Dominique de Villepin (retour de Donald Trump)",
+       "src": "franceinfo",
+       "url": "https://www.franceinfo.fr/replay-radio/8h30-fauvelle-dely/retour-de-donald-trump-a-la-maison-blanche-cessez-le-feu-au-proche-orient-tensions-entre-la-france-et-l-algerie-le-8h30-franceinfo-de-dominique-de-villepin_6996383.html",
+       "date": "2025-01-20"
+      },
+      {
+       "t": "Dominique de Villepin annonce sa candidature à l’élection présidentielle",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/dominique-de-villepin-annonce-sa-candidature-a-lelection-presidentielle-une-decision-lourde-et-difficile-declare-t-il",
+       "date": "2026-11-20"
+      }
+     ]
+    }
    },
    {
     "id": "retailleau",
@@ -202,14 +688,82 @@
     "status": "Investi par LR (avril 2026)",
     "bio": "Né en 1960. Président du groupe LR au Sénat, ministre de l'Intérieur (2024-2025), président de LR depuis mai 2025.",
     "positions": {
-     "economie": "Baisse des dépenses publiques et du nombre de fonctionnaires, baisse des impôts sur le travail.",
-     "travail": "« Rendre le travail plus payant que l'assistanat », plafonnement des aides sociales.",
-     "immigration": "Référendum sur l'immigration, restriction du regroupement familial et de l'AME, fin de l'accord franco-algérien de 1968.",
-     "securite": "Peines planchers, lutte contre le narcotrafic et l'islamisme, plus de places de prison.",
-     "ecologie": "Nucléaire, réserves sur l'éolien et sur les normes jugées excessives (ZFE, ZAN).",
+     "economie": "Près de 200 milliards d’euros d’économies d’ici 2032, forte baisse du nombre de fonctionnaires, suppression d’impôts de production, règle d’or dans la Constitution.",
+     "travail": "Un travail plus payant que l’assistanat : total des aides sociales limité à 70 % du SMIC, heures supplémentaires sans cotisations, part de capitalisation dans les retraites.",
+     "immigration": "Réforme constitutionnelle par référendum : plafonds migratoires, assimilation renforcée pour la nationalité, réduction du regroupement familial ; fin de l’accord franco-algérien de 1968.",
+     "securite": "Peines minimales pour certains crimes et délits graves, sécurité renforcée en prison, rétention de sûreté pour les condamnés dangereux.",
+     "ecologie": "Priorité au nucléaire : centrales prolongées jusqu’à 80 ans, 8 EPR2 supplémentaires.",
      "institutions": "Élargissement du champ du référendum."
     },
-    "programUrl": "https://republicains.fr"
+    "programUrl": "https://republicains.fr",
+    "positionSources": {
+     "economie": [
+      {
+       "t": "Bruno Retailleau s’engage sur un plan d’économies de près de 200 milliards d’euros",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/presidentielle-2027-bruno-retailleau-sengage-sur-un-plan-deconomies-de-pres-de-200-milliards-deuros-sil-est-elu",
+       "date": "2026-10-12"
+      }
+     ],
+     "travail": [
+      {
+       "t": "Bruno Retailleau s’engage sur un plan d’économies de près de 200 milliards d’euros",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/presidentielle-2027-bruno-retailleau-sengage-sur-un-plan-deconomies-de-pres-de-200-milliards-deuros-sil-est-elu",
+       "date": "2026-10-12"
+      },
+      {
+       "t": "Reculer ou avancer l’âge légal, avec ou sans capitalisation : ce que proposent les candidats sur les retraites",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/reculer-ou-avancer-lage-legal-avec-ou-sans-capitalisation-ce-que-proposent-les-principaux-candidats-a-lelection-presidentielle-sur-les-retraites",
+       "date": "2026-09-30"
+      }
+     ],
+     "immigration": [
+      {
+       "t": "Bruno Retailleau veut « renverser la table » avec une profonde réforme constitutionnelle",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/presidentielle-2027-bruno-retailleau-veut-renverser-la-table-avec-une-profonde-reforme-constitutionnelle",
+       "date": "2026-09-03"
+      },
+      {
+       "t": "Bruno Retailleau s’engage sur un plan d’économies de près de 200 milliards d’euros",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/presidentielle-2027-bruno-retailleau-sengage-sur-un-plan-deconomies-de-pres-de-200-milliards-deuros-sil-est-elu",
+       "date": "2026-10-12"
+      },
+      {
+       "t": "Tensions franco-algériennes : que disent les accords migratoires que veut remettre en cause Bruno Retailleau ?",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/international/tensions-franco-algeriennes-que-disent-les-accords-migratoires-que-veut-remettre-en-cause-bruno-retailleau",
+       "date": "2025-03-18"
+      }
+     ],
+     "securite": [
+      {
+       "t": "Bruno Retailleau veut « renverser la table » avec une profonde réforme constitutionnelle",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/presidentielle-2027-bruno-retailleau-veut-renverser-la-table-avec-une-profonde-reforme-constitutionnelle",
+       "date": "2026-09-03"
+      }
+     ],
+     "ecologie": [
+      {
+       "t": "Construire de nouveaux réacteurs, prolonger les centrales… Que proposent les candidats sur le nucléaire ?",
+       "src": "franceinfo",
+       "url": "https://www.franceinfo.fr/environnement/energie/nucleaire/construire-de-nouveaux-reacteurs-prolonger-la-duree-de-vie-des-centrales-que-proposent-les-candidats-a-la-presidentielle-sur-le-nucleaire_8318088.html",
+       "date": "2026-12-08"
+      }
+     ],
+     "institutions": [
+      {
+       "t": "Bruno Retailleau veut « renverser la table » avec une profonde réforme constitutionnelle",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/presidentielle-2027-bruno-retailleau-veut-renverser-la-table-avec-une-profonde-reforme-constitutionnelle",
+       "date": "2026-09-03"
+      }
+     ]
+    }
    },
    {
     "id": "lisnard",
@@ -219,10 +773,28 @@
     "status": "Déclaré (presse)",
     "bio": "Né en 1969. Maire de Cannes depuis 2014, ancien président de l'Association des maires de France, ex-LR.",
     "positions": {
-     "economie": "Ligne libérale : forte baisse des dépenses et des impôts, débureaucratisation.",
-     "institutions": "Décentralisation et libertés locales."
+     "economie": "Ligne libérale : 80 milliards d’euros de dépenses en moins dès 2028, 450 000 postes d’agents publics en moins, baisse de 3 points de la CSG des actifs et d’impôts de production, débureaucratisation.",
+     "institutions": "Décentralisation et libertés locales : subsidiarité inscrite dans la Constitution, référendum élargi, seuil du référendum d’initiative partagée abaissé."
     },
-    "programUrl": null
+    "programUrl": null,
+    "positionSources": {
+     "economie": [
+      {
+       "t": "Présidentielle 2027 : que propose le candidat David Lisnard ?",
+       "src": "LCP",
+       "url": "https://lcp.fr/actualites/presidentielle-2027-retraites-immigration-sante-que-propose-david-lisnard-446793",
+       "date": "2026-12-14"
+      }
+     ],
+     "institutions": [
+      {
+       "t": "Présidentielle 2027 : que propose le candidat David Lisnard ?",
+       "src": "LCP",
+       "url": "https://lcp.fr/actualites/presidentielle-2027-retraites-immigration-sante-que-propose-david-lisnard-446793",
+       "date": "2026-12-14"
+      }
+     ]
+    }
    },
    {
     "name": "Nicolas Dupont-Aignan",
@@ -242,16 +814,118 @@
     "status": "Candidate (condamnée en appel le 7 juil. 2026, pourvoi en cassation suspensif en cours)",
     "bio": "Née en 1968. Présidente du FN/RN (2011-2022), députée du Pas-de-Calais. 2nd tour en 2017 (33,9 %) et 2022 (41,5 %). Ticket annoncé avec Jordan Bardella comme Premier ministre.",
     "positions": {
-     "economie": "Économies sur l'immigration, la fraude et la contribution à l'UE ; baisse de la TVA sur l'énergie ; suppression de l'impôt sur le revenu pour les moins de 30 ans (proposition de 2022).",
-     "travail": "Départ anticipé à la retraite pour les carrières longues, abrogation de la réforme de 2023 annoncée, exonérations pour les hausses de salaires.",
-     "immigration": "Référendum, priorité nationale (emploi, logement, aides), suppression du droit du sol, fin du regroupement familial, expulsion des délinquants étrangers.",
+     "economie": "Plan de 140 milliards d’euros d’économies d’ici 2032 (immigration, contribution à l’UE, réorganisation de l’État) ; baisse de la TVA sur l’énergie ; exonération d’impôt sur le revenu pour les moins de 30 ans.",
+     "travail": "Départ à la retraite entre 60 et 62 ans selon l’âge de début de carrière, pilier de capitalisation obligatoire ; exonérations de cotisations pour les hausses de salaires.",
+     "immigration": "Référendum pour réviser la Constitution : priorité nationale (logement, aides sociales), fin du droit du sol et du regroupement familial, droit d’asile durci ; expulsion des délinquants étrangers.",
      "securite": "Peines planchers, présomption de légitime défense pour les forces de l'ordre, plus de places de prison.",
-     "ecologie": "Relance du nucléaire, moratoire sur l'éolien, sortie du marché européen de l'électricité.",
-     "europe": "Europe des nations, primauté de la Constitution sur le droit européen.",
-     "international": "Fin de l'aide financière bilatérale et européenne à l'Ukraine au plus tard six mois après une élection, en maintenant formation de militaires, armes défensives et aide humanitaire (réaffirmé le 3 déc. 2026) ; opposition à une adhésion rapide de l'Ukraine à l'UE et à l'OTAN.",
-     "institutions": "Référendums, proportionnelle aux législatives, septennat non renouvelable évoqué."
+     "ecologie": "Relance du nucléaire, fin des subventions à l’éolien, sortie du marché européen de l’électricité.",
+     "europe": "Europe des nations (« Alliance européenne des nations »), primauté de la Constitution sur le droit européen, contribution française au budget de l’UE réduite.",
+     "international": "Fin de l’aide financière à l’Ukraine dans les six mois suivant son élection, en maintenant la formation de militaires et une aide matérielle (réaffirmé le 3 déc. 2026).",
+     "institutions": "Référendums (dont une révision de la Constitution), proportionnelle aux législatives, septennat non renouvelable (programme 2022)."
     },
-    "programUrl": "https://rassemblementnational.fr"
+    "programUrl": "https://rassemblementnational.fr",
+    "positionSources": {
+     "economie": [
+      {
+       "t": "140 milliards d’euros d’économies d’ici 2032 : « l’effort radical » proposé par Marine Le Pen",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/140-milliards-deuros-deconomies-dici-2032-leffort-radical-propose-par-marine-le-pen-pour-redresser-les-f",
+       "date": "2026-10-06"
+      },
+      {
+       "t": "Marine Le Pen : fiche de la candidate",
+       "src": "franceinfo",
+       "url": "https://www.franceinfo.fr/politique/marine-le-pen/",
+       "seen": "2026-12-15"
+      }
+     ],
+     "travail": [
+      {
+       "t": "Présidentielle 2027 : que contient la réforme des retraites présentée par Marine Le Pen ?",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/presidentielle-2027-que-contient-la-reforme-des-retraites-presentee-par-marine-le-pen",
+       "date": "2026-11-17"
+      },
+      {
+       "t": "Présidentielle : que proposent les candidats pour augmenter les salaires ?",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/economie/presidentielle-que-proposent-les-candidats-pour-augmenter-les-salaires",
+       "date": "2026-10-30"
+      }
+     ],
+     "immigration": [
+      {
+       "t": "Richard Ferrand balaie la promesse de Marine Le Pen d’une révision de la Constitution par référendum",
+       "src": "franceinfo",
+       "url": "https://www.franceinfo.fr/politique/front-national/presidentielle-2027-richard-ferrand-balaie-la-promesse-de-marine-le-pen-d-une-revision-de-la-constitution-par-referendum_8235298.html",
+       "date": "2026-10-13"
+      },
+      {
+       "t": "Marine Le Pen : fiche de la candidate",
+       "src": "franceinfo",
+       "url": "https://www.franceinfo.fr/politique/marine-le-pen/",
+       "seen": "2026-12-15"
+      }
+     ],
+     "securite": [
+      {
+       "t": "Présidentielle : des philosophies très différentes en matière de sécurité et de justice (programme 2022)",
+       "src": "LCP",
+       "url": "https://lcp.fr/actualites/presidentielle-des-philosophies-tres-differentes-en-matiere-de-securite-et-de-justice",
+       "date": "2022-03-22"
+      }
+     ],
+     "ecologie": [
+      {
+       "t": "Construire de nouveaux réacteurs, prolonger les centrales… Que proposent les candidats sur le nucléaire ?",
+       "src": "franceinfo",
+       "url": "https://www.franceinfo.fr/environnement/energie/nucleaire/construire-de-nouveaux-reacteurs-prolonger-la-duree-de-vie-des-centrales-que-proposent-les-candidats-a-la-presidentielle-sur-le-nucleaire_8318088.html",
+       "date": "2026-12-08"
+      },
+      {
+       "t": "Sur l’Europe, Marine Le Pen a-t-elle vraiment changé ? (programme 2022)",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/sur-l-europe-marine-le-pen-a-t-elle-vraiment-change-202482",
+       "date": "2022-04-14"
+      }
+     ],
+     "europe": [
+      {
+       "t": "Sur l’Europe, Marine Le Pen a-t-elle vraiment changé ? (programme 2022)",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/sur-l-europe-marine-le-pen-a-t-elle-vraiment-change-202482",
+       "date": "2022-04-14"
+      },
+      {
+       "t": "140 milliards d’euros d’économies d’ici 2032 : « l’effort radical » proposé par Marine Le Pen",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/140-milliards-deuros-deconomies-dici-2032-leffort-radical-propose-par-marine-le-pen-pour-redresser-les-f",
+       "date": "2026-10-06"
+      }
+     ],
+     "international": [
+      {
+       "t": "Aide à l’Ukraine : que proposent les candidats à la présidentielle ?",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/international/aide-a-lukraine-que-proposent-les-candidats-a-la-presidentielle",
+       "date": "2026-11-16"
+      }
+     ],
+     "institutions": [
+      {
+       "t": "Marine Le Pen détaille sa « révolution référendaire » (programme 2022)",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/marine-le-pen-detaille-sa-revolution-referendaire-202358",
+       "date": "2022-04-12"
+      },
+      {
+       "t": "Richard Ferrand balaie la promesse de Marine Le Pen d’une révision de la Constitution par référendum",
+       "src": "franceinfo",
+       "url": "https://www.franceinfo.fr/politique/front-national/presidentielle-2027-richard-ferrand-balaie-la-promesse-de-marine-le-pen-d-une-revision-de-la-constitution-par-referendum_8235298.html",
+       "date": "2026-10-13"
+      }
+     ]
+    }
    },
    {
     "id": "zemmour",
@@ -261,13 +935,73 @@
     "status": "Déclaré (presse)",
     "bio": "Né en 1958. Journaliste et essayiste, fondateur de Reconquête (2021), 7,1 % en 2022.",
     "positions": {
-     "economie": "Baisse des impôts et des charges, réduction des dépenses sociales liées à l'immigration.",
-     "immigration": "Immigration « zéro », « remigration », suppression du droit du sol et du regroupement familial.",
-     "securite": "Fermeté pénale maximale, expulsion des délinquants étrangers.",
-     "europe": "Primauté du droit national, sortie de la CEDH évoquée.",
-     "institutions": "Référendums sur l'immigration."
+     "economie": "Fortes baisses d’impôts et de dépenses publiques : 800 000 postes de fonctionnaires non renouvelés ; fin des aides sociales non contributives pour les étrangers extra-européens.",
+     "immigration": "« Remigration » : expulsion des chômeurs étrangers de longue durée, même en situation régulière ; suppression du droit du sol et du regroupement familial.",
+     "securite": "Peines planchers, 100 000 places de prison, expulsion des délinquants étrangers.",
+     "europe": "Primauté des lois nationales sur les textes européens et internationaux (programme 2022).",
+     "institutions": "Référendum sur l’immigration, la sécurité et la justice ; référendum obligatoire pour les traités européens (programme 2022)."
     },
-    "programUrl": "https://www.parti-reconquete.fr"
+    "programUrl": "https://www.parti-reconquete.fr",
+    "positionSources": {
+     "economie": [
+      {
+       "t": "Éric Zemmour : fiche du candidat",
+       "src": "franceinfo",
+       "url": "https://www.franceinfo.fr/politique/eric-zemmour/",
+       "seen": "2026-12-15"
+      },
+      {
+       "t": "Éric Zemmour souhaite supprimer 800 000 postes dans la fonction publique",
+       "src": "franceinfo",
+       "url": "https://www.franceinfo.fr/elections/presidentielle/presidentielle-eric-zemmour-souhaite-supprimer-800-000-postes-dans-la-fonction-publique_8279303.html",
+       "date": "2026-11-12"
+      }
+     ],
+     "immigration": [
+      {
+       "t": "Éric Zemmour officialise sa candidature à la présidentielle 2027",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/politique/eric-zemmour-officialise-sa-candidature-a-la-presidentielle-2027",
+       "date": "2026-09-18"
+      },
+      {
+       "t": "Éric Zemmour : fiche du candidat",
+       "src": "franceinfo",
+       "url": "https://www.franceinfo.fr/politique/eric-zemmour/",
+       "seen": "2026-12-15"
+      }
+     ],
+     "securite": [
+      {
+       "t": "Éric Zemmour souhaite supprimer 800 000 postes dans la fonction publique",
+       "src": "franceinfo",
+       "url": "https://www.franceinfo.fr/elections/presidentielle/presidentielle-eric-zemmour-souhaite-supprimer-800-000-postes-dans-la-fonction-publique_8279303.html",
+       "date": "2026-11-12"
+      },
+      {
+       "t": "Éric Zemmour : fiche du candidat",
+       "src": "franceinfo",
+       "url": "https://www.franceinfo.fr/politique/eric-zemmour/",
+       "seen": "2026-12-15"
+      }
+     ],
+     "europe": [
+      {
+       "t": "Présidentielle 2022 : Éric Zemmour détaille son programme et assume le terme « remigration »",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/non-classe/presidentielle-2022-eric-zemmour-detaille-son-programme-et-assume-le-terme",
+       "date": "2022-03-23"
+      }
+     ],
+     "institutions": [
+      {
+       "t": "Présidentielle 2022 : Éric Zemmour détaille son programme et assume le terme « remigration »",
+       "src": "Public Sénat",
+       "url": "https://www.publicsenat.fr/actualites/non-classe/presidentielle-2022-eric-zemmour-detaille-son-programme-et-assume-le-terme",
+       "date": "2022-03-23"
+      }
+     ]
+    }
    },
    {
     "id": "riner",

@@ -1112,6 +1112,16 @@ function linkItem(l) {
   const [ic, lab] = KIND[l.k] || KIND.article;
   return `<a class="src-link" href="${esc(l.url)}" target="_blank" rel="noopener"><span class="src-ic">${ic}</span><span><strong>${esc(l.t)}</strong><small>${esc(lab)} · ${esc(l.src)}${l.date ? ' · ' + esc(l.date) : ''} · ${esc(hostOf(l.url))} ↗</small></span></a>`;
 }
+/* Source datée de chaque position (15/12/2026) : update.json › candidates.candidates[].positionSources = { thème: [{ t, src, url, date (AAAA-MM-JJ ou AAAA-MM) | seen }] }.
+   Dans la page Candidats : nom du média et date seulement, sans lien ; les liens sont dans la page détaillée d’une position. */
+const posSrcs = (c, tid) => ((c.positionSources || {})[tid] || []).filter((x) => x && x.url && x.src);
+function srcDate(x) {
+  const d = String(x.date || '');
+  if (/^\d{4}-\d{2}-\d{2}$/.test(d)) return parseKey(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+  if (/^\d{4}-\d{2}$/.test(d)) return parseKey(d + '-01').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  return x.seen && /^\d{4}-\d{2}-\d{2}$/.test(x.seen) ? 'consulté le ' + parseKey(x.seen).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+}
+const srcNote = (c, tid) => { const a = posSrcs(c, tid)[0]; return a ? `<span class="pos-src">Source : ${esc(a.src)}${srcDate(a) ? ', ' + esc(srcDate(a)) : ''}</span>` : ''; };
 function positionDetail(c, th) {
   const d = (DET.cand[c.id] || {}), td = (d.themes || {})[th.id] || { points: [], links: [] };
   const fams = [...new Set(K.candidates.map((x) => x.family))], fi = fams.indexOf(c.family);
@@ -1125,6 +1135,7 @@ function positionDetail(c, th) {
     <div class="chips" style="margin:12px 0">${K.themes.map((t) => `<a class="chip ${t.id === th.id ? 'on' : ''}" href="#/position/${c.id}/${t.id}"><span class="ci">${themeIcon(t.id)}</span> <span>${esc(t.title)}</span></a>`).join('')}</div>
     <div class="pos-cols">
       <section class="qcol"><h3>📌 En résumé</h3><p class="pos-sum ${c.positions[th.id] ? '' : 'muted'}">${esc(c.positions[th.id] || 'Pas encore de position précise connue sur ce thème.')}</p>
+        ${posSrcs(c, th.id).length ? `<ul class="pos-srcs">${posSrcs(c, th.id).map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.t)} ↗</a><small>${esc(x.src)}${srcDate(x) ? ' · ' + esc(srcDate(x)) : ''}</small></li>`).join('')}</ul>` : ''}
         <h3 style="margin-top:14px">🗣️ Ce qu'il ou elle propose</h3>
         ${(td.points || []).length ? `<ul class="pos-points">${td.points.map((p) => `<li>${esc(p.text)} <a class="src-tag" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.src)} ↗</a></li>`).join('')}</ul>`
           : '<p class="muted small">Aucune proposition détaillée et sourcée n\'a encore été trouvée sur ce thème. Cette page est complétée automatiquement dès qu\'une source fiable paraît (programme, interview, article).</p>'}</section>
@@ -1185,7 +1196,7 @@ function viewCandidates(sel, pos) {
       <p class="muted small" style="margin:16px 0 6px">2. Compare les positions sur « <strong>${esc(th.title)}</strong> » :</p>
       <div class="compare-grid">${[...K.candidates].sort((a, b) => isOut(a) - isOut(b)).map((c) => { const p = c.positions[th.id], fi = [...new Set(K.candidates.map((x) => x.family))].indexOf(c.family);
         return `<a class="cmp-card fam-${fi} ${p ? '' : 'empty'}" href="#/position/${c.id}/${th.id}"><div class="row" style="gap:10px">${avatar(c, 40)}<div><strong>${esc(c.name)}</strong>${isOut(c) ? ' ' + outBadge : ''}<br><span class="muted small">${esc(c.party)}</span></div></div>
-        <p>${esc(p || 'Position non encore précisée : à compléter quand le programme sera publié.')}</p></a>`; }).join('')}</div>`;
+        <p>${esc(p || 'Position non encore précisée : à compléter quand le programme sera publié.')}</p>${p ? srcNote(c, th.id) : ''}</a>`; }).join('')}</div>`;
   }
   $view.innerHTML = h;
   $view.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => { candMode = b.dataset.mode; const h = candMode === 'compare' ? `#/candidates/programmes/${candTheme}` : '#/candidates'; if (location.hash !== h) location.hash = h; else viewCandidates(null); });
@@ -1207,7 +1218,7 @@ function candidateDetail(c) {
       <span class="muted small">Positions estimées d'après les déclarations publiques · <a href="#/quiz">De quel candidat suis-je proche ?</a></span></div>
     <div class="pos-grid">${K.themes.map((t) => { const p = c.positions[t.id];
       return `<a class="pos-card ${p ? '' : 'empty'}" href="#/position/${c.id}/${t.id}"><div class="pos-head"><span class="pos-icon">${themeIcon(t.id)}</span><h3>${esc(t.title)}</h3></div>
-        <p>${esc(p || 'Non précisé à ce stade.')}</p><span class="pos-more">Détails et sources ›</span></a>`; }).join('')}</div>`;
+        <p>${esc(p || 'Non précisé à ce stade.')}</p>${p ? srcNote(c, t.id) : ''}<span class="pos-more">Détails et sources ›</span></a>`; }).join('')}</div>`;
 }
 /* La fiche d'un candidat s'affiche dans la page Candidats, sous les onglets (page dans la page). */
 function viewCandidate(id) {
