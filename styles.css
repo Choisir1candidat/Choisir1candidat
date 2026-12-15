@@ -2991,6 +2991,9 @@ html.has-skin[data-theme="dark"] .chip.on { color: #1c1c1e; }
 .owner-stats .os-list { margin: 0; padding: 0; list-style: none; columns: 2 260px; column-gap: 24px; }
 .owner-stats .os-list li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--card-line, #d8e1ee); break-inside: avoid; font-size: 14px; }
 
+/* Accueil écrit dans index.html (vitesse) : caché si l’adresse mène ailleurs, le temps que les scripts affichent la bonne page. */
+body:not(.landing) #view > .landing-hero[data-static], body:not(.landing) #view > .home-seo { display: none; }
+
 /* Source datée de chaque position (15/12/2026) */
 .pos-src { display: block; margin-top: 6px; font-size: 11.5px; line-height: 1.35; color: var(--muted, #6b7280); }
 .pos-srcs { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }

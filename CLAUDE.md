@@ -44,7 +44,8 @@ session (outil add_repo) et lire son CLAUDE.md avant tout travail important.
   via Playwright —, service-public.gouv.fr, INSEE, Assemblée, Sénat, Cour des comptes, Banque de France, Larousse). Neutralité politique.
 
 ## Rubriques
-- **Accueil** `#/` : plein écran, tampon « Présidentielle 2027 » animé (startHero, sons Web Audio après un clic), décor SVG
+- **Accueil** `#/` : plein écran, écrit aussi dans index.html (section `data-static`, vitesse : titre visible avant les scripts ; viewHome le complète ;
+  modifier les deux ensemble), petite image du livre `img/livre-mini.png` pour la carte et la barre ;, tampon « Présidentielle 2027 » animé (startHero, sons Web Audio après un clic), décor SVG
   (`img/elysee.svg` = `img/elysee-accueil.svg` hors `<style>`), du 1er déc. au 6 janv. Père Noël (runSanta) et carte du livre qui se retourne.
 - **Aujourd'hui** `#/today` : 🚀 Mon parcours (bandeau : Commencer / Continuer / « Fiche en cours » si une séance S.runs ou une fiche
   S.reading est entamée / « Fiche suivante » en avance), 📈 Ma progression (jauge à 5 paliers régulièrement espacés, PALIERS /

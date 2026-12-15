@@ -2073,8 +2073,8 @@ function mobileBookBar() {
   if (closed || !SUPPORT_URL || landing || premLook()) { if (bar) bar.remove(); return; }
   if (bar) return;
   bar = document.createElement('div'); bar.id = 'book-bar'; bar.className = 'book-bar';
-  bar.innerHTML = xmasOn() ? `<a href="soutenir.html" class="bb-link"><img src="img/livre.png?v=2" alt=""><span><strong>🎄 Offre Noël : <b>5 €</b></strong><small>Tout le site à vie + le livre · jusqu'au 31/12</small></span><span class="bb-cta">J'en profite</span></a>`
-    : `<a href="soutenir.html" class="bb-link"><img src="img/livre.png?v=2" alt=""><span><strong>⭐ Accès premium · 7 €</strong><small>Tout le site débloqué à vie · livre PDF seul : 5 €</small></span><span class="bb-cta">Je débloque</span></a>`;
+  bar.innerHTML = xmasOn() ? `<a href="soutenir.html" class="bb-link"><img src="img/livre-mini.png?v=1" alt=""><span><strong>🎄 Offre Noël : <b>5 €</b></strong><small>Tout le site à vie + le livre · jusqu'au 31/12</small></span><span class="bb-cta">J'en profite</span></a>`
+    : `<a href="soutenir.html" class="bb-link"><img src="img/livre-mini.png?v=1" alt=""><span><strong>⭐ Accès premium · 7 €</strong><small>Tout le site débloqué à vie · livre PDF seul : 5 €</small></span><span class="bb-cta">Je débloque</span></a>`;
   bar.classList.toggle('xmas', xmasOn());
   bar.innerHTML += `
     <button class="bb-close" aria-label="Fermer">✕</button>`;
@@ -2086,8 +2086,18 @@ function mobileBookBar() {
 function viewHome() {
   document.body.classList.add('landing');
   setTimeout(updateAccountUI, 0);
+  // Accueil déjà écrit dans index.html (15/12/2026, vitesse : le titre s’affiche avant le chargement des scripts) : on le complète et on l’anime.
+  const pre = $view.querySelector('.landing-hero[data-static]');
+  if (pre) {
+    pre.removeAttribute('data-static');
+    if (SUPPORT_URL) pre.querySelector('.sub').insertAdjacentHTML('afterend', `<a class="hero-promo${xmasOn() ? ' hp3d' : ''}" href="soutenir.html">${heroBookInner()}</a>`);
+    if (HOME_SEO) $view.appendChild(HOME_SEO);
+    startHero(pre);
+    return;
+  }
   // Déjà affiché (ex. : synchronisation du compte qui relance le routeur) : on ne redessine pas, sinon le tampon retombe une 2e fois.
   if ($view.querySelector('.landing-hero')) return;
+  // Même contenu que la copie écrite dans index.html (section data-static) : modifier les deux ensemble.
   $view.innerHTML = `<section class="landing-hero stamped">
     <div class="hero-text">
       <div class="flag"></div>
@@ -2111,8 +2121,8 @@ function viewHome() {
    à 5 s, quand le Père Noël sort de la cheminée, la carte se retourne et devient l'offre de Noël. */
 /* Pendant l'offre, la carte a deux faces déjà en place (recto : le livre, verso : l'offre de Noël), empilées dans la même case :
    sa taille ne change jamais et le retournement est un seul mouvement 3D, sans rien recharger. */
-const heroFront = () => `<img src="img/livre.png?v=2" alt=""><span><strong>⭐ Accès premium : tout le site débloqué à vie</strong><br>7 € · le livre PDF seul : 5 €</span>`;
-const heroXmasInner = () => `<img src="img/livre.png?v=2" alt=""><span><strong>Tout le site débloqué à vie + le livre officiel</strong><br>${xmasPrice} · jusqu'au 31 décembre</span>`;
+const heroFront = () => `<img src="img/livre-mini.png?v=1" alt=""><span><strong>⭐ Accès premium : tout le site débloqué à vie</strong><br>7 € · le livre PDF seul : 5 €</span>`;
+const heroXmasInner = () => `<img src="img/livre-mini.png?v=1" alt=""><span><strong>Tout le site débloqué à vie + le livre officiel</strong><br>${xmasPrice} · jusqu'au 31 décembre</span>`;
 const heroBookInner = () => !xmasOn() ? heroFront()
   : `<span class="hp-inner"><span class="hp-face hp-front">${heroFront()}</span><span class="hp-face hp-back" aria-hidden="true"><em class="hp-tag">🎄 Offre de Noël</em>${heroXmasInner()}</span></span>`;
 function heroMorph(hero) {
