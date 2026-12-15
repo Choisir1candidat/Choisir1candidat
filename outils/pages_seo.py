@@ -102,6 +102,7 @@ INLINE_CSS = (
     " .faq dt{font-weight:600;margin-top:12px} .faq dd{margin:4px 0 0} table.cal{border-collapse:collapse;width:100%}"
     " table.cal td,table.cal th{border-bottom:1px solid var(--card-line,#d8e1ee);padding:8px 6px;text-align:left;vertical-align:top}"
     " details{margin:8px 0} summary{cursor:pointer}"
+    " .wrap p a,.wrap li a,.wrap dd a,.wrap td a{text-decoration:underline;text-underline-offset:2px}"
 )
 
 BANNER = ('<a class="site-banner" href="{r}index.html" aria-label="Choisir 1 candidat · accueil"><span class="sb-art" '
@@ -148,7 +149,7 @@ def page(path, title, desc, body, og_type="article", jsonld=None, crumbs=None, n
     )
     foot = (f'<hr>{nav(r)}<p class="small muted">© 2026 Choisir 1 candidat · <a href="{r}mentions-legales.html">Mentions légales</a> · '
             f'<a href="{r}confidentialite.html">Confidentialité</a> · <a href="{r}methodologie.html">Méthodologie</a> · <a href="{r}plan-du-site.html">Plan du site</a></p>')
-    return head + "<body>" + BANNER.format(r=r) + '<div class="wrap">\n' + nav(r) + body + foot + "</div></body></html>\n"
+    return head + "<body>" + BANNER.format(r=r) + '<main class="wrap">\n' + nav(r) + body + foot + "</main></body></html>\n"
 
 
 PUBLISHER = {"@type": "Organization", "name": "Choisir 1 candidat", "url": SITE, "logo": SITE + "img/icon.png"}
