@@ -2981,3 +2981,12 @@ html.has-skin[data-theme="dark"] .chip.on { color: #1c1c1e; }
   padding: 7px 14px; border-radius: 999px; text-decoration: none; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .landing-hero .hero-links a:hover { background: #fff; border-color: #0055a4; }
 @media (max-height: 700px) and (min-width: 761px) { .landing-hero .hero-links { margin-top: 10px; } .landing-hero .hero-art { min-height: 46vh; } .landing-hero .hero-links a { padding: 5px 12px; font-size: 13px; } }
+
+/* Mon compte › Statistiques de visite (éditeur seulement). */
+.owner-stats { grid-column: 1 / -1; }
+.owner-stats h3 { font-size: 15px; margin: 18px 0 6px; }
+.owner-stats .os-sw { gap: 6px; margin: 6px 0 12px; }
+.owner-stats .os-bars { display: flex; align-items: flex-end; gap: 3px; height: 90px; margin: 14px 0 4px; padding: 6px; background: var(--card, #f3f7fc); border: 1px solid var(--card-line, #d8e1ee); border-radius: 10px; }
+.owner-stats .os-bars i { flex: 1; min-height: 2px; background: var(--accent, #0055a4); border-radius: 3px 3px 0 0; }
+.owner-stats .os-list { margin: 0; padding: 0; list-style: none; columns: 2 260px; column-gap: 24px; }
+.owner-stats .os-list li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--card-line, #d8e1ee); break-inside: avoid; font-size: 14px; }

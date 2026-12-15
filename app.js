@@ -1956,6 +1956,29 @@ function bindPremium() {
     } catch (_) { msg.textContent = 'L’activation n’est pas encore disponible. Réessaie plus tard ou écris-nous via Contact.'; }
   };
 }
+/* Statistiques de visite (15/12/2026) : visibles seulement par l’éditeur, dans Mon compte. Totaux anonymes de la table page_views (supabase/stats.sql). */
+const STAT_PAGE = (p) => ({ '/': 'Accueil', '/#/today': 'Aujourd’hui', '/#/program': 'Mes fiches', '/#/candidates': 'Candidats et programmes', '/#/glossaire': 'Glossaire',
+  '/#/quiz': 'Questionnaires', '/#/lesson': 'Une fiche (dans l’appli)', '/#/session': 'Une séance', '/#/account': 'Mon compte' }[p] || p);
+async function ownerStats(days) {
+  const grid = $view.querySelector('.account-grid'); if (!grid || !sb) return;
+  let box = document.getElementById('owner-stats');
+  if (!box) { box = document.createElement('section'); box.id = 'owner-stats'; box.className = 'qcol owner-stats'; grid.appendChild(box); }
+  box.innerHTML = '<div class="qcol-icon">📊</div><h2>Statistiques de visite</h2><p class="muted small">Chargement…</p>';
+  const { data, error } = await sb.rpc('stats_summary', { nb_days: days });
+  if (error || !data) { box.querySelector('p').textContent = 'Statistiques indisponibles (la table page_views est-elle installée dans Supabase ?).'; return; }
+  const sum = (a, k) => a.reduce((t, x) => t + (x[k] || 0), 0), J = data.jours || [], last7 = J.filter((x) => x.day >= keyOf(addDays(today(), -6)));
+  const max = Math.max(1, ...J.map((x) => x.visites));
+  const list = (a, lab, k) => (a.length ? `<ol class="os-list">${a.map((x) => `<li><span>${esc(lab(x))}</span><b>${x[k]}</b></li>`).join('')}</ol>` : '<p class="muted small">Rien pour l’instant.</p>');
+  box.innerHTML = `<div class="qcol-icon">📊</div><h2>Statistiques de visite</h2>
+    <p class="muted small">Visible par vous seul. Comptage anonyme, sans cookie : une « visite » est une arrivée sur le site, une « page vue » chaque page affichée.</p>
+    <div class="row wrap os-sw">${[7, 30, 90].map((d) => `<button class="btn ${d === days ? '' : 'ghost'} small" data-d="${d}">${d} jours</button>`).join('')}</div>
+    <div class="qcol-stats"><div><b>${sum(last7, 'visites')}</b><span>visites (7 jours)</span></div><div><b>${sum(J, 'visites')}</b><span>visites (${days} jours)</span></div><div><b>${sum(J, 'vues')}</b><span>pages vues (${days} jours)</span></div></div>
+    <div class="os-bars" aria-label="Visites par jour">${J.map((x) => `<i style="height:${Math.round(100 * x.visites / max)}%" title="${esc(x.day)} : ${x.visites} visite(s), ${x.vues} page(s) vue(s)"></i>`).join('')}</div>
+    <h3>Pages les plus vues</h3>${list(data.pages || [], (x) => STAT_PAGE(x.path), 'vues')}
+    <h3>D’où viennent les visiteurs</h3>${list(data.sources || [], (x) => x.ref, 'visites')}
+    <h3>Appareils</h3>${list(data.appareils || [], (x) => x.device === 'mobile' ? 'Téléphone' : 'Ordinateur', 'visites')}`;
+  box.querySelectorAll('[data-d]').forEach((b) => { b.onclick = () => ownerStats(Number(b.dataset.d)); });
+}
 function viewAccount() {
   if (!sb) { $view.innerHTML = '<h1>👤 Mon compte</h1><p class="muted">La connexion est momentanément indisponible. Ta progression est gardée jusqu’à la fermeture du site.</p>'; return; }
   if (user) {
@@ -1971,6 +1994,7 @@ function viewAccount() {
         ${calendarCard()}
       </div>`;
     bindCalendar(viewAccount); bindPremium();
+    isOwner().then((o) => { if (o) ownerStats(30); });
     document.getElementById('logout').onclick = async () => { await logout(); };
     document.getElementById('delete').onclick = async () => {
       if (!confirm('Supprimer définitivement ton compte et ta progression sauvegardée en ligne ?')) return;

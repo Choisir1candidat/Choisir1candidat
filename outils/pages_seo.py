@@ -144,7 +144,7 @@ def page(path, title, desc, body, og_type="article", jsonld=None, crumbs=None, n
         '<meta property="og:image:alt" content="Choisir 1 candidat : comprendre la politique française avant la présidentielle 2027">'
         '<meta property="og:site_name" content="Choisir 1 candidat"><meta property="og:locale" content="fr_FR"><meta name="twitter:card" content="summary_large_image">'
         + "".join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False).replace("</", "<\\/") + "</script>" for x in ld)
-        + extra_head + "\n</head>\n"
+        + extra_head + f'<script src="{r}stats.js?v=1" defer></script>' + "\n</head>\n"
     )
     foot = (f'<hr>{nav(r)}<p class="small muted">© 2026 Choisir 1 candidat · <a href="{r}mentions-legales.html">Mentions légales</a> · '
             f'<a href="{r}confidentialite.html">Confidentialité</a> · <a href="{r}methodologie.html">Méthodologie</a> · <a href="{r}plan-du-site.html">Plan du site</a></p>')

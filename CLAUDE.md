@@ -86,6 +86,10 @@ session (outil add_repo) et lire son CLAUDE.md avant tout travail important.
 - Supabase (UE), clé publique dans `app.js` (SUPA). Connexion par lien magique ; progression dans sessionStorage
   (`civis-state-v2`, effacée à la fermeture), réglages dans localStorage (`c1c-prefs`), session `c1c-auth`.
   Connecté : progression synchronisée dans la table `progress` (pullAndMerge / pushProgress).
+- **Statistiques de visite (15/12/2026)** : `stats.js` (chargé sur toutes les pages, y compris celles de pages_seo.py ; rien en local ni si Do Not Track)
+  ajoute une ligne anonyme dans la table `page_views` (`supabase/stats.sql`, exécuté le 15/12/2026 : ajout seul, date du jour imposée, effacement après 13 mois).
+  Totaux lus par la fonction `stats_summary` réservée au compte de l'éditeur (même empreinte que OWNER_HASHES) : cadre « Statistiques de visite » dans Mon compte.
+  Sans cookie ni identifiant ni IP : pas de bandeau de consentement (exemption CNIL) ; décrit dans confidentialite.html.
 - `supabase/premium.sql` exécuté et fonctions `content` et `redeem-code` déployées le 03/12/2026 (secrets IP_SALT et SITE_URL en place).
 
 ## Mise à jour quotidienne
