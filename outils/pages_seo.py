@@ -15,7 +15,7 @@ import re
 SITE = "https://choisir1candidat.fr/"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TODAY = datetime.date.today().isoformat()
-CSS_V = "202612151200"
+CSS_V = "202612161300"
 
 
 def P(*parts):
@@ -174,13 +174,7 @@ INLINE_CSS = (
     " details{margin:8px 0} summary{cursor:pointer}"
     " .st-badge{display:inline-block;font-size:.8em;font-weight:600;padding:2px 9px;border-radius:999px;background:#e8eef8;color:#173a6b;border:1px solid #c9d6ea}"
     " .st-retire{background:#f3f3f3;color:#555;border-color:#ddd} .st-valide{background:#e6f4ea;color:#1d5b2c;border-color:#bfe0c8}"
-    " .st-investi{background:#eef0fb;color:#2b2f7a} .cmp-table{width:100%;border-collapse:collapse;table-layout:fixed}"
-    " .cmp-table th,.cmp-table td{border-bottom:1px solid var(--card-line,#d8e1ee);padding:10px 8px;vertical-align:top;text-align:left}"
-    " .cmp-table td p{margin:0 0 6px} .cmp-pick{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:14px 0}"
-    " .cmp-pick label{display:flex;flex-direction:column;font-size:.9em;gap:4px} .cmp-pick select{font:inherit;padding:7px 9px;border-radius:8px;border:1px solid #c9d6ea;min-width:200px}"
-    " .cmp-th{font-size:1.05em;background:var(--card,#f3f6fb)} .nodoc{color:#777;font-style:italic}"
-    " @media(max-width:640px){.cmp-table,.cmp-table tbody,.cmp-table tr,.cmp-table td{display:block;width:100%}.cmp-table thead{display:none}"
-    " .cmp-table td[data-who]::before{content:attr(data-who);display:block;font-weight:700;margin-bottom:4px}}"
+    " .st-investi{background:#eef0fb;color:#2b2f7a}"
     " .wrap p a,.wrap li a,.wrap dd a,.wrap td a{text-decoration:underline;text-underline-offset:2px}"
 )
 
@@ -1102,36 +1096,25 @@ def build_home():
 # ---------------------------------------------------------------- comparateur, comprendre, historique (nouvel audit, 15/12/2026)
 
 def build_comparateur():
-    """Comparateur : deux candidats, un thème ou tous, côte à côte, avec la source datée de chaque position.
-    Données intégrées à la page (JSON) ; comparateur/comparateur.js (écrit à la main) construit le tableau. Lien partageable ?a=&b=&t=."""
+    """Comparateur face à face : deux candidats, un thème ou tous, avec la source datée de chaque position.
+    Données brutes intégrées à la page (JSON) ; ../duel.js (module commun avec l'appli) dessine le comparateur. Lien partageable ?a=&b=&t=."""
     actives = active_candidates()
+    icons = {"economie": "💶", "travail": "💼", "immigration": "🛂", "securite": "🛡️", "services": "🏥", "ecologie": "🌱",
+             "europe": "🇪🇺", "international": "🌍", "institutions": "🏛️"}  # mêmes icônes que l'appli (app.js › THEME_ICON)
     data = {"themes": [{"id": t["id"], "title": t["title"], "slug": THEME_PAGES.get(t["id"], ("",))[0]} for t in CAND["themes"]],
-            "cands": [{"id": c["id"], "name": c["name"], "party": c.get("party"), "family": c.get("family"),
-                       "status": STATUTS[status_kind(c)], "statusNote": plain(c.get("status")),
-                       "pos": {t["id"]: plain(c.get("positions", {}).get(t["id"])) for t in CAND["themes"] if c.get("positions", {}).get(t["id"])},
-                       "src": {tid: [{"t": x.get("t") or x["src"], "src": x["src"], "url": x["url"], "date": src_date(x),
-                                      "kind": proof_kind(c, x), "old": is_old(x)}
-                                     for x in xs if x.get("url") and x.get("src")]
-                               for tid, xs in (c.get("positionSources") or {}).items()}}
-                      for c in actives],
-            "updated": CAND_DATE, "nodoc": NODOC}
-    opts = "".join(f'<option value="{c["id"]}">{esc(c["name"])} ({esc(c.get("party"))})</option>' for c in actives)
-    b = ["<h1>Comparateur des programmes : deux candidats côte à côte</h1>",
-         '<p class="lead">Choisis deux candidats et un thème : leurs propositions s\'affichent côte à côte, chacune avec sa source, son type et sa date. '
-         f"Sans score et sans consigne de vote. Situation au {CAND_DATE}.</p>",
-         '<form class="cmp-pick" id="cmp-form" action="./" method="get">'
-         f'<label>Candidat 1<select name="a" id="cmp-a">{opts}</select></label>'
-         f'<label>Candidat 2<select name="b" id="cmp-b">{opts}</select></label>'
-         '<label>Thème<select name="t" id="cmp-t"><option value="">Tous les thèmes</option>'
-         + "".join(f'<option value="{t["id"]}">{esc(t["title"])}</option>' for t in CAND["themes"]) + "</select></label>"
-         '<button class="btn" type="submit" id="cmp-go">Comparer</button></form>',
-         '<div id="cmp-out" aria-live="polite"><noscript><p>Le comparateur a besoin de JavaScript. Sans lui, les comparaisons complètes sont dans les '
+            "cands": [{k: c.get(k) for k in ("id", "name", "party", "family", "programUrl", "positions", "positionSources")}
+                      for c in CAND["candidates"] if not c.get("withdrawn")],  # ordre des données : familles de la gauche à la droite
+            "updated": CAND_DATE, "icons": icons}
+    b = ['<header class="dl-page-head"><p class="dl-eyebrow">Présidentielle 2027 · Comparateur</p>'
+         "<h1>Deux candidats, face à face</h1>"
+         '<p class="lead">Choisis deux candidats : leurs propositions s\'affichent côte à côte, thème par thème, chacune avec sa source et sa date. '
+         "Sans score et sans consigne de vote.</p></header>",
+         '<div id="cmp-out"><noscript><p>Le comparateur a besoin de JavaScript. Sans lui, les comparaisons complètes sont dans les '
          '<a href="../programmes/">pages par thème</a>.</p></noscript></div>',
-         '<p class="small" id="cmp-share"></p>',
          '<h2>Comment lire la comparaison</h2><ul>'
          "<li>Les positions résument des programmes et des déclarations publiques ; elles ne sont pas validées par les candidats.</li>"
-         "<li>Chaque position renvoie à sa source : programme du candidat, document du candidat ou de son parti, ou déclaration rapportée par la presse.</li>"
-         "<li>⚠️ signale une source ancienne (campagne précédente ou plus d'un an) : la position a pu évoluer.</li>"
+         "<li>Chaque position indique le type de sa source : programme du candidat, document du candidat ou de son parti, ou déclaration rapportée par la presse.</li>"
+         "<li>Une source ancienne (campagne précédente ou plus d'un an) est signalée : la position a pu évoluer.</li>"
          "<li>« Position non documentée » : aucune source fiable trouvée ; nous ne devinons jamais une position à partir du parti.</li></ul>"
          '<p>Une erreur ? <a href="mailto:contact@choisir1candidat.fr?subject=Erreur%20dans%20le%20comparateur">Signale-la</a> : '
          'elle sera corrigée après vérification et notée dans le <a href="../historique.html">journal des mises à jour</a>. '
@@ -1141,10 +1124,10 @@ def build_comparateur():
          "<h2>Les fiches des candidats</h2><ul>" + "".join(
              f'<li><a href="../candidats/{c["id"]}.html">{esc(c["name"])}</a> ({esc(c.get("party"))})</li>' for c in actives) + "</ul>",
          '<script type="application/json" id="cmp-data">' + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "</script>",
-         '<script src="comparateur.js?v=1" defer></script>']
-    title = "Comparateur des programmes présidentielle 2027 : deux candidats côte à côte"
-    desc = (f"Compare les programmes de deux candidats à la présidentielle 2027, thème par thème : impôts, retraites, immigration, "
-            f"sécurité, écologie, Europe… Chaque position avec sa source datée. Sans score, sans consigne de vote.")
+         f'<script src="../img/credits.js?v=1" defer></script><script src="../duel.js?v={CSS_V}" defer></script><script src="comparateur.js?v={CSS_V}" defer></script>']
+    title = "Comparateur des programmes présidentielle 2027 : deux candidats face à face"
+    desc = ("Compare les programmes de deux candidats à la présidentielle 2027, thème par thème : impôts, retraites, immigration, "
+            "sécurité, écologie, Europe… Chaque position avec sa source datée. Sans score, sans consigne de vote.")
     ld = [{"@context": "https://schema.org", "@type": "WebApplication", "name": "Comparateur des programmes 2027", "url": SITE + "comparateur/",
            "applicationCategory": "EducationalApplication", "operatingSystem": "Tous", "inLanguage": "fr", "publisher": PUBLISHER}]
     emit("comparateur/index.html", page("comparateur/index.html", title, desc, "".join(b), og_type="website", jsonld=ld, crumbs=[]))

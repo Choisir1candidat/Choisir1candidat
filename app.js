@@ -1160,13 +1160,20 @@ const outList = () => [...K.candidates.filter(isOut).map((c) => ({ name: c.name,
 const outRecent = () => outList().filter((o) => /^\d{4}-\d{2}-\d{2}$/.test(o.date || '') && (today() - parseKey(o.date)) / 864e5 <= 45);
 const outBadge = '<span class="out-badge">A renoncé</span>';
 // L'onglet ouvert est gardé dans l'adresse (04/12/2026) : #/candidates (fiches) ou #/candidates/programmes/<thème>, pour le retrouver en rechargeant la page.
+// Comparateur face à face (duel.js) : état gardé pendant la visite ; pages « programmes » statiques par thème (outils/pages_seo.py › THEME_PAGES).
+let duelState = { a: null, b: null, t: '' };
+const PROG_SLUG = { economie: 'impots-budget-dette', travail: 'retraites-salaires-travail', immigration: 'immigration', securite: 'securite-justice', services: 'sante-ecole',
+  ecologie: 'ecologie-energie', europe: 'europe', international: 'defense-international', institutions: 'institutions-democratie' };
 function viewCandidates(sel, pos) {
-  if (typeof sel === 'string' || (sel === undefined && !pos)) { const [m, th] = String(sel || '').split('/'); candMode = m === 'programmes' ? 'compare' : 'list'; if (th && K.themes.some((t) => t.id === th)) candTheme = th; sel = null; }
+  if (typeof sel === 'string' || (sel === undefined && !pos)) { const [m, th, ...more] = String(sel || '').split('/'); candMode = m === 'programmes' ? 'compare' : m === 'comparateur' ? 'duel' : 'list';
+    if (m === 'comparateur') duelState = { a: th || null, b: more[0] || null, t: more[1] || '' }; else if (th && K.themes.some((t) => t.id === th)) candTheme = th; sel = null; }
   const tab = (id, label) => `<button data-mode="${id}" class="tab ${candMode === id ? 'on' : ''}">${label}</button>`;
   let h = `<h1>🗳️ Candidats et programmes</h1><details class="disclaimer"><summary class="muted small">ⓘ Positions estimées d'après les déclarations publiques · mises à jour chaque jour · données au ${esc(new Date(K.updatedAt).toLocaleDateString('fr-FR'))}</summary><p class="muted small">${esc(K.disclaimer)}</p></details>
-    <div class="tabs">${tab('list', `👤 Fiches des candidats (${K.officialCount || runningCands().length + (K.others || []).length})`)}${tab('compare', PREMIUM ? '📋 Programmes' : '🔒 Programmes')}<a class="tab tab-link" href="comparateur/">⚖️ Comparateur</a></div>`;
+    <div class="tabs">${tab('list', `👤 Fiches des candidats (${K.officialCount || runningCands().length + (K.others || []).length})`)}${tab('compare', PREMIUM ? '📋 Programmes' : '🔒 Programmes')}${tab('duel', '⚖️ Comparateur')}</div>`;
   if (!PREMIUM && (pos || (!sel && candMode === 'compare'))) {
     h += premiumLock('Les programmes des candidats thème par thème sont réservés aux membres premium');
+  } else if (!sel && !pos && candMode === 'duel') {
+    h += '<div id="duel-app"></div>';
   } else if (pos) {
     h += `<div class="cand-panel">${positionDetail(pos.c, pos.th)}</div>`;
   } else if (sel) {
@@ -1198,7 +1205,16 @@ function viewCandidates(sel, pos) {
         <p>${esc(p || 'Position non encore précisée : à compléter quand le programme sera publié.')}</p>${p ? srcNote(c, th.id) : ''}</a>`; }).join('')}</div>`;
   }
   $view.innerHTML = h;
-  $view.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => { candMode = b.dataset.mode; const h = candMode === 'compare' ? `#/candidates/programmes/${candTheme}` : '#/candidates'; if (location.hash !== h) location.hash = h; else viewCandidates(null); });
+  const dEl = document.getElementById('duel-app');
+  if (dEl && window.Duel) {
+    const dpath = (st) => `comparateur/${st.a || ''}/${st.b || ''}${st.t ? '/' + st.t : ''}`.replace(/\/+$/, '');
+    window.Duel.mount(dEl, { cands: runningCands(), themes: K.themes, icons: THEME_ICON, base: '',
+      updated: (() => { try { return new Date(K.updatedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (_) { return ''; } })(),
+      state: duelState, themeHref: (tid) => PROG_SLUG[tid] ? `programmes/${PROG_SLUG[tid]}.html` : '',
+      shareUrl: (st) => `${location.origin}${location.pathname.replace(/index\.html$/, '')}comparateur/?a=${encodeURIComponent(st.a)}&b=${encodeURIComponent(st.b)}${st.t ? '&t=' + encodeURIComponent(st.t) : ''}`,
+      onState: (st) => { duelState = st; history.replaceState(null, '', '#/candidates/' + dpath(st)); } });
+  }
+  $view.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => { candMode = b.dataset.mode; const h = candMode === 'compare' ? `#/candidates/programmes/${candTheme}` : candMode === 'duel' ? '#/candidates/' + `comparateur/${duelState.a || ''}/${duelState.b || ''}${duelState.t ? '/' + duelState.t : ''}`.replace(/\/+$/, '') : '#/candidates'; if (location.hash !== h) location.hash = h; else viewCandidates(null); });
   setTimeout(() => $view.querySelector('.chips .chip.on')?.scrollIntoView({ block: 'nearest', inline: 'center' }), 0);
   $view.querySelectorAll('[data-theme]').forEach((b) => b.onclick = () => { candTheme = b.dataset.theme; history.replaceState(null, '', `#/candidates/programmes/${candTheme}`); const y = main.scrollTop; viewCandidates(null); main.scrollTop = y; });
 }

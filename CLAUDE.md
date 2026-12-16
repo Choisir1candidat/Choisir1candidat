@@ -155,3 +155,10 @@ paliers, demandée) ; pastille du compte : contour vert connecté, rouge déconn
 - index.html : seul le bloc `<!-- home-seo -->` (liens lisibles par Google, écrit par pages_seo.py) reste dans #view avant le chargement des scripts ; « Aujourd'hui » le remplace.
 - Menu : ajout de « ⚖️ Comparateur » (comparateur/) et « 🗓️ Voter en 2027 » (`#/voter`, viewVoter : guides pratiques en cartes). Onglet « ⚖️ Comparateur (gratuit) » dans Candidats et programmes.
 
+
+## Comparateur face à face (16/12/2026)
+- Plus dans le menu de gauche : c'est le 3e onglet de « Candidats et programmes » (route `#/candidates/comparateur/<a>/<b>/<thème>`), sans cadenas.
+- Un seul module commun, `duel.js` (`window.Duel.mount`), utilisé par l'appli (`viewCandidates` dans app.js) et par la page lue par Google `comparateur/` (fabriquée par `build_comparateur`, branchée par `comparateur/comparateur.js`). Le design est dans styles.css, section « Comparateur face à face » (classes `dl-*`).
+- Candidat 1 = bleu du site, candidat 2 = vert-bleu : jamais une couleur de parti. Familles dans l'ordre des données (de la gauche à la droite).
+- Pas de `onerror` ni de script dans le HTML (politique de sécurité) : la photo manquante est gérée dans duel.js.
+- Changer duel.js : monter `?v=` dans index.html et `CSS_V` dans pages_seo.py, puis refabriquer les pages.
