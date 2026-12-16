@@ -1345,7 +1345,7 @@ def build_home():
     col = lambda t, items: f'<div class="hs-col"><h3>{esc(t)}</h3><ul>' + "".join(f'<li><a href="{h}">{esc(n)}</a></li>' for h, n in items) + "</ul></div>"
     html = ('<section class="home-seo" id="home-seo" aria-labelledby="hs-t"><div class="hs-in">'
             '<h2 id="hs-t">Présidentielle 2027 : comprendre et comparer les propositions, avec une source pour chaque position</h2>'
-            '<p class="hs-lead">Choisir 1 candidat aide à comprendre la politique française avant l\'élection présidentielle de 2027 : '
+            '<p class="hs-lead">Choisir 1 candidat (choisir1candidat.fr) aide à comprendre la politique française avant l\'élection présidentielle de 2027 : '
             'un comparateur des programmes où chaque position a sa source datée, une fiche claire chaque jour, des quizz et des guides pratiques '
             'pour aller voter. Neutre, sans consigne de vote.</p><div class="hs-cols">'
             + col("Guides pratiques", PRATIQUES + EXTRAS)
