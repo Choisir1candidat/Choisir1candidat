@@ -2468,18 +2468,18 @@ function renderSide() {
 /* ---------- Voter en 2027 (16/12/2026) : guides pratiques (pages statiques fabriquées par outils/pages_seo.py) ---------- */
 function viewVoter() {
   const g = [
-    ['comment-fonctionne-election-presidentielle.html', '🗳️', 'Comment fonctionne l’élection présidentielle', 'Deux tours, majorité absolue, campagne, résultats : l’essentiel en 5 minutes.'],
-    ['presidentielle-2027-date-calendrier.html', '📅', 'Dates et calendrier 2027', `Premier tour le ${fmtLong(FIRST_ROUND)}, second tour deux semaines plus tard, et toutes les dates limites.`],
-    ['inscription-listes-electorales-2027.html', '✍️', 'S’inscrire sur les listes électorales', 'Jusqu’au 12 mars 2027 en général : en ligne, en mairie ou par courrier.'],
-    ['vote-procuration-2027.html', '🤝', 'Voter par procuration', 'Absent le jour du vote ? Quelqu’un de confiance vote à ta place.'],
-    ['parrainages-presidentielle-2027.html', '✒️', 'Les 500 parrainages', 'Pourquoi tous les candidats déclarés ne seront pas sur le bulletin.'],
-    ['candidats-presidentielle-2027.html', '👥', 'La liste des candidats', 'Candidats déclarés, statuts datés et ceux qui ont renoncé.'],
-    ['sondages-presidentielle-2027.html', '📊', 'Le dernier sondage', 'Avec sa notice officielle : institut, dates, échantillon, marge d’erreur.'],
+    ['comment-fonctionne-election-presidentielle.html', '🗳️', 'Comment fonctionne l’élection présidentielle', 'Deux tours, majorité absolue, campagne, résultats : l’essentiel en 5 minutes.', 'vie-publique.fr et Constitution, modifié le 30 avril 2026'],
+    ['presidentielle-2027-date-calendrier.html', '📅', 'Dates et calendrier 2027', `Premier tour le ${fmtLong(FIRST_ROUND)}, second tour deux semaines plus tard, et toutes les dates limites.`, 'service-public.gouv.fr, mis à jour le 10 décembre 2026'],
+    ['inscription-listes-electorales-2027.html', '✍️', 'S’inscrire sur les listes électorales', 'Jusqu’au 12 mars 2027 en général : en ligne, en mairie ou par courrier.', 'service-public.gouv.fr, vérifié le 20 novembre 2026'],
+    ['vote-procuration-2027.html', '🤝', 'Voter par procuration', 'Absent le jour du vote ? Quelqu’un de confiance vote à ta place.', 'service-public.gouv.fr, vérifié le 10 décembre 2026'],
+    ['parrainages-presidentielle-2027.html', '✒️', 'Les 500 parrainages', 'Pourquoi tous les candidats déclarés ne seront pas sur le bulletin.', 'vie-publique.fr, modifié le 9 décembre 2026'],
+    ['candidats-presidentielle-2027.html', '👥', 'La liste des candidats', 'Candidats déclarés, statuts datés et ceux qui ont renoncé.', 'une source datée pour chaque candidature'],
+    ['sondages-presidentielle-2027.html', '📊', 'Le dernier sondage', 'Avec sa notice officielle : institut, dates, échantillon, marge d’erreur.', 'notice de la Commission des sondages'],
     ['historique.html', '📝', 'Journal des mises à jour', 'Ce qui change sur le site, daté : positions, candidatures, renoncements.'],
   ];
   $view.innerHTML = `<h1>🗓️ Voter en 2027</h1>
-    <p class="page-lead">ⓘ Tout ce qu’il faut savoir pour aller voter : dates, inscription, procuration, et comment l’élection fonctionne. Sources officielles.</p>
-    <div class="voter-grid">${g.map(([h, i, t, d]) => `<a class="card voter-card" href="${h}"><span class="vc-ico" aria-hidden="true">${i}</span><span><strong>${t}</strong><small>${d}</small></span></a>`).join('')}</div>
+    <p class="page-lead">ⓘ Tout ce qu’il faut savoir pour aller voter : dates, inscription, procuration, et comment l’élection fonctionne. Chaque guide cite ses sources officielles, datées, relues le 16 décembre 2026.</p>
+    <div class="voter-grid">${g.map(([h, i, t, d, src]) => `<a class="card voter-card" href="${h}"><span class="vc-ico" aria-hidden="true">${i}</span><span><strong>${t}</strong><small>${d}</small>${src ? `<span class="pos-src">Source : ${src}</span>` : ''}</span></a>`).join('')}</div>
     <p class="muted small">Pour comparer les candidats : <a href="comparateur/">le comparateur</a> · <a href="programmes/">les programmes par thème</a> · <a href="methodologie.html">notre méthode</a>.</p>`;
 }
 function route() {

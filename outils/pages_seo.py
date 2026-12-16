@@ -358,7 +358,7 @@ def build_candidats():
             b.append(f'<div class="card"><p><strong>A renoncé :</strong> {txt(c["withdrawn"])}</p></div>')
         elif TODAY < "2027-03-01":  # à revoir quand le Conseil constitutionnel publiera la liste officielle
             b.append(f'<p class="small"><strong>Statut au {CAND_DATE} :</strong> {txt(c.get("status"))}. Candidature pas encore validée : '
-                     "la liste officielle sera publiée par le Conseil constitutionnel en mars 2027, après le dépôt des parrainages. "
+                     "la liste officielle sera publiée par le Conseil constitutionnel au plus tard le 26 mars 2027, après le dépôt des parrainages. "
                      '<a href="../methodologie.html#statuts">Comment nous classons les candidats</a></p>')
         b.append(f'<p>{txt(c.get("bio"))}</p><h2>Positions par thème</h2>')
         known = 0
@@ -470,21 +470,51 @@ def build_programmes():
 
 # ---------------------------------------------------------------- pages pratiques
 
-SRC_INSCR = "https://www.service-public.gouv.fr/particuliers/vosdroits/F34240"
-SRC_DATES = "https://www.service-public.gouv.fr/particuliers/actualites/A15053"
-SRC_VERIF = "https://www.service-public.gouv.fr/particuliers/vosdroits/R51788"
-SRC_PROC = "https://www.service-public.gouv.fr/particuliers/vosdroits/F1604"
-SRC_MAPROC = "https://www.service-public.gouv.fr/particuliers/vosdroits/R58939"
-SRC_LOI62 = "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000684037"
-SRC_CC22 = "https://presidentielle2022.conseil-constitutionnel.fr/les-parrainages/parrainages-les-regles/en-resume.html"
-SRC_CC22_QUI = "https://presidentielle2022.conseil-constitutionnel.fr/les-candidats/parrainer-un-candidat/qui-peut-parrainer-un-candidat.html"
-SRC_CC22_PUB = "https://presidentielle2022.conseil-constitutionnel.fr/les-parrainages/parrainages-les-regles/publication-des-noms-des-parrains.html"
+# Sources officielles des guides pratiques (rubrique « Voter en 2027 »), toutes relues le 16/12/2026.
+# d = date affichée par la page elle-même (« Vérifié le », « Mise à jour le », « Dernière modification ») ; ce qui n'y figure pas n'est pas écrit.
+GUIDE_CHECKED = "2026-12-16"
+GS = {
+    "dates": ("Les dates de l'élection présidentielle de 2027 sont annoncées", "service-public.gouv.fr",
+              "https://www.service-public.gouv.fr/particuliers/actualites/A15053", "publié le 2 juillet 2026, mis à jour le 10 décembre 2026"),
+    "prochaines": ("Quelles sont les dates des prochaines élections ?", "service-public.gouv.fr",
+                   "https://www.service-public.gouv.fr/particuliers/vosdroits/F1939", "vérifié le 9 novembre 2026"),
+    "inscr": ("Jusqu'à quelle date peut-on s'inscrire sur les listes électorales pour voter à l'élection présidentielle de 2027 ?", "service-public.gouv.fr",
+              "https://www.service-public.gouv.fr/particuliers/vosdroits/F34240", "vérifié le 20 novembre 2026"),
+    "office": ("Liste électorale : inscription d'office à 18 ans si le recensement citoyen a été fait à 16 ans", "service-public.gouv.fr",
+               "https://www.service-public.gouv.fr/particuliers/vosdroits/F1961", "vérifié le 28 novembre 2025"),
+    "verif": ("Vérifier votre inscription électorale et votre bureau de vote", "service-public.gouv.fr",
+              "https://www.service-public.gouv.fr/particuliers/vosdroits/R51788", "vérifié le 18 juin 2026"),
+    "ident": ("Élections : papiers d'identité à présenter pour voter", "service-public.gouv.fr",
+              "https://www.service-public.gouv.fr/particuliers/vosdroits/F1361", "vérifié le 21 septembre 2026"),
+    "proc": ("Vote par procuration", "service-public.gouv.fr",
+             "https://www.service-public.gouv.fr/particuliers/vosdroits/F1604", "vérifié le 10 décembre 2026"),
+    "maproc": ("Maprocuration (téléservice)", "service-public.gouv.fr",
+               "https://www.service-public.gouv.fr/particuliers/vosdroits/R58939", "vérifié le 23 octobre 2023"),
+    "parr": ("Élection présidentielle : les règles pour les parrainages des candidats", "vie-publique.fr",
+             "https://www.vie-publique.fr/eclairage/23872-parrainage-des-candidats-la-presidentielle-les-500-signatures", "dernière modification le 9 décembre 2026"),
+    "cond": ("Quelles sont les conditions à remplir pour être candidat à l'élection présidentielle ?", "vie-publique.fr",
+             "https://www.vie-publique.fr/fiches/19428-quelles-conditions-pour-etre-candidat-lelection-presidentielle", "dernière modification le 23 janvier 2026"),
+    "elu": ("Comment est élu le président de la République et pour combien de temps ?", "vie-publique.fr",
+            "https://www.vie-publique.fr/fiches/19427-comment-est-elu-le-president-de-la-republique-et-pour-combien-de-temps", "dernière modification le 30 avril 2026"),
+    "camp": ("Comment se déroule la campagne électorale pour l'élection présidentielle ?", "vie-publique.fr",
+             "https://www.vie-publique.fr/fiches/19429-comment-se-deroule-la-campagne-electorale-pour-lelection-presidentielle", "dernière modification le 30 avril 2026"),
+    "ess": ("Scrutin, mandat, parrainages : l'essentiel de l'élection présidentielle", "vie-publique.fr",
+            "https://www.vie-publique.fr/eclairage/21892-scrutin-mandat-parrainages-lessentiel-de-lelection-presidentielle", "dernière modification le 2 septembre 2026"),
+    "const": ("Constitution du 4 octobre 1958, articles 6, 7 et 8 (texte en vigueur)", "Conseil constitutionnel",
+              "https://www.conseil-constitutionnel.fr/le-bloc-de-constitutionnalite/texte-integral-de-la-constitution-du-4-octobre-1958-en-vigueur", ""),
+    "pdr22": ("Décision n° 2022-197 PDR du 27 avril 2022 (proclamation des résultats : mandat commencé le 14 mai 2022 à 0 heure)", "Conseil constitutionnel",
+              "https://www.conseil-constitutionnel.fr/decision/2022/2022197PDR.htm", "27 avril 2022"),
+}
 
 
-SRC_CONST = "https://www.conseil-constitutionnel.fr/le-bloc-de-constitutionnalite/texte-integral-de-la-constitution-du-4-octobre-1958-en-vigueur"
-SRC_VP_ESS = "https://www.vie-publique.fr/eclairage/21892-scrutin-mandat-parrainages-lessentiel-de-lelection-presidentielle"
-SRC_VP_COND = "https://www.vie-publique.fr/fiches/19428-conditions-pour-etre-elu-president-age-parrainages-500-signatures"
-SRC_VP_CAMP = "https://www.vie-publique.fr/fiches/23945-comment-se-deroule-une-campagne-electorale"
+def gs_item(k):
+    t, site, u, d = GS[k]
+    return f'<a href="{u}" rel="noopener">{esc(t)}</a> ({esc(site)}{", " + esc(d) if d else ""})'
+
+
+def gsrc(*keys):
+    """Ligne « Source : … » datée, sous une partie d'un guide pratique."""
+    return f'<p class="small muted">{"Sources" if len(keys) > 1 else "Source"} : ' + " ; ".join(gs_item(k) for k in keys) + "</p>"
 
 
 def faq_block(items):
@@ -494,8 +524,19 @@ def faq_block(items):
     return html_, ld
 
 
-def src_list(items):
-    return '<h2>Sources officielles</h2><ul class="small">' + "".join(f'<li><a href="{u}" rel="noopener">{esc(n)}</a></li>' for n, u in items) + "</ul>"
+def cal_table(rows):
+    """Tableau de dates avec, pour chaque ligne, sa source officielle datée (lien court)."""
+    def short(k):
+        t, site, u, d = GS[k]
+        return f'<a href="{u}" rel="noopener" title="{esc(t)}">{esc(site)}</a>' + (f"<br><span class=\"muted\">{esc(d)}</span>" if d else "")
+    return ('<table class="cal"><tr><th>Date</th><th>Étape</th><th>Source</th></tr>'
+            + "".join(f'<tr><td>{d}</td><td>{e}</td><td class="small">{short(k)}</td></tr>' for d, e, k in rows) + "</table>")
+
+
+def src_list(keys):
+    return (f'<h2>Sources officielles</h2><p class="small muted">Toutes relues le {date_fr(GUIDE_CHECKED)}. La date indiquée est celle affichée par la page '
+            "(vérification, mise à jour ou dernière modification).</p>"
+            '<ul class="small">' + "".join(f"<li>{gs_item(k)}</li>" for k in keys) + "</ul>")
 
 
 def fiche_links(ids):
@@ -510,48 +551,45 @@ def art(title):
 
 def build_pratiques():
     f1, f2 = date_fr(FIRST), date_fr(SECOND)
-    # 1. Calendrier
+    # 1. Calendrier (sources relues le 16/12/2026 : voir GS)
     faq, ld = faq_block([
         ("Quand a lieu la présidentielle 2027 ?", f"Selon le calendrier annoncé en Conseil des ministres le 1er juillet 2026, le premier tour aura lieu le dimanche {f1} "
-         f"et le second tour le dimanche {f2} (les samedis 17 avril et 1er mai aux Antilles, en Guyane, à Saint-Pierre-et-Miquelon, Saint-Barthélemy, Saint-Martin et en Polynésie française). "
-         "Ces dates seront fixées officiellement par le décret de convocation des électeurs, publié au Journal officiel."),
+         f"et le second tour le dimanche {f2} (les samedis 17 avril et 1er mai en Guadeloupe, en Martinique, en Guyane, à Saint-Pierre-et-Miquelon, Saint-Barthélemy, Saint-Martin et en Polynésie française). "
+         "Ces dates seront fixées officiellement par le décret de convocation des électeurs, publié au Journal officiel au plus tard 10 semaines avant le premier tour."),
         ("Jusqu'à quand peut-on s'inscrire pour voter ?", f'En règle générale jusqu\'au vendredi 12 mars 2027 (en ligne, en mairie ou par courrier). '
          f'Quelques situations permettent de s\'inscrire jusqu\'au 8 avril 2027. <a href="inscription-listes-electorales-2027.html">Tout savoir sur l\'inscription</a>.'),
-        ("Quand connaîtra-t-on la liste officielle des candidats ?", "Elle est établie et publiée par le Conseil constitutionnel après la fin du dépôt des parrainages, "
-         "quelques semaines avant le premier tour (en 2022 : au plus tard le 8 mars, pour un premier tour le 10 avril)."),
+        ("Quand connaîtra-t-on la liste officielle des candidats ?", "Elle est établie par le Conseil constitutionnel après la fin du recueil des parrainages "
+         "(vendredi 12 mars 2027) et publiée au Journal officiel au plus tard le quatrième vendredi avant le premier tour, soit le vendredi 26 mars 2027."),
     ])
     b = ["<h1>Présidentielle 2027 : dates et calendrier</h1>",
          f'<p class="lead">Premier tour le <strong>dimanche {f1}</strong>, second tour le <strong>dimanche {f2}</strong> : '
          "toutes les dates à retenir pour voter ou suivre la campagne.</p>",
-         '<table class="cal"><tr><th>Date</th><th>Étape</th></tr>'
-         "<tr><td>Au plus tard dix semaines avant le vote</td><td>Décret de convocation des électeurs au Journal officiel : il fixe officiellement les dates.</td></tr>"
-         "<tr><td>Du décret au 6e vendredi avant le premier tour</td><td>Les élus envoient leurs parrainages au Conseil constitutionnel "
-         "(si le premier tour a bien lieu le 18 avril, la limite tombe le vendredi 12 mars 2027 à 18 h). "
-         '<a href="parrainages-presidentielle-2027.html">Comment ça marche</a></td></tr>'
-         '<tr><td><strong>Vendredi 12 mars 2027</strong></td><td>Date limite générale pour s\'inscrire sur les listes électorales. '
-         '<a href="inscription-listes-electorales-2027.html">S\'inscrire</a></td></tr>'
-         "<tr><td>Mars 2027</td><td>Publication par le Conseil constitutionnel de la liste officielle des candidats.</td></tr>"
-         "<tr><td>Jeudi 8 avril 2027</td><td>Date limite d'inscription pour quelques cas particuliers (18 ans, déménagement professionnel, "
-         "départ à la retraite, nouvelle nationalité…).</td></tr>"
-         f"<tr><td><strong>Dimanche {f1}</strong></td><td>Premier tour. Si un candidat obtient plus de 50 % des suffrages exprimés, il est élu ; "
-         "sinon, les deux premiers s'affrontent au second tour.</td></tr>"
-         f"<tr><td><strong>Dimanche {f2}</strong></td><td>Second tour.</td></tr>"
-         "<tr><td>Au plus tard le vendredi avant chaque tour, minuit</td><td>Date limite conseillée pour faire une procuration "
-         '(<a href="vote-procuration-2027.html">voter par procuration</a>).</td></tr>'
-         "<tr><td>13 mai 2027</td><td>Fin du mandat d'Emmanuel Macron, élu en 2017 et réélu en 2022 ; il ne peut pas se représenter "
-         "(deux mandats consécutifs au plus).</td></tr></table>",
-         '<p class="small muted">Dates annoncées lors du Conseil des ministres du 1er juillet 2026. En Guadeloupe, Martinique, Guyane, à Saint-Pierre-et-Miquelon, '
-         'Saint-Barthélemy, Saint-Martin et en Polynésie française, on vote la veille (samedis 17 avril et 1er mai) à cause du décalage horaire. '
-         'Le Conseil des ministres du 9 décembre 2026 a rappelé qu\'elles seront fixées officiellement par le décret de convocation des électeurs, '
-         f'pas encore publié. <a href="{SRC_DATES}" rel="noopener">Source : service-public.gouv.fr</a> (vérifié le 15 décembre 2026).</p>',
+         cal_table([
+             ("Au plus tard dix semaines avant le premier tour", "Décret de convocation des électeurs au Journal officiel : il fixe officiellement les dates.", "prochaines"),
+             ("Du décret au vendredi 12 mars 2027", "Les élus envoient leurs parrainages au Conseil constitutionnel, par courrier ou, nouveauté de 2027, en ligne. "
+              '<a href="parrainages-presidentielle-2027.html">Comment ça marche</a>', "parr"),
+             ("<strong>Vendredi 12 mars 2027</strong>", "Date limite générale pour s'inscrire sur les listes électorales. "
+              '<a href="inscription-listes-electorales-2027.html">S\'inscrire</a>', "inscr"),
+             ("Au plus tard le vendredi 26 mars 2027", "Publication au Journal officiel de la liste officielle des candidats, établie par le Conseil constitutionnel.", "parr"),
+             ("Lundi 5 avril 2027", "Ouverture de la campagne officielle (deuxième lundi avant le premier tour).", "camp"),
+             ("Jeudi 8 avril 2027", "Date limite d'inscription pour quelques cas particuliers (18 ans, déménagement professionnel, "
+              "départ à la retraite, nouvelle nationalité, droit de vote retrouvé…).", "inscr"),
+             (f"<strong>Dimanche {f1}</strong>", "Premier tour. Si un candidat obtient plus de 50 % des suffrages exprimés, il est élu ; "
+              "sinon, les deux premiers s'affrontent au second tour.", "dates"),
+             (f"<strong>Dimanche {f2}</strong>", "Second tour.", "dates"),
+             ("Au plus tard le vendredi avant chaque tour, à minuit", 'Date limite pour faire une procuration '
+              '(<a href="vote-procuration-2027.html">voter par procuration</a>).', "proc"),
+             ("13 mai 2027 à minuit", "Fin du mandat d'Emmanuel Macron (commencé le 14 mai 2022 à 0 heure) ; élu en 2017 et réélu en 2022, "
+              "il ne peut pas se représenter (deux mandats consécutifs au plus, article 6 de la Constitution).", "pdr22"),
+         ]),
+         '<p class="small muted">En Guadeloupe, Martinique, Guyane, à Saint-Pierre-et-Miquelon, Saint-Barthélemy, Saint-Martin et en Polynésie française, '
+         'on vote la veille (samedis 17 avril et 1er mai) à cause du décalage horaire. Le Conseil des ministres du 9 décembre 2026 a rappelé que les dates '
+         'seront fixées officiellement par le décret de convocation des électeurs, pas encore publié.</p>',
+         gsrc("dates"),
          faq,
          '<a class="btn big cta" href="candidats-presidentielle-2027.html">Voir la liste des candidats →</a>',
          fiche_links({"m1-06", "m3-01"}),
-         src_list([("Service-public.gouv.fr : les dates de l'élection présidentielle de 2027 sont annoncées (vérifié le 15 décembre 2026)", SRC_DATES),
-                   ("Service-public.gouv.fr : inscription sur les listes électorales (dates 2027)", SRC_INSCR),
-                   ("Service-public.gouv.fr : vote par procuration", SRC_PROC),
-                   ("Légifrance : loi n° 62-1292 du 6 novembre 1962 relative à l'élection du président de la République", SRC_LOI62),
-                   ("Conseil constitutionnel : les parrainages, les règles (présidentielle 2022)", SRC_CC22)])]
+         src_list(["dates", "prochaines", "inscr", "parr", "camp", "proc", "pdr22", "const"])]
     emit(PRATIQUES[0][0], page(PRATIQUES[0][0], "Présidentielle 2027 : dates et calendrier",
                                f"Présidentielle 2027 : premier tour le {f1}, second tour le {f2}. Inscription sur les listes, parrainages, liste des candidats, procuration : toutes les dates.",
                                "".join(b), jsonld=art("Présidentielle 2027 : dates et calendrier") + [ld], crumbs=[]))
@@ -564,7 +602,7 @@ def build_pratiques():
     b = ["<h1>Liste des candidats à la présidentielle 2027</h1>",
          f'<p class="lead">{len(actives)} candidats suivis en détail, {len(CAND.get("others", []))} autres candidats déclarés. Situation au {CAND_DATE}, '
          "mise à jour régulièrement.</p>",
-         '<p class="small muted">La liste officielle sera arrêtée par le Conseil constitutionnel en mars 2027, après le dépôt des 500 parrainages : '
+         '<p class="small muted">La liste officielle sera arrêtée par le Conseil constitutionnel et publiée au plus tard le 26 mars 2027, après le dépôt des 500 parrainages : '
          'beaucoup de candidats déclarés ne les obtiennent pas. <a href="parrainages-presidentielle-2027.html">Comment ça marche</a>.</p>',
          "<h2>Les candidats suivis par le site (ordre alphabétique)</h2>"]
     for c in actives:
@@ -596,9 +634,10 @@ def build_pratiques():
          "En règle générale, le vendredi 12 mars 2027, que l'inscription se fasse en ligne, en mairie ou par courrier."),
         ("Je vais avoir 18 ans juste avant l'élection, comment faire ?",
          "Si tu as 18 ans entre le 13 mars et le 17 avril 2027, tu peux t'inscrire jusqu'au 8 avril 2027 (sur place ou par courrier). "
-         "Si tu as 18 ans entre le 18 avril et le 1er mai 2027, l'inscription jusqu'au 8 avril te permet de voter au second tour seulement."),
+         "Si tu as 18 ans entre le 18 avril et le 1er mai 2027, l'inscription jusqu'au 8 avril te permet de voter au second tour seulement. "
+         "Si tu as fait ton recensement citoyen à 16 ans, tu es en principe inscrit d'office à 18 ans : vérifie-le quand même."),
         ("Comment savoir si je suis déjà inscrit ?", f'Le téléservice officiel « Vérifier votre inscription électorale et votre bureau de vote » '
-         f'donne la réponse tout de suite : <a href="{SRC_VERIF}" rel="noopener">service-public.gouv.fr</a>.'),
+         f'donne la réponse tout de suite : <a href="{GS["verif"][2]}" rel="noopener">service-public.gouv.fr</a>.'),
         ("J'ai déménagé, dois-je me réinscrire ?", "Oui, pour voter dans ta nouvelle commune il faut t'y inscrire avant le 12 mars 2027. "
          "Si le déménagement a lieu après cette date, tu ne pourras en général pas voter dans ta nouvelle commune pour cette élection "
          "(sauf exceptions : départ à la retraite, mutation d'un agent public, fin de service militaire…)."),
@@ -610,19 +649,24 @@ def build_pratiques():
          "de moins de 3 mois, numérisés.</li>"
          "<li><strong>À la mairie</strong>, avec les mêmes justificatifs.</li>"
          "<li><strong>Par courrier</strong> envoyé à la mairie.</li></ul>",
+         gsrc("inscr"),
          "<h2>Les exceptions jusqu'au 8 avril 2027</h2><ul>"
          "<li>Tu as 18 ans entre le 13 mars et le 17 avril 2027 (sur place ou par courrier).</li>"
          "<li>Tu as 18 ans entre le 18 avril et le 1er mai 2027 : tu pourras voter au second tour seulement.</li>"
          "<li>Tu déménages après le 12 mars pour un départ à la retraite, une mutation ou un déménagement professionnel d'agent public, "
          "ou à la fin d'un service militaire.</li>"
-         "<li>Tu deviens français après le 12 mars 2027.</li></ul>",
-         f'<p>Si tu as 18 ans à partir du 2 mai 2027, tu ne pourras pas voter à cette élection.</p>'
-         f'<p>👉 <a href="{SRC_VERIF}" rel="noopener">Vérifier son inscription et son bureau de vote</a> (service officiel, réponse immédiate).</p>',
+         "<li>Tu deviens français après le 12 mars 2027.</li>"
+         "<li>Tu retrouves ton droit de vote après le 12 mars 2027.</li></ul>",
+         '<p>Si tu as 18 ans à partir du 2 mai 2027, tu ne pourras pas voter à cette élection.</p>',
+         gsrc("inscr"),
+         "<h2>Déjà inscrit ?</h2><p>Si tu as fait ton recensement citoyen à 16 ans, tu es en principe inscrit d'office sur la liste électorale de ta commune à 18 ans. "
+         "Dans tous les cas, vérifie ton inscription :</p>"
+         f'<p>👉 <a href="{GS["verif"][2]}" rel="noopener">Vérifier son inscription et son bureau de vote</a> (service officiel, réponse immédiate).</p>',
+         gsrc("office", "verif"),
          faq,
          '<a class="btn big cta" href="presidentielle-2027-date-calendrier.html">Voir tout le calendrier 2027 →</a>',
          fiche_links({"m1-06"}),
-         src_list([("Service-public.gouv.fr : inscription sur les listes électorales (vérifié le 20 novembre 2026)", SRC_INSCR),
-                   ("Service-public.gouv.fr : vérifier son inscription électorale et son bureau de vote", SRC_VERIF)])]
+         src_list(["inscr", "office", "verif"])]
     emit(PRATIQUES[2][0], page(PRATIQUES[2][0], "S'inscrire sur les listes électorales pour la présidentielle 2027",
                                "Présidentielle 2027 : date limite d'inscription sur les listes électorales le 12 mars 2027. En ligne, en mairie ou par courrier, exceptions jusqu'au 8 avril, vérifier son inscription.",
                                "".join(b), jsonld=art("S'inscrire sur les listes électorales pour la présidentielle 2027") + [ld], crumbs=[]))
@@ -639,17 +683,18 @@ def build_pratiques():
     b = ["<h1>Voter par procuration à la présidentielle 2027</h1>",
          "<p class=\"lead\">Absent le jour du vote ? Tu peux choisir un électeur de confiance qui votera à ta place. Voici comment faire, simplement.</p>",
          "<h2>Les étapes</h2><ol>"
-         f'<li>Fais la demande en ligne sur <a href="{SRC_MAPROC}" rel="noopener">Maprocuration</a> (connexion avec FranceConnect), '
+         f'<li>Fais la demande en ligne sur <a href="{GS["maproc"][2]}" rel="noopener">Maprocuration</a> (connexion avec FranceConnect), '
          "ou remplis le formulaire papier.</li>"
          "<li>Indique qui votera pour toi : son numéro d'électeur et sa date de naissance, ou son état civil et sa commune de vote.</li>"
          "<li>Va en personne au commissariat de police ou à la gendarmerie avec une pièce d'identité (et la référence reçue par mail si tu "
          "as fait la demande en ligne). Avec une identité numérique certifiée France Identité, tout peut se faire en ligne.</li></ol>",
-         "<h2>Combien de temps est-elle valable ?</h2><p>Pour un seul tour, pour les deux tours, ou pour une durée déterminée (au plus un an "
-         "si tu votes en France).</p>",
+         gsrc("proc", "maproc"),
+         "<h2>Combien de temps est-elle valable ?</h2><p>Pour une élection, ou pour une durée déterminée (au plus un an "
+         "si tu es inscrit sur une liste électorale en France, trois ans sur une liste consulaire).</p>",
+         gsrc("proc"),
          faq,
          '<a class="btn big cta" href="presidentielle-2027-date-calendrier.html">Voir tout le calendrier 2027 →</a>',
-         src_list([("Service-public.gouv.fr : vote par procuration (vérifié le 10 décembre 2026)", SRC_PROC),
-                   ("Service-public.gouv.fr : téléservice Maprocuration", SRC_MAPROC)])]
+         src_list(["proc", "maproc"])]
     emit(PRATIQUES[3][0], page(PRATIQUES[3][0], "Voter par procuration à la présidentielle 2027",
                                "Présidentielle 2027 : comment voter par procuration. Démarche en ligne sur Maprocuration, commissariat ou gendarmerie, mandataire d'une autre commune, date limite.",
                                "".join(b), jsonld=art("Voter par procuration à la présidentielle 2027") + [ld], crumbs=[]))
@@ -659,10 +704,12 @@ def build_pratiques():
         ("Combien de parrainages faut-il pour être candidat ?", "500 parrainages d'élus, venant d'au moins 30 départements ou collectivités "
          "d'outre-mer, sans que plus d'un dixième (50) viennent d'un même département."),
         ("Qui peut parrainer un candidat ?", "Environ 42 000 élus : maires, parlementaires, conseillers départementaux et régionaux, "
-         "conseillers de Paris, présidents d'intercommunalité, députés européens élus en France… Chacun ne peut parrainer qu'un seul candidat."),
+         "conseillers de Paris, présidents d'intercommunalité, représentants français au Parlement européen… Chacun ne peut parrainer qu'un seul candidat, "
+         "et ce choix est définitif."),
         ("Les noms des parrains sont-ils publics ?", "Oui. Le Conseil constitutionnel publie les noms des parrains au fur et à mesure "
-         "(en 2022, deux fois par semaine, le mardi et le jeudi), puis la liste complète avant le premier tour."),
-        ("Qui valide la liste des candidats ?", "Le Conseil constitutionnel : il vérifie les parrainages et publie la liste officielle des candidats."),
+         "(au moins deux fois par semaine), puis la liste complète au moins 8 jours avant le premier tour."),
+        ("Qui valide la liste des candidats ?", "Le Conseil constitutionnel : il vérifie les parrainages et établit la liste officielle des candidats, "
+         "publiée au Journal officiel au plus tard le vendredi 26 mars 2027."),
     ])
     b = ["<h1>Les 500 parrainages : comment un candidat se qualifie pour la présidentielle</h1>",
          "<p class=\"lead\">Se déclarer candidat ne suffit pas : pour figurer sur le bulletin de vote, il faut réunir 500 « présentations » "
@@ -671,19 +718,21 @@ def build_pratiques():
          "<li><strong>500 parrainages</strong> d'élus au minimum.</li>"
          "<li>Venant d'au moins <strong>30 départements</strong> ou collectivités d'outre-mer.</li>"
          "<li>Pas plus d'<strong>un dixième</strong> (50) venant d'un même département.</li>"
-         "<li>Chaque élu ne peut parrainer <strong>qu'un seul</strong> candidat, et l'envoie lui-même au Conseil constitutionnel.</li>"
-         "<li>Les noms des parrains sont <strong>publiés</strong>.</li></ul>",
-         "<h2>Le calendrier</h2><p>Les parrainages peuvent être envoyés dès la publication du décret de convocation des électeurs, jusqu'au "
-         "sixième vendredi avant le premier tour à 18 h (en 2022 : le vendredi 4 mars, pour un premier tour le 10 avril). "
-         f"Si le premier tour a bien lieu le {f1}, la date limite sera le vendredi 12 mars 2027. "
-         "Le Conseil constitutionnel publie ensuite la liste officielle des candidats.</p>",
+         "<li>Chaque élu ne peut parrainer <strong>qu'un seul</strong> candidat, et ce choix est définitif.</li>"
+         "<li>L'élu l'envoie lui-même au Conseil constitutionnel : par courrier, ou, <strong>nouveauté de 2027</strong>, en ligne "
+         "(téléservice du Conseil, connexion par FranceConnect+), prévu par un décret du 9 décembre 2026.</li>"
+         "<li>Les noms des parrains sont <strong>publiés</strong>, au fur et à mesure.</li></ul>",
+         gsrc("parr", "cond"),
+         "<h2>Le calendrier</h2><p>Les parrainages peuvent être envoyés dès la publication du décret de convocation des électeurs "
+         "(au moins dix semaines avant le premier tour), jusqu'au sixième vendredi avant le premier tour : "
+         f"le <strong>vendredi 12 mars 2027</strong> pour un premier tour le {f1}. "
+         "Le Conseil constitutionnel publie ensuite la liste officielle des candidats au Journal officiel, au plus tard le quatrième vendredi "
+         "avant le premier tour : le <strong>vendredi 26 mars 2027</strong>.</p>",
+         gsrc("parr"),
          faq,
          '<a class="btn big cta" href="candidats-presidentielle-2027.html">Voir les candidats déclarés →</a>',
          fiche_links({"m1-06", "m10-01"}),
-         src_list([("Légifrance : loi n° 62-1292 du 6 novembre 1962 (article 3 : les présentations)", SRC_LOI62),
-                   ("Conseil constitutionnel : parrainages, les règles en résumé (présidentielle 2022)", SRC_CC22),
-                   ("Conseil constitutionnel : qui peut parrainer un candidat ? (2022)", SRC_CC22_QUI),
-                   ("Conseil constitutionnel : publication des noms des parrains (2022)", SRC_CC22_PUB)])]
+         src_list(["parr", "cond"])]
     emit(PRATIQUES[4][0], page(PRATIQUES[4][0], "Les 500 parrainages : comment un candidat se qualifie pour la présidentielle 2027",
                                "Présidentielle 2027 : les règles des 500 parrainages d'élus (30 départements, 10 % maximum par département), qui peut parrainer, calendrier et publication.",
                                "".join(b), jsonld=art("Les 500 parrainages pour la présidentielle 2027") + [ld], crumbs=[]))
@@ -713,41 +762,45 @@ def build_pratiques():
          "<li>au <strong>premier tour</strong>, un candidat qui obtient plus de 50 % des suffrages exprimés est élu (ce n'est jamais arrivé depuis 1965) ;</li>"
          "<li>sinon, un <strong>second tour</strong> a lieu deux semaines plus tard entre les deux candidats arrivés en tête ; celui qui a le plus de voix l'emporte.</li></ul>"
          "<p>Les votes blancs et nuls sont comptés à part : ils ne sont pas des « suffrages exprimés ».</p>",
+         gsrc("elu", "const"),
          "<h2>2. Avant le vote : devenir candidat</h2>"
          "<p>Se déclarer ne suffit pas. Pour être sur le bulletin, il faut :</p><ul>"
          "<li>être français, avoir au moins 18 ans et pouvoir être élu ;</li>"
          '<li>réunir <strong>500 parrainages</strong> d\'élus venant d\'au moins 30 départements (<a href="parrainages-presidentielle-2027.html">les règles</a>) ;</li>'
          "<li>remettre au Conseil constitutionnel une déclaration de patrimoine et une déclaration d'intérêts et d'activités.</li></ul>"
          "<p>Le <strong>Conseil constitutionnel</strong> vérifie tout et publie la <strong>liste officielle des candidats</strong> quelques semaines avant le premier tour "
-         f'(en mars 2027). D\'ici là, on parle de candidats « déclarés ». <a href="candidats-presidentielle-2027.html">Voir les candidats déclarés</a>.</p>',
+         f'(au plus tard le vendredi 26 mars 2027). D\'ici là, on parle de candidats « déclarés ». <a href="candidats-presidentielle-2027.html">Voir les candidats déclarés</a>.</p>',
+         gsrc("cond", "parr"),
          "<h2>3. La campagne</h2>"
          "<p>La <strong>campagne officielle</strong> s'ouvre le deuxième lundi avant le premier tour "
          f"(le lundi 5 avril 2027 si le premier tour a bien lieu le {f1}). Pendant cette période, les candidats ont droit au même temps de parole "
-         "à la radio et à la télévision, aux mêmes panneaux d'affichage devant les bureaux de vote, et leurs professions de foi sont envoyées à tous les électeurs. "
-         "Leurs dépenses sont plafonnées et contrôlées.</p>",
+         "à la radio et à la télévision, ont un affichage assuré, et l'envoi de leurs professions de foi aux électeurs est pris en charge. "
+         "Leurs dépenses de campagne ne doivent pas dépasser un plafond, et l'État en rembourse une partie selon leur score.</p>",
+         gsrc("camp", "ess"),
          "<h2>4. Le jour du vote et les résultats</h2>"
-         "<p>On vote un dimanche, dans son bureau de vote, avec une pièce d'identité "
+         "<p>On vote un dimanche (la veille dans certains territoires d'outre-mer), dans son bureau de vote, avec une pièce d'identité "
+         "(obligatoire dans les communes de 1 000 habitants et plus) "
          '(ou <a href="vote-procuration-2027.html">par procuration</a> si on est absent). Il faut être inscrit sur les listes électorales '
          '(<a href="inscription-listes-electorales-2027.html">s\'inscrire avant le 12 mars 2027</a>). '
-         "Les premières estimations sont diffusées à 20 h ; c'est le <strong>Conseil constitutionnel</strong> qui proclame les résultats officiels.</p>",
+         "C'est le <strong>Conseil constitutionnel</strong> qui proclame les résultats officiels.</p>",
+         gsrc("ident", "ess"),
          "<h2>5. Après l'élection</h2>"
-         "<p>Le nouveau président entre en fonctions à la fin du mandat de son prédécesseur, le 13 mai 2027 au plus tard. Il est élu pour "
-         "<strong>cinq ans</strong> et ne peut faire que deux mandats de suite. Il nomme ensuite le Premier ministre.</p>",
-         f'<table class="cal"><tr><th>Repère</th><th>Présidentielle 2027</th></tr>'
-         f"<tr><td>Premier tour</td><td>Dimanche {f1}</td></tr><tr><td>Second tour</td><td>Dimanche {f2}</td></tr>"
-         "<tr><td>Inscription sur les listes</td><td>Jusqu'au 12 mars 2027 (cas général)</td></tr>"
-         f'<tr><td>Liste officielle des candidats</td><td>Mars 2027 (Conseil constitutionnel)</td></tr></table>'
-         f'<p class="small muted">Dates annoncées en Conseil des ministres le 1er juillet 2026, fixées officiellement par le décret de convocation des électeurs. '
-         f'<a href="presidentielle-2027-date-calendrier.html">Tout le calendrier</a>.</p>',
+         "<p>Le nouveau président entre en fonctions à la fin du mandat de son prédécesseur : le mandat actuel a commencé le 14 mai 2022 à 0 heure "
+         "et se termine donc le 13 mai 2027 à minuit. Il est élu pour <strong>cinq ans</strong> et ne peut faire que deux mandats de suite. "
+         "Il nomme ensuite le Premier ministre (article 8 de la Constitution).</p>",
+         gsrc("pdr22", "const", "elu"),
+         cal_table([
+             (f"Dimanche {f1}", "Premier tour", "dates"),
+             (f"Dimanche {f2}", "Second tour", "dates"),
+             ("Vendredi 12 mars 2027", "Fin des inscriptions sur les listes électorales (cas général)", "inscr"),
+             ("Au plus tard le vendredi 26 mars 2027", "Liste officielle des candidats (Conseil constitutionnel)", "parr"),
+         ]),
+         '<p class="small muted">Dates annoncées en Conseil des ministres le 1er juillet 2026, fixées officiellement par le décret de convocation des électeurs. '
+         '<a href="presidentielle-2027-date-calendrier.html">Tout le calendrier</a>.</p>',
          faq,
          '<a class="btn big cta" href="comparateur/">Comparer les programmes des candidats →</a>',
          fiche_links({"m1-06", "m3-01", "m10-01"}),
-         src_list([("Conseil constitutionnel : texte intégral de la Constitution du 4 octobre 1958 (articles 6 et 7)", SRC_CONST),
-                   ("Légifrance : loi n° 62-1292 du 6 novembre 1962 relative à l'élection du président de la République", SRC_LOI62),
-                   ("Vie-publique.fr : scrutin, mandat, parrainages, l'essentiel de l'élection présidentielle", SRC_VP_ESS),
-                   ("Vie-publique.fr : quelles sont les conditions pour être élu président ?", SRC_VP_COND),
-                   ("Vie-publique.fr : comment se déroule une campagne électorale ?", SRC_VP_CAMP),
-                   ("Service-public.gouv.fr : les dates de l'élection présidentielle de 2027", SRC_DATES)])]
+         src_list(["const", "elu", "cond", "parr", "camp", "ess", "ident", "pdr22", "dates", "inscr"])]
     emit(path, page(path, "Comment fonctionne l'élection présidentielle ? Le mode de scrutin expliqué simplement",
                     "Élection présidentielle : scrutin majoritaire à deux tours, majorité absolue, 500 parrainages, campagne officielle, résultats et mandat de 5 ans. "
                     "Expliqué simplement, avec les textes officiels.",
@@ -1006,13 +1059,19 @@ def build_methodo():
          "info.gouv.fr, ministère de l'Intérieur. Chiffres : INSEE, Cour des comptes, Banque de France. Définitions : Dictionnaire et Encyclopédie Larousse. "
          "Sondages : uniquement les notices déposées auprès de la Commission des sondages. Candidatures et retraits : annonces publiques des intéressés, "
          "rapportées par la presse nationale, avec le lien vers l'article.</p>",
+         '<h2 id="guides">Les guides pratiques (rubrique « Voter en 2027 »)</h2>'
+         "<p>Dates, inscription, procuration, parrainages et fonctionnement de l'élection : chaque information renvoie, juste en dessous, à sa source officielle "
+         "(service-public.gouv.fr, vie-publique.fr, Conseil constitutionnel), avec la date affichée par cette page (vérification, mise à jour ou dernière modification). "
+         "Dans les calendriers, chaque date a sa propre source. Toutes ces sources ont été relues le " + date_fr(GUIDE_CHECKED) + " ; une information qu'elles "
+         "ne confirment pas n'est pas écrite. Les dates de 2027 restent celles annoncées par le Gouvernement tant que le décret de convocation des électeurs "
+         "n'est pas publié.</p>"
          '<h2 id="statuts">Comment nous classons les candidats</h2>'
          "<p>Chaque candidat a une étiquette de statut, attribuée avec les mêmes règles pour tous et datée sur sa page :</p><ul>"
          "<li><strong>Candidature envisagée</strong> : la personne a dit réfléchir à une candidature, sans l'annoncer.</li>"
          "<li><strong>Candidature déclarée</strong> : la personne a annoncé publiquement sa candidature ; nous indiquons la date et la source de l'annonce.</li>"
          "<li><strong>Investi(e) ou désigné(e)</strong> : un parti ou une primaire l'a désigné(e) comme candidat(e).</li>"
          "<li><strong>Candidature validée</strong> : la personne figure sur la liste officielle publiée par le Conseil constitutionnel après le dépôt "
-         "des 500 parrainages, en mars 2027. Avant cette date, aucune candidature n'est validée.</li>"
+         "des 500 parrainages (au plus tard le 26 mars 2027). Avant cette date, aucune candidature n'est validée.</li>"
          "<li><strong>A renoncé</strong> : la personne a annoncé publiquement qu'elle ne serait pas candidate ; elle reste visible dans la rubrique "
          "« Ils ont renoncé », avec la date et la source.</li></ul>"
          '<p>Certains candidats ont une fiche détaillée avec leurs positions ; les autres candidats déclarés sont listés avec la source de leur annonce. '
