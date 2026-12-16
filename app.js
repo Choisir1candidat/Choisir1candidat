@@ -1781,7 +1781,7 @@ async function runUpdates() {
     // Aujourd'hui : on met à jour le nombre de candidats sur place (sans redessiner la page ni couper l'audio).
     const cc = document.querySelector('[data-cand-count]'); if (cc) { cc.textContent = K.officialCount || runningCands().length + (K.others || []).length; const cl = document.querySelector('[data-cand-label]'); if (cl) cl.textContent = K.officialCount ? 'candidats officiels' : 'candidats déclarés'; }
     const name = (location.hash || '#/today').split('/')[1];
-    if (['today', 'candidates', 'candidate', 'quiz', 'lesson', 'settings', 'decision'].includes(name) && !(name === 'today' && player.playing)) { const y = main.scrollTop; route(); main.scrollTop = y; }
+    if (['today', 'candidates', 'candidate', 'quiz', 'lesson', 'settings', 'decision', 'agenda'].includes(name) && !(name === 'today' && player.playing)) { const y = main.scrollTop; route(); main.scrollTop = y; }
   } catch (_) {}
 }
 
@@ -2498,6 +2498,48 @@ function viewVoter() {
     <div class="voter-grid">${g.map(([h, i, t, d, src]) => `<a class="card voter-card" href="${h}"><span class="vc-ico" aria-hidden="true">${i}</span><span><strong>${t}</strong><small>${d}</small>${src ? `<span class="pos-src">Source : ${src}</span>` : ''}</span></a>`).join('')}</div>
     <p class="muted small">Pour comparer les candidats : <a href="comparateur/">le comparateur</a> · <a href="programmes/">les programmes par thème</a> · <a href="methodologie.html">notre méthode</a>.</p>`;
 }
+/* ---------- Agenda de campagne (16/12/2026) : meetings et débats télévisés, lus dans update.json › agenda (mis à jour par la tâche quotidienne).
+   Seulement des événements annoncés par le site de campagne du candidat ou par un média, chacun avec sa source. ---------- */
+function viewAgenda() {
+  const A = (UPD.update && UPD.update.agenda) || null;
+  const now = keyOf(today());
+  const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+  const dOf = (s) => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d || 1); };
+  const pubTxt = (s) => { if (!s) return ''; const p = String(s).split('-'); return p.length === 3 ? dOf(s).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : `${MOIS[+p[1] - 1]} ${p[0]}`; };
+  const who = (n) => { const c = (K.candidates || []).find((x) => x.name === n); return c ? `<a href="#/candidate/${esc(c.id)}">${esc(n)}</a>` : esc(n); };
+  const hour = (t) => t ? esc(t.replace(':', ' h ').replace(' h 00', ' h')) : '';
+  const srcLine = (e) => /^https:\/\//.test(e.url || '') ? `<span class="pos-src">Source : <a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.src || 'lien')}</a>${e.pub ? `, ${pubTxt(e.pub)}` : e.seen ? `, consulté le ${pubTxt(e.seen)}` : ''}</span>` : '';
+  const dateBox = (e) => { const d = dOf(e.date); return `<span class="ag-date${e.date === now ? ' is-today' : ''}" aria-hidden="true"><small>${d.toLocaleDateString('fr-FR', { weekday: 'short' })}</small><strong>${d.getDate()}</strong><small>${MOIS[d.getMonth()]} ${String(d.getFullYear()).slice(2)}</small></span>`; };
+  const dateTxt = (e) => `${dOf(e.date).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}${e.date === now ? ' (aujourd’hui)' : ''}${e.time ? `, ${hour(e.time)}` : ''}`;
+  const meet = (e) => `<li class="card ag-item">${dateBox(e)}<div class="ag-body">
+      <span class="ag-kind">${esc(e.kind || 'Meeting')}</span>
+      <strong class="ag-title">${who(e.name)}${e.with ? ` <span class="muted">${esc(e.with)}</span>` : ''}</strong>
+      <span class="ag-where">📍 ${esc(e.city || 'lieu non précisé')}${e.place ? ` · ${esc(e.place)}` : ''}</span>
+      <span class="ag-when">🕒 ${dateTxt(e)}${e.time ? '' : ' · heure non précisée'}</span>${srcLine(e)}</div></li>`;
+  const deb = (e) => `<li class="card ag-item">${dateBox(e)}<div class="ag-body">
+      <span class="ag-kind ag-tv">📺 ${e.channel ? esc(e.channel) : 'Chaîne pas encore annoncée'}</span>
+      <strong class="ag-title">${esc(e.title || 'Débat')}</strong>
+      <span class="ag-when">🕒 ${dateTxt(e)}</span>
+      ${(e.names || []).length ? `<span class="ag-where">👥 ${e.names.map(who).join(', ')}</span>` : ''}
+      ${e.status ? `<span class="ag-note">${esc(e.status)}</span>` : ''}${srcLine(e)}</div></li>`;
+  const ok = (e) => e && /^\d{4}-\d{2}-\d{2}$/.test(e.date || '');
+  const meetings = ((A && A.meetings) || []).filter(ok).filter((e) => e.date >= now).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+  const debs = ((A && A.debates) || []).filter(ok);
+  const nextD = debs.filter((e) => e.date >= now).sort((a, b) => a.date.localeCompare(b.date));
+  const pastD = debs.filter((e) => e.date < now).sort((a, b) => b.date.localeCompare(a.date));
+  const checked = A && A.checkedAt ? pubTxt(A.checkedAt) : '';
+  $view.innerHTML = `<h1>📅 Agenda de campagne</h1>
+    <p class="page-lead">ⓘ Les prochains meetings des candidats et les prochains débats à la télévision, avec la source de chaque date${checked ? `. Liste vérifiée le ${checked}` : ''}.</p>
+    ${!A ? '<p class="muted">L’agenda se charge… Vérifie ta connexion si rien n’apparaît.</p>' : `
+    <section class="ag-sec"><h2>📺 Prochains débats télévisés</h2>
+      ${nextD.length ? `<ul class="ag-list">${nextD.map(deb).join('')}</ul>` : '<p class="muted">Aucun débat télévisé n’est annoncé pour l’instant avec une date et une chaîne confirmées.</p>'}
+    </section>
+    <section class="ag-sec"><h2>🎤 Prochains meetings</h2>
+      ${meetings.length ? `<ul class="ag-list">${meetings.map(meet).join('')}</ul>` : '<p class="muted">Aucun meeting annoncé pour l’instant.</p>'}
+    </section>
+    ${pastD.length ? `<section class="ag-sec"><h2>Débats déjà diffusés</h2><ul class="ag-list ag-past">${pastD.map(deb).join('')}</ul></section>` : ''}
+    <p class="muted small">${esc(A.note || '')} Tous les candidats ne publient pas leur agenda : la liste n’est pas complète. Un oubli ? <a href="#/contact">Écris-nous</a>.</p>`}`;
+}
 function route() {
   const [, name, ...rest] = (location.hash || '#/').split('/'); const arg = rest.join('/') || undefined;
   document.body.classList.remove('landing');
@@ -2508,7 +2550,7 @@ function route() {
   document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav || (nav === 'candidate' && a.dataset.nav === 'candidates')));
   const views = { parcours: goParcours, today: viewToday, session: viewSession, weekly: viewWeekly, lesson: viewLesson, review: viewReview, program: viewProgram,
     candidates: viewCandidates, candidate: viewCandidate, position: viewPosition, decision: viewQuiz, journal: viewToday, settings: viewSettings,
-    listen: viewToday, night: viewToday, account: viewAccount, chrono: viewChrono, quiz: viewQuiz, match: viewMatch, sources: viewSources, contact: viewContact, institutions: viewInstitutions, glossaire: viewGlossary, voter: viewVoter };
+    listen: viewToday, night: viewToday, account: viewAccount, chrono: viewChrono, quiz: viewQuiz, match: viewMatch, sources: viewSources, contact: viewContact, institutions: viewInstitutions, glossaire: viewGlossary, voter: viewVoter, agenda: viewAgenda };
   (views[name] || viewToday)(arg && decodeURIComponent(arg));
   const back = document.getElementById('back-btn');
   // Bouton du haut : « ← Retour » sur les pages d'apprentissage (séances, bilans), « Quitter » dans les questionnaires.
@@ -2525,7 +2567,7 @@ const HERO = {
   candidates: ['jaune', 'sacha', 'Comparer'], institutions: ['menthe', 'jeanne', 'Comprendre'],
   glossaire: ['violet', 'moussa', 'Les mots'], quiz: ['bleu', 'awa', 'S’entraîner'], review: ['bleu', 'awa', 'Réviser'],
   account: ['nuit', 'linh', 'Ton espace', true], settings: ['nuit', 'thomas', 'Ton espace'], contact: ['nuit', 'ines', 'Écris-nous', true],
-  sources: ['nuit', 'fatima', 'Vérifier'], voter: ['menthe', 'karim', 'Voter'],
+  sources: ['nuit', 'fatima', 'Vérifier'], voter: ['menthe', 'karim', 'Voter'], agenda: ['corail', 'bernard', 'Sur le terrain'],
 };
 let heroSeen = '';
 function decorateHero() {

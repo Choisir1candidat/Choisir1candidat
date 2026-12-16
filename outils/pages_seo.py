@@ -21,7 +21,7 @@ def iso_dt(d):
     """Date avec heure et fuseau, exigée par Google pour les pages de profil (ProfilePage)."""
     d = str(d or TODAY)
     return d if "T" in d else d[:10] + "T00:00:00+01:00"
-CSS_V = "202612161700"
+CSS_V = "202612162100"
 
 
 def P(*parts):

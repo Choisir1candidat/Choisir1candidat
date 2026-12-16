@@ -3282,3 +3282,20 @@ li.gd-tl-top .gd-tl-b strong { font-size: 20px; letter-spacing: -.01em; }
 }
 .gd-bar { grid-template-columns: minmax(120px, 200px) 1fr auto; } .gd-bar b { white-space: nowrap; }
 @media (max-width: 760px) { .gd-bar { grid-template-columns: 1fr auto; } }
+
+/* ---------- Agenda de campagne (16/12/2026) ---------- */
+.ag-sec { margin: 22px 0; }
+.ag-sec h2 { margin: 0 0 10px; }
+.ag-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+.ag-item { display: flex; gap: 14px; align-items: flex-start; margin: 0; }
+.ag-date { flex: 0 0 64px; display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 12px; background: var(--accent); color: #fff; line-height: 1.1; text-align: center; }
+.ag-date strong { font-size: 26px; font-weight: 700; }
+.ag-date small { font-size: 11.5px; text-transform: uppercase; letter-spacing: .03em; opacity: .9; }
+.ag-date.is-today { background: #e8553f; }
+.ag-past .ag-date { background: var(--muted, #6b7280); }
+.ag-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.ag-kind { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); }
+.ag-title { font-size: 16px; line-height: 1.3; }
+.ag-where, .ag-when { font-size: 14px; line-height: 1.4; color: var(--text); overflow-wrap: anywhere; }
+.ag-note { font-size: 13px; line-height: 1.4; color: var(--muted); }
+@media (max-width: 520px) { .ag-list { grid-template-columns: 1fr; } .ag-date { flex-basis: 54px; } .ag-date strong { font-size: 22px; } }

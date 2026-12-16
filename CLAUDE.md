@@ -178,3 +178,9 @@ paliers, demandée) ; pastille du compte : contour vert connecté, rouge déconn
 - Les 6 guides et la page Sondages utilisent des briques visuelles fabriquées par `outils/pages_seo.py` : `gd_kf` (« L'essentiel en 10 secondes », chiffres clés), `gd_tl` (frise de dates, `hl` = date limite, `top` = jour de vote), `gd_path` (étapes reliées), `gd_flow_tours` (schéma des deux tours), `gd_band` (les 18 ans), `gd_opts`, `gd_checks`, `gd_action` (lien officiel mis en avant). Style : styles.css, section « Guides Voter en 2027 » (classes `gd-*`).
 - Sources : `gsrc` les replie derrière une ligne qui garde le nom des sites ; FAQ (`faq_block`) en accordéon. Barres des sondages : une seule couleur, jamais celle d'un parti ; largeur par classes `gd-w5…gd-w100` (pas de style dans le HTML).
 - Chaque chiffre mis en avant doit venir du texte sourcé de la page (pas de fait nouveau dans les schémas).
+
+## Agenda de campagne (16/12/2026)
+- Rubrique `#/agenda` (viewAgenda, menu « 📅 Agenda de campagne » sous Voter en 2027, en-tête corail Bernard) : prochains débats télévisés, prochains meetings, débats déjà diffusés. Styles `ag-*` (fin de styles.css).
+- Données : `update.json › agenda` = `{ checkedAt, note, meetings: [{ date AAAA-MM-JJ, time HH:MM?, name, with?, kind, city, place?, src, url, pub? | seen? }], debates: [{ date, time?, title, names[], channel ('' = pas encore annoncée), status?, src, url, pub }] }`.
+  Les événements passés disparaissent seuls (meetings) ou passent dans « Débats déjà diffusés ».
+- **Tâche quotidienne** : ajouter les meetings et débats annoncés, seulement avec une source lue (site de campagne du candidat ou média) ; ne jamais écrire un agrégateur (votons-2027.fr, polradar…) comme source, s'en servir comme piste. Mettre à jour `checkedAt`. Ne garder que les meetings du candidat lui-même (pas les réunions de ses soutiens).
