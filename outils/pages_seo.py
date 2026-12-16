@@ -15,6 +15,12 @@ import re
 SITE = "https://choisir1candidat.fr/"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TODAY = datetime.date.today().isoformat()
+
+
+def iso_dt(d):
+    """Date avec heure et fuseau, exigée par Google pour les pages de profil (ProfilePage)."""
+    d = str(d or TODAY)
+    return d if "T" in d else d[:10] + "T00:00:00+01:00"
 CSS_V = "202612161300"
 
 
@@ -463,7 +469,7 @@ def build_candidats():
         b.append('<h2>Les autres candidats</h2><ul>' + "".join(
             f'<li><a href="{x["id"]}.html">{esc(x["name"])}</a> ({esc(x.get("party"))})</li>' for x in actives if x["id"] != cid) + "</ul>")
         ld = [{"@context": "https://schema.org", "@type": "ProfilePage", "name": f'{c["name"]} : programme présidentielle 2027',
-               "url": f"{SITE}candidats/{cid}.html", "inLanguage": "fr", "dateModified": CAND.get("updatedAt"),
+               "url": f"{SITE}candidats/{cid}.html", "inLanguage": "fr", "dateModified": iso_dt(CAND.get("updatedAt", TODAY)),
                "mainEntity": {"@type": "Person", "name": c["name"], "description": plain(c.get("bio")),
                               "affiliation": {"@type": "Organization", "name": c.get("party")}}}]
         desc = f'{c["name"]} ({c.get("party")}) : ses positions pour la présidentielle 2027, thème par thème (impôts, retraites, immigration, sécurité, écologie, Europe…). Neutre et sourcé.'
@@ -1353,7 +1359,7 @@ def build_historique():
                                  "".join(b), og_type="website", crumbs=[], shell=SHELL_VOTER))
 
 
-DATE_RX = r'"dateModified": "\d{4}-\d{2}-\d{2}"'
+DATE_RX = r'"dateModified": "\d{4}-\d{2}-\d{2}(T[0-9:+-]+)?"'
 
 
 def write_all():
