@@ -1,4 +1,4 @@
-// Comparateur gratuit (comparateur/index.html, page fabriquée par outils/pages_seo.py).
+// Comparateur (comparateur/index.html, page fabriquée par outils/pages_seo.py).
 // Données : <script type="application/json" id="cmp-data">. Lien partageable : ?a=<id>&b=<id>&t=<thème>.
 (function () {
   'use strict';

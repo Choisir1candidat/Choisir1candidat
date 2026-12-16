@@ -302,7 +302,7 @@ def build_fiches():
             b.append(f'<p><strong>Pour réfléchir :</strong> {txt(l["reflection"])}</p>')
         if lid not in FREE:
             b.append('<div class="card fiche-locked"><h2 class="box-title">🔒 Le texte complet de la fiche</h2><p>Le texte complet et la lecture audio sont '
-                     "réservés aux membres premium. Sans compte premium, le parcours guidé gratuit débloque jusqu'à 5 nouvelles fiches par semaine, "
+                     "réservés aux membres premium. Sans compte premium, le parcours guidé débloque jusqu'à 5 nouvelles fiches par semaine, "
                      "et la première fiche est en accès libre.</p></div>")
         b.append(f'<a class="btn big cta" href="../index.html#/lesson/{lid}">Ouvrir la fiche sur le site →</a>')
         tid = theme_for_lesson(l)
@@ -450,7 +450,7 @@ def build_programmes():
         b.append("<h2>Les autres thèmes</h2><ul>" + "".join(
             f'<li><a href="{s2}.html">{esc(n2)}</a></li>' for t2, (s2, n2, *_r) in THEME_PAGES.items() if t2 != tid) + "</ul>")
         title = f"{name} : les programmes des candidats 2027 comparés"
-        desc = f"{name} : ce que proposent les {len(actives)} candidats à la présidentielle 2027, côte à côte et par ordre alphabétique. Gratuit, neutre, mis à jour le {CAND_DATE}."
+        desc = f"{name} : ce que proposent les {len(actives)} candidats à la présidentielle 2027, côte à côte et par ordre alphabétique. Neutre, mis à jour le {CAND_DATE}."
         ld = [{"@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc, "inLanguage": "fr",
                "dateModified": CAND.get("updatedAt"), "url": f"{SITE}programmes/{slug}.html", "publisher": PUBLISHER, "author": PUBLISHER}]
         emit(f"programmes/{slug}.html", page(f"programmes/{slug}.html", title, desc, "".join(b), jsonld=ld,
@@ -463,7 +463,7 @@ def build_programmes():
     b.append("</ul><h2>Les candidats</h2><ul>" + "".join(
         f'<li><a href="../candidats/{c["id"]}.html">{esc(c["name"])}</a> ({esc(c.get("party"))})</li>' for c in actives) + "</ul>")
     b.append('<a class="btn big cta" href="../index.html#/candidates">Voir les candidats dans l\'appli →</a>')
-    desc = "Retraites, impôts, immigration, sécurité, écologie, Europe… : les programmes des candidats à la présidentielle 2027 comparés thème par thème. Gratuit et neutre."
+    desc = "Retraites, impôts, immigration, sécurité, écologie, Europe… : les programmes des candidats à la présidentielle 2027 comparés thème par thème. Neutre et sourcé."
     emit("programmes/index.html", page("programmes/index.html", "Comparer les programmes des candidats à la présidentielle 2027", desc, "".join(b),
                                        og_type="website", crumbs=[]))
 
@@ -883,9 +883,9 @@ def build_glossaire():
                "inLanguage": "fr", "hasDefinedTerm": defined}] if defined else []
         title = ("Personnalités politiques françaises : biographies et dates clés" if d == "Personnalités"
                  else f"{d} : le vocabulaire de la politique expliqué")
-        desc = (f"{len(gs)} personnalités de la vie politique française en fiches courtes : rôle, dates, faits importants. Gratuit et neutre."
+        desc = (f"{len(gs)} personnalités de la vie politique française en fiches courtes : rôle, dates, faits importants. Neutre et sourcé."
                 if d == "Personnalités" else
-                f"{len(gs)} mots de la catégorie {d.lower()} expliqués simplement" + (" : " + ", ".join(g["term"] for g in gs[:5]) + "…" if gs else "") + " Gratuit, neutre et sourcé.")
+                f"{len(gs)} mots de la catégorie {d.lower()} expliqués simplement" + (" : " + ", ".join(g["term"] for g in gs[:5]) + "…" if gs else "") + " Neutre et sourcé.")
         emit(f"glossaire/{s}.html", page(f"glossaire/{s}.html", title, desc, "".join(b), jsonld=ld,
                                          crumbs=[("Glossaire", SITE + "glossaire/")]))
     # Accueil du glossaire : tous les mots de A à Z.
@@ -903,7 +903,7 @@ def build_glossaire():
             f'<a href="{cat_of[g["disc"]]}.html#{g["slug"]}">{esc(g["term"])}</a>' for g in by_letter[k] if g["disc"] in cat_of) + "</p>")
     emit("glossaire/index.html", page("glossaire/index.html", "Glossaire de la politique française : définitions simples",
                                       f"Le vocabulaire de la politique française expliqué simplement : {len(entries)} mots et personnalités, "
-                                      "du 49.3 à la laïcité, pour comprendre la présidentielle 2027. Gratuit, neutre et sourcé.",
+                                      "du 49.3 à la laïcité, pour comprendre la présidentielle 2027. Neutre et sourcé.",
                                       "".join(b), og_type="website", crumbs=[]))
 
 
@@ -978,7 +978,7 @@ def build_questionnaire():
         b.append(f"<li><strong>{esc(t['title'])}</strong> ({n} questions), par exemple : « {esc(ex['text'])} »</li>")
     b.append("</ul>")
     b.append('<p>Le questionnaire complet fait partie de l\'<a href="soutenir.html">accès premium</a> du site. '
-             'Les programmes des candidats restent consultables gratuitement, thème par thème.</p>')
+             'Les programmes des candidats restent consultables thème par thème.</p>')
     b.append('<a class="btn big cta" href="index.html#/quiz">Faire le test →</a>')
     b.append(faq)
     b.append('<p><a href="programmes/">Comparer les programmes</a> · <a href="candidats-presidentielle-2027.html">Tous les candidats</a></p>')
@@ -1086,7 +1086,7 @@ def build_home():
             '<h2 id="hs-t">Présidentielle 2027 : comprendre et comparer les propositions, avec une source pour chaque position</h2>'
             '<p class="hs-lead">Choisir 1 candidat aide à comprendre la politique française avant l\'élection présidentielle de 2027 : '
             'un comparateur des programmes où chaque position a sa source datée, une fiche claire chaque jour, des quizz et des guides pratiques '
-            'pour aller voter. Gratuit, neutre, sans consigne de vote.</p><div class="hs-cols">'
+            'pour aller voter. Neutre, sans consigne de vote.</p><div class="hs-cols">'
             + col("Guides pratiques", PRATIQUES + EXTRAS)
             + col("Comparer les programmes", [("comparateur/", "Comparateur : deux candidats côte à côte"), ("programmes/", "Tous les thèmes")] + [(f"programmes/{s}.html", n) for s, n, *_r in THEME_PAGES.values()])
             + col("Les candidats", [(f'candidats/{c["id"]}.html', c["name"]) for c in active_candidates()])
@@ -1102,7 +1102,7 @@ def build_home():
 # ---------------------------------------------------------------- comparateur, comprendre, historique (nouvel audit, 15/12/2026)
 
 def build_comparateur():
-    """Comparateur gratuit : deux candidats, un thème ou tous, côte à côte, avec la source datée de chaque position.
+    """Comparateur : deux candidats, un thème ou tous, côte à côte, avec la source datée de chaque position.
     Données intégrées à la page (JSON) ; comparateur/comparateur.js (écrit à la main) construit le tableau. Lien partageable ?a=&b=&t=."""
     actives = active_candidates()
     data = {"themes": [{"id": t["id"], "title": t["title"], "slug": THEME_PAGES.get(t["id"], ("",))[0]} for t in CAND["themes"]],
@@ -1118,7 +1118,7 @@ def build_comparateur():
     opts = "".join(f'<option value="{c["id"]}">{esc(c["name"])} ({esc(c.get("party"))})</option>' for c in actives)
     b = ["<h1>Comparateur des programmes : deux candidats côte à côte</h1>",
          '<p class="lead">Choisis deux candidats et un thème : leurs propositions s\'affichent côte à côte, chacune avec sa source, son type et sa date. '
-         f"Gratuit, sans score et sans consigne de vote. Situation au {CAND_DATE}.</p>",
+         f"Sans score et sans consigne de vote. Situation au {CAND_DATE}.</p>",
          '<form class="cmp-pick" id="cmp-form" action="./" method="get">'
          f'<label>Candidat 1<select name="a" id="cmp-a">{opts}</select></label>'
          f'<label>Candidat 2<select name="b" id="cmp-b">{opts}</select></label>'
@@ -1143,11 +1143,10 @@ def build_comparateur():
          '<script type="application/json" id="cmp-data">' + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "</script>",
          '<script src="comparateur.js?v=1" defer></script>']
     title = "Comparateur des programmes présidentielle 2027 : deux candidats côte à côte"
-    desc = (f"Compare gratuitement les programmes de deux candidats à la présidentielle 2027, thème par thème : impôts, retraites, immigration, "
+    desc = (f"Compare les programmes de deux candidats à la présidentielle 2027, thème par thème : impôts, retraites, immigration, "
             f"sécurité, écologie, Europe… Chaque position avec sa source datée. Sans score, sans consigne de vote.")
     ld = [{"@context": "https://schema.org", "@type": "WebApplication", "name": "Comparateur des programmes 2027", "url": SITE + "comparateur/",
-           "applicationCategory": "EducationalApplication", "operatingSystem": "Tous", "inLanguage": "fr", "isAccessibleForFree": True,
-           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "publisher": PUBLISHER}]
+           "applicationCategory": "EducationalApplication", "operatingSystem": "Tous", "inLanguage": "fr", "publisher": PUBLISHER}]
     emit("comparateur/index.html", page("comparateur/index.html", title, desc, "".join(b), og_type="website", jsonld=ld, crumbs=[]))
 
 
@@ -1167,7 +1166,7 @@ def build_comprendre():
                  + "".join(f'<li>{lesson_link(l)}<br><span class="small muted">{txt(l.get("teaser"))}</span></li>' for l in ls) + "</ul>")
     b.append('<a class="btn big cta" href="../index.html#/today">Suivre le parcours guidé (5 minutes par jour) →</a>')
     title = "Comprendre la politique française : fiches simples et sourcées"
-    desc = (f"{len(LESSONS)} fiches gratuites pour comprendre la politique française : institutions de la Ve République, histoire, partis, économie, "
+    desc = (f"{len(LESSONS)} fiches pour comprendre la politique française : institutions de la Ve République, histoire, partis, économie, "
             "écologie, Europe, démocratie. Simple, neutre et sourcé, avant la présidentielle 2027.")
     ld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "url": SITE + "comprendre/", "inLanguage": "fr", "publisher": PUBLISHER}]
     emit("comprendre/index.html", page("comprendre/index.html", title, desc, "".join(b), og_type="website", jsonld=ld, crumbs=[]))

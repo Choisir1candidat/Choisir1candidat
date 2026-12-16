@@ -114,7 +114,7 @@ function promoCard(compact) {
       <h2>Débloque tout le site, sans limite</h2>
       <p>Toutes les fiches tout de suite, les institutions, le glossaire complet, le questionnaire candidat et les intentions de vote. Le livre PDF seul : ${PRICE_BOOK}.</p>
       ${cta}
-      <p class="promo-note">Le site reste gratuit. Ton soutien sur Tipeee finance le temps passé à écrire, vérifier et mettre à jour les fiches chaque jour.</p></div></a>`;
+      <p class="promo-note">Ton soutien sur Tipeee finance le temps passé à écrire, vérifier et mettre à jour les fiches chaque jour.</p></div></a>`;
 }
 const supportBtn = (cls = '') => SUPPORT_URL ? `<a class="btn support ${cls}" href="soutenir.html">❤️ Soutenir le site</a>` : '';
 
@@ -1023,7 +1023,7 @@ function viewLesson(id) {
   if (!canRead(l)) {
     $view.innerHTML = `<h1>${esc(l.title)}</h1><p class="page-lead">ⓘ ${esc(l.teaser || '')}</p>
       ${premiumLock('Cette fiche n’est pas encore débloquée')}
-      <p class="muted small">Elle s’ouvre aussi gratuitement quand tu la fais dans ton parcours (bouton « Continuer » de la page <a href="#/today">Aujourd’hui</a>, ${FREE_PER_WEEK} fiches par semaine).</p>`;
+      <p class="muted small">Elle s’ouvre aussi quand tu la fais dans ton parcours (bouton « Continuer » de la page <a href="#/today">Aujourd’hui</a>, ${FREE_PER_WEEK} fiches par semaine).</p>`;
     return;
   }
   const d = lessonDay(l);
@@ -1164,7 +1164,7 @@ function viewCandidates(sel, pos) {
   if (typeof sel === 'string' || (sel === undefined && !pos)) { const [m, th] = String(sel || '').split('/'); candMode = m === 'programmes' ? 'compare' : 'list'; if (th && K.themes.some((t) => t.id === th)) candTheme = th; sel = null; }
   const tab = (id, label) => `<button data-mode="${id}" class="tab ${candMode === id ? 'on' : ''}">${label}</button>`;
   let h = `<h1>🗳️ Candidats et programmes</h1><details class="disclaimer"><summary class="muted small">ⓘ Positions estimées d'après les déclarations publiques · mises à jour chaque jour · données au ${esc(new Date(K.updatedAt).toLocaleDateString('fr-FR'))}</summary><p class="muted small">${esc(K.disclaimer)}</p></details>
-    <div class="tabs">${tab('list', `👤 Fiches des candidats (${K.officialCount || runningCands().length + (K.others || []).length})`)}${tab('compare', PREMIUM ? '📋 Programmes' : '🔒 Programmes')}<a class="tab tab-link" href="comparateur/">⚖️ Comparateur (gratuit)</a></div>`;
+    <div class="tabs">${tab('list', `👤 Fiches des candidats (${K.officialCount || runningCands().length + (K.others || []).length})`)}${tab('compare', PREMIUM ? '📋 Programmes' : '🔒 Programmes')}<a class="tab tab-link" href="comparateur/">⚖️ Comparateur</a></div>`;
   if (!PREMIUM && (pos || (!sel && candMode === 'compare'))) {
     h += premiumLock('Les programmes des candidats thème par thème sont réservés aux membres premium');
   } else if (pos) {
@@ -1874,7 +1874,7 @@ function updateAccountUI() {
     if (!pill.dataset.intro && (authKnown || !sb)) { pill.dataset.intro = '1'; pill.classList.add('peek'); setTimeout(() => pill.classList.remove('peek'), 1800); } }
   const hl = document.getElementById('hero-login');
   if (hl) hl.innerHTML = on ? `<span class="hero-logged">✅ Connecté : ta progression est sauvegardée</span>`
-    : `<a class="btn hero-login-btn" href="#/account">👤 Se connecter / créer un compte</a><span class="hero-login-sub">Gratuit, sans mot de passe : pour retrouver ta progression sur tous tes appareils</span>`;
+    : `<a class="btn hero-login-btn" href="#/account">👤 Se connecter / créer un compte</a><span class="hero-login-sub">Sans mot de passe : pour retrouver ta progression sur tous tes appareils</span>`;
 }
 /** Carte « Mon calendrier » : date de début et rythme (fiches par jour). */
 function calendarCard() {
@@ -2015,7 +2015,7 @@ function viewAccount() {
     return;
   }
   $view.innerHTML = `<h1>👤 Se connecter</h1>
-    <p class="lead">Crée un compte gratuit avec ton e-mail pour <strong>sauvegarder ta progression</strong> et la retrouver sur tous tes appareils. Pas de mot de passe : tu reçois un <strong>lien de connexion</strong> par e-mail.</p>
+    <p class="lead">Crée un compte avec ton e-mail pour <strong>sauvegarder ta progression</strong> et la retrouver sur tous tes appareils. Pas de mot de passe : tu reçois un <strong>lien de connexion</strong> par e-mail.</p>
     <div class="account-grid">
       <section class="qcol"><div class="qcol-icon">✉️</div><h2 id="step-title">1. Ton adresse e-mail</h2>
         <form id="f-email"><input type="email" id="email" required placeholder="prenom@exemple.fr" autocomplete="email" class="search" style="margin:4px 0 10px">
