@@ -205,7 +205,49 @@ def nav(r):
     return '<nav class="seo-nav small">' + "".join(f'<a href="{r}{h}">{esc(t)}</a>' for h, t in links) + "</nav>"
 
 
-def page(path, title, desc, body, og_type="article", jsonld=None, crumbs=None, noindex=False, extra_head=""):
+# ---------------------------------------------------------------- habillage de l'appli (16/12/2026)
+# Pages de « Voter en 2027 » et comparateur : même menu de gauche que l'appli (lu dans index.html), en-tête coloré avec un personnage
+# (persos.js + shell.js), contenu en encarts. shell = (rubrique active du menu, couleur, personnage, étiquette) : mêmes valeurs que HERO dans app.js.
+SHELL_VOTER = ("voter", "menthe", "karim", "Voter")
+SHELL_CMP = ("candidates", "jaune", "sacha", "Comparer")
+PERSOS_V = re.search(r'persos\.js\?v=(\w+)', open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()).group(1)
+SHELL_JS_V = "1"
+SHELL_CSS = (
+    " body.static{overflow:hidden} .sv{max-width:1100px} .sv>.card{margin:0 0 16px} .sv h2{margin:0 0 10px} .sv .card>p:last-child,.sv .card>ul:last-child{margin-bottom:0}"
+    " .sv p a,.sv li a,.sv dd a,.sv td a{text-decoration:underline;text-underline-offset:2px} .sv .cta{margin:6px 0 16px}"
+    " .sv table.cal th{font-size:.85em;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)} .sv table.cal tr:last-child td{border-bottom:0}"
+    " .sv .faq dt{margin-top:14px} .sv .faq dt:first-child{margin-top:0} .sv-foot{margin-top:26px} .sv-foot .seo-nav{display:none}"
+    " .sv .cmp-th{background:var(--accent-soft,#e8f0fd);border-radius:10px} .sv .cmp-table td{padding:12px 10px}"
+    " .sv .cmp-pick{margin:0} .sv #cmp-out{margin-top:16px} .sv #cmp-out:empty{display:none}"
+    " @media(max-width:760px){body.static{overflow:auto} .sv>.card{padding:14px 12px} .sv table.cal{font-size:.88em} .sv table.cal td,.sv table.cal th{padding:7px 4px} .sv table.cal td:last-child{overflow-wrap:anywhere} .sv .cmp-pick label{flex:1 1 100%;min-width:0} .sv .cmp-pick select{min-width:0;width:100%}}"
+)
+
+
+def shell_nav(r, active):
+    """Menu de gauche de l'appli, repris tel quel d'index.html (liens #/… réécrits vers l'appli)."""
+    idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    nav_ = re.search(r'<nav id="nav">.*?</nav>', idx, re.S).group(0)
+    nav_ = re.sub(r'href="#/', f'href="{r}index.html#/', nav_)
+    nav_ = re.sub(r'href="(?!https?:|#|/|\.\./|index\.html)([^"]+)"', lambda m: f'href="{r}{m.group(1)}"', nav_)
+    nav_ = nav_.replace(f'data-nav="{active}"', f'data-nav="{active}" class="active" aria-current="page"')
+    return nav_
+
+
+def shell_wrap(r, shell, body):
+    """Contenu d'une page dans l'habillage de l'appli : en-tête coloré (h1 + chapeau) puis encarts découpés aux <h2> du premier niveau."""
+    active, color, perso, tag = shell
+    m = re.match(r'\s*<h1>(.*?)</h1>(\s*<p class="lead">.*?</p>)?', body, re.S)
+    h1, lead = (m.group(1), (m.group(2) or "").replace('class="lead"', 'class="page-lead"')) if m else ("", "")
+    rest = body[m.end():] if m else body
+    hero = (f'<header class="pg-hero pg-{color} pg-wave"><div class="pg-txt"><span class="pg-tag">{esc(tag)}</span><h1>{h1}</h1>{lead}</div>'
+            f'<div class="pg-perso" data-perso="{perso}" aria-hidden="true"></div></header>')
+    parts = re.split(r'(?=<h2[ >])', rest)
+    cards = "".join(f'<section class="card">{p}</section>' for p in parts if re.sub(r"<script.*?</script>|\s", "", p, flags=re.S))
+    scripts = "".join(re.findall(r'<script.*?</script>', "".join(p for p in parts if not re.sub(r"<script.*?</script>|\s", "", p, flags=re.S)), re.S))
+    return hero + cards + scripts
+
+
+def page(path, title, desc, body, og_type="article", jsonld=None, crumbs=None, noindex=False, extra_head="", shell=None):
     depth = path.count("/")
     r = "../" * depth
     url = SITE + (path[:-10] if path.endswith("index.html") else path)
@@ -219,7 +261,7 @@ def page(path, title, desc, body, og_type="article", jsonld=None, crumbs=None, n
         f"<title>{esc(title)} · Choisir 1 candidat</title><meta name=\"description\" content=\"{esc(desc)}\">"
         + ('<meta name="robots" content="noindex, follow">' if noindex else f'<link rel="canonical" href="{url}">')
         + f'\n<link rel="icon" href="{r}img/icon.png"><link rel="stylesheet" href="{r}styles.css?v={CSS_V}">\n'
-        f"<style>{INLINE_CSS}</style>"
+        f"<style>{INLINE_CSS}{SHELL_CSS if shell else ''}</style>"
         f'<meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">'
         f'<meta property="og:url" content="{url}"><meta property="og:type" content="{og_type}">'
         f'<meta property="og:image" content="{SITE}img/partage.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
@@ -230,6 +272,14 @@ def page(path, title, desc, body, og_type="article", jsonld=None, crumbs=None, n
     )
     foot = (f'<hr>{nav(r)}<p class="small muted">© 2026 Choisir 1 candidat · <a href="{r}mentions-legales.html">Mentions légales</a> · '
             f'<a href="{r}confidentialite.html">Confidentialité</a> · <a href="{r}methodologie.html">Méthodologie</a> · <a href="{r}plan-du-site.html">Plan du site</a></p>')
+    if shell:
+        side = (f'<aside class="sidebar"><div class="drag"></div>{shell_nav(r, shell[0])}<div class="side-foot"><div class="copy">© 2026 Choisir 1 candidat<br>'
+                f'<a href="{r}mentions-legales.html">Mentions légales</a> · <a href="{r}confidentialite.html">Confidentialité</a> · '
+                f'<a href="{r}methodologie.html">Méthodologie</a> · <a href="{r}plan-du-site.html">Plan du site</a></div></div></aside>')
+        return (head + '<body class="spa static">' + BANNER.format(r=r) + '<div class="app">' + side
+                + '<main id="main"><div class="view"><div class="sv">' + shell_wrap(r, shell, body)
+                + f'<div class="sv-foot">{foot}</div></div></div></main></div>'
+                + f'<script src="{r}persos.js?v={PERSOS_V}" defer></script><script src="{r}shell.js?v={SHELL_JS_V}" defer></script></body></html>\n')
     return head + "<body>" + BANNER.format(r=r) + '<main class="wrap">\n' + nav(r) + body + foot + "</main></body></html>\n"
 
 
@@ -592,7 +642,7 @@ def build_pratiques():
          src_list(["dates", "prochaines", "inscr", "parr", "camp", "proc", "pdr22", "const"])]
     emit(PRATIQUES[0][0], page(PRATIQUES[0][0], "Présidentielle 2027 : dates et calendrier",
                                f"Présidentielle 2027 : premier tour le {f1}, second tour le {f2}. Inscription sur les listes, parrainages, liste des candidats, procuration : toutes les dates.",
-                               "".join(b), jsonld=art("Présidentielle 2027 : dates et calendrier") + [ld], crumbs=[]))
+                               "".join(b), jsonld=art("Présidentielle 2027 : dates et calendrier") + [ld], crumbs=[], shell=SHELL_VOTER))
 
     # 2. Liste des candidats
     actives = active_candidates()
@@ -626,7 +676,7 @@ def build_pratiques():
            "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": c["name"], "url": f'{SITE}candidats/{c["id"]}.html'} for i, c in enumerate(actives)]}]
     emit(PRATIQUES[1][0], page(PRATIQUES[1][0], "Liste des candidats à la présidentielle 2027",
                                f"Qui sont les candidats à la présidentielle 2027 ? La liste complète, mise à jour le {CAND_DATE} : candidats déclarés, partis, positions, et ceux qui ont renoncé.",
-                               "".join(b), jsonld=art("Liste des candidats à la présidentielle 2027") + ld, crumbs=[]))
+                               "".join(b), jsonld=art("Liste des candidats à la présidentielle 2027") + ld, crumbs=[], shell=SHELL_VOTER))
 
     # 3. Inscription
     faq, ld = faq_block([
@@ -669,7 +719,7 @@ def build_pratiques():
          src_list(["inscr", "office", "verif"])]
     emit(PRATIQUES[2][0], page(PRATIQUES[2][0], "S'inscrire sur les listes électorales pour la présidentielle 2027",
                                "Présidentielle 2027 : date limite d'inscription sur les listes électorales le 12 mars 2027. En ligne, en mairie ou par courrier, exceptions jusqu'au 8 avril, vérifier son inscription.",
-                               "".join(b), jsonld=art("S'inscrire sur les listes électorales pour la présidentielle 2027") + [ld], crumbs=[]))
+                               "".join(b), jsonld=art("S'inscrire sur les listes électorales pour la présidentielle 2027") + [ld], crumbs=[], shell=SHELL_VOTER))
 
     # 4. Procuration
     faq, ld = faq_block([
@@ -697,7 +747,7 @@ def build_pratiques():
          src_list(["proc", "maproc"])]
     emit(PRATIQUES[3][0], page(PRATIQUES[3][0], "Voter par procuration à la présidentielle 2027",
                                "Présidentielle 2027 : comment voter par procuration. Démarche en ligne sur Maprocuration, commissariat ou gendarmerie, mandataire d'une autre commune, date limite.",
-                               "".join(b), jsonld=art("Voter par procuration à la présidentielle 2027") + [ld], crumbs=[]))
+                               "".join(b), jsonld=art("Voter par procuration à la présidentielle 2027") + [ld], crumbs=[], shell=SHELL_VOTER))
 
     # 5. Parrainages
     faq, ld = faq_block([
@@ -735,7 +785,7 @@ def build_pratiques():
          src_list(["parr", "cond"])]
     emit(PRATIQUES[4][0], page(PRATIQUES[4][0], "Les 500 parrainages : comment un candidat se qualifie pour la présidentielle 2027",
                                "Présidentielle 2027 : les règles des 500 parrainages d'élus (30 départements, 10 % maximum par département), qui peut parrainer, calendrier et publication.",
-                               "".join(b), jsonld=art("Les 500 parrainages pour la présidentielle 2027") + [ld], crumbs=[]))
+                               "".join(b), jsonld=art("Les 500 parrainages pour la présidentielle 2027") + [ld], crumbs=[], shell=SHELL_VOTER))
 
     # 6. Comment fonctionne l'élection (15/12/2026)
     path = PRATIQUES[5][0]
@@ -804,7 +854,7 @@ def build_pratiques():
     emit(path, page(path, "Comment fonctionne l'élection présidentielle ? Le mode de scrutin expliqué simplement",
                     "Élection présidentielle : scrutin majoritaire à deux tours, majorité absolue, 500 parrainages, campagne officielle, résultats et mandat de 5 ans. "
                     "Expliqué simplement, avec les textes officiels.",
-                    "".join(b), jsonld=art("Comment fonctionne l'élection présidentielle ?") + [ld], crumbs=[]))
+                    "".join(b), jsonld=art("Comment fonctionne l'élection présidentielle ?") + [ld], crumbs=[], shell=SHELL_VOTER))
 
 
 
@@ -1006,7 +1056,7 @@ def build_sondages():
     emit(path, page(path, "Sondages présidentielle 2027 : dernières intentions de vote",
                     "Dernier sondage sur la présidentielle 2027 : intentions de vote au premier et au second tour, méthode, marge d'erreur et "
                     "source officielle (Commission des sondages). Comment bien lire un sondage.",
-                    "".join(b), jsonld=art("Sondages présidentielle 2027 : dernières intentions de vote") + [ld], crumbs=[]))
+                    "".join(b), jsonld=art("Sondages présidentielle 2027 : dernières intentions de vote") + [ld], crumbs=[], shell=SHELL_VOTER))
 
 
 def build_questionnaire():
@@ -1206,7 +1256,7 @@ def build_comparateur():
             f"sécurité, écologie, Europe… Chaque position avec sa source datée. Sans score, sans consigne de vote.")
     ld = [{"@context": "https://schema.org", "@type": "WebApplication", "name": "Comparateur des programmes 2027", "url": SITE + "comparateur/",
            "applicationCategory": "EducationalApplication", "operatingSystem": "Tous", "inLanguage": "fr", "publisher": PUBLISHER}]
-    emit("comparateur/index.html", page("comparateur/index.html", title, desc, "".join(b), og_type="website", jsonld=ld, crumbs=[]))
+    emit("comparateur/index.html", page("comparateur/index.html", title, desc, "".join(b), og_type="website", jsonld=ld, crumbs=[], shell=SHELL_CMP))
 
 
 def build_comprendre():
@@ -1281,7 +1331,7 @@ def build_historique():
     b.append('<p>Une erreur ? <a href="mailto:contact@choisir1candidat.fr">contact@choisir1candidat.fr</a>. <a href="methodologie.html">Notre méthode</a>.</p>')
     emit("historique.html", page("historique.html", "Journal des mises à jour : positions et candidatures",
                                  "Journal public de Choisir 1 candidat : positions des candidats à la présidentielle 2027 ajoutées, corrigées ou retirées, candidatures et renoncements, datés.",
-                                 "".join(b), og_type="website", crumbs=[]))
+                                 "".join(b), og_type="website", crumbs=[], shell=SHELL_VOTER))
 
 
 DATE_RX = r'"dateModified": "\d{4}-\d{2}-\d{2}"'

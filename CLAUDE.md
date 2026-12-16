@@ -154,8 +154,12 @@ paliers, demandée) ; pastille du compte : contour vert connecté, rouge déconn
   Chaque partie d'un guide a sa ligne `gsrc(...)`, chaque ligne de calendrier sa source (`cal_table`), et `src_list([...])` en bas de page. Une information
   non confirmée par une source relue n'est pas écrite. Légifrance bloque la lecture automatique : citer vie-publique.fr ou le Conseil constitutionnel.
   Cartes de `#/voter` (viewVoter) : 5e élément = source courte affichée sous la carte. Quand le décret de convocation paraît, mettre à jour `GS` et les dates.
+- **Habillage de l'appli pour les pages statiques (16/12/2026)** : les 6 guides pratiques, sondages, historique (`shell=SHELL_VOTER`) et le comparateur
+  (`shell=SHELL_CMP`) sont fabriqués avec le menu de gauche de l'appli (copié d'index.html à chaque lancement : changer le menu dans index.html puis relancer
+  pages_seo.py), l'en-tête coloré à personnage (pg-hero, `shell.js` + `persos.js`) et des encarts `.card` découpés aux `<h2>` du premier niveau.
+  Pour habiller une autre page : ajouter `shell=(rubrique, couleur, personnage, étiquette)` à son appel `page(...)`.
 ## Plus de page d'accueil (16/12/2026, demande de l'utilisateur : promo en double et trop de liens)
 - L'adresse du site (`#/` ou sans `#`) ouvre directement « Aujourd'hui » (route() : nav = name || 'today'). viewHome supprimée ; le tampon, le Père Noël et la carte du livre animée ne s'affichent plus (fonctions startHero, runSanta… restées dans app.js mais inutilisées).
 - index.html : seul le bloc `<!-- home-seo -->` (liens lisibles par Google, écrit par pages_seo.py) reste dans #view avant le chargement des scripts ; « Aujourd'hui » le remplace.
-- Menu : ajout de « ⚖️ Comparateur » (comparateur/) et « 🗓️ Voter en 2027 » (`#/voter`, viewVoter : guides pratiques en cartes). Onglet « ⚖️ Comparateur (gratuit) » dans Candidats et programmes.
+- Menu : « ⚖️ Comparateur » retiré du menu de gauche le 16/12/2026 (demande de l'utilisateur ; reste accessible par l'onglet de Candidats et programmes et par Voter en 2027). Ajout de « 🗓️ Voter en 2027 » (`#/voter`, viewVoter : guides pratiques en cartes). Onglet « ⚖️ Comparateur (gratuit) » dans Candidats et programmes.
 
