@@ -173,3 +173,8 @@ paliers, demandée) ; pastille du compte : contour vert connecté, rouge déconn
 - Candidat 1 = bleu du site, candidat 2 = vert-bleu : jamais une couleur de parti. Familles dans l'ordre des données (de la gauche à la droite).
 - Pas de `onerror` ni de script dans le HTML (politique de sécurité) : la photo manquante est gérée dans duel.js.
 - Changer duel.js : monter `?v=` dans index.html et `CSS_V` dans pages_seo.py, puis refabriquer les pages.
+
+## Guides « Voter en 2027 » lisibles en quelques secondes (16/12/2026)
+- Les 6 guides et la page Sondages utilisent des briques visuelles fabriquées par `outils/pages_seo.py` : `gd_kf` (« L'essentiel en 10 secondes », chiffres clés), `gd_tl` (frise de dates, `hl` = date limite, `top` = jour de vote), `gd_path` (étapes reliées), `gd_flow_tours` (schéma des deux tours), `gd_band` (les 18 ans), `gd_opts`, `gd_checks`, `gd_action` (lien officiel mis en avant). Style : styles.css, section « Guides Voter en 2027 » (classes `gd-*`).
+- Sources : `gsrc` les replie derrière une ligne qui garde le nom des sites ; FAQ (`faq_block`) en accordéon. Barres des sondages : une seule couleur, jamais celle d'un parti ; largeur par classes `gd-w5…gd-w100` (pas de style dans le HTML).
+- Chaque chiffre mis en avant doit venir du texte sourcé de la page (pas de fait nouveau dans les schémas).
