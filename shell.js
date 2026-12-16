@@ -4,7 +4,7 @@
   'use strict';
   if (!window.PERSO) return;
   document.querySelectorAll('.pg-perso[data-perso]').forEach(function (el) {
-    try { el.innerHTML = window.PERSO.svg(el.getAttribute('data-perso'), {}); } catch (e) { /* personnage indisponible : en-tête sans dessin */ }
+    try { el.innerHTML = window.PERSO.svg(el.getAttribute('data-perso'), { tel: el.hasAttribute('data-tel') }); } catch (e) { /* personnage indisponible : en-tête sans dessin */ }
   });
 })();
 /* Sur téléphone, le menu défile à l'horizontale : on montre la rubrique en cours. */

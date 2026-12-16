@@ -211,12 +211,24 @@ def nav(r):
 SHELL_VOTER = ("voter", "menthe", "karim", "Voter")
 SHELL_CMP = ("candidates", "jaune", "sacha", "Comparer")
 PERSOS_V = re.search(r'persos\.js\?v=(\w+)', open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()).group(1)
-SHELL_JS_V = "1"
+SHELL_JS_V = "2"
+# Habillage par défaut selon l'adresse de la page (16/12/2026 : toutes les pages fabriquées ici ont le design de l'appli).
+SHELL_AUTO = [("fiches/", ("program", "corail", "lea", "Fiche", True)), ("comprendre/", ("program", "corail", "lea", "Apprendre", True)),
+              ("candidats/", ("candidates", "jaune", "sacha", "Candidats")), ("programmes/", ("candidates", "jaune", "sacha", "Comparer")),
+              ("glossaire/", ("glossaire", "violet", "moussa", "Les mots")), ("test-", ("quiz", "bleu", "awa", "S’entraîner")),
+              ("methodologie", ("settings", "nuit", "fatima", "Vérifier")), ("plan-du-site", ("program", "corail", "lea", "Tout le site", True))]
+
+
+def auto_shell(path):
+    for pre, sh in SHELL_AUTO:
+        if path.startswith(pre):
+            return sh
+    return SHELL_VOTER
 SHELL_CSS = (
     " body.static{overflow:hidden} .sv{max-width:1100px} .sv>.card{margin:0 0 16px} .sv h2{margin:0 0 10px} .sv .card>p:last-child,.sv .card>ul:last-child{margin-bottom:0}"
     " .sv p a,.sv li a,.sv dd a,.sv td a{text-decoration:underline;text-underline-offset:2px} .sv .cta{margin:6px 0 16px}"
     " .sv table.cal th{font-size:.85em;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)} .sv table.cal tr:last-child td{border-bottom:0}"
-    " .sv .faq dt{margin-top:14px} .sv .faq dt:first-child{margin-top:0} .sv-foot{margin-top:26px} .sv-foot .seo-nav{display:none}"
+    " .pg-hero .pg-kick{margin:0 0 6px;font-size:13px;font-weight:600;opacity:.85} .sv .faq dt{margin-top:14px} .sv .faq dt:first-child{margin-top:0} .sv-foot{margin-top:26px} .sv-foot .seo-nav{display:none}"
     " .sv .cmp-th{background:var(--accent-soft,#e8f0fd);border-radius:10px} .sv .cmp-table td{padding:12px 10px}"
     " .sv .cmp-pick{margin:0} .sv #cmp-out{margin-top:16px} .sv #cmp-out:empty{display:none}"
     " @media(max-width:760px){body.static{overflow:auto} .sv>.card{padding:14px 12px} .sv table.cal{font-size:.88em} .sv table.cal td,.sv table.cal th{padding:7px 4px} .sv table.cal td:last-child{overflow-wrap:anywhere} .sv .cmp-pick label{flex:1 1 100%;min-width:0} .sv .cmp-pick select{min-width:0;width:100%}}"
@@ -233,21 +245,45 @@ def shell_nav(r, active):
     return nav_
 
 
+VOID_TAGS = {"br", "img", "input", "meta", "link", "hr", "source", "wbr", "area", "col", "base", "embed", "param", "track"}
+
+
+def split_top_h2(h):
+    """Coupe le HTML avant chaque <h2> du premier niveau (pas ceux rangés dans un bloc), sans toucher aux scripts."""
+    cuts, depth = [0], 0
+    for m in re.finditer(r"<script\b.*?</script>|<!--.*?-->|<(/?)([a-zA-Z][a-zA-Z0-9]*)\b[^>]*?(/?)>", h, re.S):
+        if not m.group(2):
+            continue
+        tag = m.group(2).lower()
+        if m.group(1):
+            depth = max(0, depth - 1)
+        elif tag not in VOID_TAGS and not m.group(3):
+            if tag == "h2" and depth == 0:
+                cuts.append(m.start())
+            depth += 1
+    cuts.append(len(h))
+    return [h[a:b] for a, b in zip(cuts, cuts[1:])]
+
+
 def shell_wrap(r, shell, body):
     """Contenu d'une page dans l'habillage de l'appli : en-tête coloré (h1 + chapeau) puis encarts découpés aux <h2> du premier niveau."""
-    active, color, perso, tag = shell
-    m = re.match(r'\s*<h1>(.*?)</h1>(\s*<p class="lead">.*?</p>)?', body, re.S)
-    h1, lead = (m.group(1), (m.group(2) or "").replace('class="lead"', 'class="page-lead"')) if m else ("", "")
-    rest = body[m.end():] if m else body
-    hero = (f'<header class="pg-hero pg-{color} pg-wave"><div class="pg-txt"><span class="pg-tag">{esc(tag)}</span><h1>{h1}</h1>{lead}</div>'
-            f'<div class="pg-perso" data-perso="{perso}" aria-hidden="true"></div></header>')
-    parts = re.split(r'(?=<h2[ >])', rest)
+    active, color, perso, tag = shell[:4]
+    tel = ' data-tel="1"' if len(shell) > 4 and shell[4] else ""
+    # Le premier <h1> (avec la petite ligne grise juste avant et le chapeau juste après) monte dans l'en-tête coloré.
+    m = re.search(r'(<p class="muted small">((?:(?!</p>).)*)</p>\s*)?<h1>(.*?)</h1>(\s*<p class="lead">.*?</p>)?', body, re.S)
+    kick, h1, lead = (m.group(2) or "", m.group(3), (m.group(4) or "").replace('class="lead"', 'class="page-lead"')) if m else ("", "", "")
+    rest = (body[:m.start()] + body[m.end():]) if m else body
+    kick = f'<p class="pg-kick">{kick}</p>' if kick else ""
+    hero = (f'<header class="pg-hero pg-{color} pg-wave"><div class="pg-txt"><span class="pg-tag">{esc(tag)}</span>{kick}<h1>{h1}</h1>{lead}</div>'
+            f'<div class="pg-perso" data-perso="{perso}"{tel} aria-hidden="true"></div></header>')
+    parts = split_top_h2(rest)
     cards = "".join(f'<section class="card">{p}</section>' for p in parts if re.sub(r"<script.*?</script>|\s", "", p, flags=re.S))
     scripts = "".join(re.findall(r'<script.*?</script>', "".join(p for p in parts if not re.sub(r"<script.*?</script>|\s", "", p, flags=re.S)), re.S))
     return hero + cards + scripts
 
 
 def page(path, title, desc, body, og_type="article", jsonld=None, crumbs=None, noindex=False, extra_head="", shell=None):
+    shell = shell or auto_shell(path)
     depth = path.count("/")
     r = "../" * depth
     url = SITE + (path[:-10] if path.endswith("index.html") else path)

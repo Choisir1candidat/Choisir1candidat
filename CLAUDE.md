@@ -157,7 +157,10 @@ paliers, demandée) ; pastille du compte : contour vert connecté, rouge déconn
 - **Habillage de l'appli pour les pages statiques (16/12/2026)** : les 6 guides pratiques, sondages, historique (`shell=SHELL_VOTER`) et le comparateur
   (`shell=SHELL_CMP`) sont fabriqués avec le menu de gauche de l'appli (copié d'index.html à chaque lancement : changer le menu dans index.html puis relancer
   pages_seo.py), l'en-tête coloré à personnage (pg-hero, `shell.js` + `persos.js`) et des encarts `.card` découpés aux `<h2>` du premier niveau.
-  Pour habiller une autre page : ajouter `shell=(rubrique, couleur, personnage, étiquette)` à son appel `page(...)`.
+  Depuis le 16/12/2026, **toutes** les pages de pages_seo.py sont habillées : sans `shell=`, `auto_shell(path)` choisit selon l'adresse (SHELL_AUTO :
+  fiches/comprendre/plan = corail Léa, candidats/programmes = jaune Sacha, glossaire = violet Moussa, test = bleu Awa, méthodologie = nuit Fatima, sinon Voter).
+  Le premier `<h1>` (avec la ligne grise juste avant et le chapeau `p.lead`) monte dans l'en-tête ; encarts coupés aux `<h2>` du premier niveau seulement (split_top_h2).
+  Restent écrites à la main, sans cet habillage : mentions-legales.html, confidentialite.html, soutenir.html.
 ## Plus de page d'accueil (16/12/2026, demande de l'utilisateur : promo en double et trop de liens)
 - L'adresse du site (`#/` ou sans `#`) ouvre directement « Aujourd'hui » (route() : nav = name || 'today'). viewHome supprimée ; le tampon, le Père Noël et la carte du livre animée ne s'affichent plus (fonctions startHero, runSanta… restées dans app.js mais inutilisées).
 - index.html : seul le bloc `<!-- home-seo -->` (liens lisibles par Google, écrit par pages_seo.py) reste dans #view avant le chargement des scripts ; « Aujourd'hui » le remplace.
