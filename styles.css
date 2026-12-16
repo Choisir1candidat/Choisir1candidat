@@ -2840,10 +2840,10 @@ html.has-skin[data-theme="dark"] .chip.on { color: #1c1c1e; }
 }
 /* Aujourd'hui sans compte : sondage verrouillé plus compact sur ordinateur (icône et texte côte à côte). */
 @media (min-width: 1051px) {
-  .info-poll.is-locked .prem-lock.small { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px 10px; padding: 10px 12px; text-align: left; }
+  .info-poll.is-locked .prem-lock.small { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 10px; padding: 10px 12px; text-align: left; }
   .info-poll.is-locked .prem-lock.small .pl-ic { width: 34px; height: 34px; margin: 0; }
   .info-poll.is-locked .prem-lock.small .pl-txt { align-items: flex-start; text-align: left; }
-  .info-poll.is-locked .prem-lock.small .pl-btns { grid-column: 1 / -1; justify-content: center; }
+  .info-poll.is-locked .prem-lock.small .pl-btns { flex: 1 1 100%; justify-content: center; }
   .info-poll.is-locked .prem-lock.small .pl-btns .btn { padding: 6px 14px; font-size: 13px; }
 }
 @media (min-width: 1051px) and (max-height: 700px) { #news-band .news-band { padding-top: 6px; padding-bottom: 6px; } .promo.xmas.wide, .promo.wide { margin-top: 6px; } }
