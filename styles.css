@@ -498,6 +498,7 @@ nav a .nav-label { width: auto; text-align: left; }
 /* Encarts côte à côte : toujours de la même hauteur, boutons alignés en bas */
 .quiz-cols, .account-grid, .fam-cols, .compare-grid, .mode-cards, .info-grid, .cand-grid, .theme-grid, .day-steps { align-items: stretch; }
 .account-grid { grid-template-columns: 1fr 1fr; }
+@media (max-width: 900px) { .account-grid { grid-template-columns: 1fr; } }
 .qcol { height: 100%; }
 .qcol-btn, .qcol-actions { margin-top: auto; }
 .qcol-actions { padding-top: 12px; }
