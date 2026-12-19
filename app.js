@@ -200,28 +200,16 @@ function termItems(l) {
       quiz: { question: `Que désigne « ${t.term} » ?`, choices: [t.definition].concat(pick.map((o) => o.t.definition)), answer: 0, explanation: `**${t.term}** : ${t.definition}` } };
   });
 }
-/* Questions « points clés » (rappel et révision) : « Laquelle de ces idées correspond à la fiche … ? » (formulation neutre : on peut réviser sans avoir lu la fiche), le bon point « À retenir »
-   et deux points d'autres fiches d'un autre module (pour qu'il n'y ait aucune ambiguïté). Choix fixes (graine stable). */
-let POINTS_ALL = null;
-function pointItems(l) {
-  if (!POINTS_ALL) POINTS_ALL = C.lessons.flatMap((x) => (x.keyPoints || []).map((t) => ({ l: x, t })));
-  return (l.keyPoints || []).map((t, k) => {
-    const src = POINTS_ALL.filter((o) => o.l.module !== l.module);
-    let sd = seedOf(l.id + '#p' + k); const pick = [];
-    while (pick.length < 2 && src.length > pick.length) { sd = (sd * 1103515245 + 12345) >>> 0; const o = src[sd % src.length]; if (!pick.includes(o)) pick.push(o); }
-    return { id: `${l.id}#p${k}`, lesson: l, kind: 'point',
-      quiz: { question: `Laquelle de ces idées correspond à la fiche « ${l.title} » ?`, choices: [t].concat(pick.map((o) => o.t)), answer: 0, explanation: `Fiche « ${l.title} » : ${t}` } };
-  });
-}
-const allItemsOf = (l) => itemsOf(l).concat(termItems(l), pointItems(l));
+/* Plus de questions « points clés » (19/12/2026) : « Laquelle de ces idées correspond à la fiche … ? » portait sur la fiche et non sur le sujet. */
+const allItemsOf = (l) => itemsOf(l).concat(termItems(l));
 /* Rappel du jour : seulement des fiches DÉJÀ LUES (avant la séance), jamais les questions des quizz déjà faits
-   (vocabulaire et points clés à la place), tirées au hasard en privilégiant : erreurs passées à revoir, fiche lue la veille,
+   (questions de vocabulaire à la place), tirées au hasard en privilégiant : erreurs passées à revoir, fiche lue la veille,
    puis les plus anciennes ; jamais deux fois la même tant qu'il en reste de nouvelles ; présentées dans l'ordre du parcours. */
 function recallPick(lessons, n) {
   if (!lessons.length) return [];
   const order = new Map(C.lessons.map((l, i) => [l.id, i]));
   const ls = [...lessons].sort((a, b) => order.get(a.id) - order.get(b.id));
-  const pool = ls.flatMap((l) => termItems(l).concat(pointItems(l)));
+  const pool = ls.flatMap((l) => termItems(l));
   const seen = new Set(S.recallSeen || []), t = keyOf(today()), m = (it) => S.memory[it.id];
   const pick = [], add = (it) => { if (it && pick.length < n && !pick.includes(it)) pick.push(it); };
   shuffle(pool.filter((it) => m(it) && m(it).due <= t && m(it).box <= 1)).slice(0, Math.ceil(n / 2)).forEach(add); // erreurs à revoir
@@ -243,7 +231,7 @@ const endRun = (key) => { if (S.runs && S.runs[key]) { delete S.runs[key]; save(
 const DISC_COLORS = { 'Idées politiques': '#7b3fbf', Institutions: '#0055a4', 'Méthode': '#5f6b7a', Histoire: '#a0522d', Droit: '#2f4f7f', 'Économie': '#1e8e3e',
   'Société': '#d9730d', 'Écologie': '#2a9d8f', International: '#c2185b', Candidats: '#8a6d00' };
 const catPills = (it) => `<span class="qpills"><span class="qpill" style="--pc:${DISC_COLORS[it.lesson.discipline] || '#5f6b7a'}">${esc(it.lesson.discipline)}</span>`
-  + `${it.kind === 'term' ? '<span class="qpill" style="--pc:#6d4c41">Vocabulaire</span>' : it.kind === 'point' ? '<span class="qpill" style="--pc:#455a64">Point clé</span>' : ''}</span>`;
+  + `${it.kind === 'term' ? '<span class="qpill" style="--pc:#6d4c41">Vocabulaire</span>' : ''}</span>`;
 function dueItems(lessons, limit = 3) {
   const t = keyOf(today());
   return lessons.flatMap(itemsOf).filter((it) => S.memory[it.id] && S.memory[it.id].due <= t)

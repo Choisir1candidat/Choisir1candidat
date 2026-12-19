@@ -53,8 +53,8 @@ session (outil add_repo) et lire son CLAUDE.md avant tout travail important.
   = POLL, remplacé par update.json › poll (tâche hebdomadaire du lundi : dernier sondage Ifop ou Ipsos) ou poll.json (réserve), le plus récent selon checkedAt). Source affichée et lien : uniquement la Commission des sondages (autorité indépendante), page des notices « 2027 - Présidentielle » (POLL_OFFICIAL), jamais un PDF ni le site d’un institut, bandeau livre, fil des 20 dernières actualités (update.json › news, aucun sondage).
 - **Mes fiches** `#/program` : fiches par thème ; « Continuer mon parcours » → `#/parcours` (goParcours : reprend la bonne séance).
 - **Séances** `#/session/<date>` : étapes Rappel · Leçon · Vocabulaire · Quizz · Réflexion · Terminé, état sauvegardé dans S.runs.
-  **Rappel du jour** (recallPick) : seulement des fiches déjà validées, jamais les questions des quizz (vocabulaire termItems et
-  points clés pointItems), erreurs à revoir d'abord, puis la dernière fiche lue, puis au hasard, sans répétition (S.recallSeen),
+  **Rappel du jour** (recallPick) : seulement des fiches déjà validées, jamais les questions des quizz (vocabulaire termItems seulement ;
+  plus de questions « points clés » depuis le 19/12/2026 : elles portaient sur la fiche et non sur le sujet), erreurs à revoir d'abord, puis la dernière fiche lue, puis au hasard, sans répétition (S.recallSeen),
   triées dans l'ordre du programme. Bilan hebdomadaire `#/weekly/<date>`.
 - **Candidats et programmes** `#/candidates` (familles en colonnes, positions sourcées `#/position/<cand>/<thème>`). Jamais de lien « source » dans cette page : les sources (candidatures, retraits) sont réunies dans `#/sources/candidats` (Réglages › Sources). Écrire « second tour », jamais « 2nd ».
 - **Institutions** `#/institutions` : schéma « Qui fait quoi en France ? » (verrouillé sans premium).
