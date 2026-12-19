@@ -1478,6 +1478,28 @@ def build_historique():
 DATE_RX = r'"dateModified": "\d{4}-\d{2}-\d{2}(T[0-9:+-]+)?"'
 
 
+def build_llms():
+    """llms.txt : résumé du site en Markdown pour les assistants (ChatGPT, Claude, Perplexity…), recalculé à chaque lancement."""
+    L = ["# Choisir 1 candidat", "",
+         "> Site indépendant et neutre pour comprendre la politique française et préparer l’élection présidentielle 2027 : "
+         "fiches courtes, candidats et programmes comparés thème par thème avec des sources datées, guides pratiques pour voter.", "",
+         "Règles : positions des candidats seulement avec une source fiable lue et datée ; aucune consigne de vote ni classement des candidats ; "
+         "candidats présentés par ordre alphabétique avec les mêmes rubriques ; sondages repris uniquement des notices de la Commission des sondages. Méthode détaillée : " + SITE + "methodologie.html", "",
+         "## Voter en 2027"]
+    L += [f"- [{t}]({SITE}{h})" for h, t in PRATIQUES + EXTRAS]
+    L += ["", "## Candidats", f"- [Comparateur : deux candidats côte à côte]({SITE}comparateur/)"]
+    L += [f"- [{c['name']}]({SITE}candidats/{c['id']}.html) : {c.get('party') or ''}" for c in active_candidates()]
+    L += ["", "## Programmes par thème", f"- [Tous les thèmes]({SITE}programmes/)"]
+    L += [f"- [{n}]({SITE}programmes/{s}.html)" for s, n, *_r in THEME_PAGES.values()]
+    L += ["", "## Comprendre la politique (fiches)", f"- [Toutes les fiches avec leur résumé]({SITE}comprendre/)"]
+    L += [f"- [Fiche {NUM[l['id']]} · {plain(l['title'])}]({SITE}fiches/{l['id']}.html)" for l in LESSONS]
+    L += ["", "## Optional", f"- [Journal des mises à jour]({SITE}historique.html)", f"- [Plan du site]({SITE}plan-du-site.html)", ""]
+    txt_ = "\n".join(L)
+    full = P("llms.txt")
+    if not os.path.exists(full) or open(full, encoding="utf-8").read() != txt_:
+        open(full, "w", encoding="utf-8").write(txt_)
+
+
 def write_all():
     old_lastmod = {}
     if os.path.exists(P("sitemap.xml")):
@@ -1527,4 +1549,5 @@ if __name__ == "__main__":
     build_historique()
     build_plan()
     build_home()
+    build_llms()
     write_all()
