@@ -3321,3 +3321,17 @@ li.gd-tl-top .gd-tl-b strong { font-size: 20px; letter-spacing: -.01em; }
 .qcol-lockall .prem-lock.small { margin-top: 8px; }
 .ex-share { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .ex-share > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 260px; }
+
+/* Réseaux sociaux (19/12/2026) : icônes du pied du menu, des pages lues par Google et de la page Contact (social-big, avec le nom). */
+.social { display: flex; gap: 8px; align-items: center; margin: 6px 0 2px; }
+.social a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 32px; height: 32px; border-radius: 10px;
+  color: var(--muted); background: var(--panel); border: 1px solid var(--line); text-decoration: none; transition: color .15s, border-color .15s; }
+.social a:hover, .social a:focus-visible { color: var(--accent); border-color: var(--accent); }
+.social svg { width: 18px; height: 18px; flex: none; }
+.social-big { flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.social-big a { width: auto; height: 42px; padding: 0 16px; font-size: 15px; font-weight: 600; color: var(--text); }
+.social-big a::after { content: attr(aria-label); }
+.social-big svg { width: 20px; height: 20px; }
+.contact-social { margin-top: 16px; }
+.contact-social h2 { margin: 0 0 4px; }
+.sv-foot .social { margin: 10px 0; }
