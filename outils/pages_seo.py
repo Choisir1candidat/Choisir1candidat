@@ -21,7 +21,7 @@ def iso_dt(d):
     """Date avec heure et fuseau, exigée par Google pour les pages de profil (ProfilePage)."""
     d = str(d or TODAY)
     return d if "T" in d else d[:10] + "T00:00:00+01:00"
-CSS_V = "202612192020"
+CSS_V = "202612192100"
 
 
 def P(*parts):
@@ -282,9 +282,8 @@ def shell_wrap(r, shell, body):
     return hero + cards + scripts
 
 
-# Réseaux sociaux (19/12/2026) : mêmes boutons que dans index.html (dans le bandeau du haut, juste après lui) ; icônes dessinées en SVG (la CSP n'autorise pas les images externes).
+# Réseaux sociaux (19/12/2026) : les boutons sont dans le menu d'index.html, recopié dans chaque page par shell_nav ; adresses pour le JSON-LD ; icônes dessinées en SVG (la CSP n'autorise pas les images externes).
 SOCIAL_URLS = ["https://www.youtube.com/@choisir1candidat", "https://www.tiktok.com/@choisir1candidat", "https://www.instagram.com/choisir1candidat/"]
-SOCIAL = "<div class=\"sb-social\" aria-label=\"Choisir 1 candidat sur les réseaux sociaux\"><span class=\"sbs-label\">Suis-nous</span><a class=\"sbs sbs-yt\" href=\"https://www.youtube.com/@choisir1candidat\" target=\"_blank\" rel=\"noopener me\" title=\"Chaîne YouTube : Choisir 1 candidat · Culture G\" aria-label=\"YouTube\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9.5 7.5v9l7.5-4.5z\" fill=\"currentColor\"/></svg></a><a class=\"sbs sbs-tt\" href=\"https://www.tiktok.com/@choisir1candidat\" target=\"_blank\" rel=\"noopener me\" title=\"TikTok : @choisir1candidat\" aria-label=\"TikTok\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14.2 4h2.6c.2 1.7 1.4 3 3.2 3.2v2.6c-1.2 0-2.3-.4-3.2-.9v5.6a5 5 0 1 1-5-5v2.7a2.3 2.3 0 1 0 2.4 2.3z\" fill=\"#25f4ee\" transform=\"translate(-.8 -.6)\"/><path d=\"M14.2 4h2.6c.2 1.7 1.4 3 3.2 3.2v2.6c-1.2 0-2.3-.4-3.2-.9v5.6a5 5 0 1 1-5-5v2.7a2.3 2.3 0 1 0 2.4 2.3z\" fill=\"#fe2c55\" transform=\"translate(.8 .6)\"/><path d=\"M14.2 4h2.6c.2 1.7 1.4 3 3.2 3.2v2.6c-1.2 0-2.3-.4-3.2-.9v5.6a5 5 0 1 1-5-5v2.7a2.3 2.3 0 1 0 2.4 2.3z\" fill=\"#fff\"/></svg></a><a class=\"sbs sbs-ig\" href=\"https://www.instagram.com/choisir1candidat/\" target=\"_blank\" rel=\"noopener me\" title=\"Instagram : @choisir1candidat\" aria-label=\"Instagram\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"5\" y=\"5\" width=\"14\" height=\"14\" rx=\"4.2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"3.3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"16.1\" cy=\"7.9\" r=\"1.1\" fill=\"currentColor\"/></svg></a></div>"
 
 
 def page(path, title, desc, body, og_type="article", jsonld=None, crumbs=None, noindex=False, extra_head="", shell=None):
@@ -317,11 +316,11 @@ def page(path, title, desc, body, og_type="article", jsonld=None, crumbs=None, n
         side = (f'<aside class="sidebar"><div class="drag"></div>{shell_nav(r, shell[0])}<div class="side-foot"><div class="copy">© 2026 Choisir 1 candidat<br>'
                 f'<a href="{r}mentions-legales.html">Mentions légales</a> · <a href="{r}confidentialite.html">Confidentialité</a> · '
                 f'<a href="{r}methodologie.html">Méthodologie</a> · <a href="{r}plan-du-site.html">Plan du site</a></div></div></aside>')
-        return (head + '<body class="spa static">' + (BANNER.format(r=r) + SOCIAL) + '<div class="app">' + side
+        return (head + '<body class="spa static">' + BANNER.format(r=r) + '<div class="app">' + side
                 + '<main id="main"><div class="view"><div class="sv">' + shell_wrap(r, shell, body)
                 + f'<div class="sv-foot">{foot}</div></div></div></main></div>'
                 + f'<script src="{r}persos.js?v={PERSOS_V}" defer></script><script src="{r}shell.js?v={SHELL_JS_V}" defer></script></body></html>\n')
-    return head + "<body>" + (BANNER.format(r=r) + SOCIAL) + '<main class="wrap">\n' + nav(r) + body + foot + "</main></body></html>\n"
+    return head + "<body>" + BANNER.format(r=r) + '<main class="wrap">\n' + nav(r) + body + foot + "</main></body></html>\n"
 
 
 PUBLISHER = {"@type": "Organization", "name": "Choisir 1 candidat", "url": SITE, "logo": SITE + "img/icon.png", "sameAs": SOCIAL_URLS}
@@ -1532,14 +1531,15 @@ def build_videos():
             href, what = "../" + target, "Guide · " + guides[target]
         else:
             href, what = f"../fiches/{target}.html", f"Fiche {NUM[target]} · {plain(lessons[target]['title'])}"
-        items.append(f'<li data-from="{d}"><a class="vd-item" href="{href}"><span class="vd-n">{n}</span>'
+        later = ' hidden' if d > datetime.date.today().isoformat() else ''   # vidéo pas encore publiée : cachée même sans script
+        items.append(f'<li data-from="{d}"{later}><a class="vd-item" href="{href}"><span class="vd-n">{n}</span>'
                      f'<span class="vd-txt"><strong>{esc(hook)}</strong><small>{esc(what)}</small></span><span class="vd-go" aria-hidden="true">→</span></a></li>')
     b = ['<h1>Tu viens d’une vidéo ?</h1><p class="lead">Retrouve ici la fiche qui va avec : la vidéo la plus récente est en haut. '
          'Chaque fiche se lit en 5 minutes, avec ses sources.</p>',
          '<h2>Les vidéos et leur fiche</h2><ol class="vd-list">' + "".join(items) + '</ol>',
          '<h2>Envie d’aller plus loin ?</h2><p>Une fiche courte et un quizz par jour, jusqu’au vote de 2027.</p>'
          '<a class="btn big cta" href="../index.html#/today">Commencer le parcours →</a>'
-         '<script src="videos.js?v=1" defer></script>']
+         '<script src="videos.js?v=2" defer></script>']
     emit(path, page(path, "Les vidéos et leur fiche", "Retrouvez la fiche qui accompagne chaque vidéo de Choisir 1 candidat sur TikTok et Instagram.",
                     "".join(b), og_type="website", noindex=True, extra_head=VD_CSS, shell=("program", "bleu", "lea", "Vidéos", True)), index=False)
 

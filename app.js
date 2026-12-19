@@ -725,7 +725,7 @@ function viewToday() {
   }
   const m = missed();
   // Les séances en retard sont signalées dans l'encart du jour et s'enchaînent avec le bouton (plus d'encart « À rattraper »).
-  $view.innerHTML = `<div class="today-grid"><div class="today-main">${h}</div><aside class="today-side"><h2 class="today-h">📊 Chiffres clés</h2>${info}</aside></div>${promoCard('wide')}<div id="news-band"></div>`;
+  $view.innerHTML = `<div class="today-grid"><div class="today-main">${h}</div><aside class="today-side"><h2 class="today-h">📊 Chiffres clés</h2>${info}</aside></div>${promoCard('wide')}<div id="news-band"></div>${document.querySelector('#nav .sb-social') ? document.querySelector('#nav .sb-social').outerHTML.replace('class="sb-social"', 'class="sb-social sbs-foot"') : ''}`;
   // Démarrer : le parcours commence aujourd'hui (calendrier recalculé), puis on ouvre la première séance.
   document.getElementById('start-btn')?.addEventListener('click', () => {
     S.started = true; S.startDate = keyOf(today()); buildPlan(); save();
@@ -1695,7 +1695,7 @@ function viewContact() {
         <div class="row wrap contact-send"><button class="btn big" type="submit" id="cf-send">Envoyer le message →</button><span class="muted small" id="cf-state">Envoyé directement depuis le site.</span></div>
       </form>
     </div>
-    ${document.querySelector('.sb-social') ? `<div class="set-card contact-social"><h2>Suivre le site</h2><p class="muted small">Une notion de culture G par jour, en vidéo de 30 secondes.</p>${document.querySelector('.sb-social').outerHTML.replace('class="sb-social"', 'class="sb-social sbs-big"')}</div>` : ''}
+    ${document.querySelector('#nav .sb-social') ? `<div class="set-card contact-social"><h2>Suivre le site</h2><p class="muted small">Une notion de culture G par jour, en vidéo de 30 secondes.</p>${document.querySelector('#nav .sb-social').outerHTML.replace('class="sb-social"', 'class="sb-social sbs-big"')}</div>` : ''}
     <p class="muted small contact-privacy">Ton message est enregistré de façon sécurisée (Supabase, serveurs dans l'Union européenne) et lu uniquement par l'éditeur du site. Voir la <a href="https://choisir1candidat.fr/confidentialite.html">politique de confidentialité</a>.</p>`;
   const f = document.getElementById('cf');
   f.elements.msg.oninput = () => { document.getElementById('cf-err').hidden = true; };

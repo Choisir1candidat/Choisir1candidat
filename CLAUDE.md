@@ -68,10 +68,10 @@ session (outil add_repo) et lire son CLAUDE.md avant tout travail important.
   chaque position ajoutée a sa source dans `statements[].sources[candidat]` = `{ t, src, url, date | seen }`, affichée sous la réponse (matchSrc). Batho : aucune position sourcée trouvée (site officiel sans mesures précises le 19/12/2026) · Révision (répétition espacée, ne jamais
   écrire « Anki ») · Défi chrono. Clavier A/Z/E et Espace.
 - **Liste Premium** (PREM_FEATS, cadre « Accès premium » de Mon compte, sans liens) : tout ce que débloque le premium, en 6 catégories ; à tenir à jour si un nouveau verrou est ajouté.
-- **Réseaux sociaux (19/12/2026)** : YouTube, TikTok, Instagram (@choisir1candidat). Boutons ronds aux couleurs des réseaux `.sb-social` (« Suis-nous »),
-  dans le bandeau du haut (HTML juste après `<a class="site-banner">` dans index.html ; pages_seo.py : SOCIAL ajouté après BANNER, SOCIAL_URLS ; changer les deux ensemble).
-  Position réglée par tailles d'écran (fin de styles.css) : à droite du tampon sur ordinateur, sous le slogan sur tablette et téléphone ; vérifier qu'ils ne
-  recouvrent ni le tampon, ni l'équipe `.sb-crew`, ni la pastille du compte. Repris en grand dans la carte « Suivre le site » de la page Contact (sbs-big). `sameAs` du JSON-LD.
+- **Réseaux sociaux (19/12/2026)** : YouTube, TikTok, Instagram (@choisir1candidat). Boutons ronds aux couleurs des réseaux `.sb-social` (« Suis-nous »)
+  dans l'espace vide du menu de gauche (index.html, entre Questionnaires et Mon compte ; recopié dans les pages statiques avec le menu). Jamais dans le bandeau
+  du haut (l'utilisateur trouve ça moche). Sur téléphone : ligne en bas d'Aujourd'hui (sbs-foot) et carte « Suivre le site » de Contact (sbs-big). SOCIAL_URLS
+  dans pages_seo.py pour le `sameAs` du JSON-LD.
 - Contact `#/contact` (table Supabase contact_messages), Mon compte `#/account`, Réglages `#/settings`.
 - En-tête commun des pages : h1 = nom du menu + ligne grise `.page-lead` (ⓘ …).
 
@@ -171,7 +171,7 @@ paliers, demandée) ; pastille du compte : contour vert connecté, rouge déconn
 ## Page des vidéos (19/12/2026)
 - `videos/` (adresse à mettre dans la bio TikTok et Instagram : choisir1candidat.fr/videos/) : une ligne par vidéo publiée, qui mène à sa fiche
   (page statique `fiches/…`) ou à un guide. Liste `VIDEOS` dans pages_seo.py (n°, date de publication, accroche, fiche) : **ajouter chaque nouvelle
-  vidéo** puis relancer le programme. `videos/videos.js` (écrit à la main) cache les vidéos à venir et met la plus récente en haut. Page en noindex, hors sitemap.
+  vidéo** puis relancer le programme. les vidéos à venir sont en `hidden` dès la fabrication, `videos/videos.js` (écrit à la main) montre celles dont la date est arrivée et met la plus récente en haut. Page en noindex, hors sitemap.
 
 ## Plus de page d'accueil (16/12/2026, demande de l'utilisateur : promo en double et trop de liens)
 - L'adresse du site (`#/` ou sans `#`) ouvre directement « Aujourd'hui » (route() : nav = name || 'today'). viewHome supprimée ; le tampon, le Père Noël et la carte du livre animée ne s'affichent plus (fonctions startHero, runSanta… restées dans app.js mais inutilisées).
