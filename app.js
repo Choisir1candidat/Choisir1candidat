@@ -107,12 +107,12 @@ function promoCard(compact) {
   const cta = `<span class="promo-cta">Débloquer tout le site · ${PRICE_PREMIUM} <i aria-hidden="true">→</i></span>`;
   if (compact === 'wide') return `<a class="promo wide promo-link" href="soutenir.html"><span class="promo-book promo-star" aria-hidden="true">⭐</span>
     <div class="promo-text"><span class="promo-badge">⭐ ACCÈS PREMIUM · ${PRICE_PREMIUM}</span><h2>Débloque tout le site, sans limite</h2>
-      <p>Toutes les fiches tout de suite, les institutions, le glossaire complet, le questionnaire candidat et les intentions de vote. Le livre PDF seul : ${PRICE_BOOK}.</p></div>
+      <p>Toutes les fiches tout de suite, les institutions, le glossaire complet et le questionnaire candidat. Le livre PDF seul : ${PRICE_BOOK}.</p></div>
     ${cta}</a>`;
   return `<a class="promo promo-link${compact ? ' compact' : ''}" href="soutenir.html"><span class="promo-book promo-star" aria-hidden="true">⭐</span>
     <div class="promo-text"><span class="promo-badge">⭐ ACCÈS PREMIUM · ${PRICE_PREMIUM}</span>
       <h2>Débloque tout le site, sans limite</h2>
-      <p>Toutes les fiches tout de suite, les institutions, le glossaire complet, le questionnaire candidat et les intentions de vote. Le livre PDF seul : ${PRICE_BOOK}.</p>
+      <p>Toutes les fiches tout de suite, les institutions, le glossaire complet et le questionnaire candidat. Le livre PDF seul : ${PRICE_BOOK}.</p>
       ${cta}
       <p class="promo-note">Ton soutien sur Tipeee finance le temps passé à écrire, vérifier et mettre à jour les fiches chaque jour.</p></div></a>`;
 }
@@ -670,9 +670,8 @@ function viewToday() {
       <a class="info" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1367" target="_blank" rel="noopener" title="S’inscrire sur les listes électorales : les démarches (service-public.gouv.fr)"><span class="info-num">12 mars</span><span>Fin des inscriptions</span><small>10 mars en ligne · service-public.fr</small></a>
       <a class="info" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1940" target="_blank" rel="noopener" title="Élection présidentielle : déroulement et campagne (service-public.gouv.fr)"><span class="info-num">5 avril</span><span>Campagne officielle</span><small>Temps de parole égal, affiches officielles</small></a>
     </div>
-      ${PREMIUM ? `<a class="info info-poll" href="${POLL_OFFICIAL}" target="_blank" rel="noopener" title="Toutes les notices officielles des sondages de la présidentielle (Commission des sondages)">${pollHead}
-        <span class="poll-rows">${pollRowsHtml()}</span></a>`
-      : `<div class="info info-poll is-locked">${pollHead}${premiumLock('Dernier sondage', true)}</div>`}
+      <a class="info info-poll" href="${POLL_OFFICIAL}" target="_blank" rel="noopener" title="Toutes les notices officielles des sondages de la présidentielle (Commission des sondages)">${pollHead}
+        <span class="poll-rows">${pollRowsHtml()}</span></a>
     </div>`;
   let h = '';
   // 2. Le jour N
@@ -1946,7 +1945,6 @@ const PREM_FEATS = () => [
   ['🗳️', 'Candidats', 'Programmes thème par thème · positions détaillées et sourcées'],
   ['🧭', 'Questionnaires', 'De quel candidat suis-je proche ? en entier'],
   ['🏛️', 'Institutions et glossaire', 'Schéma « Qui fait quoi ? » · Institutions et Économie'],
-  ['📊', 'Chiffres clés', 'Intentions de vote : le dernier sondage'],
   ['🎨', 'Apparence', 'Couleur du site : classique, or, violet ou vert (Réglages)'],
 ];
 const premFeatsHtml = () => `<ul class="prem-feats" aria-label="Fonctionnalités débloquées">${PREM_FEATS().map(([ic, t, d]) => `<li><span class="pf-ic" aria-hidden="true">${ic}</span><span class="pf-txt"><strong>${t}</strong><small>${d}</small></span><span class="pf-ok" aria-hidden="true">✓</span></li>`).join('')}</ul>`;
