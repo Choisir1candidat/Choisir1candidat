@@ -1590,6 +1590,12 @@ function matchScores(statements) {
     return { c, n, pct: wsum ? Math.round(100 * sum / wsum) : null };
   }).sort((a, b) => (b.n >= 3) - (a.n >= 3) || (b.pct ?? -1) - (a.pct ?? -1));
 }
+// Source d'une position du questionnaire, quand elle est connue (statements[].sources[candidat], ajoutées le 19/12/2026).
+function matchSrc(s, c) {
+  const x = (s.sources || {})[c.id]; if (!x || !/^https:\/\//.test(x.url || '')) return '';
+  const d = srcDate(x);
+  return `<br><span class="muted tiny">Source : <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.src)}</a>${d ? ', ' + esc(d) : ''}${/2022/.test(x.t || '') ? ' · programme 2022' : ''}</span>`;
+}
 function viewMatch(theme) {
   const express = theme === 'express';
   if (!PREMIUM && !express) { $view.innerHTML = `<h1>🧭 De quel candidat suis-je proche ?</h1>${premiumLock('Questionnaire réservé aux membres premium')}<p style="margin-top:14px"><a class="btn big" href="#/match/express">Faire le test express gratuit (${expressList().length} questions) →</a></p>`; return; }
@@ -1622,7 +1628,7 @@ function viewMatch(theme) {
         <span class="muted small"> · ${esc(c.party)}</span>${n >= 3 ? `<div class="bar"><div style="width:${pct}%"></div></div>` : ''}</span>
         <span class="match-pct">${n >= 3 ? pct + ' %' : '<span class="muted small">données insuffisantes</span>'}</span></summary>
         <div class="small" style="padding:6px 0 10px 52px">${list.filter((s) => S.matchAnswers[s.id] !== undefined && S.matchAnswers[s.id] !== null).map((s) => `<div style="margin:4px 0">« ${esc(s.text)} »<br>
-          <span class="muted">Toi : ${lbl(S.matchAnswers[s.id])} · ${esc(c.name.split(' ').slice(-1)[0])} : ${s.stances[c.id] === undefined ? 'position inconnue' : lbl(s.stances[c.id])}</span></div>`).join('')}
+          <span class="muted">Toi : ${lbl(S.matchAnswers[s.id])} · ${esc(c.name.split(' ').slice(-1)[0])} : ${s.stances[c.id] === undefined ? 'position inconnue' : lbl(s.stances[c.id])}</span>${matchSrc(s, c)}</div>`).join('')}
           <p class="muted">Comparé sur ${n} affirmation(s).</p></div></details>`).join('')}</div>
       <div class="card small muted">⚠️ Résultat indicatif : les positions des candidats sont <strong>estimées</strong> d'après leurs déclarations et programmes connus, et seront précisées au fil des publications. Ce n'est pas une consigne de vote : la crédibilité, l'équipe et la capacité à gouverner comptent aussi. Sur « Tous les thèmes », tu peux donner plus d'importance aux thèmes qui comptent pour toi.</div>
       ${express ? `<div class="card accent ex-share"><div><strong>Et tes proches, ils seraient proches de qui ?</strong><span class="muted small">Le lien partagé ne dit pas ton résultat : chacun fait son propre test.</span></div>

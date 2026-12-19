@@ -64,7 +64,8 @@ session (outil add_repo) et lire son CLAUDE.md avant tout travail important.
   (glossary.js › diagrams), images de certains mots (img/credit). `nolink` : mots trop courants exclus des liens automatiques.
   Catégories : GL_CATS (Candidats et Méthode retirées, GL_MOVE). Verrouillées sans premium : Institutions et Économie.
 - **Questionnaires** `#/quiz` : De quel candidat suis-je proche ? (complet verrouillé sans premium ; **test express gratuit** `#/match/express` depuis le 19/12/2026 :
-  une affirmation par thème, expressList choisit celle qui couvre le plus de candidats en lice puis les sépare le plus ; bouton « Partager le test » sans le résultat, shareExpress) · Révision (répétition espacée, ne jamais
+  une affirmation par thème, expressList choisit celle qui couvre le plus de candidats en lice puis les sépare le plus ; bouton « Partager le test » sans le résultat, shareExpress). Positions du questionnaire : `candidates.statements[].stances` ; depuis le 19/12/2026,
+  chaque position ajoutée a sa source dans `statements[].sources[candidat]` = `{ t, src, url, date | seen }`, affichée sous la réponse (matchSrc). Batho : aucune position sourcée trouvée (site officiel sans mesures précises le 19/12/2026) · Révision (répétition espacée, ne jamais
   écrire « Anki ») · Défi chrono. Clavier A/Z/E et Espace.
 - **Liste Premium** (PREM_FEATS, cadre « Accès premium » de Mon compte, sans liens) : tout ce que débloque le premium, en 6 catégories ; à tenir à jour si un nouveau verrou est ajouté.
 - Contact `#/contact` (table Supabase contact_messages), Mon compte `#/account`, Réglages `#/settings`.

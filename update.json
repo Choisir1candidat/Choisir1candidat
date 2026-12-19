@@ -988,7 +988,23 @@
      "retailleau": -2,
      "lisnard": -2,
      "lepen": 0,
-     "zemmour": -2
+     "zemmour": -2,
+     "villepin": 1,
+     "polony": 1
+    },
+    "sources": {
+     "villepin": {
+      "t": "Présidentielle 2027 : Dominique Villepin veut une « nouvelle abolition des privilèges » et un « big bang » fiscal",
+      "src": "LCP",
+      "url": "https://lcp.fr/actualites/presidentielle-2027-dominique-villepin-veut-une-nouvelle-abolition-des-privileges-et-un",
+      "date": "2026-08-28"
+     },
+     "polony": {
+      "t": "15 mesures pour changer la France",
+      "src": "Natacha Polony 2027 (site officiel)",
+      "url": "https://www.npolony.fr/projet/mesures",
+      "date": "2026-12"
+     }
     }
    },
    {
@@ -1007,7 +1023,44 @@
      "retailleau": 2,
      "lisnard": 2,
      "lepen": 0,
-     "zemmour": 1
+     "zemmour": 1,
+     "villepin": 2,
+     "riner": 1,
+     "asselineau": 1,
+     "dupontaignan": 2,
+     "polony": 1
+    },
+    "sources": {
+     "villepin": {
+      "t": "Présidentielle 2027 : Dominique Villepin veut une « nouvelle abolition des privilèges » et un « big bang » fiscal",
+      "src": "LCP",
+      "url": "https://lcp.fr/actualites/presidentielle-2027-dominique-villepin-veut-une-nouvelle-abolition-des-privileges-et-un",
+      "date": "2026-08-28"
+     },
+     "riner": {
+      "t": "Retraites, salaires, sécurité : que propose Teddy Riner pour la présidentielle ?",
+      "src": "LCP",
+      "url": "https://lcp.fr/actualites/retraites-salaires-securite-que-propose-teddy-riner-pour-la-presidentielle-444935",
+      "date": "2026-11-10"
+     },
+     "asselineau": {
+      "t": "Programme de l’UPR (programme 2022, le programme 2027 n’est pas encore publié)",
+      "src": "UPR (site officiel)",
+      "url": "https://upr.fr/notre-programme/programme-2022",
+      "seen": "2026-12-19"
+     },
+     "dupontaignan": {
+      "t": "Économie et finances (projet)",
+      "src": "Debout la France (site officiel)",
+      "url": "https://www.debout-la-france.fr/projet/economie-travail/",
+      "seen": "2026-12-19"
+     },
+     "polony": {
+      "t": "15 mesures pour changer la France",
+      "src": "Natacha Polony 2027 (site officiel)",
+      "url": "https://www.npolony.fr/projet/mesures",
+      "date": "2026-12"
+     }
     }
    },
    {
@@ -1026,7 +1079,37 @@
      "retailleau": 2,
      "lisnard": 2,
      "lepen": 1,
-     "zemmour": 2
+     "zemmour": 2,
+     "riner": 1,
+     "asselineau": 1,
+     "dupontaignan": 2,
+     "polony": 1
+    },
+    "sources": {
+     "riner": {
+      "t": "Retraites, salaires, sécurité : que propose Teddy Riner pour la présidentielle ?",
+      "src": "LCP",
+      "url": "https://lcp.fr/actualites/retraites-salaires-securite-que-propose-teddy-riner-pour-la-presidentielle-444935",
+      "date": "2026-11-10"
+     },
+     "asselineau": {
+      "t": "Programme de l’UPR (programme 2022, le programme 2027 n’est pas encore publié)",
+      "src": "UPR (site officiel)",
+      "url": "https://upr.fr/notre-programme/programme-2022",
+      "seen": "2026-12-19"
+     },
+     "dupontaignan": {
+      "t": "Économie et finances (projet)",
+      "src": "Debout la France (site officiel)",
+      "url": "https://www.debout-la-france.fr/projet/economie-travail/",
+      "seen": "2026-12-19"
+     },
+     "polony": {
+      "t": "15 mesures pour changer la France",
+      "src": "Natacha Polony 2027 (site officiel)",
+      "url": "https://www.npolony.fr/projet/mesures",
+      "date": "2026-12"
+     }
     }
    },
    {
@@ -1043,7 +1126,23 @@
      "attal": -1,
      "philippe": -1,
      "retailleau": -1,
-     "lisnard": -2
+     "lisnard": -2,
+     "dupontaignan": 2,
+     "polony": 2
+    },
+    "sources": {
+     "dupontaignan": {
+      "t": "Économie et finances (projet)",
+      "src": "Debout la France (site officiel)",
+      "url": "https://www.debout-la-france.fr/projet/economie-travail/",
+      "seen": "2026-12-19"
+     },
+     "polony": {
+      "t": "Le projet",
+      "src": "Natacha Polony 2027 (site officiel)",
+      "url": "https://www.npolony.fr/projet",
+      "seen": "2026-12-19"
+     }
     }
    },
    {
@@ -1061,7 +1160,30 @@
      "retailleau": -2,
      "lisnard": -2,
      "lepen": -2,
-     "zemmour": -2
+     "zemmour": -2,
+     "villepin": 1,
+     "dupontaignan": -2,
+     "polony": 2
+    },
+    "sources": {
+     "villepin": {
+      "t": "Présidentielle 2027 : Dominique Villepin veut une « nouvelle abolition des privilèges » et un « big bang » fiscal",
+      "src": "LCP",
+      "url": "https://lcp.fr/actualites/presidentielle-2027-dominique-villepin-veut-une-nouvelle-abolition-des-privileges-et-un",
+      "date": "2026-08-28"
+     },
+     "dupontaignan": {
+      "t": "Économie et finances (projet)",
+      "src": "Debout la France (site officiel)",
+      "url": "https://www.debout-la-france.fr/projet/economie-travail/",
+      "seen": "2026-12-19"
+     },
+     "polony": {
+      "t": "15 mesures pour changer la France",
+      "src": "Natacha Polony 2027 (site officiel)",
+      "url": "https://www.npolony.fr/projet/mesures",
+      "date": "2026-12"
+     }
     }
    },
    {
@@ -1081,7 +1203,16 @@
      "retailleau": -2,
      "lisnard": -2,
      "lepen": 0,
-     "zemmour": -2
+     "zemmour": -2,
+     "dupontaignan": -1
+    },
+    "sources": {
+     "dupontaignan": {
+      "t": "Économie et finances (projet)",
+      "src": "Debout la France (site officiel)",
+      "url": "https://www.debout-la-france.fr/projet/economie-travail/",
+      "seen": "2026-12-19"
+     }
     }
    },
    {
@@ -1100,7 +1231,16 @@
      "retailleau": 2,
      "lisnard": 2,
      "lepen": -2,
-     "zemmour": 1
+     "zemmour": 1,
+     "dupontaignan": -2
+    },
+    "sources": {
+     "dupontaignan": {
+      "t": "Économie et finances (projet)",
+      "src": "Debout la France (site officiel)",
+      "url": "https://www.debout-la-france.fr/projet/economie-travail/",
+      "seen": "2026-12-19"
+     }
     }
    },
    {
@@ -1119,7 +1259,23 @@
      "retailleau": -1,
      "lisnard": -2,
      "lepen": -1,
-     "zemmour": -1
+     "zemmour": -1,
+     "asselineau": 2,
+     "dupontaignan": 1
+    },
+    "sources": {
+     "asselineau": {
+      "t": "Programme de l’UPR (programme 2022, le programme 2027 n’est pas encore publié)",
+      "src": "UPR (site officiel)",
+      "url": "https://upr.fr/notre-programme/programme-2022",
+      "seen": "2026-12-19"
+     },
+     "dupontaignan": {
+      "t": "Économie et finances (projet)",
+      "src": "Debout la France (site officiel)",
+      "url": "https://www.debout-la-france.fr/projet/economie-travail/",
+      "seen": "2026-12-19"
+     }
     }
    },
    {
@@ -1137,7 +1293,16 @@
      "philippe": 2,
      "retailleau": 2,
      "lisnard": 2,
-     "zemmour": 2
+     "zemmour": 2,
+     "asselineau": 1
+    },
+    "sources": {
+     "asselineau": {
+      "t": "Programme de l’UPR (programme 2022, le programme 2027 n’est pas encore publié)",
+      "src": "UPR (site officiel)",
+      "url": "https://upr.fr/notre-programme/programme-2022",
+      "seen": "2026-12-19"
+     }
     }
    },
    {
@@ -1154,7 +1319,23 @@
      "philippe": 2,
      "retailleau": 1,
      "lisnard": 2,
-     "lepen": -1
+     "lepen": -1,
+     "riner": 1,
+     "dupontaignan": 1
+    },
+    "sources": {
+     "riner": {
+      "t": "Retraites, salaires, sécurité : que propose Teddy Riner pour la présidentielle ?",
+      "src": "LCP",
+      "url": "https://lcp.fr/actualites/retraites-salaires-securite-que-propose-teddy-riner-pour-la-presidentielle-444935",
+      "date": "2026-11-10"
+     },
+     "dupontaignan": {
+      "t": "Économie et finances (projet)",
+      "src": "Debout la France (site officiel)",
+      "url": "https://www.debout-la-france.fr/projet/economie-travail/",
+      "seen": "2026-12-19"
+     }
     }
    },
    {
@@ -1172,7 +1353,23 @@
      "attal": -1,
      "retailleau": 2,
      "lepen": 2,
-     "zemmour": 2
+     "zemmour": 2,
+     "asselineau": 1,
+     "dupontaignan": 1
+    },
+    "sources": {
+     "asselineau": {
+      "t": "Programme de l’UPR (programme 2022, le programme 2027 n’est pas encore publié)",
+      "src": "UPR (site officiel)",
+      "url": "https://upr.fr/notre-programme/programme-2022",
+      "seen": "2026-12-19"
+     },
+     "dupontaignan": {
+      "t": "Immigration et assimilation (projet)",
+      "src": "Debout la France (site officiel)",
+      "url": "https://www.debout-la-france.fr/projet/immigration-et-assimilation/",
+      "seen": "2026-12-19"
+     }
     }
    },
    {
@@ -1192,7 +1389,16 @@
      "villepin": -2,
      "retailleau": -1,
      "lepen": 2,
-     "zemmour": 2
+     "zemmour": 2,
+     "dupontaignan": 1
+    },
+    "sources": {
+     "dupontaignan": {
+      "t": "Immigration et assimilation (projet)",
+      "src": "Debout la France (site officiel)",
+      "url": "https://www.debout-la-france.fr/projet/immigration-et-assimilation/",
+      "seen": "2026-12-19"
+     }
     }
    },
    {
@@ -1210,7 +1416,16 @@
      "retailleau": -2,
      "lisnard": -2,
      "lepen": -2,
-     "zemmour": -2
+     "zemmour": -2,
+     "dupontaignan": -2
+    },
+    "sources": {
+     "dupontaignan": {
+      "t": "Immigration et assimilation (projet)",
+      "src": "Debout la France (site officiel)",
+      "url": "https://www.debout-la-france.fr/projet/immigration-et-assimilation/",
+      "seen": "2026-12-19"
+     }
     }
    },
    {
@@ -1229,7 +1444,16 @@
      "philippe": -1,
      "retailleau": 1,
      "lepen": 2,
-     "zemmour": 2
+     "zemmour": 2,
+     "dupontaignan": 2
+    },
+    "sources": {
+     "dupontaignan": {
+      "t": "Immigration et assimilation (projet)",
+      "src": "Debout la France (site officiel)",
+      "url": "https://www.debout-la-france.fr/projet/immigration-et-assimilation/",
+      "seen": "2026-12-19"
+     }
     }
    },
    {
@@ -1241,7 +1465,16 @@
      "philippe": 2,
      "retailleau": 2,
      "lepen": 2,
-     "zemmour": 2
+     "zemmour": 2,
+     "dupontaignan": 1
+    },
+    "sources": {
+     "dupontaignan": {
+      "t": "Immigration et assimilation (projet)",
+      "src": "Debout la France (site officiel)",
+      "url": "https://www.debout-la-france.fr/projet/immigration-et-assimilation/",
+      "seen": "2026-12-19"
+     }
     }
    },
    {
@@ -1255,7 +1488,23 @@
      "glucksmann": -1,
      "retailleau": 2,
      "lepen": 2,
-     "zemmour": 2
+     "zemmour": 2,
+     "asselineau": 2,
+     "polony": 2
+    },
+    "sources": {
+     "asselineau": {
+      "t": "Programme de l’UPR (programme 2022, le programme 2027 n’est pas encore publié)",
+      "src": "UPR (site officiel)",
+      "url": "https://upr.fr/notre-programme/programme-2022",
+      "seen": "2026-12-19"
+     },
+     "polony": {
+      "t": "15 mesures pour changer la France",
+      "src": "Natacha Polony 2027 (site officiel)",
+      "url": "https://www.npolony.fr/projet/mesures",
+      "date": "2026-12"
+     }
     }
    },
    {
@@ -1283,7 +1532,16 @@
      "philippe": 1,
      "retailleau": 2,
      "lepen": 2,
-     "zemmour": 2
+     "zemmour": 2,
+     "dupontaignan": 2
+    },
+    "sources": {
+     "dupontaignan": {
+      "t": "Économie et finances (projet)",
+      "src": "Debout la France (site officiel)",
+      "url": "https://www.debout-la-france.fr/projet/economie-travail/",
+      "seen": "2026-12-19"
+     }
     }
    },
    {
@@ -1299,7 +1557,16 @@
      "attal": -1,
      "retailleau": -2,
      "lepen": -1,
-     "zemmour": -2
+     "zemmour": -2,
+     "polony": -1
+    },
+    "sources": {
+     "polony": {
+      "t": "15 mesures pour changer la France",
+      "src": "Natacha Polony 2027 (site officiel)",
+      "url": "https://www.npolony.fr/projet/mesures",
+      "date": "2026-12"
+     }
     }
    },
    {
@@ -1363,7 +1630,16 @@
      "retailleau": 2,
      "lisnard": 2,
      "lepen": 2,
-     "zemmour": 2
+     "zemmour": 2,
+     "dupontaignan": 2
+    },
+    "sources": {
+     "dupontaignan": {
+      "t": "Économie et finances (projet)",
+      "src": "Debout la France (site officiel)",
+      "url": "https://www.debout-la-france.fr/projet/economie-travail/",
+      "seen": "2026-12-19"
+     }
     }
    },
    {
@@ -1391,7 +1667,16 @@
      "glucksmann": 1,
      "retailleau": -2,
      "lepen": -2,
-     "zemmour": -2
+     "zemmour": -2,
+     "dupontaignan": -2
+    },
+    "sources": {
+     "dupontaignan": {
+      "t": "Affaires européennes (projet)",
+      "src": "Debout la France (site officiel)",
+      "url": "https://www.debout-la-france.fr/projet/affaires-europeennes/",
+      "seen": "2026-12-19"
+     }
     }
    },
    {
@@ -1428,7 +1713,23 @@
      "villepin": 1,
      "retailleau": -1,
      "lepen": -2,
-     "zemmour": -2
+     "zemmour": -2,
+     "asselineau": -2,
+     "dupontaignan": -2
+    },
+    "sources": {
+     "asselineau": {
+      "t": "Programme de l’UPR (programme 2022, le programme 2027 n’est pas encore publié)",
+      "src": "UPR (site officiel)",
+      "url": "https://upr.fr/notre-programme/programme-2022",
+      "seen": "2026-12-19"
+     },
+     "dupontaignan": {
+      "t": "Affaires européennes (projet)",
+      "src": "Debout la France (site officiel)",
+      "url": "https://www.debout-la-france.fr/projet/affaires-europeennes/",
+      "seen": "2026-12-19"
+     }
     }
    },
    {
@@ -1444,7 +1745,23 @@
      "philippe": -2,
      "retailleau": 1,
      "lepen": 2,
-     "zemmour": 2
+     "zemmour": 2,
+     "asselineau": 2,
+     "dupontaignan": 2
+    },
+    "sources": {
+     "asselineau": {
+      "t": "Programme de l’UPR (programme 2022, le programme 2027 n’est pas encore publié)",
+      "src": "UPR (site officiel)",
+      "url": "https://upr.fr/notre-programme/programme-2022",
+      "seen": "2026-12-19"
+     },
+     "dupontaignan": {
+      "t": "Affaires européennes (projet)",
+      "src": "Debout la France (site officiel)",
+      "url": "https://www.debout-la-france.fr/projet/affaires-europeennes/",
+      "seen": "2026-12-19"
+     }
     }
    },
    {
@@ -1460,7 +1777,16 @@
      "attal": 1,
      "retailleau": 2,
      "lepen": 2,
-     "zemmour": 2
+     "zemmour": 2,
+     "dupontaignan": 2
+    },
+    "sources": {
+     "dupontaignan": {
+      "t": "Affaires européennes (projet)",
+      "src": "Debout la France (site officiel)",
+      "url": "https://www.debout-la-france.fr/projet/affaires-europeennes/",
+      "seen": "2026-12-19"
+     }
     }
    },
    {
@@ -1478,7 +1804,16 @@
      "philippe": 2,
      "retailleau": 2,
      "lepen": -1,
-     "zemmour": -1
+     "zemmour": -1,
+     "dupontaignan": -2
+    },
+    "sources": {
+     "dupontaignan": {
+      "t": "Économie et finances (projet)",
+      "src": "Debout la France (site officiel)",
+      "url": "https://www.debout-la-france.fr/projet/economie-travail/",
+      "seen": "2026-12-19"
+     }
     }
    },
    {
@@ -1494,7 +1829,16 @@
      "philippe": -2,
      "retailleau": -2,
      "lepen": 1,
-     "zemmour": 1
+     "zemmour": 1,
+     "asselineau": 2
+    },
+    "sources": {
+     "asselineau": {
+      "t": "Programme de l’UPR (programme 2022, le programme 2027 n’est pas encore publié)",
+      "src": "UPR (site officiel)",
+      "url": "https://upr.fr/notre-programme/programme-2022",
+      "seen": "2026-12-19"
+     }
     }
    },
    {
@@ -1510,7 +1854,23 @@
      "philippe": 2,
      "retailleau": 2,
      "lepen": 1,
-     "zemmour": 2
+     "zemmour": 2,
+     "asselineau": 2,
+     "dupontaignan": 1
+    },
+    "sources": {
+     "asselineau": {
+      "t": "Programme de l’UPR (programme 2022, le programme 2027 n’est pas encore publié)",
+      "src": "UPR (site officiel)",
+      "url": "https://upr.fr/notre-programme/programme-2022",
+      "seen": "2026-12-19"
+     },
+     "dupontaignan": {
+      "t": "Économie et finances (projet)",
+      "src": "Debout la France (site officiel)",
+      "url": "https://www.debout-la-france.fr/projet/economie-travail/",
+      "seen": "2026-12-19"
+     }
     }
    },
    {
@@ -1537,7 +1897,16 @@
      "tondelier": 2,
      "glucksmann": 2,
      "retailleau": -2,
-     "lepen": 2
+     "lepen": 2,
+     "asselineau": 1
+    },
+    "sources": {
+     "asselineau": {
+      "t": "Programme de l’UPR (programme 2022, le programme 2027 n’est pas encore publié)",
+      "src": "UPR (site officiel)",
+      "url": "https://upr.fr/notre-programme/programme-2022",
+      "seen": "2026-12-19"
+     }
     }
    },
    {
@@ -1551,7 +1920,23 @@
      "attal": -2,
      "philippe": -2,
      "retailleau": -1,
-     "lepen": 2
+     "lepen": 2,
+     "asselineau": 2,
+     "polony": 2
+    },
+    "sources": {
+     "asselineau": {
+      "t": "Programme de l’UPR (programme 2022, le programme 2027 n’est pas encore publié)",
+      "src": "UPR (site officiel)",
+      "url": "https://upr.fr/notre-programme/programme-2022",
+      "seen": "2026-12-19"
+     },
+     "polony": {
+      "t": "15 mesures pour changer la France",
+      "src": "Natacha Polony 2027 (site officiel)",
+      "url": "https://www.npolony.fr/projet/mesures",
+      "date": "2026-12"
+     }
     }
    },
    {
@@ -1568,7 +1953,7 @@
     }
    }
   ],
-  "statementsNote": "Positions estimées d'après les déclarations publiques et programmes connus au 29 novembre 2026, non validées par les candidats ; mises à jour au fil des publications. Une case vide signifie que la position n'est pas connue avec assez de certitude.",
+  "statementsNote": "Positions estimées d'après les déclarations publiques et programmes connus au 29 novembre 2026, non validées par les candidats ; mises à jour au fil des publications. Le 19 décembre 2026, positions ajoutées pour Asselineau (programme 2022 de l’UPR, celui de 2027 n’étant pas publié), Dupont-Aignan, Polony, Riner et Villepin, d’après leur site officiel ou LCP : la source est indiquée sous chaque réponse. Une case vide signifie que la position n'est pas connue avec assez de certitude.",
   "others": [
    {
     "name": "Augustin Billetdoux",
