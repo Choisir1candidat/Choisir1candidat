@@ -68,10 +68,10 @@ session (outil add_repo) et lire son CLAUDE.md avant tout travail important.
   chaque position ajoutée a sa source dans `statements[].sources[candidat]` = `{ t, src, url, date | seen }`, affichée sous la réponse (matchSrc). Batho : aucune position sourcée trouvée (site officiel sans mesures précises le 19/12/2026) · Révision (répétition espacée, ne jamais
   écrire « Anki ») · Défi chrono. Clavier A/Z/E et Espace.
 - **Liste Premium** (PREM_FEATS, cadre « Accès premium » de Mon compte, sans liens) : tout ce que débloque le premium, en 6 catégories ; à tenir à jour si un nouveau verrou est ajouté.
-- **Réseaux sociaux (19/12/2026)** : YouTube, TikTok, Instagram (@choisir1candidat). Boutons ronds aux couleurs des réseaux `.sb-social` (« Suis-nous »)
-  dans l'espace vide du menu de gauche (index.html, entre Questionnaires et Mon compte ; recopié dans les pages statiques avec le menu). Jamais dans le bandeau
-  du haut (l'utilisateur trouve ça moche). Sur téléphone : ligne en bas d'Aujourd'hui (sbs-foot) et carte « Suivre le site » de Contact (sbs-big). SOCIAL_URLS
-  dans pages_seo.py pour le `sameAs` du JSON-LD.
+- **Réseaux sociaux (19/12/2026)** : YouTube, TikTok, Instagram (@choisir1candidat). Logos en couleur seuls (sans fond, sans texte) `.sb-social`, en bas du menu
+  sous « Soutenir le site » (index.html `.side-foot` ; pages_seo.py : SOCIAL, à changer avec index.html). Goûts de l'utilisateur : jamais dans le bandeau du haut,
+  jamais au milieu des catégories du menu, pas de « Suis-nous », pas de ronds de couleur. Téléphone : en bas d'Aujourd'hui (sbs-foot) et carte « Suivre le site »
+  de Contact (sbs-big) ; copies avec l'id du dégradé Instagram renommé (igGc, igGf). SOCIAL_URLS pour le `sameAs` du JSON-LD.
 - Contact `#/contact` (table Supabase contact_messages), Mon compte `#/account`, Réglages `#/settings`.
 - En-tête commun des pages : h1 = nom du menu + ligne grise `.page-lead` (ⓘ …).
 

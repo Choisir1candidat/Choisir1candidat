@@ -3322,27 +3322,21 @@ li.gd-tl-top .gd-tl-b strong { font-size: 20px; letter-spacing: -.01em; }
 .ex-share { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .ex-share > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 260px; }
 
-/* Réseaux sociaux (19/12/2026) : boutons ronds aux couleurs de chaque réseau, dans l'espace vide du menu de gauche (entre Questionnaires et
-   Mon compte) ; sur téléphone (menu en ligne), une ligne « Suis-nous » en bas d'Aujourd'hui (sbs-foot) ; en grand dans la page Contact (sbs-big). */
-#nav .sb-social { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: auto 0; padding: 14px 6px; }
-#nav .sbs-label { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
-.sbs-row { display: flex; gap: 10px; justify-content: center; }
-#nav .sb-social a.sbs, .sb-social a.sbs { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 40px; height: 40px; padding: 0; margin: 0;
-  border-radius: 50%; color: #fff; text-decoration: none; box-shadow: 0 2px 6px rgba(0,0,0,.18); transition: transform .18s cubic-bezier(.3,1.6,.5,1), box-shadow .18s; }
-.sbs svg { width: 22px; height: 22px; flex: none; }
-.sb-social a.sbs:hover, .sb-social a.sbs:focus-visible { transform: translateY(-2px) scale(1.08); box-shadow: 0 6px 14px rgba(0,0,0,.25); }
-.sb-social a.sbs-yt { background: #ff0033; }
-.sb-social a.sbs-tt { background: #111; }
-.sb-social a.sbs-ig { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%); }
+/* Réseaux sociaux (19/12/2026) : logos en couleur, sans fond ni texte, en bas du menu (sous « Soutenir le site », hors des catégories) ;
+   sur téléphone, en bas d'Aujourd'hui (sbs-foot) ; en grand avec leur nom dans la page Contact (sbs-big). */
+.sb-social { display: flex; align-items: center; gap: 16px; padding: 12px 6px 6px; }
+.sb-social a.sbs { display: inline-flex; align-items: center; justify-content: center; gap: 10px; color: var(--ink, #1d1d1f); text-decoration: none;
+  opacity: .92; transition: transform .18s cubic-bezier(.3,1.6,.5,1), opacity .18s; }
+.sbs svg { width: 26px; height: 26px; flex: none; }
+.sb-social a.sbs:hover, .sb-social a.sbs:focus-visible { opacity: 1; transform: translateY(-2px) scale(1.1); }
 @media (prefers-reduced-motion: reduce) { .sb-social a.sbs { transition: none; } .sb-social a.sbs:hover { transform: none; } }
-@media (min-width: 761px) and (max-height: 700px) { #nav .sb-social { padding: 6px; gap: 6px; } #nav .sbs-label { display: none; } #nav .sb-social a.sbs { width: 34px; height: 34px; } }
-@media (max-width: 760px) { #nav .sb-social { display: none; } }
 .sbs-foot { display: none; }
-@media (max-width: 760px) { .sbs-foot { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 22px 0 6px; } .sbs-foot .sbs-label { font-size: 13px; font-weight: 700; color: var(--muted); } }
-.sb-social.sbs-big { display: flex; flex-direction: column; align-items: flex-start; margin-top: 10px; }
-.sbs-big .sbs-label { display: none; }
-.sbs-big .sbs-row { flex-wrap: wrap; justify-content: flex-start; }
-.sb-social.sbs-big a.sbs { width: auto; height: 42px; padding: 0 18px 0 12px; border-radius: 999px; font-size: 15px; font-weight: 700; }
+@media (max-width: 760px) { .sb-social.sbs-foot { display: flex; justify-content: center; gap: 28px; margin: 24px 0 8px; } .sbs-foot svg { width: 30px; height: 30px; } }
+.sb-social.sbs-big { flex-wrap: wrap; gap: 10px; padding: 0; margin-top: 12px; }
+.sb-social.sbs-big a.sbs { height: 44px; padding: 0 18px 0 14px; border: 1px solid var(--card-line, #d8e1ee); border-radius: 12px; background: var(--panel, #fff);
+  font-size: 15px; font-weight: 600; opacity: 1; }
+.sb-social.sbs-big a.sbs:hover { transform: translateY(-1px); border-color: var(--accent); }
+.sbs-big svg { width: 22px; height: 22px; }
 .sbs-big .sbs::after { content: attr(aria-label); }
 .contact-social { margin-top: 16px; }
 .contact-social h2 { margin: 0 0 4px; }

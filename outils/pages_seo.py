@@ -21,7 +21,7 @@ def iso_dt(d):
     """Date avec heure et fuseau, exigée par Google pour les pages de profil (ProfilePage)."""
     d = str(d or TODAY)
     return d if "T" in d else d[:10] + "T00:00:00+01:00"
-CSS_V = "202612192100"
+CSS_V = "202612192200"
 
 
 def P(*parts):
@@ -283,6 +283,7 @@ def shell_wrap(r, shell, body):
 
 
 # Réseaux sociaux (19/12/2026) : les boutons sont dans le menu d'index.html, recopié dans chaque page par shell_nav ; adresses pour le JSON-LD ; icônes dessinées en SVG (la CSP n'autorise pas les images externes).
+SOCIAL = "<div class=\"sb-social\" aria-label=\"Choisir 1 candidat sur les réseaux sociaux\"><a class=\"sbs sbs-yt\" href=\"https://www.youtube.com/@choisir1candidat\" target=\"_blank\" rel=\"noopener me\" title=\"Chaîne YouTube\" aria-label=\"YouTube\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"1.5\" y=\"5\" width=\"21\" height=\"14\" rx=\"4.5\" fill=\"#ff0033\"/><path d=\"M10 9.2v5.6l4.9-2.8z\" fill=\"#fff\"/></svg></a><a class=\"sbs sbs-tt\" href=\"https://www.tiktok.com/@choisir1candidat\" target=\"_blank\" rel=\"noopener me\" title=\"TikTok\" aria-label=\"TikTok\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14.2 4h2.6c.2 1.7 1.4 3 3.2 3.2v2.6c-1.2 0-2.3-.4-3.2-.9v5.6a5 5 0 1 1-5-5v2.7a2.3 2.3 0 1 0 2.4 2.3z\" fill=\"#25f4ee\" transform=\"translate(-.9 -.7)\"/><path d=\"M14.2 4h2.6c.2 1.7 1.4 3 3.2 3.2v2.6c-1.2 0-2.3-.4-3.2-.9v5.6a5 5 0 1 1-5-5v2.7a2.3 2.3 0 1 0 2.4 2.3z\" fill=\"#fe2c55\" transform=\"translate(.9 .7)\"/><path d=\"M14.2 4h2.6c.2 1.7 1.4 3 3.2 3.2v2.6c-1.2 0-2.3-.4-3.2-.9v5.6a5 5 0 1 1-5-5v2.7a2.3 2.3 0 1 0 2.4 2.3z\" fill=\"#111\"/></svg></a><a class=\"sbs sbs-ig\" href=\"https://www.instagram.com/choisir1candidat/\" target=\"_blank\" rel=\"noopener me\" title=\"Instagram\" aria-label=\"Instagram\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><defs><linearGradient id=\"igG\" x1=\"0\" y1=\"1\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#feda75\"/><stop offset=\".35\" stop-color=\"#fa7e1e\"/><stop offset=\".62\" stop-color=\"#d62976\"/><stop offset=\"1\" stop-color=\"#4f5bd5\"/></linearGradient></defs><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"5.5\" fill=\"none\" stroke=\"url(#igG)\" stroke-width=\"2.2\"/><circle cx=\"12\" cy=\"12\" r=\"4.1\" fill=\"none\" stroke=\"url(#igG)\" stroke-width=\"2.2\"/><circle cx=\"17.2\" cy=\"6.8\" r=\"1.3\" fill=\"url(#igG)\"/></svg></a></div>"
 SOCIAL_URLS = ["https://www.youtube.com/@choisir1candidat", "https://www.tiktok.com/@choisir1candidat", "https://www.instagram.com/choisir1candidat/"]
 
 
@@ -313,7 +314,7 @@ def page(path, title, desc, body, og_type="article", jsonld=None, crumbs=None, n
     foot = (f'<hr>{nav(r)}<p class="small muted">© 2026 Choisir 1 candidat · <a href="{r}mentions-legales.html">Mentions légales</a> · '
             f'<a href="{r}confidentialite.html">Confidentialité</a> · <a href="{r}methodologie.html">Méthodologie</a> · <a href="{r}plan-du-site.html">Plan du site</a></p>')
     if shell:
-        side = (f'<aside class="sidebar"><div class="drag"></div>{shell_nav(r, shell[0])}<div class="side-foot"><div class="copy">© 2026 Choisir 1 candidat<br>'
+        side = (f'<aside class="sidebar"><div class="drag"></div>{shell_nav(r, shell[0])}<div class="side-foot">{SOCIAL}<div class="copy">© 2026 Choisir 1 candidat<br>'
                 f'<a href="{r}mentions-legales.html">Mentions légales</a> · <a href="{r}confidentialite.html">Confidentialité</a> · '
                 f'<a href="{r}methodologie.html">Méthodologie</a> · <a href="{r}plan-du-site.html">Plan du site</a></div></div></aside>')
         return (head + '<body class="spa static">' + BANNER.format(r=r) + '<div class="app">' + side
