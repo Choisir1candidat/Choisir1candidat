@@ -3304,3 +3304,13 @@ li.gd-tl-top .gd-tl-b strong { font-size: 20px; letter-spacing: -.01em; }
    donnait aux blocs leur largeur idéale au lieu de celle du cadre. Une seule colonne, sans retour à la ligne. */
 @media (max-width: 1050px) { .today-side .info-card { flex-wrap: nowrap; } .today-side .info-card > * { max-width: 100%; }
   .today-side .info-card > .info-poll .poll-rows { grid-template-columns: minmax(0, 1fr) !important; } .today-side .poll-row { min-width: 0; } }
+
+/* Téléphone et tablette (19/12/2026) : « Mon parcours » (bouton Commencer / Continuer) passe en premier, avant les Chiffres clés,
+   pour le visiteur qui arrive depuis TikTok ou Instagram ; « Ma progression » reste après les chiffres. */
+@media (max-width: 1050px) {
+  .today-grid { gap: 14px; }
+  .today-main { display: contents; }
+  .today-main > .today-h:first-child, .today-main > .day-wrap { order: -2; }
+  .today-side { order: -1; flex-direction: column; }
+  .today-side > .today-h { margin-bottom: 10px; }
+}

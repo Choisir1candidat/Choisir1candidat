@@ -48,7 +48,7 @@ session (outil add_repo) et lire son CLAUDE.md avant tout travail important.
 - **Accueil** `#/` : plein écran, écrit aussi dans index.html (section `data-static`, vitesse : titre visible avant les scripts ; viewHome le complète ;
   modifier les deux ensemble), petite image du livre `img/livre-mini.png` pour la carte et la barre ;, tampon « Présidentielle 2027 » animé (startHero, sons Web Audio après un clic), décor SVG
   (`img/elysee.svg` = `img/elysee-accueil.svg` hors `<style>`), du 1er déc. au 6 janv. Père Noël (runSanta) et carte du livre qui se retourne.
-- **Aujourd'hui** `#/today` : 🚀 Mon parcours (bandeau : Commencer / Continuer / « Fiche en cours » si une séance S.runs ou une fiche
+- **Aujourd'hui** `#/today` (sur téléphone et tablette ≤ 1050 px : Mon parcours d'abord, puis Chiffres clés, puis Ma progression — visiteurs venus de TikTok/Instagram) : 🚀 Mon parcours (bandeau : Commencer / Continuer / « Fiche en cours » si une séance S.runs ou une fiche
   S.reading est entamée / « Fiche suivante » en avance), 📈 Ma progression (jauge à 5 paliers régulièrement espacés, PALIERS /
   parcoursGauge, bulle au survol ; 8 tuiles parcoursStats qui remplissent le cadre), 📊 Chiffres clés (liens officiels ; intentions de vote (libres pour tous depuis le 19/12/2026)
   = POLL, remplacé par update.json › poll (tâche hebdomadaire du lundi : dernier sondage Ifop ou Ipsos) ou poll.json (réserve), le plus récent selon checkedAt). Source affichée et lien : uniquement la Commission des sondages (autorité indépendante), page des notices « 2027 - Présidentielle » (POLL_OFFICIAL), jamais un PDF ni le site d’un institut, bandeau livre, fil des 20 dernières actualités (update.json › news, aucun sondage).
