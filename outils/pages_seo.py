@@ -1478,6 +1478,64 @@ def build_historique():
 DATE_RX = r'"dateModified": "\d{4}-\d{2}-\d{2}(T[0-9:+-]+)?"'
 
 
+# ---------------------------------------------------------------- page des vidéos (lien de la bio TikTok / Instagram, 19/12/2026)
+# Une ligne par vidéo publiée : (n°, date de publication AAAA-MM-JJ, accroche de la vidéo, fiche « mX-YY » ou page guide « ….html »).
+# Ajouter chaque nouvelle vidéo ici puis relancer le programme. videos/videos.js (écrit à la main) cache les vidéos pas encore publiées (date future)
+# et met la plus récente en haut.
+VIDEOS = [
+    (1, "2026-12-15", "Tu as déménagé ? Ton inscription, elle, n’a pas bougé", "inscription-listes-electorales-2027.html"),
+    (2, "2026-12-16", "Ton vote compte comment ? Ça dépend de l’élection", "m1-09"),
+    (3, "2026-12-17", "Pourquoi on dit « citoyen » ? Merci 1789", "m2-01"),
+    (4, "2026-12-18", "Ta retraite, qui la paie vraiment ?", "m5-10"),
+    (5, "2026-12-19", "Parrainage : c’est quoi ?", "parrainages-presidentielle-2027.html"),
+    (6, "2026-12-20", "Le PIB, tu sais ce que c’est ? 3 questions", "m5-02"),
+    (7, "2026-12-21", "Gauche, droite : ça vient d’où ?", "m1-02"),
+    (8, "2026-12-22", "République, nation, citoyen… tu sais faire la différence ?", "m1-08"),
+    (10, "2026-12-23", "1814-1870 : la France hésite entre 5 régimes", "m2-02"),
+    (11, "2026-12-24", "Retraites : quelles options sont sur la table ?", "m5-11"),
+    (9, "2026-12-25", "Quiz de Noël : 3 questions, combien tu en as ?", "m1-06"),
+    (12, "2026-12-26", "Présidentielle : les règles du jeu", "m1-06"),
+    (13, "2026-12-27", "Le président peut tout ? Pas si simple…", "m3-01"),
+    (14, "2026-12-28", "Premier ministre : il sert à quoi ?", "m3-02"),
+    (15, "2026-12-29", "Assemblée, Sénat : qui fait quoi ?", "m3-03"),
+    (16, "2026-12-30", "Une loi adoptée sans vote ? Le 49.3", "m3-04"),
+    (17, "2026-12-31", "Qui vérifie les lois ?", "m3-05"),
+    (18, "2027-01-01", "Le peuple vote une loi ? Le référendum", "m3-07"),
+    (19, "2027-01-02", "Pourquoi la Ve République ?", "m2-05"),
+]
+
+VD_CSS = ("<style>.vd-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px} .vd-list li{margin:0}"
+          " .sv .vd-item{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--card-line,#d8e1ee);border-radius:14px;"
+          "background:var(--panel,#fff);color:inherit;text-decoration:none;transition:border-color .15s,background .15s}"
+          " .sv .vd-item:hover,.sv .vd-item:focus-visible{border-color:var(--accent);background:var(--card,#f3f7fd)}"
+          " .vd-n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:15px;"
+          "display:inline-flex;align-items:center;justify-content:center}"
+          " .vd-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px} .vd-txt strong{font-size:16px;line-height:1.3}"
+          " .vd-txt small{color:var(--muted);font-size:13.5px} .vd-go{flex:none;color:var(--accent);font-size:20px;font-weight:700}</style>")
+
+
+def build_videos():
+    path = "videos/index.html"
+    lessons = {l["id"]: l for l in LESSONS}
+    guides = dict(PRATIQUES + EXTRAS)
+    items = []
+    for n, d, hook, target in VIDEOS:
+        if target.endswith(".html"):
+            href, what = "../" + target, "Guide · " + guides[target]
+        else:
+            href, what = f"../fiches/{target}.html", f"Fiche {NUM[target]} · {plain(lessons[target]['title'])}"
+        items.append(f'<li data-from="{d}"><a class="vd-item" href="{href}"><span class="vd-n">{n}</span>'
+                     f'<span class="vd-txt"><strong>{esc(hook)}</strong><small>{esc(what)}</small></span><span class="vd-go" aria-hidden="true">→</span></a></li>')
+    b = ['<h1>Tu viens d’une vidéo ?</h1><p class="lead">Retrouve ici la fiche qui va avec : la vidéo la plus récente est en haut. '
+         'Chaque fiche se lit en 5 minutes, avec ses sources.</p>',
+         '<h2>Les vidéos et leur fiche</h2><ol class="vd-list">' + "".join(items) + '</ol>',
+         '<h2>Envie d’aller plus loin ?</h2><p>Une fiche courte et un quizz par jour, jusqu’au vote de 2027.</p>'
+         '<a class="btn big cta" href="../index.html#/today">Commencer le parcours →</a>'
+         '<script src="videos.js?v=1" defer></script>']
+    emit(path, page(path, "Les vidéos et leur fiche", "Retrouvez la fiche qui accompagne chaque vidéo de Choisir 1 candidat sur TikTok et Instagram.",
+                    "".join(b), og_type="website", noindex=True, extra_head=VD_CSS, shell=("program", "bleu", "lea", "Vidéos", True)), index=False)
+
+
 def build_llms():
     """llms.txt : résumé du site en Markdown pour les assistants (ChatGPT, Claude, Perplexity…), recalculé à chaque lancement."""
     L = ["# Choisir 1 candidat", "",
@@ -1548,6 +1606,7 @@ if __name__ == "__main__":
     build_comprendre()
     build_historique()
     build_plan()
+    build_videos()
     build_home()
     build_llms()
     write_all()

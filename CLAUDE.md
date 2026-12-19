@@ -162,6 +162,11 @@ paliers, demandée) ; pastille du compte : contour vert connecté, rouge déconn
   fiches/comprendre/plan = corail Léa, candidats/programmes = jaune Sacha, glossaire = violet Moussa, test = bleu Awa, méthodologie = nuit Fatima, sinon Voter).
   Le premier `<h1>` (avec la ligne grise juste avant et le chapeau `p.lead`) monte dans l'en-tête ; encarts coupés aux `<h2>` du premier niveau seulement (split_top_h2).
   Restent écrites à la main, sans cet habillage : mentions-legales.html, confidentialite.html, soutenir.html.
+## Page des vidéos (19/12/2026)
+- `videos/` (adresse à mettre dans la bio TikTok et Instagram : choisir1candidat.fr/videos/) : une ligne par vidéo publiée, qui mène à sa fiche
+  (page statique `fiches/…`) ou à un guide. Liste `VIDEOS` dans pages_seo.py (n°, date de publication, accroche, fiche) : **ajouter chaque nouvelle
+  vidéo** puis relancer le programme. `videos/videos.js` (écrit à la main) cache les vidéos à venir et met la plus récente en haut. Page en noindex, hors sitemap.
+
 ## Plus de page d'accueil (16/12/2026, demande de l'utilisateur : promo en double et trop de liens)
 - L'adresse du site (`#/` ou sans `#`) ouvre directement « Aujourd'hui » (route() : nav = name || 'today'). viewHome supprimée ; le tampon, le Père Noël et la carte du livre animée ne s'affichent plus (fonctions startHero, runSanta… restées dans app.js mais inutilisées).
 - index.html : seul le bloc `<!-- home-seo -->` (liens lisibles par Google, écrit par pages_seo.py) reste dans #view avant le chargement des scripts ; « Aujourd'hui » le remplace.
