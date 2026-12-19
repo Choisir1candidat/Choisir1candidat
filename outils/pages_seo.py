@@ -21,7 +21,7 @@ def iso_dt(d):
     """Date avec heure et fuseau, exigée par Google pour les pages de profil (ProfilePage)."""
     d = str(d or TODAY)
     return d if "T" in d else d[:10] + "T00:00:00+01:00"
-CSS_V = "202612191900"
+CSS_V = "202612192020"
 
 
 def P(*parts):
@@ -282,9 +282,9 @@ def shell_wrap(r, shell, body):
     return hero + cards + scripts
 
 
-# Réseaux sociaux (19/12/2026) : mêmes liens que dans index.html (pied du menu) ; icônes dessinées en SVG (la CSP n'autorise pas les images externes).
+# Réseaux sociaux (19/12/2026) : mêmes boutons que dans index.html (dans le bandeau du haut, juste après lui) ; icônes dessinées en SVG (la CSP n'autorise pas les images externes).
 SOCIAL_URLS = ["https://www.youtube.com/@choisir1candidat", "https://www.tiktok.com/@choisir1candidat", "https://www.instagram.com/choisir1candidat/"]
-SOCIAL = "<div class=\"social\" aria-label=\"Choisir 1 candidat sur les réseaux sociaux\"><a href=\"https://www.youtube.com/@choisir1candidat\" target=\"_blank\" rel=\"noopener me\" title=\"Chaîne YouTube : Choisir 1 candidat · Culture G\" aria-label=\"YouTube\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"4\" fill=\"currentColor\"/><path d=\"M10 9v6l5-3z\" fill=\"#fff\"/></svg></a><a href=\"https://www.tiktok.com/@choisir1candidat\" target=\"_blank\" rel=\"noopener me\" title=\"TikTok : @choisir1candidat\" aria-label=\"TikTok\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14 3h3c.2 1.9 1.5 3.4 3.5 3.6v3c-1.3 0-2.5-.4-3.5-1v6.2A5.8 5.8 0 1 1 11 9v3.1a2.8 2.8 0 1 0 3 2.8z\" fill=\"currentColor\"/></svg></a><a href=\"https://www.instagram.com/choisir1candidat/\" target=\"_blank\" rel=\"noopener me\" title=\"Instagram : @choisir1candidat\" aria-label=\"Instagram\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\"/><circle cx=\"12\" cy=\"12\" r=\"4\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\"/><circle cx=\"17.3\" cy=\"6.7\" r=\"1.3\" fill=\"currentColor\"/></svg></a></div>"
+SOCIAL = "<div class=\"sb-social\" aria-label=\"Choisir 1 candidat sur les réseaux sociaux\"><span class=\"sbs-label\">Suis-nous</span><a class=\"sbs sbs-yt\" href=\"https://www.youtube.com/@choisir1candidat\" target=\"_blank\" rel=\"noopener me\" title=\"Chaîne YouTube : Choisir 1 candidat · Culture G\" aria-label=\"YouTube\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M9.5 7.5v9l7.5-4.5z\" fill=\"currentColor\"/></svg></a><a class=\"sbs sbs-tt\" href=\"https://www.tiktok.com/@choisir1candidat\" target=\"_blank\" rel=\"noopener me\" title=\"TikTok : @choisir1candidat\" aria-label=\"TikTok\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M14.2 4h2.6c.2 1.7 1.4 3 3.2 3.2v2.6c-1.2 0-2.3-.4-3.2-.9v5.6a5 5 0 1 1-5-5v2.7a2.3 2.3 0 1 0 2.4 2.3z\" fill=\"#25f4ee\" transform=\"translate(-.8 -.6)\"/><path d=\"M14.2 4h2.6c.2 1.7 1.4 3 3.2 3.2v2.6c-1.2 0-2.3-.4-3.2-.9v5.6a5 5 0 1 1-5-5v2.7a2.3 2.3 0 1 0 2.4 2.3z\" fill=\"#fe2c55\" transform=\"translate(.8 .6)\"/><path d=\"M14.2 4h2.6c.2 1.7 1.4 3 3.2 3.2v2.6c-1.2 0-2.3-.4-3.2-.9v5.6a5 5 0 1 1-5-5v2.7a2.3 2.3 0 1 0 2.4 2.3z\" fill=\"#fff\"/></svg></a><a class=\"sbs sbs-ig\" href=\"https://www.instagram.com/choisir1candidat/\" target=\"_blank\" rel=\"noopener me\" title=\"Instagram : @choisir1candidat\" aria-label=\"Instagram\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"5\" y=\"5\" width=\"14\" height=\"14\" rx=\"4.2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"3.3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"16.1\" cy=\"7.9\" r=\"1.1\" fill=\"currentColor\"/></svg></a></div>"
 
 
 def page(path, title, desc, body, og_type="article", jsonld=None, crumbs=None, noindex=False, extra_head="", shell=None):
@@ -311,17 +311,17 @@ def page(path, title, desc, body, og_type="article", jsonld=None, crumbs=None, n
         + "".join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False).replace("</", "<\\/") + "</script>" for x in ld)
         + extra_head + f'<script src="{r}stats.js?v=1" defer></script>' + "\n</head>\n"
     )
-    foot = (f'<hr>{nav(r)}{SOCIAL}<p class="small muted">© 2026 Choisir 1 candidat · <a href="{r}mentions-legales.html">Mentions légales</a> · '
+    foot = (f'<hr>{nav(r)}<p class="small muted">© 2026 Choisir 1 candidat · <a href="{r}mentions-legales.html">Mentions légales</a> · '
             f'<a href="{r}confidentialite.html">Confidentialité</a> · <a href="{r}methodologie.html">Méthodologie</a> · <a href="{r}plan-du-site.html">Plan du site</a></p>')
     if shell:
-        side = (f'<aside class="sidebar"><div class="drag"></div>{shell_nav(r, shell[0])}<div class="side-foot">{SOCIAL}<div class="copy">© 2026 Choisir 1 candidat<br>'
+        side = (f'<aside class="sidebar"><div class="drag"></div>{shell_nav(r, shell[0])}<div class="side-foot"><div class="copy">© 2026 Choisir 1 candidat<br>'
                 f'<a href="{r}mentions-legales.html">Mentions légales</a> · <a href="{r}confidentialite.html">Confidentialité</a> · '
                 f'<a href="{r}methodologie.html">Méthodologie</a> · <a href="{r}plan-du-site.html">Plan du site</a></div></div></aside>')
-        return (head + '<body class="spa static">' + BANNER.format(r=r) + '<div class="app">' + side
+        return (head + '<body class="spa static">' + (BANNER.format(r=r) + SOCIAL) + '<div class="app">' + side
                 + '<main id="main"><div class="view"><div class="sv">' + shell_wrap(r, shell, body)
                 + f'<div class="sv-foot">{foot}</div></div></div></main></div>'
                 + f'<script src="{r}persos.js?v={PERSOS_V}" defer></script><script src="{r}shell.js?v={SHELL_JS_V}" defer></script></body></html>\n')
-    return head + "<body>" + BANNER.format(r=r) + '<main class="wrap">\n' + nav(r) + body + foot + "</main></body></html>\n"
+    return head + "<body>" + (BANNER.format(r=r) + SOCIAL) + '<main class="wrap">\n' + nav(r) + body + foot + "</main></body></html>\n"
 
 
 PUBLISHER = {"@type": "Organization", "name": "Choisir 1 candidat", "url": SITE, "logo": SITE + "img/icon.png", "sameAs": SOCIAL_URLS}

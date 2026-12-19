@@ -3322,16 +3322,33 @@ li.gd-tl-top .gd-tl-b strong { font-size: 20px; letter-spacing: -.01em; }
 .ex-share { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .ex-share > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 260px; }
 
-/* Réseaux sociaux (19/12/2026) : icônes du pied du menu, des pages lues par Google et de la page Contact (social-big, avec le nom). */
-.social { display: flex; gap: 8px; align-items: center; margin: 6px 0 2px; }
-.social a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 32px; height: 32px; border-radius: 10px;
-  color: var(--muted); background: var(--panel); border: 1px solid var(--line); text-decoration: none; transition: color .15s, border-color .15s; }
-.social a:hover, .social a:focus-visible { color: var(--accent); border-color: var(--accent); }
-.social svg { width: 18px; height: 18px; flex: none; }
-.social-big { flex-wrap: wrap; gap: 10px; margin-top: 10px; }
-.social-big a { width: auto; height: 42px; padding: 0 16px; font-size: 15px; font-weight: 600; color: var(--text); }
-.social-big a::after { content: attr(aria-label); }
-.social-big svg { width: 20px; height: 20px; }
+/* Réseaux sociaux (19/12/2026) : boutons ronds aux couleurs de chaque réseau, posés dans le bandeau du haut (juste après lui dans le HTML,
+   en position absolue) ; repris en grand avec leur nom dans la page Contact (sbs-big). Sous le menu collant sur téléphone (z-index 25 < 30). */
+.sb-social { position: absolute; z-index: 25; top: 40px; left: 540px; display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 14px;
+  background: rgba(255,255,255,.82); border-radius: 999px; box-shadow: 0 6px 18px rgba(11,42,91,.18); backdrop-filter: blur(6px); }
+.sbs-label { font-size: 13px; font-weight: 800; color: #0b2a5b; letter-spacing: .01em; margin-right: 2px; }
+.sbs { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 38px; height: 38px; border-radius: 50%; color: #fff;
+  text-decoration: none; box-shadow: 0 2px 6px rgba(0,0,0,.18); transition: transform .18s cubic-bezier(.3,1.6,.5,1), box-shadow .18s; }
+.sbs svg { width: 22px; height: 22px; flex: none; }
+.sbs:hover, .sbs:focus-visible { transform: translateY(-2px) scale(1.08); box-shadow: 0 6px 14px rgba(0,0,0,.25); }
+.sbs-yt { background: #ff0033; }
+.sbs-tt { background: #111; }
+.sbs-ig { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%); }
+@media (prefers-reduced-motion: reduce) { .sbs { transition: none; } .sbs:hover { transform: none; } }
+/* Ordinateur : à droite du tampon (qui grandit avec l'écran), sans le mot « Suis-nous » sous 1500 px pour laisser la place à l'équipe de personnages. */
+@media (min-width: 1700px) { .sb-social { left: 584px; } }
+@media (min-width: 1051px) and (max-width: 1499px) { .sb-social { left: 532px; padding-left: 8px; } .sb-social .sbs-label { display: none; } }
+@media (min-width: 1051px) and (max-height: 860px) { .sb-social { top: 30px; left: 466px; } }
+/* Tablette et téléphone : petite version sous le slogan. */
+@media (max-width: 1050px) and (min-width: 761px) { .sb-social { top: 100px; left: 36px; padding: 2px 4px 2px 10px; gap: 5px; } .sbs { width: 28px; height: 28px; } .sbs svg { width: 17px; height: 17px; } .sbs-label { font-size: 11px; } }
+@media (max-width: 760px) {
+  .sb-social { top: 76px; left: 10px; padding: 3px 5px 3px 10px; gap: 5px; box-shadow: 0 3px 10px rgba(11,42,91,.16); }
+  .sbs-label { font-size: 11px; }
+  .sbs { width: 26px; height: 26px; } .sbs svg { width: 16px; height: 16px; }
+}
+.sb-social.sbs-big { position: static; background: none; box-shadow: none; padding: 0; margin-top: 10px; flex-wrap: wrap; gap: 10px; backdrop-filter: none; }
+.sbs-big .sbs-label { display: none; }
+.sbs-big .sbs { width: auto; height: 42px; padding: 0 18px 0 12px; border-radius: 999px; font-size: 15px; font-weight: 700; }
+.sbs-big .sbs::after { content: attr(aria-label); }
 .contact-social { margin-top: 16px; }
 .contact-social h2 { margin: 0 0 4px; }
-.sv-foot .social { margin: 10px 0; }

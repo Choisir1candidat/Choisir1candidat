@@ -68,8 +68,10 @@ session (outil add_repo) et lire son CLAUDE.md avant tout travail important.
   chaque position ajoutée a sa source dans `statements[].sources[candidat]` = `{ t, src, url, date | seen }`, affichée sous la réponse (matchSrc). Batho : aucune position sourcée trouvée (site officiel sans mesures précises le 19/12/2026) · Révision (répétition espacée, ne jamais
   écrire « Anki ») · Défi chrono. Clavier A/Z/E et Espace.
 - **Liste Premium** (PREM_FEATS, cadre « Accès premium » de Mon compte, sans liens) : tout ce que débloque le premium, en 6 catégories ; à tenir à jour si un nouveau verrou est ajouté.
-- **Réseaux sociaux (19/12/2026)** : YouTube, TikTok, Instagram (@choisir1candidat). Icônes `.social` dans le pied du menu d'index.html, recopiées
-  dans pages_seo.py (SOCIAL, SOCIAL_URLS : changer les deux ensemble), carte « Suivre le site » de la page Contact (reprend le pied du menu), `sameAs` du JSON-LD.
+- **Réseaux sociaux (19/12/2026)** : YouTube, TikTok, Instagram (@choisir1candidat). Boutons ronds aux couleurs des réseaux `.sb-social` (« Suis-nous »),
+  dans le bandeau du haut (HTML juste après `<a class="site-banner">` dans index.html ; pages_seo.py : SOCIAL ajouté après BANNER, SOCIAL_URLS ; changer les deux ensemble).
+  Position réglée par tailles d'écran (fin de styles.css) : à droite du tampon sur ordinateur, sous le slogan sur tablette et téléphone ; vérifier qu'ils ne
+  recouvrent ni le tampon, ni l'équipe `.sb-crew`, ni la pastille du compte. Repris en grand dans la carte « Suivre le site » de la page Contact (sbs-big). `sameAs` du JSON-LD.
 - Contact `#/contact` (table Supabase contact_messages), Mon compte `#/account`, Réglages `#/settings`.
 - En-tête commun des pages : h1 = nom du menu + ligne grise `.page-lead` (ⓘ …).
 

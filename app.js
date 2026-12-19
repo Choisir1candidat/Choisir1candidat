@@ -1695,7 +1695,7 @@ function viewContact() {
         <div class="row wrap contact-send"><button class="btn big" type="submit" id="cf-send">Envoyer le message →</button><span class="muted small" id="cf-state">Envoyé directement depuis le site.</span></div>
       </form>
     </div>
-    ${document.querySelector('.side-foot .social') ? `<div class="set-card contact-social"><h2>Suivre le site</h2><p class="muted small">Une notion de culture G par jour, en vidéo de 30 secondes.</p>${document.querySelector('.side-foot .social').outerHTML.replace('class="social"', 'class="social social-big"')}</div>` : ''}
+    ${document.querySelector('.sb-social') ? `<div class="set-card contact-social"><h2>Suivre le site</h2><p class="muted small">Une notion de culture G par jour, en vidéo de 30 secondes.</p>${document.querySelector('.sb-social').outerHTML.replace('class="sb-social"', 'class="sb-social sbs-big"')}</div>` : ''}
     <p class="muted small contact-privacy">Ton message est enregistré de façon sécurisée (Supabase, serveurs dans l'Union européenne) et lu uniquement par l'éditeur du site. Voir la <a href="https://choisir1candidat.fr/confidentialite.html">politique de confidentialité</a>.</p>`;
   const f = document.getElementById('cf');
   f.elements.msg.oninput = () => { document.getElementById('cf-err').hidden = true; };
