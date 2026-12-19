@@ -3299,3 +3299,7 @@ li.gd-tl-top .gd-tl-b strong { font-size: 20px; letter-spacing: -.01em; }
 .ag-where, .ag-when { font-size: 14px; line-height: 1.4; color: var(--text); overflow-wrap: anywhere; }
 .ag-note { font-size: 13px; line-height: 1.4; color: var(--muted); }
 @media (max-width: 520px) { .ag-list { grid-template-columns: 1fr; } .ag-date { flex-basis: 54px; } .ag-date strong { font-size: 22px; } }
+/* Téléphone (19/12/2026) : le cadre « Chiffres clés » débordait à droite. En colonne avec flex-wrap: wrap, le navigateur
+   donnait aux blocs leur largeur idéale au lieu de celle du cadre. Une seule colonne, sans retour à la ligne. */
+@media (max-width: 1050px) { .today-side .info-card { flex-wrap: nowrap; } .today-side .info-card > * { max-width: 100%; }
+  .today-side .info-card > .info-poll .poll-rows { grid-template-columns: minmax(0, 1fr) !important; } .today-side .poll-row { min-width: 0; } }
