@@ -1542,6 +1542,24 @@ function viewChrono() {
 /* ---------- Questionnaires : défi chrono + « De quel candidat suis-je proche ? » ---------- */
 const AGREE_SCALE = [[2, 'Tout à fait d\'accord'], [1, 'Plutôt d\'accord'], [0, 'Neutre'], [-1, 'Plutôt pas d\'accord'], [-2, 'Pas du tout d\'accord']];
 const statementsFor = (theme) => (K.statements || []).filter((s) => theme === 'all' || s.theme === theme);
+// Test express gratuit (19/12/2026) : une affirmation par thème. Pour être juste avec tous, celle qui donne la position du plus grand nombre
+// de candidats encore en lice ; à égalité, celle qui les sépare le plus (écart des positions le plus grand).
+const EXPRESS_URL = 'https://choisir1candidat.fr/test-presidentielle-2027-quel-candidat.html';
+function expressList() {
+  const ids = runningCands().map((c) => c.id);
+  const cover = (s) => ids.filter((id) => (s.stances || {})[id] !== undefined).length;
+  const spread = (s) => { const v = Object.values(s.stances || {}); if (!v.length) return 0; const m = v.reduce((a, b) => a + b, 0) / v.length; return v.reduce((a, b) => a + (b - m) * (b - m), 0) / v.length; };
+  const better = (a, b) => cover(a) - cover(b) || spread(a) - spread(b);
+  return K.themes.map((t) => statementsFor(t.id).reduce((best, s) => (!best || better(s, best) > 0 ? s : best), null)).filter(Boolean);
+}
+// Partage sans le nom du candidat : une opinion politique reste privée, chacun découvre son propre résultat.
+async function shareExpress() {
+  const n = expressList().length, text = `J’ai fait le test « De quel candidat suis-je proche ? » pour la présidentielle 2027 : ${n} questions, sans nom ni parti. Mon résultat m’a surpris. Et toi ?`;
+  try {
+    if (navigator.share) { await navigator.share({ title: 'De quel candidat suis-je proche ?', text, url: EXPRESS_URL }); return; }
+    await navigator.clipboard.writeText(text + ' ' + EXPRESS_URL); toast('Lien copié : colle-le où tu veux');
+  } catch (e) { if (e && e.name !== 'AbortError') toast('Partage impossible : copie l’adresse ' + EXPRESS_URL); }
+}
 function viewQuiz() {
   const themes = K.themes.filter((t) => statementsFor(t.id).length);
   const done = (t) => statementsFor(t).length && statementsFor(t).every((s) => S.matchAnswers[s.id] !== undefined);
@@ -1552,7 +1570,9 @@ function viewQuiz() {
       <section class="qcol qcol-match" style="--qc:var(--accent)"><div class="qcol-icon">🧭</div><h2>De quel candidat suis-je proche ?</h2>
         <p><strong>Et si ton candidat n’était pas celui que tu crois ?</strong> Réponds à une liste de questions, thème par thème, sans voir aucun nom ni parti. À la fin, tu découvres ton pourcentage d’accord avec chaque candidat : <strong>tu sais pour qui voter.</strong></p>
         ${PREMIUM ? `<div class="qcol-list">${themes.map((t) => `<a class="qcol-item" href="#/match/${t.id}"><span>${esc(t.title)}</span><small>${done(t.id) ? '✓ fait' : statementsFor(t.id).length + ' questions'}</small></a>`).join('')}</div>
-        <a class="btn big qcol-btn" href="#/match/all">Tous les thèmes · résultat global →</a>` : `<div class="qcol-lockall">${premiumLock('Questionnaire complet')}</div>`}</section>
+        <a class="btn big qcol-btn" href="#/match/all">Tous les thèmes · résultat global →</a>` : `<a class="btn big qcol-btn qcol-express" href="#/match/express">Test express gratuit · ${expressList().length} questions →</a>
+        <p class="muted small qcol-full">Une question par thème. Le questionnaire complet (${(K.statements || []).length} questions, résultat par thème) fait partie de l’accès premium.</p>
+        <div class="qcol-lockall">${premiumLock('Questionnaire complet', true)}</div>`}</section>
       <section class="qcol" style="--qc:#1e8e3e"><div class="qcol-icon">🔁</div><h2>Révision</h2><p class="muted small" style="margin-top:-6px">La répétition espacée, pour retenir durablement</p>
         <p>Tes erreurs reviennent dès le lendemain, ce que tu sais revient de plus en plus rarement. Quelques minutes par jour suffisent pour ne rien oublier.</p>
         <div class="qcol-stats"><div><b>${C.lessons.flatMap(allItemsOf).length}</b><span>questions disponibles</span></div><div><b>${due}</b><span>à revoir aujourd'hui</span></div><div><b>${mastered()}</b><span>maîtrisées</span></div></div>
@@ -1571,9 +1591,10 @@ function matchScores(statements) {
   }).sort((a, b) => (b.n >= 3) - (a.n >= 3) || (b.pct ?? -1) - (a.pct ?? -1));
 }
 function viewMatch(theme) {
-  if (!PREMIUM) { $view.innerHTML = `<h1>🧭 De quel candidat suis-je proche ?</h1>${premiumLock('Questionnaire réservé aux membres premium')}`; return; }
-  const list = shuffle(statementsFor(theme || 'all')); if (!list.length) return notFound();
-  const tTitle = theme === 'all' ? 'Tous les thèmes' : (K.themes.find((t) => t.id === theme) || {}).title;
+  const express = theme === 'express';
+  if (!PREMIUM && !express) { $view.innerHTML = `<h1>🧭 De quel candidat suis-je proche ?</h1>${premiumLock('Questionnaire réservé aux membres premium')}<p style="margin-top:14px"><a class="btn big" href="#/match/express">Faire le test express gratuit (${expressList().length} questions) →</a></p>`; return; }
+  const list = express ? expressList() : shuffle(statementsFor(theme || 'all')); if (!list.length) return notFound();
+  const tTitle = express ? 'Test express' : theme === 'all' ? 'Tous les thèmes' : (K.themes.find((t) => t.id === theme) || {}).title;
   let i = list.findIndex((s) => S.matchAnswers[s.id] === undefined); if (i < 0) i = list.length;
   const draw = () => {
     if (i >= list.length) return result();
@@ -1604,7 +1625,11 @@ function viewMatch(theme) {
           <span class="muted">Toi : ${lbl(S.matchAnswers[s.id])} · ${esc(c.name.split(' ').slice(-1)[0])} : ${s.stances[c.id] === undefined ? 'position inconnue' : lbl(s.stances[c.id])}</span></div>`).join('')}
           <p class="muted">Comparé sur ${n} affirmation(s).</p></div></details>`).join('')}</div>
       <div class="card small muted">⚠️ Résultat indicatif : les positions des candidats sont <strong>estimées</strong> d'après leurs déclarations et programmes connus, et seront précisées au fil des publications. Ce n'est pas une consigne de vote : la crédibilité, l'équipe et la capacité à gouverner comptent aussi. Sur « Tous les thèmes », tu peux donner plus d'importance aux thèmes qui comptent pour toi.</div>
-      <div class="row"><button class="btn secondary" id="redo">Recommencer ce questionnaire</button><a class="btn" href="#/quiz">Autre thème</a></div>`;
+      ${express ? `<div class="card accent ex-share"><div><strong>Et tes proches, ils seraient proches de qui ?</strong><span class="muted small">Le lien partagé ne dit pas ton résultat : chacun fait son propre test.</span></div>
+        <button class="btn big" id="ex-share">Partager le test</button></div>
+        ${PREMIUM ? '' : `<div class="card small">Pour aller plus loin : le questionnaire complet (${(K.statements || []).length} questions, résultat thème par thème) fait partie de l’<a href="soutenir.html">accès premium</a>. Les positions des candidats restent lisibles par tous dans <a href="#/candidates">Candidats et programmes</a>.</div>`}` : ''}
+      <div class="row"><button class="btn secondary" id="redo">Recommencer ce questionnaire</button><a class="btn" href="#/quiz">${express ? 'Autres questionnaires' : 'Autre thème'}</a></div>`;
+    document.getElementById('ex-share')?.addEventListener('click', shareExpress);
     document.getElementById('redo').onclick = () => { list.forEach((s) => delete S.matchAnswers[s.id]); save(); i = 0; draw(); };
     $view.querySelectorAll('[data-w]').forEach((r) => { r.oninput = () => { S.weights[r.dataset.w] = Number(r.value); document.getElementById('wl-' + r.dataset.w).textContent = WEIGHTS[r.value]; save(); }; r.onchange = () => { const y = main.scrollTop; result(); main.scrollTop = y; const d = $view.querySelector('details.card'); if (d) d.open = true; }; });
   };

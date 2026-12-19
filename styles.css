@@ -3314,3 +3314,10 @@ li.gd-tl-top .gd-tl-b strong { font-size: 20px; letter-spacing: -.01em; }
   .today-side { order: -1; flex-direction: column; }
   .today-side > .today-h { margin-bottom: 10px; }
 }
+
+/* Test express gratuit (19/12/2026) : bouton dans la colonne du questionnaire et encart de partage sous le résultat. */
+.qcol-express { margin-top: auto; }
+.qcol-full { margin: 10px 0 0 !important; }
+.qcol-lockall .prem-lock.small { margin-top: 8px; }
+.ex-share { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.ex-share > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 260px; }

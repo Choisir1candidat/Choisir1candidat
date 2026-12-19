@@ -1221,7 +1221,9 @@ def build_questionnaire():
         ("Le résultat dit-il pour qui voter ?", "Non. Il indique un pourcentage d'accord avec chaque candidat sur les sujets abordés. "
          "C'est un point de départ pour lire les programmes, pas une consigne de vote."),
         ("D'où viennent les positions des candidats ?", esc(CAND.get("statementsNote") or "Des déclarations publiques et des programmes connus.")),
-        ("Peut-on donner plus d'importance à un thème ?", "Oui : à la fin, chaque thème peut compter plus ou moins dans le résultat global."),
+        ("Le test est-il gratuit ?", f"Oui pour le test express : {len(themes)} questions, une par thème, choisie parmi celles qui séparent le plus "
+         f"les candidats. Le questionnaire complet ({len(st)} questions) fait partie de l'accès premium."),
+        ("Peut-on donner plus d'importance à un thème ?", "Oui, dans le questionnaire complet : à la fin, chaque thème peut compter plus ou moins dans le résultat global."),
     ])
     b = ["<h1>Test présidentielle 2027 : de quel candidat suis-je proche ?</h1>",
          f'<p class="lead">Et si votre candidat n\'était pas celui que vous croyez ? Répondez à {len(st)} affirmations, thème par thème, '
@@ -1232,9 +1234,10 @@ def build_questionnaire():
         n = sum(1 for s in st if s["theme"] == t["id"])
         b.append(f"<li><strong>{esc(t['title'])}</strong> ({n} questions), par exemple : « {esc(ex['text'])} »</li>")
     b.append("</ul>")
-    b.append('<p>Le questionnaire complet fait partie de l\'<a href="soutenir.html">accès premium</a> du site. '
+    b.append(f'<p><strong>Le test express est gratuit</strong> : {len(themes)} questions, une par thème. Le questionnaire complet '
+             f'({len(st)} questions, résultat thème par thème) fait partie de l\'<a href="soutenir.html">accès premium</a> du site. '
              'Les programmes des candidats restent consultables thème par thème.</p>')
-    b.append('<a class="btn big cta" href="index.html#/quiz">Faire le test →</a>')
+    b.append(f'<a class="btn big cta" href="index.html#/match/express">Faire le test express gratuit ({len(themes)} questions) →</a>')
     b.append(faq)
     b.append('<p><a href="programmes/">Comparer les programmes</a> · <a href="candidats-presidentielle-2027.html">Tous les candidats</a></p>')
     emit(path, page(path, "Test présidentielle 2027 : de quel candidat suis-je proche ?",
