@@ -180,7 +180,7 @@ paliers, demandée) ; pastille du compte : contour vert connecté, rouge déconn
 - Chaque chiffre mis en avant doit venir du texte sourcé de la page (pas de fait nouveau dans les schémas).
 
 ## Agenda de campagne (16/12/2026)
-- Rubrique `#/agenda` (viewAgenda, menu « 📅 Agenda de campagne » sous Voter en 2027, en-tête corail Bernard) : prochains débats télévisés, prochains meetings, débats déjà diffusés. Styles `ag-*` (fin de styles.css).
+- Rubrique `#/agenda` (viewAgenda, en-tête corail Bernard ; plus dans le menu de gauche depuis le 19/12/2026 : carte « Agenda de campagne » dans Voter en 2027, à la place de « La liste des candidats » ; le menu surligne Voter en 2027) : prochains débats télévisés, prochains meetings, débats déjà diffusés. Styles `ag-*` (fin de styles.css).
 - Données : `update.json › agenda` = `{ checkedAt, note, meetings: [{ date AAAA-MM-JJ, time HH:MM?, name, with?, kind, city, place?, src, url, pub? | seen? }], debates: [{ date, time?, title, names[], channel ('' = pas encore annoncée), status?, src, url, pub }] }`.
   Les événements passés disparaissent seuls (meetings) ou passent dans « Débats déjà diffusés ».
 - **Tâche quotidienne** : ajouter les meetings et débats annoncés, seulement avec une source lue (site de campagne du candidat ou média) ; ne jamais écrire un agrégateur (votons-2027.fr, polradar…) comme source, s'en servir comme piste. Mettre à jour `checkedAt`. Ne garder que les meetings du candidat lui-même (pas les réunions de ses soutiens).

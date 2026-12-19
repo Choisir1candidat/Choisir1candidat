@@ -2477,7 +2477,7 @@ function viewVoter() {
     ['inscription-listes-electorales-2027.html', '✍️', 'S’inscrire sur les listes électorales', 'Jusqu’au 12 mars 2027 en général : en ligne, en mairie ou par courrier.', 'service-public.gouv.fr, vérifié le 20 novembre 2026'],
     ['vote-procuration-2027.html', '🤝', 'Voter par procuration', 'Absent le jour du vote ? Quelqu’un de confiance vote à ta place.', 'service-public.gouv.fr, vérifié le 10 décembre 2026'],
     ['parrainages-presidentielle-2027.html', '✒️', 'Les 500 parrainages', 'Pourquoi tous les candidats déclarés ne seront pas sur le bulletin.', 'vie-publique.fr, modifié le 9 décembre 2026'],
-    ['candidats-presidentielle-2027.html', '👥', 'La liste des candidats', 'Candidats déclarés, statuts datés et ceux qui ont renoncé.', 'une source datée pour chaque candidature'],
+    ['#/agenda', '📅', 'Agenda de campagne', 'Les prochains meetings des candidats et les prochains débats à la télévision.', 'une source pour chaque date'],
     ['sondages-presidentielle-2027.html', '📊', 'Le dernier sondage', 'Avec sa notice officielle : institut, dates, échantillon, marge d’erreur.', 'notice de la Commission des sondages'],
     ['historique.html', '📝', 'Journal des mises à jour', 'Ce qui change sur le site, daté : positions, candidatures, renoncements.'],
   ];
@@ -2535,7 +2535,7 @@ function route() {
   try { if (name && fxCtx) { const c = fxCtx; fxCtx = null; c.close().catch(() => {}); } } catch (_) {}
   // Plus de page d’accueil séparée (16/12/2026) : l’adresse du site ouvre directement « Aujourd’hui ».
   const nav = name || 'today';
-  document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav || (nav === 'candidate' && a.dataset.nav === 'candidates')));
+  document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.nav === nav || (nav === 'candidate' && a.dataset.nav === 'candidates') || (nav === 'agenda' && a.dataset.nav === 'voter')));
   const views = { parcours: goParcours, today: viewToday, session: viewSession, weekly: viewWeekly, lesson: viewLesson, review: viewReview, program: viewProgram,
     candidates: viewCandidates, candidate: viewCandidate, position: viewPosition, decision: viewQuiz, journal: viewToday, settings: viewSettings,
     listen: viewToday, night: viewToday, account: viewAccount, chrono: viewChrono, quiz: viewQuiz, match: viewMatch, sources: viewSources, contact: viewContact, institutions: viewInstitutions, glossaire: viewGlossary, voter: viewVoter, agenda: viewAgenda };
