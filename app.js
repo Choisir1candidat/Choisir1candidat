@@ -2468,7 +2468,7 @@ document.querySelector('.site-banner')?.addEventListener('click', (e) => {
 });
 /* ---------- Institutions : schéma « Qui fait quoi ? » de la Ve République ----------
    Schéma en HTML/CSS (pas d'image) : lisible sur iPhone, suit le mode sombre. Chiffres : Constitution de 1958, sites officiels. */
-function viewInstitutions() {
+function viewInstitutions(tabArg) {
   const head = `<h1>🏛️ Institutions</h1>
     <p class="page-lead">ⓘ Qui fait quoi en France ? Les institutions de la V<sup>e</sup> République en un coup d'œil : qui élit qui, qui fait les lois, qui les applique et qui les contrôle.</p>`;
   if (!PREMIUM) {
@@ -2478,13 +2478,32 @@ function viewInstitutions() {
     return;
   }
   // Le schéma (HTML) est servi par le serveur aux seuls comptes premium (contenu protégé).
-  if (INST_HTML) { $view.innerHTML = head + INST_HTML; return; }
+  if (INST_HTML) { $view.innerHTML = head + INST_HTML; instTabs(tabArg); return; }
   $view.innerHTML = head + '<p class="muted">Chargement du schéma…</p>';
   contentGet('institutions', 'main').then((r) => { if (!(location.hash || '').startsWith('#/institutions')) return;
-    if (r.ok && r.data && r.data.html) { INST_HTML = r.data.html; $view.innerHTML = head + INST_HTML; }
+    if (r.ok && r.data && r.data.html) { INST_HTML = r.data.html; $view.innerHTML = head + INST_HTML; instTabs(tabArg); }
     else $view.innerHTML = head + contentErrorHtml(r.locked, 'Le schéma des institutions est réservé aux membres premium'); }).catch(() => { $view.innerHTML = head + contentErrorHtml('erreur'); });
 }
 let INST_HTML = '';
+/* Onglets des Institutions : le contenu (serveur) est découpé en <section class="it-panel" data-it="…" data-label="…">.
+   Les boutons sont fabriqués ici ; changer d'onglet ne recharge pas la page (adresse #/institutions/<onglet> pour les liens). */
+function instTabs(want) {
+  const panels = [...$view.querySelectorAll('.it-panel[data-it]')]; if (!panels.length) return;
+  const bar = document.createElement('div'); bar.className = 'tabs it-tabs'; bar.setAttribute('role', 'tablist');
+  bar.innerHTML = panels.map((p) => `<button class="tab" role="tab" data-it-go="${p.dataset.it}">${esc(p.dataset.label || p.dataset.it)}</button>`).join('');
+  panels[0].parentNode.insertBefore(bar, panels[0]);
+  panels.forEach((p, i) => { const nx = panels[i + 1]; if (!nx) return; const f = document.createElement('div'); f.className = 'it-next';
+    f.innerHTML = `<button class="btn" data-it-go="${nx.dataset.it}">Suite : ${esc((nx.dataset.label || '').replace(/^\S+\s/, ''))} →</button>`; p.append(f); });
+  const show = (id, scroll) => { if (!panels.some((p) => p.dataset.it === id)) id = panels[0].dataset.it;
+    panels.forEach((p) => { p.hidden = p.dataset.it !== id; });
+    bar.querySelectorAll('.tab').forEach((b) => { const on = b.dataset.itGo === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    history.replaceState(null, '', '#/institutions/' + id);
+    const on = bar.querySelector('.tab.on'); if (on) bar.scrollLeft = on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2;
+    if (scroll && bar.getBoundingClientRect().top < 0) bar.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+  $view.querySelector('.it')?.addEventListener('click', (e) => { const b = e.target.closest('[data-it-go]'); if (!b) return;
+    e.preventDefault(); show(b.dataset.itGo, !bar.contains(b)); });
+  show(want, false);
+}
 function applyTheme() { document.documentElement.dataset.theme = S.theme || 'light'; }
 applyTheme();
 
