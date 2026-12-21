@@ -1482,14 +1482,16 @@ function viewChrono() {
   let pool = unlocked().flatMap(itemsOf);
   if (pool.length < 15) pool = C.lessons.filter((l) => l.week <= 2).flatMap(itemsOf);
   $view.innerHTML = `<div class="center"><div style="font-size:56px">⚡</div><h1>Défi chrono</h1>
-    <p class="lead">60 secondes pour répondre juste au plus de questions possible, tirées au hasard des fiches déjà vues (les questions à revoir passent en premier).</p>
+    <p class="lead">60 secondes pour répondre juste au plus de questions possible, tirées au hasard des fiches déjà vues, dans un ordre différent à chaque partie (les questions à revoir reviennent plus souvent).</p>
     <p>Record : <strong>${S.bestChrono || 0}</strong> bonne${(S.bestChrono || 0) > 1 ? 's' : ''} réponse${(S.bestChrono || 0) > 1 ? 's' : ''}</p><button class="btn big" id="go">C'est parti !</button>
     <p class="kbd-help">Clavier : <kbd>Espace</kbd> pour lancer · <kbd>A</kbd> <kbd>Z</kbd> <kbd>E</kbd> pour répondre · <kbd>Espace</kbd> pour voir la réponse, puis pour passer à la suite</p></div>`;
   QUIZ_KEYS.fn = (e) => { if (!location.hash.startsWith('#/chrono') || !document.getElementById('go')) return false; if (e.key === ' ' || e.key === 'Enter') { document.getElementById('go').click(); return true; } return false; };
   document.getElementById('go').onclick = () => {
-    // Ordre Anki, mélangé par paquets de 10 pour que deux parties ne se ressemblent pas.
-    const ord = ankiOrder(pool), qs = [];
-    for (let s = 0; s < ord.length; s += 10) qs.push(...shuffle(ord.slice(s, s + 10)));
+    // Ordre aléatoire à chaque partie : les questions à revoir et les autres sont mélangées séparément,
+    // puis entremêlées au hasard (une chance sur deux de piocher une question à revoir tant qu'il en reste).
+    const t = keyOf(today()), isDue = (it) => S.memory[it.id] && S.memory[it.id].due <= t;
+    const due = shuffle(pool.filter(isDue)), rest = shuffle(pool.filter((it) => !isDue(it))), qs = [];
+    while (due.length || rest.length) qs.push((due.length && (!rest.length || Math.random() < 0.5) ? due : rest).shift());
     let k = 0, score = 0, answered = 0, lock = false, timer = null;
     const end = Date.now() + 60000;
     const draw = () => {
@@ -1508,8 +1510,11 @@ function viewChrono() {
         if (b) b.classList.add(ok ? 'right' : 'wrong'); if (!ok) $view.querySelector(`.choice[data-j="${q.answer}"]`).classList.add('right');
         answered++; if (ok) score++; record(it, ok);
         $view.querySelector('.scorebar span').innerHTML = `✅ <strong>${score}</strong> bonne${score > 1 ? 's' : ''} réponse${score > 1 ? 's' : ''} sur <strong>${answered}</strong>`;
-        document.getElementById('fb').innerHTML = `<div class="fb ${ok ? 'fb-ok' : 'fb-ko'}"><strong>${ok ? '✅ Bonne réponse !' : (j < 0 ? '👀 Réponse affichée.' : '❌ Mauvaise réponse.')}</strong>${ok ? '' : ` La bonne réponse était : <strong>« ${esc(q.choices[q.answer])} »</strong>.`}</div>`;
-        timer = setTimeout(next, ok ? 700 : 2000);
+        // Pas de passage automatique : on passe à la suite avec le bouton ou la touche Espace.
+        document.getElementById('fb').innerHTML = `<div class="fb ${ok ? 'fb-ok' : 'fb-ko'}"><strong>${ok ? '✅ Bonne réponse !' : (j < 0 ? '👀 Réponse affichée.' : '❌ Mauvaise réponse.')}</strong>${ok ? '' : ` La bonne réponse était : <strong>« ${esc(q.choices[q.answer])} »</strong>.`}
+          <p class="small" style="margin:8px 0 0">Pour aller plus loin : <a href="#/lesson/${it.lesson.id}" target="_blank" rel="noopener">${esc(it.lesson.title)}</a></p></div>
+          <p style="margin-top:12px"><button class="btn" id="nextq">Question suivante →</button></p>`;
+        document.getElementById('nextq').onclick = next;
       };
       $view.querySelectorAll('.choice').forEach((b) => b.onclick = () => choose(Number(b.dataset.j)));
       // Clavier : A / Z / E répondent ; Espace affiche la réponse, puis passe tout de suite à la question suivante.
