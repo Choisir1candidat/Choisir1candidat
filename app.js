@@ -2485,23 +2485,21 @@ function viewInstitutions(tabArg) {
     else $view.innerHTML = head + contentErrorHtml(r.locked, 'Le schéma des institutions est réservé aux membres premium'); }).catch(() => { $view.innerHTML = head + contentErrorHtml('erreur'); });
 }
 let INST_HTML = '';
-/* Onglets des Institutions : le contenu (serveur) est découpé en <section class="it-panel" data-it="…" data-label="…">.
-   Les boutons sont fabriqués ici ; changer d'onglet ne recharge pas la page (adresse #/institutions/<onglet> pour les liens). */
+/* Institutions : le contenu (serveur) est découpé en <section class="it-panel" data-it="…">. La première (data-it="schema")
+   montre tout l'essentiel ; un clic sur un bloc (data-it-go) ouvre la partie détaillée, avec « ← Retour au schéma ».
+   Pas de rechargement : l'adresse devient #/institutions/<partie> (liens partageables, flèche Précédent du navigateur). */
 function instTabs(want) {
   const panels = [...$view.querySelectorAll('.it-panel[data-it]')]; if (!panels.length) return;
-  const bar = document.createElement('div'); bar.className = 'tabs it-tabs'; bar.setAttribute('role', 'tablist');
-  bar.innerHTML = panels.map((p) => `<button class="tab" role="tab" data-it-go="${p.dataset.it}">${esc(p.dataset.label || p.dataset.it)}</button>`).join('');
-  panels[0].parentNode.insertBefore(bar, panels[0]);
-  panels.forEach((p, i) => { const nx = panels[i + 1]; if (!nx) return; const f = document.createElement('div'); f.className = 'it-next';
-    f.innerHTML = `<button class="btn" data-it-go="${nx.dataset.it}">Suite : ${esc((nx.dataset.label || '').replace(/^\S+\s/, ''))} →</button>`; p.append(f); });
-  const show = (id, scroll) => { if (!panels.some((p) => p.dataset.it === id)) id = panels[0].dataset.it;
+  const home = panels[0].dataset.it, root = $view.querySelector('.it');
+  panels.slice(1).forEach((p) => {
+    const top = document.createElement('div'); top.className = 'it-back';
+    top.innerHTML = `<button class="btn ghost" data-it-go="${home}">← Retour au schéma</button>`; p.prepend(top);
+    const bot = top.cloneNode(true); bot.classList.add('it-back-end'); p.append(bot); });
+  const show = (id, scroll) => { if (!panels.some((p) => p.dataset.it === id)) id = home;
     panels.forEach((p) => { p.hidden = p.dataset.it !== id; });
-    bar.querySelectorAll('.tab').forEach((b) => { const on = b.dataset.itGo === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-    history.replaceState(null, '', '#/institutions/' + id);
-    const on = bar.querySelector('.tab.on'); if (on) bar.scrollLeft = on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2;
-    if (scroll && bar.getBoundingClientRect().top < 0) bar.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
-  $view.querySelector('.it')?.addEventListener('click', (e) => { const b = e.target.closest('[data-it-go]'); if (!b) return;
-    e.preventDefault(); show(b.dataset.itGo, !bar.contains(b)); });
+    const url = '#/institutions' + (id === home ? '' : '/' + id); if (location.hash !== url) history[scroll ? 'pushState' : 'replaceState'](null, '', url);
+    if (scroll && root && root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start' }); };
+  root?.addEventListener('click', (e) => { const b = e.target.closest('[data-it-go]'); if (!b) return; e.preventDefault(); show(b.dataset.itGo, true); });
   show(want, false);
 }
 function applyTheme() { document.documentElement.dataset.theme = S.theme || 'light'; }
