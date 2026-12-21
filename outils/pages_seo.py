@@ -1487,7 +1487,7 @@ DATE_RX = r'"dateModified": "\d{4}-\d{2}-\d{2}(T[0-9:+-]+)?"'
 
 
 # ---------------------------------------------------------------- page des vidéos (lien de la bio TikTok / Instagram, 19/12/2026)
-# Une ligne par vidéo publiée : (n°, date de publication AAAA-MM-JJ, accroche de la vidéo, fiche « mX-YY » ou page guide « ….html »).
+# Une ligne par vidéo publiée : (n° ou « ★ » pour une vidéo d’actualité, date de publication AAAA-MM-JJ, accroche de la vidéo, fiche « mX-YY » ou page guide « ….html »).
 # Ajouter chaque nouvelle vidéo ici puis relancer le programme. videos/videos.js (écrit à la main) cache les vidéos pas encore publiées (date future)
 # et met la plus récente en haut.
 VIDEOS = [
@@ -1498,6 +1498,7 @@ VIDEOS = [
     (5, "2026-12-19", "Parrainage : c’est quoi ?", "parrainages-presidentielle-2027.html"),
     (6, "2026-12-20", "Le PIB, tu sais ce que c’est ? 3 questions", "m5-02"),
     (7, "2026-12-21", "Gauche, droite : ça vient d’où ?", "m1-02"),
+    ("★", "2026-12-21", "Actu : le budget 2027 est adopté. Il se vote comment ?", "m3-06"),
     (8, "2026-12-22", "République, nation, citoyen… tu sais faire la différence ?", "m1-08"),
     (10, "2026-12-23", "1814-1870 : la France hésite entre 5 régimes", "m2-02"),
     (11, "2026-12-24", "Retraites : quelles options sont sur la table ?", "m5-11"),
