@@ -1,9 +1,9 @@
 {
- "version": 11,
- "updatedAt": "2026-12-15T20:45:14+00:00",
- "notice": "Les Écologistes approuvent l'accord avec LFI : Marine Tondelier retire sa candidature au profit de Jean-Luc Mélenchon ; 37 nouvelles questions sourcées.",
+ "version": 12,
+ "updatedAt": "2026-12-22T04:45:16+00:00",
+ "notice": "Budgets 2027 définitivement adoptés ; la Cour de cassation refuse de transmettre les QPC de Marine Le Pen (examen du pourvoi le 4 mars 2027) ; Philippe Petit ajouté à la liste des candidats déclarés ; 37 nouvelles questions sourcées.",
  "candidates": {
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-22",
   "disclaimer": "Situation au 1er décembre 2026, d'après la presse. Les positions résument des prises de parole et programmes antérieurs, en attendant les programmes officiels de 2027 : vérifie-les sur les sites des candidats et mets ce fichier à jour (Réglages → Mise à jour). La liste officielle sera arrêtée par le Conseil constitutionnel après la collecte des 500 parrainages.",
   "themes": [
    {
@@ -747,7 +747,7 @@
     "name": "Marine Le Pen",
     "party": "Rassemblement national",
     "family": "Droite nationale",
-    "status": "Candidate (condamnée en appel le 7 juil. 2026, pourvoi en cassation suspensif en cours)",
+    "status": "Candidate (condamnée en appel le 7 juil. 2026 ; pourvoi en cassation suspensif, examen prévu le 4 mars 2027)",
     "bio": "Née en 1968. Présidente du FN/RN (2011-2022), députée du Pas-de-Calais. 2nd tour en 2017 (33,9 %) et 2022 (41,5 %). Ticket annoncé avec Jordan Bardella comme Premier ministre.",
     "positions": {
      "economie": "Plan de 140 milliards d’euros d’économies d’ici 2032 (immigration, contribution à l’UE, réorganisation de l’État) ; baisse de la TVA sur l’énergie ; exonération d’impôt sur le revenu pour les moins de 30 ans.",
@@ -1956,16 +1956,16 @@
   "statementsNote": "Positions estimées d'après les déclarations publiques et programmes connus au 29 novembre 2026, non validées par les candidats ; mises à jour au fil des publications. Le 19 décembre 2026, positions ajoutées pour Asselineau (programme 2022 de l’UPR, celui de 2027 n’étant pas publié), Dupont-Aignan, Polony, Riner et Villepin, d’après leur site officiel ou LCP : la source est indiquée sous chaque réponse. Une case vide signifie que la position n'est pas connue avec assez de certitude.",
   "others": [
    {
-    "name": "Augustin Billetdoux",
-    "party": "Sans étiquette",
-    "note": "Déclaré (sept. 2025)",
-    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
-   },
-   {
     "name": "Olivier Becht",
     "party": "Centre (député apparenté Renaissance)",
     "note": "Déclaré (sept. 2026)",
     "url": "https://lcp.fr/actualites/presidentielle-2027-la-liste-des-candidats-deja-en-lice-et-des-pretendants-436373"
+   },
+   {
+    "name": "Augustin Billetdoux",
+    "party": "Sans étiquette",
+    "note": "Déclaré (sept. 2025)",
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
    },
    {
     "name": "Juan Branco",
@@ -2052,6 +2052,12 @@
     "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
    },
    {
+    "name": "Philippe Petit",
+    "party": "Union des démocrates et écologistes de Martinique (Udem)",
+    "note": "Déclaré (liste franceinfo du 18/12/2026)",
+    "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
+   },
+   {
     "name": "Florian Philippot",
     "party": "Les Patriotes",
     "note": "Déclaré (presse)",
@@ -2076,7 +2082,7 @@
     "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
    }
   ],
-  "othersNote": "Une fiche complète pour les candidats d'un parti représenté au Parlement ou testés dans les sondages ; les autres candidats déclarés sont simplement listés ici. Liste recoupée le 15 décembre 2026 avec franceinfo (37 candidats déclarés au 03/12/2026, avant les retraits de Karim Bouamrane et Marine Tondelier). La liste officielle sera arrêtée par le Conseil constitutionnel en mars 2027.",
+  "othersNote": "Une fiche complète pour les candidats d'un parti représenté au Parlement ou testés dans les sondages ; les autres candidats déclarés sont simplement listés ici. Liste recoupée le 22 décembre 2026 avec franceinfo (37 candidats déclarés au 18/12/2026). La liste officielle sera arrêtée par le Conseil constitutionnel en mars 2027.",
   "withdrawn": [
    {
     "name": "Marine Tondelier",
@@ -4130,10 +4136,495 @@
     "explanation": "13 en métropole et 5 outre-mer.",
     "source": "https://www.vie-publique.fr/fiches/19628-nouvelle-carte-regionale-loi-du-16-janvier-2015",
     "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Qui gère les collèges ?",
+    "choices": [
+     "La commune",
+     "Le département",
+     "La région"
+    ],
+    "answer": 1,
+    "explanation": "Écoles primaires : commune ; collèges : département ; lycées : région.",
+    "source": "https://www.vie-publique.fr/eclairage/288272-decentralisation-dans-leducation-quelle-repartition-des-competences",
+    "sourceName": "Vie publique"
+   },
+   "4": {
+    "question": "Quelles lois ont lancé la décentralisation en 1982 ?",
+    "choices": [
+     "Les lois Defferre",
+     "Les lois Auroux",
+     "La loi NOTRe"
+    ],
+    "answer": 0,
+    "explanation": "Du nom de Gaston Defferre, ministre de l'Intérieur de François Mitterrand.",
+    "source": "https://www.vie-publique.fr/eclairage/38438-les-lois-defferre-premieres-lois-de-decentralisation",
+    "sourceName": "Vie publique"
+   }
+  },
+  "m6-10": {
+   "0": {
+    "question": "Quel mouvement de 2018 a mis en lumière les fractures territoriales ?",
+    "choices": [
+     "Nuit debout",
+     "Les Gilets jaunes",
+     "Les Bonnets rouges"
+    ],
+    "answer": 1,
+    "explanation": "Déclenché par la hausse de la taxe sur les carburants.",
+    "source": "https://www.universalis.fr/encyclopedie/france-l-annee-politique-2018/6-les-gilets-jaunes-un-revelateur-des-fractures-francaises/",
+    "sourceName": "Encyclopædia Universalis"
+   },
+   "1": {
+    "question": "Combien d'habitants vivent dans les quartiers prioritaires de la politique de la ville ?",
+    "choices": [
+     "500 000",
+     "5 millions",
+     "20 millions"
+    ],
+    "answer": 1,
+    "explanation": "Environ 1 300 quartiers.",
+    "source": "https://insee.fr/fr/statistiques/8236231",
+    "sourceName": "Insee"
+   },
+   "2": {
+    "question": "Quel géographe a popularisé l'expression « France périphérique » ?",
+    "choices": [
+     "Christophe Guilluy",
+     "Jérôme Fourquet",
+     "Hervé Le Bras"
+    ],
+    "answer": 0,
+    "explanation": "Sa thèse est discutée par d'autres chercheurs.",
+    "source": "https://www.slate.fr/story/95535/crise-sociale-crise-identitaire-lecture-geographique-controversee",
+    "sourceName": "Slate"
+   },
+   "3": {
+    "question": "Sur quel critère sont définis les quartiers prioritaires depuis 2014 ?",
+    "choices": [
+     "Le taux de délinquance",
+     "La faiblesse des revenus des habitants",
+     "Le vote aux élections"
+    ],
+    "answer": 1,
+    "explanation": "Un critère unique de pauvreté, fixé par la loi Lamy de 2014.",
+    "source": "https://www.insee.fr/fr/metadonnees/definition/c2114",
+    "sourceName": "Insee"
+   }
+  },
+  "m8-07": {
+   "0": {
+    "question": "Quel accord de 2025 concerne la Nouvelle-Calédonie ?",
+    "choices": [
+     "L'accord de Nouméa",
+     "L'accord de Bougival",
+     "L'accord de Matignon"
+    ],
+    "answer": 1,
+    "explanation": "Nouméa (1998) et Matignon (1988) sont les accords précédents.",
+    "source": "https://www.info.gouv.fr/actualite/un-accord-pour-lavenir-de-la-nouvelle-caledonie",
+    "sourceName": "info.gouv.fr (Service d’information du Gouvernement)"
+   },
+   "1": {
+    "question": "Quel département a été dévasté par le cyclone Chido en décembre 2024 ?",
+    "choices": [
+     "La Réunion",
+     "Mayotte",
+     "La Guadeloupe"
+    ],
+    "answer": 1,
+    "explanation": "Le département le plus pauvre de France.",
+    "source": "https://www.universalis.fr/evenement/14-30-decembre-2024-passage-d-un-cyclone-devastateur-a-mayotte/",
+    "sourceName": "Encyclopædia Universalis"
+   },
+   "2": {
+    "question": "Combien de référendums d'autodétermination en Nouvelle-Calédonie depuis 2018 ?",
+    "choices": [
+     "1",
+     "3",
+     "5"
+    ],
+    "answer": 1,
+    "explanation": "2018, 2020, 2021 : trois « non ».",
+    "source": "https://www.vie-publique.fr/eclairage/18649-nouvelle-caledonie-3e-referendum-dautodetermination-12-decembre-2021",
+    "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Quel accord de 1998 organise l'avenir de la Nouvelle-Calédonie ?",
+    "choices": [
+     "L'accord de Nouméa",
+     "Les accords d'Évian",
+     "Le traité de Lisbonne"
+    ],
+    "answer": 0,
+    "explanation": "Il a succédé aux accords de Matignon de 1988.",
+    "source": "https://www.vie-publique.fr/fiches/20236-le-statut-de-la-nouvelle-caledonie",
+    "sourceName": "Vie publique"
+   }
+  },
+  "m4-01": {
+   "0": {
+    "question": "Quel parti était le premier de France en 1946 ?",
+    "choices": [
+     "Le PCF",
+     "La SFIO",
+     "Le MRP"
+    ],
+    "answer": 0,
+    "explanation": "Le PCF frôle 29 % aux législatives de novembre 1946, auréolé de son rôle dans la Résistance.",
+    "source": "https://www.cvce.eu/content/publication/1997/10/13/1ed40f7b-873f-469a-be97-21eb64010b92/publishable_fr.pdf",
+    "sourceName": "CVCE (Université du Luxembourg)"
+   },
+   "1": {
+    "question": "Quel parti est représenté par Nathalie Arthaud ?",
+    "choices": [
+     "Le NPA",
+     "Lutte ouvrière",
+     "Le PCF"
+    ],
+    "answer": 1,
+    "explanation": "Un parti trotskiste fondé dans les années 1960.",
+    "source": "https://www.publicsenat.fr/actualites/politique/nathalie-arthaud-et-552-candidats-lo-investis-dans-toute-la-france-60523",
+    "sourceName": "Public Sénat"
+   },
+   "2": {
+    "question": "Quand le PCF a-t-il été fondé ?",
+    "choices": [
+     "1920",
+     "1945",
+     "1968"
+    ],
+    "answer": 0,
+    "explanation": "Au congrès de Tours.",
+    "source": "https://www.larousse.fr/encyclopedie/divers/PCF/114255",
+    "sourceName": "Larousse"
+   }
+  },
+  "m4-02": {
+   "0": {
+    "question": "Quel score a obtenu Jean-Luc Mélenchon au 1er tour de 2022 ?",
+    "choices": [
+     "Environ 12 %",
+     "Environ 22 %",
+     "Environ 28 %"
+    ],
+    "answer": 1,
+    "explanation": "21,95 %, juste derrière Marine Le Pen (23,15 %).",
+    "source": "https://www.info.gouv.fr/actualite/election-presidentielle-2022-les-resultats-du-premier-tour",
+    "sourceName": "info.gouv.fr (Service d’information du Gouvernement)"
+   },
+   "1": {
+    "question": "Comment s'appelle le programme de LFI ?",
+    "choices": [
+     "L'Avenir en commun",
+     "Le Projet pour la France",
+     "Le Contrat de législature"
+    ],
+    "answer": 0,
+    "explanation": "Actualisé à chaque élection.",
+    "source": "https://melenchon2027.fr/?p=26659",
+    "sourceName": "Site de campagne de Jean-Luc Mélenchon"
+   },
+   "2": {
+    "question": "Quelle réforme institutionnelle LFI propose-t-elle ?",
+    "choices": [
+     "Une VIe République par une constituante",
+     "La suppression des élections",
+     "Le retour à la monarchie"
+    ],
+    "answer": 0,
+    "explanation": "Avec RIC et révocation des élus.",
+    "source": "https://questions.assemblee-nationale.fr/dyn/17/textes/l17b0788_proposition-resolution.pdf",
+    "sourceName": "Assemblée nationale"
+   },
+   "3": {
+    "question": "Comment s'appelait l'alliance de gauche aux législatives de 2024 ?",
+    "choices": [
+     "La NUPES",
+     "Le Nouveau Front populaire",
+     "Le Cartel des gauches"
+    ],
+    "answer": 1,
+    "explanation": "La NUPES était l'alliance de 2022.",
+    "source": "https://www.publicsenat.fr/actualites/politique/legislatives-anticipees-la-gauche-souhaite-constituer-un-nouveau-front-populaire",
+    "sourceName": "Public Sénat"
+   }
+  },
+  "m4-03": {
+   "0": {
+    "question": "Qui a remporté la primaire PS–Place publique d'octobre 2026 ?",
+    "choices": [
+     "Olivier Faure",
+     "Raphaël Glucksmann",
+     "Ségolène Royal"
+    ],
+    "answer": 1,
+    "explanation": "Avec environ 66 % des voix dès le 1er tour, selon les résultats publiés.",
+    "source": "https://www.publicsenat.fr/actualites/politique/primaire-de-la-gauche-raphael-glucksmann-plie-le-match-et-remporte-le-scrutin-des-le-premier-tour-avec-66",
+    "sourceName": "Public Sénat"
+   },
+   "1": {
+    "question": "Quel score a fait Anne Hidalgo (PS) en 2022 ?",
+    "choices": [
+     "1,7 %",
+     "6,4 %",
+     "12 %"
+    ],
+    "answer": 0,
+    "explanation": "Le plus bas de l'histoire du PS.",
+    "source": "https://www.info.gouv.fr/actualite/election-presidentielle-2022-les-resultats-du-premier-tour",
+    "sourceName": "info.gouv.fr (Service d’information du Gouvernement)"
+   },
+   "2": {
+    "question": "Au congrès d'Épinay (1971), qui prend la tête du PS ?",
+    "choices": [
+     "François Mitterrand",
+     "Lionel Jospin",
+     "Michel Rocard"
+    ],
+    "answer": 0,
+    "explanation": "Il construit l'union de la gauche avec le PCF.",
+    "source": "https://www.universalis.fr/encyclopedie/gauche-socialiste-en-france-depuis-1945/2-la-preparation-de-la-conquete-du-pouvoir-1971-1981/",
+    "sourceName": "Encyclopædia Universalis"
+   },
+   "3": {
+    "question": "Quel score a fait Benoît Hamon (PS) en 2017 ?",
+    "choices": [
+     "Environ 6 %",
+     "Environ 16 %",
+     "Environ 26 %"
+    ],
+    "answer": 0,
+    "explanation": "6,36 % : le début de l'effondrement du PS à la présidentielle.",
+    "source": "https://www.info.gouv.fr/actualite/resultats-definitifs-du-premier-tour-de-l-election-presidentielle-2017-etablis-par-le-conseil",
+    "sourceName": "info.gouv.fr (Service d’information du Gouvernement)"
+   }
+  },
+  "m4-04": {
+   "0": {
+    "question": "En quelle année un écologiste se présente-t-il pour la première fois à la présidentielle ?",
+    "choices": [
+     "1974",
+     "1988",
+     "2002"
+    ],
+    "answer": 0,
+    "explanation": "René Dumont, agronome, obtient 1,3 %.",
+    "source": "https://www.universalis.fr/encyclopedie/les-verts-france/",
+    "sourceName": "Encyclopædia Universalis"
+   },
+   "1": {
+    "question": "Quel score a obtenu Yannick Jadot en 2022 ?",
+    "choices": [
+     "4,6 %",
+     "13,5 %",
+     "1 %"
+    ],
+    "answer": 0,
+    "explanation": "Les écologistes font souvent mieux aux européennes.",
+    "source": "https://www.info.gouv.fr/actualite/election-presidentielle-2022-les-resultats-du-premier-tour",
+    "sourceName": "info.gouv.fr (Service d’information du Gouvernement)"
+   },
+   "2": {
+    "question": "Où les écologistes sont-ils les plus forts électoralement ?",
+    "choices": [
+     "Dans les grandes villes",
+     "Dans les zones rurales",
+     "Dans les outre-mer"
+    ],
+    "answer": 0,
+    "explanation": "Ils ont conquis plusieurs grandes villes en 2020.",
+    "source": "https://www.publicsenat.fr/actualites/politique/municipales-une-importante-vague-verte-deferle-sur-les-grandes-villes-183482",
+    "sourceName": "Public Sénat"
+   }
+  },
+  "m4-05": {
+   "0": {
+    "question": "Pourquoi Emmanuel Macron ne peut-il pas se présenter en 2027 ?",
+    "choices": [
+     "À cause de son âge",
+     "La Constitution interdit plus de deux mandats consécutifs",
+     "Il doit d'abord passer par une primaire"
+    ],
+    "answer": 1,
+    "explanation": "Révision constitutionnelle de 2008, article 6.",
+    "source": "https://www.vie-publique.fr/eclairage/268318-la-reforme-de-2008-sur-la-modernisation-des-institutions",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Qui dirige le MoDem ?",
+    "choices": [
+     "François Bayrou",
+     "Édouard Philippe",
+     "Gabriel Attal"
+    ],
+    "answer": 0,
+    "explanation": "Héritier de la tradition centriste de l'UDF.",
+    "source": "https://www.larousse.fr/encyclopedie/divers/MoDem/149706",
+    "sourceName": "Larousse"
+   },
+   "3": {
+    "question": "Quel parti Édouard Philippe a-t-il fondé ?",
+    "choices": [
+     "Renaissance",
+     "Horizons",
+     "Le MoDem"
+    ],
+    "answer": 1,
+    "explanation": "Horizons a été fondé en 2021.",
+    "source": "https://www.europe1.fr/politique/lancien-premier-ministre-edouard-philippe-lance-son-parti-horizons-4070672",
+    "sourceName": "Europe 1"
+   }
+  },
+  "m4-06": {
+   "1": {
+    "question": "Quand l'UMP devient-elle Les Républicains ?",
+    "choices": [
+     "2002",
+     "2015",
+     "2022"
+    ],
+    "answer": 1,
+    "explanation": "Sous la présidence de Nicolas Sarkozy.",
+    "source": "https://www.publicsenat.fr/actualites/politique/de-l-ump-a-lr-quinze-ans-d-histoire-mouvementee-80591",
+    "sourceName": "Public Sénat"
+   },
+   "2": {
+    "question": "Quel score a fait Valérie Pécresse en 2022 ?",
+    "choices": [
+     "4,8 %",
+     "15 %",
+     "20 %"
+    ],
+    "answer": 0,
+    "explanation": "La droite gaulliste a perdu la majorité de ses électeurs.",
+    "source": "https://www.info.gouv.fr/actualite/election-presidentielle-2022-les-resultats-du-premier-tour",
+    "sourceName": "info.gouv.fr (Service d’information du Gouvernement)"
+   },
+   "3": {
+    "question": "Comment s'appelait le parti gaulliste fondé par Jacques Chirac en 1976 ?",
+    "choices": [
+     "L'UNR",
+     "Le RPR",
+     "L'UDF"
+    ],
+    "answer": 1,
+    "explanation": "Le RPR devient l'UMP en 2002, puis Les Républicains en 2015.",
+    "source": "https://www.larousse.fr/encyclopedie/divers/RPR/141728",
+    "sourceName": "Larousse"
+   }
+  },
+  "m4-07": {
+   "0": {
+    "question": "En quelle année le FN devient-il le Rassemblement national ?",
+    "choices": [
+     "2011",
+     "2015",
+     "2018"
+    ],
+    "answer": 2,
+    "explanation": "Le changement de nom est adopté en juin 2018.",
+    "source": "https://catalogue.bnf.fr/ark:/12148/cb11993012f",
+    "sourceName": "Bibliothèque nationale de France"
+   },
+   "2": {
+    "question": "Qu'est-ce que la « priorité nationale » ?",
+    "choices": [
+     "Prioriser les Français pour l'emploi, le logement social et certaines aides",
+     "Augmenter les impôts",
+     "Sortir de l'euro"
+    ],
+    "answer": 0,
+    "explanation": "La plupart des juristes la jugent contraire à la Constitution actuelle.",
+    "source": "https://www.publicsenat.fr/actualites/politique/immigration-le-referendum-voulu-par-marine-le-pen-est-il-constitutionnel-190598",
+    "sourceName": "Public Sénat"
+   },
+   "3": {
+    "question": "Quel score a obtenu la liste RN aux européennes de 2024 ?",
+    "choices": [
+     "Environ 14 %",
+     "Environ 31 %",
+     "Environ 51 %"
+    ],
+    "answer": 1,
+    "explanation": "31,37 %, loin devant la liste de la majorité présidentielle.",
+    "source": "https://touteleurope.eu/vie-politique-des-etats-membres/elections-europeennes-2024-dissolution-de-l-assemblee-nationale-rn-en-tete-ce-qu-il-faut-retenir-des-resultats-en-france/",
+    "sourceName": "Toute l’Europe"
+   }
+  },
+  "m4-08": {
+   "0": {
+    "question": "Quelle est la stratégie revendiquée par Reconquête ?",
+    "choices": [
+     "L'union des gauches",
+     "L'union des droites",
+     "L'alliance avec le centre"
+    ],
+    "answer": 1,
+    "explanation": "Rassembler électeurs de LR, du RN et de Reconquête.",
+    "source": "https://www.publicsenat.fr/actualites/politique/eric-zemmour-renouvelle-son-appel-a-une-coalition-des-droites-et-des-patriotes",
+    "sourceName": "Public Sénat"
+   },
+   "1": {
+    "question": "Qu'est-ce que le « grand remplacement » ?",
+    "choices": [
+     "Une théorie complotiste réfutée par les démographes",
+     "Une réforme des retraites",
+     "Un plan européen"
+    ],
+    "answer": 0,
+    "explanation": "Elle affirme une substitution organisée de population.",
+    "source": "https://www.slate.fr/story/224856/mythe-grand-remplacement-propagande-chiffres-livre-herve-le-bras",
+    "sourceName": "Slate"
+   },
+   "2": {
+    "question": "Qui défend la sortie de l'UE (Frexit) ?",
+    "choices": [
+     "Le PS",
+     "L'UPR de François Asselineau",
+     "Renaissance"
+    ],
+    "answer": 1,
+    "explanation": "Ainsi que Les Patriotes de Florian Philippot.",
+    "source": "https://www.publicsenat.fr/actualites/politique/presidentielle-asselineau-s-estime-seul-candidat-du-frexit-58556",
+    "sourceName": "Public Sénat"
+   },
+   "3": {
+    "question": "Qui s'allie au RN en 2024 en quittant la présidence de LR ?",
+    "choices": [
+     "Bruno Retailleau",
+     "Éric Ciotti",
+     "Laurent Wauquiez"
+    ],
+    "answer": 1,
+    "explanation": "Il fonde l'Union des droites pour la République (UDR).",
+    "source": "https://www.publicsenat.fr/actualites/politique/alliance-avec-le-rn-eric-ciotti-exclu-des-republicains",
+    "sourceName": "Public Sénat"
    }
   }
  },
  "news": [
+  {
+   "date": "2026-12-18",
+   "title": "Les budgets 2027 de l’État et de la Sécurité sociale définitivement adoptés",
+   "summary": "Après le rejet des dernières motions de censure déposées en réponse au 49.3, le projet de loi de finances et le projet de loi de financement de la Sécurité sociale pour 2027 sont considérés comme définitivement adoptés par le Parlement, sans loi spéciale ni ordonnances. Le Conseil constitutionnel peut encore être saisi.",
+   "source": "LCP, 18/12/2026",
+   "url": "https://lcp.fr/actualites/budgets-de-l-etat-et-de-la-secu-les-deux-textes-definitivement-adoptes-apres-le-rejet-d"
+  },
+  {
+   "date": "2026-12-16",
+   "title": "Marine Le Pen : la Cour de cassation refuse de transmettre ses questions prioritaires de constitutionnalité",
+   "summary": "La chambre criminelle de la Cour de cassation a refusé de renvoyer au Conseil constitutionnel les onze QPC soulevées dans l’affaire des assistants parlementaires européens. L’examen du pourvoi de Marine Le Pen reste prévu le 4 mars 2027, avec une décision attendue avant le premier tour.",
+   "source": "Le Club des juristes, 16/12/2026",
+   "url": "https://www.leclubdesjuristes.com/en-bref/presidentielle-2027-la-cour-de-cassation-rejette-les-onze-qpc-de-marine-le-pen-19121/"
+  },
+  {
+   "date": "2026-12-14",
+   "title": "Gabriel Attal prend acte de l’absence de primaire et maintient sa candidature",
+   "summary": "Dans un entretien au Figaro, Gabriel Attal constate que la primaire de la droite et du centre n’aura pas lieu et annonce qu’il maintient sa candidature, excluant un ralliement à Édouard Philippe.",
+   "source": "LCP, 14/12/2026",
+   "url": "https://lcp.fr/actualites/presidentielle-gabriel-attal-prend-acte-que-la-primaire-n-aura-pas-lieu-et-maintient-sa"
+  },
   {
    "date": "2026-12-13",
    "title": "Les Écologistes se rallient à Jean-Luc Mélenchon, Marine Tondelier se retire",
@@ -4191,13 +4682,6 @@
    "url": "https://www.franceinfo.fr/elections/presidentielle/direct-election-presidentielle-les-candidats-du-centre-et-de-la-droite-se-reunissent-autour-de-gerard-larcher-pour-sortir-de-l-impasse_8306520.html"
   },
   {
-   "date": "2026-11-21",
-   "title": "François Ruffin retire sa candidature",
-   "summary": "Prenant « acte de l'impasse » après l'échec du projet de grande primaire de la gauche, François Ruffin renonce à se présenter, sans soutenir aucun candidat ; il poursuit son action avec son mouvement Debout !.",
-   "source": "France 24 ; LCP, 21/11/2026",
-   "url": "https://www.france24.com/fr/france/20261121-pr%C3%A9sidentielle-prenant-acte-de-l-impasse-de-sa-campagne-fran%C3%A7ois-ruffin-retire-sa-candidature"
-  },
-  {
    "date": "2026-11-28",
    "title": "François Hollande repousse sa décision à janvier ou février",
    "summary": "En déplacement à Verdun, l'ancien président a indiqué qu'il prendrait une décision sur une éventuelle candidature « au mois de janvier ou février ». Raphaël Glucksmann, vainqueur de la primaire PS–Place publique, tiendra son meeting de lancement le 6 décembre.",
@@ -4210,6 +4694,13 @@
    "summary": "Intentions de vote au 1er tour (enquête OpinionWay du 25-26 novembre, 1 020 personnes) : Marine Le Pen 33 %, Jean-Luc Mélenchon 16 %, David Lisnard 12 %. Un sondage est une estimation à un instant donné, avec une marge d'erreur.",
    "source": "OpinionWay pour CNews, 26/11/2026",
    "url": "https://www.cnews.fr/france/2026-11-26/presidentielle-2027-marine-le-pen-toujours-favorite-david-lisnard-simpose-en-3e"
+  },
+  {
+   "date": "2026-11-21",
+   "title": "François Ruffin retire sa candidature",
+   "summary": "Prenant « acte de l'impasse » après l'échec du projet de grande primaire de la gauche, François Ruffin renonce à se présenter, sans soutenir aucun candidat ; il poursuit son action avec son mouvement Debout !.",
+   "source": "France 24 ; LCP, 21/11/2026",
+   "url": "https://www.france24.com/fr/france/20261121-pr%C3%A9sidentielle-prenant-acte-de-l-impasse-de-sa-campagne-fran%C3%A7ois-ruffin-retire-sa-candidature"
   },
   {
    "date": "2026-07-07",
