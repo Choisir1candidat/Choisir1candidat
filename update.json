@@ -1,9 +1,9 @@
 {
- "version": 12,
- "updatedAt": "2026-12-22T04:45:16+00:00",
- "notice": "Budgets 2027 définitivement adoptés ; la Cour de cassation refuse de transmettre les QPC de Marine Le Pen (examen du pourvoi le 4 mars 2027) ; Philippe Petit ajouté à la liste des candidats déclarés ; 37 nouvelles questions sourcées.",
+ "version": 13,
+ "updatedAt": "2026-12-29T04:43:50+00:00",
+ "notice": "Pas de changement majeur cette semaine : liste des candidats inchangée (37 déclarés selon franceinfo) ; le Conseil constitutionnel examine les budgets 2027 ; 30 nouvelles questions sourcées.",
  "candidates": {
-  "updatedAt": "2026-12-22",
+  "updatedAt": "2026-12-29",
   "disclaimer": "Situation au 1er décembre 2026, d'après la presse. Les positions résument des prises de parole et programmes antérieurs, en attendant les programmes officiels de 2027 : vérifie-les sur les sites des candidats et mets ce fichier à jour (Réglages → Mise à jour). La liste officielle sera arrêtée par le Conseil constitutionnel après la collecte des 500 parrainages.",
   "themes": [
    {
@@ -2082,7 +2082,7 @@
     "url": "https://www.franceinfo.fr/elections/presidentielle/portraits-qui-sont-les-candidats-declares-a-l-election-presidentielle-de-2027_8208032.html"
    }
   ],
-  "othersNote": "Une fiche complète pour les candidats d'un parti représenté au Parlement ou testés dans les sondages ; les autres candidats déclarés sont simplement listés ici. Liste recoupée le 22 décembre 2026 avec franceinfo (37 candidats déclarés au 18/12/2026). La liste officielle sera arrêtée par le Conseil constitutionnel en mars 2027.",
+  "othersNote": "Une fiche complète pour les candidats d'un parti représenté au Parlement ou testés dans les sondages ; les autres candidats déclarés sont simplement listés ici. Liste recoupée le 29 décembre 2026 avec franceinfo (37 candidats déclarés au 18/12/2026). La liste officielle sera arrêtée par le Conseil constitutionnel en mars 2027.",
   "withdrawn": [
    {
     "name": "Marine Tondelier",
@@ -4601,9 +4601,399 @@
     "source": "https://www.publicsenat.fr/actualites/politique/alliance-avec-le-rn-eric-ciotti-exclu-des-republicains",
     "sourceName": "Public Sénat"
    }
+  },
+  "m10-01": {
+   "0": {
+    "question": "Quand la liste officielle des candidats sera-t-elle connue ?",
+    "choices": [
+     "Dès maintenant",
+     "Après la validation des parrainages par le Conseil constitutionnel, quelques semaines avant le vote",
+     "Le jour du vote"
+    ],
+    "answer": 1,
+    "explanation": "En 2022, la liste a été publiée le 7 mars pour un 1er tour le 10 avril.",
+    "source": "https://www.publicsenat.fr/actualites/politique/presidentielle-c-est-officiel-avec-philippe-poutou-ils-sont-12-candidats-sur-la",
+    "sourceName": "Public Sénat"
+   },
+   "3": {
+    "question": "Combien de parrainages d'élus faut-il pour être candidat à la présidentielle ?",
+    "choices": [
+     "100",
+     "500",
+     "5 000"
+    ],
+    "answer": 1,
+    "explanation": "Venant d'au moins 30 départements, sans plus de 10 % dans un même département.",
+    "source": "https://www.vie-publique.fr/node/23872",
+    "sourceName": "Vie publique"
+   }
+  },
+  "m4-09": {
+   "0": {
+    "question": "Quel groupe vote le plus aux élections ?",
+    "choices": [
+     "Les 18-24 ans",
+     "Les plus de 60 ans",
+     "Les 25-34 ans"
+    ],
+    "answer": 1,
+    "explanation": "La participation augmente avec l'âge jusqu'aux âges très avancés.",
+    "source": "https://www.insee.fr/fr/statistiques/6658145",
+    "sourceName": "Insee"
+   }
+  },
+  "m9-01": {
+   "0": {
+    "question": "Le vote blanc est-il pris en compte dans les suffrages exprimés ?",
+    "choices": [
+     "Oui, depuis 2014",
+     "Non, il est compté à part",
+     "Il est assimilé à une abstention"
+    ],
+    "answer": 1,
+    "explanation": "Il est décompté séparément des votes nuls depuis 2014, mais n'entre pas dans le calcul des pourcentages.",
+    "source": "https://www.vie-publique.fr/questions-reponses/23932-7-questions-sur-le-vote-blanc",
+    "sourceName": "Vie publique"
+   },
+   "2": {
+    "question": "Le vote est-il obligatoire en France ?",
+    "choices": [
+     "Oui",
+     "Non",
+     "Seulement à la présidentielle"
+    ],
+    "answer": 1,
+    "explanation": "Il l'est en Belgique ou en Australie.",
+    "source": "https://www.vie-publique.fr/fiches/23909-le-vote-est-il-un-devoir-le-vote-est-il-obligatoire",
+    "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Quelle a été l'abstention au 1er tour des législatives de 2024 ?",
+    "choices": [
+     "Environ 13 %",
+     "Environ 33 %",
+     "Environ 53 %"
+    ],
+    "answer": 1,
+    "explanation": "33,29 %, contre 52,49 % en 2022 : un net sursaut après la dissolution.",
+    "source": "https://www.info.gouv.fr/actualite/legislatives-2024-les-resultats-du-premier-tour",
+    "sourceName": "info.gouv.fr (Service d’information du Gouvernement)"
+   }
+  },
+  "m5-22": {
+   "0": {
+    "question": "Quel est le premier syndicat de France par l'audience aux élections professionnelles ?",
+    "choices": [
+     "La CGT",
+     "La CFDT",
+     "FO"
+    ],
+    "answer": 1,
+    "explanation": "Depuis 2017 dans le secteur privé, puis au niveau global.",
+    "source": "https://www.vie-publique.fr/en-bref/298178-representativite-syndicale-mesure-audience-en-2025",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Quelle part des salariés est couverte par une convention collective ?",
+    "choices": [
+     "Environ 10 %",
+     "Environ 50 %",
+     "Environ 98 %"
+    ],
+    "answer": 2,
+    "explanation": "Grâce au mécanisme d'extension des accords de branche.",
+    "source": "https://www.sciencespo.fr/liepp/fr/actualites/noelie-delahaie-anne-fretel-heloise-petit-quel-role-pour-la-branche-dans-la-definition-des-c/",
+    "sourceName": "Sciences Po (LIEPP)"
+   },
+   "2": {
+    "question": "Qui gère l'assurance chômage ?",
+    "choices": [
+     "L'État seul",
+     "Les partenaires sociaux (Unédic), sous l'encadrement de l'État",
+     "Les régions"
+    ],
+    "answer": 1,
+    "explanation": "L'État fixe désormais un cadre très contraignant à leurs négociations.",
+    "source": "https://www.vie-publique.fr/fiches/37978-quest-ce-que-lunedic",
+    "sourceName": "Vie publique"
+   },
+   "3": {
+    "question": "Quel est le seuil d'audience pour qu'un syndicat soit représentatif au niveau national ?",
+    "choices": [
+     "3 %",
+     "8 %",
+     "25 %"
+    ],
+    "answer": 1,
+    "explanation": "Cinq syndicats dépassent ce seuil : CFDT, CGT, FO, CFE-CGC et CFTC.",
+    "source": "https://www.vie-publique.fr/en-bref/298178-representativite-syndicale-mesure-audience-en-2025",
+    "sourceName": "Vie publique"
+   }
+  },
+  "m5-01": {
+   "0": {
+    "question": "Un candidat qui veut augmenter fortement les salaires et les aides pour relancer la consommation s'inspire plutôt…",
+    "choices": [
+     "des libéraux",
+     "des keynésiens",
+     "des monétaristes"
+    ],
+    "answer": 1,
+    "explanation": "C'est une logique de relance par la demande.",
+    "source": "https://www.universalis.fr/encyclopedie/economie-histoire-de-la-pensee-economique-keynesianisme/2-les-relances-keynesiennes-efficacite-et-limites/",
+    "sourceName": "Encyclopædia Universalis"
+   },
+   "1": {
+    "question": "Quel économiste a théorisé la relance par la demande en 1936 ?",
+    "choices": [
+     "Keynes",
+     "Hayek",
+     "Friedman"
+    ],
+    "answer": 0,
+    "explanation": "Dans sa « Théorie générale ».",
+    "source": "https://www.economie.gouv.fr/facileco/john-maynard-keynes",
+    "sourceName": "Ministère de l’Économie (Facileco)"
+   },
+   "2": {
+    "question": "La politique de l'offre vise surtout à…",
+    "choices": [
+     "améliorer la compétitivité des entreprises",
+     "augmenter les allocations",
+     "nationaliser les banques"
+    ],
+    "answer": 0,
+    "explanation": "Baisse des prélèvements, flexibilité, simplification.",
+    "source": "https://www.lafinancepourtous.com/decryptages/politiques-economiques/theories-economiques/politique-de-l-offre/pourquoi-mener-une-politique-de-l-offre-aujourd-hui-en-france/",
+    "sourceName": "La finance pour tous (IEFP)"
+   }
+  },
+  "m5-02": {
+   "1": {
+    "question": "Que mesure le PIB ?",
+    "choices": [
+     "La valeur ajoutée produite en un an",
+     "Le bonheur",
+     "Le patrimoine des ménages"
+    ],
+    "answer": 0,
+    "explanation": "Il ne mesure ni les inégalités ni les dégâts environnementaux.",
+    "source": "https://www.insee.fr/fr/statistiques/8988797",
+    "sourceName": "Insee"
+   }
+  },
+  "m5-08": {
+   "1": {
+    "question": "Quel était le taux de chômage au 2e trimestre 2026 ?",
+    "choices": [
+     "5,5 %",
+     "8,3 %",
+     "12 %"
+    ],
+    "answer": 1,
+    "explanation": "Son plus haut niveau depuis 2020.",
+    "source": "https://www.insee.fr/fr/statistiques/9032359",
+    "sourceName": "Insee"
+   },
+   "2": {
+    "question": "Que mesure le taux d'emploi ?",
+    "choices": [
+     "La part des personnes en emploi parmi celles en âge de travailler",
+     "La part des chômeurs",
+     "Le nombre d'heures travaillées"
+    ],
+    "answer": 0,
+    "explanation": "Environ 69 % des 15-64 ans en France.",
+    "source": "https://www.observatoire-des-territoires.gouv.fr/taux-demploi-des-15-64-ans",
+    "sourceName": "Observatoire des territoires (ANCT)"
+   }
+  },
+  "m5-12": {
+   "0": {
+    "question": "Pourquoi le ressenti diffère-t-il des statistiques de pouvoir d'achat ?",
+    "choices": [
+     "Les statistiques sont truquées",
+     "La moyenne masque les situations des plus modestes et la hausse des dépenses contraintes",
+     "L'inflation n'existe pas"
+    ],
+    "answer": 1,
+    "explanation": "Une moyenne ne dit rien de la diversité des situations.",
+    "source": "https://www.insee.fr/fr/statistiques/7666911",
+    "sourceName": "Insee"
+   },
+   "1": {
+    "question": "Quelle a été l'inflation approximative en 2022 et 2023 ?",
+    "choices": [
+     "Environ 1 %",
+     "Environ 5 %",
+     "Environ 15 %"
+    ],
+    "answer": 1,
+    "explanation": "Un niveau inédit depuis les années 1980.",
+    "source": "https://www.insee.fr/fr/statistiques/7750173",
+    "sourceName": "Insee"
+   },
+   "2": {
+    "question": "Qu'est-ce qu'une dépense pré-engagée ?",
+    "choices": [
+     "Une dépense difficile à réduire à court terme (loyer, énergie)",
+     "Un achat de loisir",
+     "Un placement"
+    ],
+    "answer": 0,
+    "explanation": "Elles pèsent plus lourd dans le budget des ménages modestes.",
+    "source": "https://www.insee.fr/fr/statistiques/7666911",
+    "sourceName": "Insee"
+   }
+  },
+  "m5-09": {
+   "0": {
+    "question": "Pourquoi parle-t-on de « trappe à bas salaires » ?",
+    "choices": [
+     "Parce que le SMIC est trop bas",
+     "Parce que les allègements de charges diminuent quand le salaire augmente, ce qui freine les hausses",
+     "Parce que l'impôt sur le revenu commence au SMIC"
+    ],
+    "answer": 1,
+    "explanation": "Une hausse de salaire coûte alors plus cher à l'employeur qu'elle ne rapporte au salarié.",
+    "source": "https://www.vie-publique.fr/en-bref/294006-mission-bozio-wasmer-concilier-salaires-cout-du-travail-et-emploi",
+    "sourceName": "Vie publique"
+   },
+   "1": {
+    "question": "Depuis quand la durée légale est-elle de 35 heures ?",
+    "choices": [
+     "1982",
+     "2000",
+     "2017"
+    ],
+    "answer": 1,
+    "explanation": "Lois Aubry (1998-2000).",
+    "source": "https://www.eurofound.europa.eu/en/resources/article/2000/law-35-hour-week-force",
+    "sourceName": "Eurofound (agence de l’Union européenne)"
+   },
+   "2": {
+    "question": "Quelle est la durée effective moyenne d'un temps plein ?",
+    "choices": [
+     "Environ 35 h",
+     "Environ 39 h",
+     "Environ 45 h"
+    ],
+    "answer": 1,
+    "explanation": "Grâce aux heures supplémentaires et aux forfaits cadres.",
+    "source": "https://www.insee.fr/fr/statistiques/4238439",
+    "sourceName": "Insee"
+   }
+  },
+  "m5-21": {
+   "1": {
+    "question": "Quel type d'entreprise manque relativement à la France ?",
+    "choices": [
+     "Les ETI",
+     "Les très grandes entreprises",
+     "Les micro-entreprises"
+    ],
+    "answer": 0,
+    "explanation": "Environ 6 000 contre plus de 12 000 en Allemagne.",
+    "source": "https://www.senat.fr/presse/cp20201203d.html",
+    "sourceName": "Sénat"
+   },
+   "2": {
+    "question": "Quel est l'objectif européen de dépenses de R&D ?",
+    "choices": [
+     "1 % du PIB",
+     "3 % du PIB",
+     "10 % du PIB"
+    ],
+    "answer": 1,
+    "explanation": "La France est autour de 2,2 %.",
+    "source": "https://enseignementsup-recherche.gouv.fr/sites/default/files/2024-12/ni-sies-2024-07-35507.pdf",
+    "sourceName": "Ministère de l’Enseignement supérieur et de la Recherche (SIES)"
+   }
+  },
+  "m5-03": {
+   "0": {
+    "question": "Quel est le premier poste de dépense publique en France ?",
+    "choices": [
+     "L'éducation",
+     "Les retraites",
+     "La défense"
+    ],
+    "answer": 1,
+    "explanation": "Environ 14 % du PIB, soit plus de 400 Md€ par an.",
+    "source": "https://drees.solidarites-sante.gouv.fr/sites/default/files/2025-07/Fiche%2010%20-%20Les%20masses%20financi%C3%A8res%20relatives%20aux%20pensions%20de%20retraite.pdf",
+    "sourceName": "Drees (ministère des Solidarités)"
+   }
+  },
+  "m5-04": {
+   "1": {
+    "question": "Quelle est la première recette fiscale de l'État ?",
+    "choices": [
+     "La TVA",
+     "L'impôt sur le revenu",
+     "L'impôt sur les sociétés"
+    ],
+    "answer": 0,
+    "explanation": "Plus de 200 Md€ au total.",
+    "source": "https://www.lafinancepourtous.com/decryptages/vie-economique/politiques-economiques/comptes-publics/le-budget-de-letat/recettes-de-l-etat/",
+    "sourceName": "La finance pour tous (IEFP)"
+   }
+  },
+  "m5-05": {
+   "2": {
+    "question": "Que mesure le « spread » ?",
+    "choices": [
+     "L'écart de taux avec l'Allemagne",
+     "Le taux de chômage",
+     "Le prix du pétrole"
+    ],
+    "answer": 0,
+    "explanation": "Un indicateur de la confiance des marchés.",
+    "source": "https://www.lafinancepourtous.com/outils/questions-reponses/quest-ce-quun-spread-de-taux/",
+    "sourceName": "La finance pour tous (IEFP)"
+   }
+  },
+  "m5-06": {
+   "0": {
+    "question": "La dette se stabilise plus facilement quand…",
+    "choices": [
+     "les taux d'intérêt dépassent largement la croissance",
+     "la croissance nominale dépasse le taux d'intérêt",
+     "l'inflation est nulle"
+    ],
+    "answer": 1,
+    "explanation": "C'est la règle de base de la dynamique de la dette.",
+    "source": "https://www.assemblee-nationale.fr/dyn/17/rapports/cion_fin/l17b3006_rapport-information.pdf",
+    "sourceName": "Assemblée nationale"
+   },
+   "1": {
+    "question": "Quel est le plafond de déficit fixé par les règles européennes ?",
+    "choices": [
+     "1 %",
+     "3 %",
+     "10 %"
+    ],
+    "answer": 1,
+    "explanation": "Avec un objectif de dette à 60 % du PIB.",
+    "source": "https://www.touteleurope.eu/economie-et-social/economie-et-budget-comment-les-etats-europeens-sont-ils-coordonnes/",
+    "sourceName": "Toute l’Europe"
+   }
   }
  },
  "news": [
+  {
+   "date": "2026-12-21",
+   "title": "Budgets 2027 : le Conseil constitutionnel saisi",
+   "summary": "Après l’adoption définitive des budgets 2027, le Premier ministre ainsi que plusieurs groupes de députés et de sénateurs ont saisi le Conseil constitutionnel, qui doit se prononcer avant la promulgation des textes.",
+   "source": "LCP ; Public Sénat, décembre 2026",
+   "url": "https://lcp.fr/actualites/budget-et-maintenant-la-balle-revient-au-conseil-constitutionnel-447217"
+  },
+  {
+   "date": "2026-12-18",
+   "title": "Bernard Cazeneuve apporte son soutien à Raphaël Glucksmann",
+   "summary": "L’ancien Premier ministre Bernard Cazeneuve a officialisé lors d’une conférence de presse son soutien à la candidature de Raphaël Glucksmann pour l’élection présidentielle de 2027.",
+   "source": "LCP ; Public Sénat, 18/12/2026",
+   "url": "https://lcp.fr/actualites/presidentielle-2027-bernard-cazeneuve-officialise-son-soutien-a-la-candidature-de"
+  },
   {
    "date": "2026-12-18",
    "title": "Les budgets 2027 de l’État et de la Sécurité sociale définitivement adoptés",
