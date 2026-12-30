@@ -70,7 +70,7 @@
     'Schéma pédagogique : chaque électeur et chaque programme peut se placer dans un des quatre coins. Un troisième axe (Europe/mondialisation) complète le tableau.');
 
   D.presidentielle = () => {
-    const ev = [['fin janv. → mars', 'Parrainages publiés'], ['début mars', 'Liste officielle des candidats'], ['5 avril', 'Campagne officielle'], ['18 avril', '1er tour'], ['2 mai', '2nd tour'], ['≤ 13 mai', 'Investiture'], ['juin ?', 'Législatives probables']];
+    const ev = [['fin janv. → mars', 'Parrainages publiés'], ['début mars', 'Liste officielle des candidats'], ['29 mars', 'Campagne officielle'], ['11 avril', '1er tour'], ['25 avril', '2nd tour'], ['≤ 13 mai', 'Investiture'], ['juin ?', 'Législatives probables']];
     const step = 600 / (ev.length - 1);
     return fig('Le calendrier de la présidentielle 2027', svg(680, 200,
       `<line x1="40" y1="90" x2="640" y2="90" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/>` +

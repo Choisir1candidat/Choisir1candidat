@@ -64,8 +64,8 @@ LESSONS = CUR["lessons"]
 NUM = {l["id"]: i + 1 for i, l in enumerate(LESSONS)}
 FREE = {LESSONS[0]["id"]}
 MODULES = {m["id"]: m for m in CUR["modules"]}
-FIRST = CUR.get("firstRound", "2027-04-18")
-SECOND = CUR.get("secondRound", "2027-05-02")
+FIRST = CUR.get("firstRound", "2027-04-11")
+SECOND = CUR.get("secondRound", "2027-04-25")
 
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
         "septembre", "octobre", "novembre", "décembre"]
@@ -449,7 +449,7 @@ def build_candidats():
             b.append(f'<div class="card"><p><strong>A renoncé :</strong> {txt(c["withdrawn"])}</p></div>')
         elif TODAY < "2027-03-01":  # à revoir quand le Conseil constitutionnel publiera la liste officielle
             b.append(f'<p class="small"><strong>Statut au {CAND_DATE} :</strong> {txt(c.get("status"))}. Candidature pas encore validée : '
-                     "la liste officielle sera publiée par le Conseil constitutionnel au plus tard le 26 mars 2027, après le dépôt des parrainages. "
+                     "la liste officielle sera publiée par le Conseil constitutionnel au plus tard le 19 mars 2027, après le dépôt des parrainages. "
                      '<a href="../methodologie.html#statuts">Comment nous classons les candidats</a></p>')
         b.append(f'<p>{txt(c.get("bio"))}</p><h2>Positions par thème</h2>')
         known = 0
@@ -566,11 +566,11 @@ def build_programmes():
 GUIDE_CHECKED = "2026-12-16"
 GS = {
     "dates": ("Les dates de l'élection présidentielle de 2027 sont annoncées", "service-public.gouv.fr",
-              "https://www.service-public.gouv.fr/particuliers/actualites/A15053", "publié le 2 juillet 2026, mis à jour le 10 décembre 2026"),
+              "https://www.service-public.gouv.fr/particuliers/actualites/A15053", "publié le 2 juillet 2026, mis à jour le 23 décembre 2026"),
     "prochaines": ("Quelles sont les dates des prochaines élections ?", "service-public.gouv.fr",
-                   "https://www.service-public.gouv.fr/particuliers/vosdroits/F1939", "vérifié le 9 novembre 2026"),
+                   "https://www.service-public.gouv.fr/particuliers/vosdroits/F1939", "vérifié le 23 décembre 2026"),
     "inscr": ("Jusqu'à quelle date peut-on s'inscrire sur les listes électorales pour voter à l'élection présidentielle de 2027 ?", "service-public.gouv.fr",
-              "https://www.service-public.gouv.fr/particuliers/vosdroits/F34240", "vérifié le 20 novembre 2026"),
+              "https://www.service-public.gouv.fr/particuliers/vosdroits/F34240", "vérifié le 23 décembre 2026"),
     "office": ("Liste électorale : inscription d'office à 18 ans si le recensement citoyen a été fait à 16 ans", "service-public.gouv.fr",
                "https://www.service-public.gouv.fr/particuliers/vosdroits/F1961", "vérifié le 28 novembre 2025"),
     "verif": ("Vérifier votre inscription électorale et votre bureau de vote", "service-public.gouv.fr",
@@ -631,7 +631,7 @@ def cal_table(rows):
 
 
 def src_list(keys):
-    return (f'<h2>Sources officielles</h2><p class="small muted">Toutes relues le {date_fr(GUIDE_CHECKED)}. La date indiquée est celle affichée par la page '
+    return (f'<h2>Sources officielles</h2><p class="small muted">Relues le {date_fr(GUIDE_CHECKED)} ; les pages sur les dates et les inscriptions, le 30 décembre 2026. La date indiquée est celle affichée par la page '
             "(vérification, mise à jour ou dernière modification).</p>"
             '<ul class="small">' + "".join(f"<li>{gs_item(k)}</li>" for k in keys) + "</ul>")
 
@@ -651,7 +651,7 @@ def art(title):
 # Le style est dans styles.css, section « Guides Voter en 2027 » (classes gd-*).
 
 def dshort(iso):
-    """« 18 avril » à partir d'une date ISO."""
+    """« 11 avril » à partir d'une date ISO."""
     d = datetime.date.fromisoformat(iso[:10])
     return f"{'1er' if d.day == 1 else d.day} {MOIS[d.month - 1]}"
 
@@ -728,28 +728,28 @@ def build_pratiques():
     f1s, f2s = dshort(FIRST), dshort(SECOND)
     # 1. Calendrier (sources relues le 16/12/2026 : voir GS)
     faq, ld = faq_block([
-        ("Quand a lieu la présidentielle 2027 ?", f"Selon le calendrier annoncé en Conseil des ministres le 1er juillet 2026, le premier tour aura lieu le dimanche {f1} "
-         f"et le second tour le dimanche {f2} (les samedis 17 avril et 1er mai en Guadeloupe, en Martinique, en Guyane, à Saint-Pierre-et-Miquelon, Saint-Barthélemy, Saint-Martin et en Polynésie française). "
+        ("Quand a lieu la présidentielle 2027 ?", f"Selon le calendrier annoncé par la présidence de la République le 23 décembre 2026, le premier tour aura lieu le dimanche {f1} "
+         f"et le second tour le dimanche {f2} (les samedis 10 avril et 24 avril en Guadeloupe, en Martinique, en Guyane, à Saint-Pierre-et-Miquelon, Saint-Barthélemy, Saint-Martin et en Polynésie française). "
          "Ces dates seront fixées officiellement par le décret de convocation des électeurs, publié au Journal officiel au plus tard 10 semaines avant le premier tour."),
-        ("Jusqu'à quand peut-on s'inscrire pour voter ?", f'En règle générale jusqu\'au vendredi 12 mars 2027 (en ligne, en mairie ou par courrier). '
-         f'Quelques situations permettent de s\'inscrire jusqu\'au 8 avril 2027. <a href="inscription-listes-electorales-2027.html">Tout savoir sur l\'inscription</a>.'),
+        ("Jusqu'à quand peut-on s'inscrire pour voter ?", f'En règle générale jusqu\'au vendredi 5 mars 2027 (en ligne, en mairie ou par courrier). '
+         f'Quelques situations permettent de s\'inscrire jusqu\'au 1er avril 2027. <a href="inscription-listes-electorales-2027.html">Tout savoir sur l\'inscription</a>.'),
         ("Quand connaîtra-t-on la liste officielle des candidats ?", "Elle est établie par le Conseil constitutionnel après la fin du recueil des parrainages "
-         "(vendredi 12 mars 2027) et publiée au Journal officiel au plus tard le quatrième vendredi avant le premier tour, soit le vendredi 26 mars 2027."),
+         "(vendredi 5 mars 2027) et publiée au Journal officiel au plus tard le quatrième vendredi avant le premier tour, soit le vendredi 19 mars 2027."),
     ])
     b = ["<h1>Présidentielle 2027 : dates et calendrier</h1>",
          f'<p class="lead">Premier tour le <strong>dimanche {f1}</strong>, second tour le <strong>dimanche {f2}</strong> : '
          "toutes les dates à retenir pour voter ou suivre la campagne.</p>",
-         gd_kf([(f1s, "Premier tour (dimanche)"), (f2s, "Second tour (dimanche)"), ("12 mars", "Dernier jour pour s’inscrire"), ("26 mars", "Liste officielle des candidats")]),
+         gd_kf([(f1s, "Premier tour (dimanche)"), (f2s, "Second tour (dimanche)"), ("5 mars", "Dernier jour pour s’inscrire"), ("19 mars", "Liste officielle des candidats")]),
          "<h2>Toutes les dates, dans l’ordre</h2>",
          gd_tl([
-             ("D’ici début février", "Décret de convocation des électeurs", "Publié au Journal officiel au plus tard dix semaines avant le premier tour : il fixe officiellement les dates.", "prochaines", ""),
-             ("Du décret au 12 mars", "Les élus envoient leurs parrainages", 'Au Conseil constitutionnel, par courrier ou, nouveauté de 2027, en ligne. '
+             ("D’ici fin janvier", "Décret de convocation des électeurs", "Publié au Journal officiel au plus tard dix semaines avant le premier tour : il fixe officiellement les dates.", "prochaines", ""),
+             ("Du décret au 5 mars", "Les élus envoient leurs parrainages", 'Au Conseil constitutionnel, par courrier ou, nouveauté de 2027, en ligne. '
               '<a href="parrainages-presidentielle-2027.html">Comment ça marche</a>', "parr", ""),
-             ("12 mars", "Date limite pour s’inscrire sur les listes électorales", 'Cas général, en ligne, en mairie ou par courrier. '
+             ("5 mars", "Date limite pour s’inscrire sur les listes électorales", 'Cas général, en ligne, en mairie ou par courrier. '
               '<a href="inscription-listes-electorales-2027.html">S’inscrire</a>', "inscr", "hl"),
-             ("26 mars", "Liste officielle des candidats", "Établie par le Conseil constitutionnel et publiée au Journal officiel au plus tard ce jour-là.", "parr", ""),
-             ("5 avril", "Début de la campagne officielle", "Le deuxième lundi avant le premier tour.", "camp", ""),
-             ("8 avril", "Inscription : dernier délai pour quelques cas", "18 ans, déménagement professionnel, départ à la retraite, nouvelle nationalité, droit de vote retrouvé…", "inscr", ""),
+             ("19 mars", "Liste officielle des candidats", "Établie par le Conseil constitutionnel et publiée au Journal officiel au plus tard ce jour-là.", "parr", ""),
+             ("29 mars", "Début de la campagne officielle", "Le deuxième lundi avant le premier tour.", "camp", ""),
+             ("1er avril", "Inscription : dernier délai pour quelques cas", "18 ans, déménagement professionnel, départ à la retraite, nouvelle nationalité, droit de vote retrouvé…", "inscr", ""),
              (dshort(dshift(FIRST, -2)), "Dernier jour conseillé pour une procuration", 'Le vendredi avant chaque tour, à minuit. '
               '<a href="vote-procuration-2027.html">Voter par procuration</a>', "proc", "hl"),
              (f1s, "Premier tour", "Si un candidat obtient plus de 50 % des suffrages exprimés, il est élu ; sinon, les deux premiers s’affrontent au second tour.", "dates", "top"),
@@ -759,7 +759,7 @@ def build_pratiques():
               "(deux mandats consécutifs au plus, article 6 de la Constitution).", "pdr22", ""),
          ]),
          '<p class="gd-note">En Guadeloupe, Martinique, Guyane, à Saint-Pierre-et-Miquelon, Saint-Barthélemy, Saint-Martin et en Polynésie française, '
-         'on vote la veille (samedis 17 avril et 1er mai) à cause du décalage horaire. Le Conseil des ministres du 9 décembre 2026 a rappelé que les dates '
+         'on vote la veille (samedis 10 avril et 24 avril) à cause du décalage horaire. Ces dates ont été annoncées le 23 décembre 2026 : le vote était d’abord prévu les 18 avril et 2 mai. Elles '
          'seront fixées officiellement par le décret de convocation des électeurs, pas encore publié.</p>',
          gsrc("dates"),
          faq,
@@ -787,8 +787,8 @@ def build_pratiques():
          f'<p class="lead">{len(actives)} candidats suivis en détail, {len(CAND.get("others", []))} autres candidats déclarés. Situation au {CAND_DATE}, '
          "mise à jour régulièrement.</p>",
          gd_kf([(str(len(actives)), "candidats suivis en détail"), (str(len(CAND.get("others", []))), "autres candidats déclarés"),
-                ("500", "parrainages d’élus pour être sur le bulletin"), ("26 mars", "liste officielle, au plus tard")]),
-         '<p class="gd-note">La liste officielle sera arrêtée par le Conseil constitutionnel et publiée au plus tard le 26 mars 2027, après le dépôt des 500 parrainages : '
+                ("500", "parrainages d’élus pour être sur le bulletin"), ("19 mars", "liste officielle, au plus tard")]),
+         '<p class="gd-note">La liste officielle sera arrêtée par le Conseil constitutionnel et publiée au plus tard le 19 mars 2027, après le dépôt des 500 parrainages : '
          'beaucoup de candidats déclarés ne les obtiennent pas. <a href="parrainages-presidentielle-2027.html">Comment ça marche</a>.</p>',
          "<h2>Les candidats suivis par le site</h2>"]
     for f in fams:
@@ -817,21 +817,21 @@ def build_pratiques():
     # 3. Inscription
     faq, ld = faq_block([
         ("Quelle est la date limite pour s'inscrire et voter à la présidentielle 2027 ?",
-         "En règle générale, le vendredi 12 mars 2027, que l'inscription se fasse en ligne, en mairie ou par courrier."),
+         "En règle générale, le vendredi 5 mars 2027, que l'inscription se fasse en ligne, en mairie ou par courrier."),
         ("Je vais avoir 18 ans juste avant l'élection, comment faire ?",
-         "Si tu as 18 ans entre le 13 mars et le 17 avril 2027, tu peux t'inscrire jusqu'au 8 avril 2027 (sur place ou par courrier). "
-         "Si tu as 18 ans entre le 18 avril et le 1er mai 2027, l'inscription jusqu'au 8 avril te permet de voter au second tour seulement. "
+         "Si tu as 18 ans entre le 6 mars et le 10 avril 2027, tu peux t'inscrire jusqu'au 1er avril 2027 (sur place ou par courrier). "
+         "Si tu as 18 ans entre le 11 avril et le 24 avril 2027, l'inscription jusqu'au 1er avril te permet de voter au second tour seulement. "
          "Si tu as fait ton recensement citoyen à 16 ans, tu es en principe inscrit d'office à 18 ans : vérifie-le quand même."),
         ("Comment savoir si je suis déjà inscrit ?", f'Le téléservice officiel « Vérifier votre inscription électorale et votre bureau de vote » '
          f'donne la réponse tout de suite : <a href="{GS["verif"][2]}" rel="noopener">service-public.gouv.fr</a>.'),
-        ("J'ai déménagé, dois-je me réinscrire ?", "Oui, pour voter dans ta nouvelle commune il faut t'y inscrire avant le 12 mars 2027. "
+        ("J'ai déménagé, dois-je me réinscrire ?", "Oui, pour voter dans ta nouvelle commune il faut t'y inscrire au plus tard le 5 mars 2027. "
          "Si le déménagement a lieu après cette date, tu ne pourras en général pas voter dans ta nouvelle commune pour cette élection "
          "(sauf exceptions : départ à la retraite, mutation d'un agent public, fin de service militaire…)."),
     ])
     b = ["<h1>S'inscrire sur les listes électorales pour la présidentielle 2027</h1>",
-         '<p class="lead">Pour voter en avril et mai 2027, il faut être inscrit sur les listes électorales au plus tard le <strong>vendredi 12 mars 2027</strong>.</p>',
-         gd_kf([("12 mars", "Date limite pour s’inscrire (cas général)"), ("3 façons", "En ligne, à la mairie ou par courrier"),
-                ("8 avril", "Dernier délai pour quelques cas particuliers"), ("À 16 ans", "Recensement : inscription d’office à 18 ans, en principe")]),
+         '<p class="lead">Pour voter en avril 2027, il faut être inscrit sur les listes électorales au plus tard le <strong>vendredi 5 mars 2027</strong>.</p>',
+         gd_kf([("5 mars", "Date limite pour s’inscrire (cas général)"), ("3 façons", "En ligne, à la mairie ou par courrier"),
+                ("1er avril", "Dernier délai pour quelques cas particuliers"), ("À 16 ans", "Recensement : inscription d’office à 18 ans, en principe")]),
          gd_action(GS["verif"][2], "Vérifier mon inscription et mon bureau de vote", "Service officiel, réponse immédiate"),
          "<h2>Les 3 façons de s'inscrire</h2>",
          gd_opts([("Le plus rapide", "En ligne", "Sur service-public.gouv.fr, si tu as déjà 18 ans, avec un justificatif d’identité et un justificatif "
@@ -840,17 +840,17 @@ def build_pratiques():
                   ("À distance", "Par courrier", "Envoyé à la mairie.")]),
          gsrc("inscr"),
          "<h2>Tu as 18 ans en 2027 ?</h2>",
-         gd_band([("18 ans avant le 13 mars", "Inscription jusqu’au 12 mars", "ok"),
-                  ("18 ans du 13 mars au 17 avril", "Inscription jusqu’au 8 avril", "mid"),
-                  ("18 ans du 18 avril au 1er mai", "Second tour seulement", "low"),
-                  ("18 ans à partir du 2 mai", "Pas de vote en 2027", "no")],
-                 "Entre le 13 mars et le 1er mai, l’inscription se fait sur place ou par courrier."),
+         gd_band([("18 ans avant le 6 mars", "Inscription jusqu’au 5 mars", "ok"),
+                  ("18 ans du 6 mars au 10 avril", "Inscription jusqu’au 1er avril", "mid"),
+                  ("18 ans du 11 au 24 avril", "Second tour seulement", "low"),
+                  ("18 ans à partir du 25 avril", "Pas de vote en 2027", "no")],
+                 "Entre le 6 mars et le 24 avril, l’inscription se fait sur place ou par courrier."),
          gsrc("inscr"),
-         "<h2>Les autres exceptions jusqu'au 8 avril 2027</h2>",
-         gd_checks(["Tu déménages après le 12 mars pour un départ à la retraite, une mutation ou un déménagement professionnel d’agent public, "
+         "<h2>Les autres exceptions jusqu'au 1er avril 2027</h2>",
+         gd_checks(["Tu déménages après le 5 mars pour un départ à la retraite, une mutation ou un déménagement professionnel d’agent public, "
                     "ou à la fin d’un service militaire.",
-                    "Tu deviens français après le 12 mars 2027.",
-                    "Tu retrouves ton droit de vote après le 12 mars 2027."]),
+                    "Tu deviens français après le 5 mars 2027.",
+                    "Tu retrouves ton droit de vote après le 5 mars 2027."]),
          gsrc("inscr"),
          "<h2>Déjà inscrit ?</h2><p>Si tu as fait ton recensement citoyen à 16 ans, tu es en principe inscrit d'office sur la liste électorale de ta commune à 18 ans. "
          "Dans tous les cas, vérifie ton inscription :</p>",
@@ -861,7 +861,7 @@ def build_pratiques():
          fiche_links({"m1-06"}),
          src_list(["inscr", "office", "verif"])]
     emit(PRATIQUES[2][0], page(PRATIQUES[2][0], "S'inscrire sur les listes électorales pour la présidentielle 2027",
-                               "Présidentielle 2027 : date limite d'inscription sur les listes électorales le 12 mars 2027. En ligne, en mairie ou par courrier, exceptions jusqu'au 8 avril, vérifier son inscription.",
+                               "Présidentielle 2027 : date limite d'inscription sur les listes électorales le 5 mars 2027. En ligne, en mairie ou par courrier, exceptions jusqu'au 1er avril, vérifier son inscription.",
                                "".join(b), jsonld=art("S'inscrire sur les listes électorales pour la présidentielle 2027") + [ld], crumbs=[], shell=SHELL_VOTER))
 
     # 4. Procuration
@@ -908,7 +908,7 @@ def build_pratiques():
         ("Les noms des parrains sont-ils publics ?", "Oui. Le Conseil constitutionnel publie les noms des parrains au fur et à mesure "
          "(au moins deux fois par semaine), puis la liste complète au moins 8 jours avant le premier tour."),
         ("Qui valide la liste des candidats ?", "Le Conseil constitutionnel : il vérifie les parrainages et établit la liste officielle des candidats, "
-         "publiée au Journal officiel au plus tard le vendredi 26 mars 2027."),
+         "publiée au Journal officiel au plus tard le vendredi 19 mars 2027."),
     ])
     b = ["<h1>Les 500 parrainages : comment un candidat se qualifie pour la présidentielle</h1>",
          "<p class=\"lead\">Se déclarer candidat ne suffit pas : pour figurer sur le bulletin de vote, il faut réunir 500 « présentations » "
@@ -917,9 +917,9 @@ def build_pratiques():
                 ("50 max", "venant d’un même département"), ("1 seul", "candidat par élu, choix définitif")]),
          "<h2>Le chemin d’un parrainage</h2>",
          gd_path([("Un élu", "Il choisit un seul candidat", "Parmi environ 42 000 élus : maires, parlementaires…"),
-                  ("Jusqu’au 12 mars", "Il l’envoie lui-même", "Au Conseil constitutionnel, par courrier ou en ligne (nouveauté 2027)"),
+                  ("Jusqu’au 5 mars", "Il l’envoie lui-même", "Au Conseil constitutionnel, par courrier ou en ligne (nouveauté 2027)"),
                   ("Au fur et à mesure", "Son nom est publié", "Par le Conseil constitutionnel"),
-                  ("26 mars au plus tard", "Liste officielle", "Les candidats qualifiés, au Journal officiel")], "Schéma : le chemin d’un parrainage"),
+                  ("19 mars au plus tard", "Liste officielle", "Les candidats qualifiés, au Journal officiel")], "Schéma : le chemin d’un parrainage"),
          "<h2>Les règles en détail</h2>",
          gd_checks(["<strong>500 parrainages</strong> d'élus au minimum.",
                     "Venant d'au moins <strong>30 départements</strong> ou collectivités d'outre-mer.",
@@ -931,8 +931,8 @@ def build_pratiques():
          gsrc("parr", "cond"),
          "<h2>Le calendrier</h2>",
          gd_tl([("Dès le décret", "Les parrainages peuvent être envoyés", "Dès la publication du décret de convocation des électeurs (au moins dix semaines avant le premier tour).", "parr", ""),
-                ("12 mars", "Fin de l’envoi des parrainages", f"Le sixième vendredi avant le premier tour du {f1}.", "parr", "hl"),
-                ("26 mars", "Liste officielle des candidats", "Publiée au Journal officiel au plus tard le quatrième vendredi avant le premier tour.", "parr", "top")]),
+                ("5 mars", "Fin de l’envoi des parrainages", f"Le sixième vendredi avant le premier tour du {f1}.", "parr", "hl"),
+                ("19 mars", "Liste officielle des candidats", "Publiée au Journal officiel au plus tard le quatrième vendredi avant le premier tour.", "parr", "top")]),
          faq,
          '<a class="btn big cta" href="candidats-presidentielle-2027.html">Voir les candidats déclarés →</a>',
          fiche_links({"m1-06", "m10-01"}),
@@ -962,8 +962,8 @@ def build_pratiques():
          "étape par étape, avec les textes officiels.</p>",
          gd_kf([("2 tours", f"Dimanches {f1s} et {f2s} 2027"), ("&gt;&nbsp;50&nbsp;%", "plus de la moitié des suffrages exprimés pour gagner"),
                 ("500", "parrainages d’élus pour être candidat"), ("5 ans", "de mandat, 2 mandats de suite au plus")]),
-         gd_path([("Jusqu’au 12 mars", "Devenir candidat", "500 parrainages"), ("26 mars", "Liste officielle", "Conseil constitutionnel"),
-                  ("5 avril", "Campagne officielle", "Même temps de parole"), (f"{f1s} et {f2s}", "Le vote", "Deux tours"),
+         gd_path([("Jusqu’au 5 mars", "Devenir candidat", "500 parrainages"), ("19 mars", "Liste officielle", "Conseil constitutionnel"),
+                  ("29 mars", "Campagne officielle", "Même temps de parole"), (f"{f1s} et {f2s}", "Le vote", "Deux tours"),
                   ("14 mai", "Le mandat commence", "Pour 5 ans")], "Schéma : les grandes étapes de l’élection présidentielle 2027"),
          "<h2>1. Un vote direct, à deux tours</h2>"
          "<p>Depuis 1962, le président de la République est élu directement par les électeurs (avant, il était élu par un collège d'élus). "
@@ -976,16 +976,16 @@ def build_pratiques():
                     'Réunir <strong>500 parrainages</strong> d\'élus venant d\'au moins 30 départements (<a href="parrainages-presidentielle-2027.html">les règles</a>).',
                     "Remettre au Conseil constitutionnel une <strong>déclaration de patrimoine</strong> et une déclaration d'intérêts et d'activités."]),
          "<p>Le <strong>Conseil constitutionnel</strong> vérifie tout et publie la <strong>liste officielle des candidats</strong> "
-         f'au plus tard le vendredi 26 mars 2027. D\'ici là, on parle de candidats « déclarés ». <a href="candidats-presidentielle-2027.html">Voir les candidats déclarés</a>.</p>',
+         f'au plus tard le vendredi 19 mars 2027. D\'ici là, on parle de candidats « déclarés ». <a href="candidats-presidentielle-2027.html">Voir les candidats déclarés</a>.</p>',
          gsrc("cond", "parr"),
          "<h2>3. La campagne</h2>"
-         f"<p>La <strong>campagne officielle</strong> s'ouvre le deuxième lundi avant le premier tour : le <strong>lundi 5 avril 2027</strong> si le premier tour a bien lieu le {f1}.</p>",
+         f"<p>La <strong>campagne officielle</strong> s'ouvre le deuxième lundi avant le premier tour : le <strong>lundi 29 mars 2027</strong> si le premier tour a bien lieu le {f1}.</p>",
          gd_checks(["Le <strong>même temps de parole</strong> à la radio et à la télévision pour chaque candidat.",
                     "Un <strong>affichage</strong> assuré, et l'envoi de leurs professions de foi aux électeurs pris en charge.",
                     "Des <strong>dépenses plafonnées</strong> ; l'État en rembourse une partie selon le score."]),
          gsrc("camp", "ess"),
          "<h2>4. Le jour du vote et les résultats</h2>",
-         gd_opts([("Avant", "Être inscrit", '<a href="inscription-listes-electorales-2027.html">S’inscrire avant le 12 mars 2027</a>.'),
+         gd_opts([("Avant", "Être inscrit", '<a href="inscription-listes-electorales-2027.html">S’inscrire jusqu’au 5 mars 2027</a>.'),
                   ("Le dimanche", "Voter au bureau de vote", "Avec une pièce d’identité (obligatoire dans les communes de 1 000 habitants et plus). "
                    "La veille dans certains territoires d’outre-mer."),
                   ("Absent ?", "Par procuration", '<a href="vote-procuration-2027.html">Voter par procuration</a>.')]),
@@ -996,7 +996,7 @@ def build_pratiques():
          "et se termine donc le 13 mai 2027 à minuit. Il est élu pour <strong>cinq ans</strong> et ne peut faire que deux mandats de suite. "
          "Il nomme ensuite le Premier ministre (article 8 de la Constitution).</p>",
          gsrc("pdr22", "const", "elu"),
-         '<p class="gd-note">Dates annoncées en Conseil des ministres le 1er juillet 2026, fixées officiellement par le décret de convocation des électeurs. '
+         '<p class="gd-note">Dates annoncées par la présidence de la République le 23 décembre 2026, fixées officiellement par le décret de convocation des électeurs. '
          '<a href="presidentielle-2027-date-calendrier.html">Tout le calendrier</a>.</p>',
          faq,
          '<a class="btn big cta" href="comparateur/">Comparer les programmes des candidats →</a>',
@@ -1272,7 +1272,7 @@ def build_methodo():
          '<h2 id="guides">Les guides pratiques (rubrique « Voter en 2027 »)</h2>'
          "<p>Dates, inscription, procuration, parrainages et fonctionnement de l'élection : chaque information renvoie, juste en dessous, à sa source officielle "
          "(service-public.gouv.fr, vie-publique.fr, Conseil constitutionnel), avec la date affichée par cette page (vérification, mise à jour ou dernière modification). "
-         "Dans les calendriers, chaque date a sa propre source. Toutes ces sources ont été relues le " + date_fr(GUIDE_CHECKED) + " ; une information qu'elles "
+         "Dans les calendriers, chaque date a sa propre source. Toutes ces sources ont été relues le " + date_fr(GUIDE_CHECKED) + " (celles sur les dates et les inscriptions, le 30 décembre 2026) ; une information qu'elles "
          "ne confirment pas n'est pas écrite. Les dates de 2027 restent celles annoncées par le Gouvernement tant que le décret de convocation des électeurs "
          "n'est pas publié.</p>"
          '<h2 id="statuts">Comment nous classons les candidats</h2>'
@@ -1281,7 +1281,7 @@ def build_methodo():
          "<li><strong>Candidature déclarée</strong> : la personne a annoncé publiquement sa candidature ; nous indiquons la date et la source de l'annonce.</li>"
          "<li><strong>Investi(e) ou désigné(e)</strong> : un parti ou une primaire l'a désigné(e) comme candidat(e).</li>"
          "<li><strong>Candidature validée</strong> : la personne figure sur la liste officielle publiée par le Conseil constitutionnel après le dépôt "
-         "des 500 parrainages (au plus tard le 26 mars 2027). Avant cette date, aucune candidature n'est validée.</li>"
+         "des 500 parrainages (au plus tard le 19 mars 2027). Avant cette date, aucune candidature n'est validée.</li>"
          "<li><strong>A renoncé</strong> : la personne a annoncé publiquement qu'elle ne serait pas candidate ; elle reste visible dans la rubrique "
          "« Ils ont renoncé », avec la date et la source.</li></ul>"
          '<p>Certains candidats ont une fiche détaillée avec leurs positions ; les autres candidats déclarés sont listés avec la source de leur annonce. '

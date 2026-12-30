@@ -667,8 +667,8 @@ function viewToday() {
     <div class="info-grid">
       <a class="info" href="https://www.conseil-constitutionnel.fr/les-decisions/election-presidentielle" target="_blank" rel="noopener" title="Le Conseil constitutionnel publie la liste officielle des candidats"><span class="info-num" data-cand-count>${official || nCand}</span><span data-cand-label>${official ? 'candidats officiels' : 'candidats déclarés'}</span><small>${official ? 'Liste du Conseil constitutionnel' : 'Liste officielle : début mars 2027'}</small></a>
       <a class="info" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1939" target="_blank" rel="noopener" title="Dates des prochaines élections (service-public.gouv.fr)"><span class="info-num">${fmtShort(parseKey(C.secondRound))}</span><span>Second tour</span><small>Entre les deux premiers du 1er tour</small></a>
-      <a class="info" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1367" target="_blank" rel="noopener" title="S’inscrire sur les listes électorales : les démarches (service-public.gouv.fr)"><span class="info-num">12 mars</span><span>Fin des inscriptions</span><small>10 mars en ligne · service-public.fr</small></a>
-      <a class="info" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1940" target="_blank" rel="noopener" title="Élection présidentielle : déroulement et campagne (service-public.gouv.fr)"><span class="info-num">5 avril</span><span>Campagne officielle</span><small>Temps de parole égal, affiches officielles</small></a>
+      <a class="info" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1367" target="_blank" rel="noopener" title="S’inscrire sur les listes électorales : les démarches (service-public.gouv.fr)"><span class="info-num">5 mars</span><span>Fin des inscriptions</span><small>En ligne ou en mairie · service-public.fr</small></a>
+      <a class="info" href="https://www.service-public.gouv.fr/particuliers/vosdroits/F1940" target="_blank" rel="noopener" title="Élection présidentielle : déroulement et campagne (service-public.gouv.fr)"><span class="info-num">29 mars</span><span>Campagne officielle</span><small>Temps de parole égal, affiches officielles</small></a>
     </div>
       <a class="info info-poll" href="${POLL_OFFICIAL}" target="_blank" rel="noopener" title="Toutes les notices officielles des sondages de la présidentielle (Commission des sondages)">${pollHead}
         <span class="poll-rows">${pollRowsHtml()}</span></a>
@@ -2513,7 +2513,7 @@ applyTheme();
 /* ---------- Barre latérale et routeur ---------- */
 const main = document.getElementById('main');
 function renderSide() {
-  const el = document.getElementById('side-countdown'); if (el) el.textContent = `J-${Math.max(0, daysLeft())} · 1er tour le 18 avril`;
+  const el = document.getElementById('side-countdown'); if (el) el.textContent = `J-${Math.max(0, daysLeft())} · 1er tour le ${FIRST_ROUND.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`;
   const st = document.getElementById('side-stats');
   if (st) st.innerHTML = `📚 ${doneCount()}/${C.lessons.length} leçons<br>🔥 ${streak()} jour(s) d'affilée<br>🧠 ${mastered()} questions maîtrisées`;
   updateAccountUI(); mobileBookBar();
@@ -2525,8 +2525,8 @@ function renderSide() {
 function viewVoter() {
   const g = [
     ['comment-fonctionne-election-presidentielle.html', '🗳️', 'Comment fonctionne l’élection présidentielle', 'Deux tours, majorité absolue, campagne, résultats : l’essentiel en 5 minutes.', 'vie-publique.fr et Constitution, modifié le 30 avril 2026'],
-    ['presidentielle-2027-date-calendrier.html', '📅', 'Dates et calendrier 2027', `Premier tour le ${fmtLong(FIRST_ROUND)}, second tour deux semaines plus tard, et toutes les dates limites.`, 'service-public.gouv.fr, mis à jour le 10 décembre 2026'],
-    ['inscription-listes-electorales-2027.html', '✍️', 'S’inscrire sur les listes électorales', 'Jusqu’au 12 mars 2027 en général : en ligne, en mairie ou par courrier.', 'service-public.gouv.fr, vérifié le 20 novembre 2026'],
+    ['presidentielle-2027-date-calendrier.html', '📅', 'Dates et calendrier 2027', `Premier tour le ${fmtLong(FIRST_ROUND)}, second tour deux semaines plus tard, et toutes les dates limites.`, 'service-public.gouv.fr, mis à jour le 23 décembre 2026'],
+    ['inscription-listes-electorales-2027.html', '✍️', 'S’inscrire sur les listes électorales', 'Jusqu’au 5 mars 2027 en général : en ligne, en mairie ou par courrier.', 'service-public.gouv.fr, vérifié le 23 décembre 2026'],
     ['vote-procuration-2027.html', '🤝', 'Voter par procuration', 'Absent le jour du vote ? Quelqu’un de confiance vote à ta place.', 'service-public.gouv.fr, vérifié le 10 décembre 2026'],
     ['parrainages-presidentielle-2027.html', '✒️', 'Les 500 parrainages', 'Pourquoi tous les candidats déclarés ne seront pas sur le bulletin.', 'vie-publique.fr, modifié le 9 décembre 2026'],
     ['#/agenda', '📅', 'Agenda de campagne', 'Les prochains meetings des candidats et les prochains débats à la télévision.', 'une source pour chaque date'],

@@ -3640,7 +3640,7 @@
    "3": {
     "question": "Jusqu'à quelle date au plus tard le nouveau président prendra-t-il ses fonctions ?",
     "choices": [
-     "Le 2 mai 2027",
+     "Le 25 avril 2027",
      "Le 13 mai 2027",
      "Le 14 juillet 2027"
     ],
@@ -4981,6 +4981,13 @@
  },
  "news": [
   {
+   "date": "2026-12-23",
+   "title": "Présidentielle avancée d’une semaine : 11 et 25 avril 2027",
+   "summary": "L’Élysée a annoncé de nouvelles dates après consultation des forces politiques : premier tour le dimanche 11 avril, second tour le dimanche 25 avril 2027. La date limite d’inscription sur les listes électorales passe au 5 mars. Le décret de convocation des électeurs est attendu fin janvier.",
+   "source": "Service Public ; Élysée, 23/12/2026",
+   "url": "https://www.service-public.gouv.fr/particuliers/actualites/A15053"
+  },
+  {
    "date": "2026-12-21",
    "title": "Budgets 2027 : le Conseil constitutionnel saisi",
    "summary": "Après l’adoption définitive des budgets 2027, le Premier ministre ainsi que plusieurs groupes de députés et de sénateurs ont saisi le Conseil constitutionnel, qui doit se prononcer avant la promulgation des textes.",
@@ -5101,8 +5108,8 @@
   },
   {
    "date": "2026-07-03",
-   "title": "Calendrier : 1er tour le 18 avril, second tour le 2 mai 2027",
-   "summary": "Dates fixées en Conseil des ministres le 1er juillet 2026. La collecte des 500 parrainages s'ouvre avec le décret de convocation (attendu fin janvier 2027) et se clôt au plus tard le 12 mars 2027.",
+   "title": "Premier calendrier annoncé : 18 avril et 2 mai 2027 (modifié depuis)",
+   "summary": "Dates annoncées en Conseil des ministres le 1er juillet 2026, puis avancées le 23 décembre 2026 aux 11 et 25 avril 2027. La collecte des 500 parrainages s'ouvre avec le décret de convocation (attendu fin janvier 2027) et se clôt désormais le 5 mars 2027.",
    "source": "info.gouv.fr ; Maire info",
    "url": "https://www.info.gouv.fr/actualite/presidentielle-2027-date-a-retenir-et-informations-cles"
   }
